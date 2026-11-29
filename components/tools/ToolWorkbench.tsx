@@ -634,12 +634,11 @@ function JsonWorkbench() {
         messageZh: pretty ? "已格式化。" : "已压缩为一行。",
         messageEn: pretty ? "Pretty-printed." : "Minified.",
       });
-    } catch (e) {
-      const msg = e instanceof Error ? e.message : String(e);
+    } catch {
       setResult({
         ok: false,
-        reasonZh: `JSON 无法解析：${msg}`,
-        reasonEn: `Invalid JSON: ${msg}`,
+        reasonZh: "这段内容的格式还不完整，请检查后再试。",
+        reasonEn: "This content is not valid JSON yet. Check the format and try again.",
         hintZh: "检查是否漏了逗号、引号是否成对、是否使用了尾随逗号。",
         hintEn: "Check missing commas, unmatched quotes, or trailing commas.",
       });

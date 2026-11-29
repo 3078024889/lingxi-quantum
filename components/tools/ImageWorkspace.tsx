@@ -26,7 +26,7 @@ export default function ImageWorkspace(){
  const [font,setFont]=useState(.045),[color,setColor]=useState('#172033'),[opacity,setOpacity]=useState(.85),[signature,setSignature]=useState<Blob>(),[signatureBox,setSignatureBox]=useState<ImageBox>({x:.6,y:.75,w:.3,h:.12});
  const [mime,setMime]=useState('image/png'),[target,setTarget]=useState(0),[busy,setBusy]=useState(false),[error,setError]=useState(''),[results,setResults]=useState<ToolResultFile[]>([]),[stageWidth,setStageWidth]=useState(600);
  const stage=useRef<HTMLDivElement>(null),gesture=useRef<Gesture|null>(null),version=useRef(0),claim=useRef<string|null>(null);
- const source=files[0],url=usePreview(source),signatureUrl=usePreview(signature);
+ const source=files[0],url=usePreview(source),signatureUrl=usePreview(signature),resultUrl=usePreview(results[0]?.blob);
  useEffect(()=>{let live=true;if(!source){setSize({width:0,height:0});return}createImageBitmap(source).then(bitmap=>{if(live)setSize({width:bitmap.width,height:bitmap.height});bitmap.close()}).catch(()=>{if(live)setError(zh?'无法读取图片，请换一张重试。':'Cannot read this image. Try another file.')});return()=>{live=false}},[source,zh]);
  useEffect(()=>{if(!stage.current)return;const observer=new ResizeObserver(entries=>setStageWidth(entries[0].contentRect.width));observer.observe(stage.current);return()=>observer.disconnect()},[url]);
  useEffect(()=>{version.current++;setResults([])},[source,crop,scale,text,textBox,font,color,opacity,signature,signatureBox,mime,target]);
@@ -80,6 +80,9 @@ export default function ImageWorkspace(){
    <div className="flex flex-wrap items-end gap-4 rounded-2xl border border-slate-200 bg-white p-4"><label className="text-sm">{zh?'保存格式':'Format'}<select disabled={busy} value={mime} onChange={event=>setMime(event.target.value)} className="ml-2 min-h-11 rounded-xl border px-3"><option value="image/png">PNG</option><option value="image/jpeg">JPG</option><option value="image/webp">WebP</option></select></label><fieldset><legend className="mb-2 text-sm">{zh?'文件大小（可选，压缩后保存为 JPG）':'File size (optional, saves as JPG)'}</legend><div className="flex flex-wrap gap-2">{[0,20,50,100,200].map(value=><button type="button" disabled={busy} key={value} aria-pressed={target===value} onClick={()=>setTarget(value)} className={`min-h-11 rounded-xl border px-3 text-sm ${target===value?'border-violet-500 bg-violet-50 text-violet-700':''}`}>{value?`${value}KB`:(zh?'保留清晰度':'Full quality')}</button>)}</div></fieldset><button type="button" disabled={busy} onClick={()=>void run()} className="min-h-12 rounded-xl bg-violet-600 px-6 py-3 font-semibold text-white disabled:opacity-40">{busy?(zh?'正在生成…':'Preparing…'):(zh?'生成图片':'Create image')}</button></div>
   </>}
   {error&&<p role="alert" className="text-sm text-rose-700">{error}</p>}
-  {!!results.length&&<ResultPanel sourceSlug="image-workspace" files={results} messageZh="图片已生成，可以预览、保存或继续处理。" messageEn="Your image is ready to preview, save or continue processing."/>}
+  {!!results.length&&<section aria-label={zh?'生成结果':'Generated image'} className="space-y-3">
+   {resultUrl&&<figure className="rounded-2xl border border-slate-200 bg-slate-50 p-4"><img src={resultUrl} alt={zh?'生成的图片，保存前请检查裁剪、水印和签名':'Generated image. Check the crop, watermark and signature before saving.'} className="mx-auto max-h-96 max-w-full object-contain"/><figcaption className="mt-3 text-center text-sm text-slate-600">{zh?'这就是将要保存的图片，请检查画面与签名。':'This is the image you will save. Check the picture and signature.'}</figcaption></figure>}
+   <ResultPanel sourceSlug="image-workspace" files={results} messageZh="图片已生成，可以预览、保存或继续处理。" messageEn="Your image is ready to preview, save or continue processing."/>
+  </section>}
  </div>;
 }
