@@ -10,6 +10,9 @@ import { localMediaDuration } from "@/lib/tools/autonomous/transcribe-local";
 import type { ToolResultFile } from "@/lib/tools/types";
 import { createFfmpegRuntime } from "@/lib/tools/media/runtime";
 import { isFreeLocalAcceptanceTool } from "@/lib/tools/commerce/free-acceptance";
+import {useLingxiLang} from "@/lib/lingxi-i18n";
+import {plainText} from "@/lib/tools/plain-copy";
+import {useToolUiCopy} from "@/components/tools/ToolUiText";
 
 const FREE_ACCEPTANCE = isFreeLocalAcceptanceTool("audio-cleanup");
 
@@ -23,6 +26,7 @@ function copyBytes(data: Uint8Array | string) {
 }
 
 export default function AudioCleanupWorkbench() {
+  const {lang}=useLingxiLang();const copy=useToolUiCopy();
   const [files, setFiles] = useState<File[]>([]);
   const [preset, setPreset] = useState<Preset>("voice");
   const [durations,setDurations]=useState<number[]>([]);
@@ -31,6 +35,8 @@ export default function AudioCleanupWorkbench() {
   const [stage, setStage] = useState("");
   const [error, setError] = useState("");
   const [results, setResults] = useState<ToolResultFile[]>([]);
+  const [basicFallback,setBasicFallback]=useState(false);
+  function clearOutput(){setResults([]);setError("");setStage("");setBasicFallback(false);setPreviewUrl("");}
 
   useEffect(()=>{let active=true;void(async()=>{const next:number[]=[];for(const file of files)next.push(await localMediaDuration(file).catch(()=>60));if(active)setDurations(next)})();return()=>{active=false}},[files]);
   useEffect(()=>()=>{if(previewUrl)URL.revokeObjectURL(previewUrl)},[previewUrl]);
@@ -40,14 +46,18 @@ export default function AudioCleanupWorkbench() {
     setBusy(true);
     setError("");
     setResults([]);
+    setPreviewUrl("");
+    setBasicFallback(false);
+    setStage(copy("正在准备音频处理，请保持页面打开…"));
 
     try {
       const output: ToolResultFile[] = [];
 
-      for (let index = 0; index < files.length; index++) {
-        const file = files[index];
+      const inputs=previewOnly?files.slice(0,1):files;
+      for (let index = 0; index < inputs.length; index++) {
+        const file = inputs[index];
         const ffmpeg = await createFfmpegRuntime((progress) =>
-          setStage(`${index + 1}/${files.length} · ${Math.round(progress * 100)}%`),
+          setStage(`${index + 1}/${inputs.length} · ${Math.round(progress * 100)}%`),
         );
 
         try {
@@ -74,6 +84,7 @@ export default function AudioCleanupWorkbench() {
           ]);
 
           if (code !== 0 && (preset === "voice" || preset === "noise")) {
+            setBasicFallback(true);
             code = await ffmpeg.exec([
               "-y", "-i", input,
               ...(previewOnly?["-t","30"]:[]),
@@ -101,7 +112,7 @@ export default function AudioCleanupWorkbench() {
       setStage("");
     } catch (cause) {
       setStage("");
-      setError(cause instanceof Error ? cause.message : String(cause));
+      setError(plainText(lang,"fileError"));
       if(!previewOnly)throw cause;
     } finally {
       setBusy(false);
@@ -119,8 +130,7 @@ export default function AudioCleanupWorkbench() {
         files={files}
         onChange={(next) => {
           setFiles(next);
-          setResults([]);
-          setError("");
+          clearOutput();
         }}
         disabled={busy}
         kind="media"
@@ -139,7 +149,7 @@ export default function AudioCleanupWorkbench() {
             key={value}
             type="button"
             disabled={busy}
-            onClick={() => setPreset(value)}
+            onClick={() => {setPreset(value);clearOutput();}}
             className={`rounded-xl border p-3 text-left text-sm ${
               preset === value
                 ? "border-[var(--lx-line-strong)] bg-[var(--lx-soft)]"
@@ -176,6 +186,7 @@ export default function AudioCleanupWorkbench() {
       </div>}
 
       {stage && <p className="text-sm text-[var(--lx-muted)]">{stage}</p>}
+      {basicFallback&&!busy&&<p className="text-sm text-[var(--lx-muted)]"><ToolUiText text="本次使用基础人声整理，未使用完整降噪。请先试听效果。"/></p>}
 
       {!!results.length && (
         <ResultPanel
