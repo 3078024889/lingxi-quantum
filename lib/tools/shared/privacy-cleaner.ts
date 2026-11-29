@@ -1,4 +1,5 @@
 import {cleanPdfMetadata} from './pdf-metadata';
+import {validateStaticBatchImage} from './batch-image-client';
 
 export async function cleanPrivacyFile(file:File){
  let blob:Blob;
@@ -6,6 +7,7 @@ export async function cleanPrivacyFile(file:File){
   const {bytes}=await cleanPdfMetadata(await file.arrayBuffer());
   const copy=new Uint8Array(bytes.length);copy.set(bytes);blob=new Blob([copy.buffer],{type:'application/pdf'});
  }else if(file.type.startsWith('image/')){
+  await validateStaticBatchImage(file);
   const bitmap=await createImageBitmap(file);
   try{
    const canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;

@@ -59,7 +59,7 @@ test('image workspace really crops pixels, resizes, paints a watermark and place
  const code=ts.transpileModule(readFileSync(new URL('../lib/tools/shared/image-workspace-render.ts',import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
  const bitmap=async blob=>{const image=await loadImage(Buffer.from(await blob.arrayBuffer()));image.close=()=>{};return image};
  const document={createElement:()=>{const canvas=createCanvas(1,1);canvas.toBlob=(done,mime)=>done(new Blob([canvas.toBuffer(mime)],{type:mime}));return canvas}};
- new Function('exports','require','document','createImageBitmap','Blob',code)(exports,()=>geometry,document,bitmap,Blob);
+ new Function('exports','require','document','createImageBitmap','Blob',code)(exports,name=>name==='./image-workspace-geometry'?geometry:load('lib/tools/shared/batch-image-client.ts'),document,bitmap,Blob);
  const canvas=createCanvas(200,100),ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,200,100);ctx.fillStyle='#00f';ctx.fillRect(100,0,100,100);
  const input=new Blob([canvas.toBuffer('image/png')],{type:'image/png'});
  const edits={crop:{x:.5,y:0,w:.5,h:1},scale:.5,mime:'image/png',text:'',textBox:{x:.05,y:.05,w:.3,h:.1},font:.1,color:'#000000',opacity:1,signatureBox:{x:.25,y:.25,w:.25,h:.25}};
@@ -81,6 +81,17 @@ test('image crop geometry keeps ratios, contains the selected area and rejects o
  const output=workspaceImageSize(1600,900,crop,.5);assert.equal(output.width,450);assert.equal(output.height,450);
  assert.throws(()=>workspaceImageSize(10000,10000,{x:0,y:0,w:1,h:1},1),/SIZE_LIMIT/);
  assert.throws(()=>workspaceImageSize(10,10,{x:0,y:0,w:1,h:1},NaN),/SIZE_INVALID/);
+});
+
+test('image workspace rejects oversized headers and animation before decoding allocates pixels',async()=>{
+ const geometry=load('lib/tools/shared/image-workspace-geometry.ts'),validation=load('lib/tools/shared/batch-image-client.ts');
+ let decodes=0;
+ const {renderWorkspaceImage}=load('lib/tools/shared/image-workspace-render.ts',{Blob,createImageBitmap:async()=>{decodes++;throw Error('DECODE_MUST_NOT_RUN')}},{'./image-workspace-geometry':geometry,'./batch-image-client':validation});
+ const png=(width,animated)=>{const bytes=Buffer.alloc(animated?65:45);Buffer.from([137,80,78,71,13,10,26,10]).copy(bytes);bytes.writeUInt32BE(13,8);bytes.write('IHDR',12);bytes.writeUInt32BE(width,16);bytes.writeUInt32BE(100,20);let offset=33;if(animated){bytes.writeUInt32BE(8,offset);bytes.write('acTL',offset+4);offset+=20}bytes.writeUInt32BE(0,offset);bytes.write('IDAT',offset+4);return new Blob([bytes],{type:'image/png'})};
+ const edits={mime:'image/png',font:.1,opacity:1};
+ await assert.rejects(renderWorkspaceImage(png(100000,false),edits),/IMAGE_DIMENSIONS_TOO_LARGE/);
+ await assert.rejects(renderWorkspaceImage(png(100,true),edits),/ANIMATED_IMAGE_UNSUPPORTED/);
+ assert.equal(decodes,0);
 });
 
 test('device cookies are signed, stable, distinct and cannot be forged by editing the ID',()=>{

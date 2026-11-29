@@ -1,8 +1,10 @@
 import {workspaceImageSize,type ImageBox} from './image-workspace-geometry';
+import {validateStaticBatchImage} from './batch-image-client';
 export type ImageWorkspaceEdits={crop:ImageBox;scale:number;mime:string;text:string;textBox:ImageBox;font:number;color:string;opacity:number;signature?:Blob;signatureBox:ImageBox};
 /** Shared by the visible canvas editor and real raster-output acceptance tests. */
 export async function renderWorkspaceImage(source:Blob,edits:ImageWorkspaceEdits){
  if(!['image/png','image/jpeg','image/webp'].includes(edits.mime)||!Number.isFinite(edits.font)||edits.font<=0||!Number.isFinite(edits.opacity)||edits.opacity<0||edits.opacity>1)throw Error('IMAGE_EDITS_INVALID');
+ await validateStaticBatchImage(source as File);
  const bitmap=await createImageBitmap(source);
  try{
   const size=workspaceImageSize(bitmap.width,bitmap.height,edits.crop,edits.scale);

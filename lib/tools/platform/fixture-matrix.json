@@ -49,7 +49,8 @@
         "remove-exif",
         "image-to-pdf",
         "image-to-pdf-pro",
-        "screenshot-redact"
+        "screenshot-redact",
+        "image-workspace"
       ]
     },
     {
@@ -66,7 +67,8 @@
         "compress-pdf",
         "pdf-compress",
         "pdf-merge-split",
-        "pdf-to-xlsx"
+        "pdf-to-xlsx",
+        "pdf-workspace"
       ]
     },
     {
@@ -517,6 +519,14 @@
     },
     "password-generator": {
       "kind": "local-contract"
+    },
+    "pdf-workspace": {
+      "kind": "fixture",
+      "fixtureGroup": "pdf-basic"
+    },
+    "image-workspace": {
+      "kind": "fixture",
+      "fixtureGroup": "image-png"
     }
   },
   "classificationCount": 124

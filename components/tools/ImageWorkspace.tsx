@@ -4,6 +4,7 @@ import {useIncomingToolFiles} from '@/lib/tools/workspace/use-incoming-tool-file
 import {useLingxiLang} from '@/lib/lingxi-i18n';
 import {clampImageBox,cropToRatio,workspaceImageSize,type ImageBox} from '@/lib/tools/shared/image-workspace-geometry';
 import {renderWorkspaceImage} from '@/lib/tools/shared/image-workspace-render';
+import {validateStaticBatchImage} from '@/lib/tools/shared/batch-image-client';
 import {compressImageToTarget} from '@/lib/tools/shared/image-canvas';
 import {claimToolStart,toolAccessMessage,ToolAccessError} from '@/lib/tools/commerce/tool-start-client';
 import type {ToolResultFile} from '@/lib/tools/types';
@@ -27,7 +28,7 @@ export default function ImageWorkspace(){
  const [mime,setMime]=useState('image/png'),[target,setTarget]=useState(0),[busy,setBusy]=useState(false),[error,setError]=useState(''),[results,setResults]=useState<ToolResultFile[]>([]),[stageWidth,setStageWidth]=useState(600);
  const stage=useRef<HTMLDivElement>(null),gesture=useRef<Gesture|null>(null),version=useRef(0),claim=useRef<string|null>(null);
  const source=files[0],url=usePreview(source),signatureUrl=usePreview(signature),resultUrl=usePreview(results[0]?.blob);
- useEffect(()=>{let live=true;if(!source){setSize({width:0,height:0});return}createImageBitmap(source).then(bitmap=>{if(live)setSize({width:bitmap.width,height:bitmap.height});bitmap.close()}).catch(()=>{if(live)setError(zh?'无法读取图片，请换一张重试。':'Cannot read this image. Try another file.')});return()=>{live=false}},[source,zh]);
+ useEffect(()=>{let live=true;setSize({width:0,height:0});if(!source)return;validateStaticBatchImage(source).then(()=>createImageBitmap(source)).then(bitmap=>{if(live)setSize({width:bitmap.width,height:bitmap.height});bitmap.close()}).catch(()=>{if(live)setError(zh?'请使用静态 PNG、JPG 或 WebP 图片，过大的图片请先缩小后再试。':'Use a still PNG, JPG or WebP image. Reduce very large images before retrying.')});return()=>{live=false}},[source,zh]);
  useEffect(()=>{if(!stage.current)return;const observer=new ResizeObserver(entries=>setStageWidth(entries[0].contentRect.width));observer.observe(stage.current);return()=>observer.disconnect()},[url]);
  useEffect(()=>{version.current++;setResults([])},[source,crop,scale,text,textBox,font,color,opacity,signature,signatureBox,mime,target]);
  function choose(next:File[]){setFiles(next);setCrop(FULL);setScale(1);setText('');setSignature(undefined);setResults([]);setError('');claim.current=null}

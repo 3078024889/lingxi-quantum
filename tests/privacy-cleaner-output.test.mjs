@@ -16,7 +16,7 @@ test('privacy cleanup removes PDF properties while preserving page content and r
  const {createCanvas,loadImage}=canvasRequire('@napi-rs/canvas');
  const document={createElement:()=>{const canvas=createCanvas(1,1);canvas.toBlob=(done,mime)=>done(new Blob([canvas.toBuffer(mime)],{type:mime}));return canvas}};
  const bitmap=async blob=>{const image=await loadImage(Buffer.from(await blob.arrayBuffer()));image.close=()=>{};return image};
- const {cleanPrivacyFile}=load('lib/tools/shared/privacy-cleaner.ts',{'./pdf-metadata':metadata},{document,createImageBitmap:bitmap});
+ const {cleanPrivacyFile}=load('lib/tools/shared/privacy-cleaner.ts',{'./pdf-metadata':metadata,'./batch-image-client':load('lib/tools/shared/batch-image-client.ts')},{document,createImageBitmap:bitmap});
  const original=await PDFDocument.create();original.addPage([201,301]).drawText('VISIBLE CONTENT');original.setAuthor('PRIVATE_AUTHOR');original.setTitle('PRIVATE_TITLE');
  const originalStream=Buffer.from(original.context.lookup(original.getPage(0).node.Contents().asArray()[0]).getContents());
  const output=await cleanPrivacyFile(new File([await original.save()],'private.pdf',{type:'application/pdf'}));
