@@ -71,7 +71,7 @@ export default function PdfWorkspace(){
     </div>
    </article>)}</div>
   </>}
-  <button type="button" disabled={busy||!items.length} onClick={()=>void run()} className="min-h-12 rounded-xl bg-violet-600 px-6 py-3 font-semibold text-white disabled:opacity-40">{busy?(zh?'正在生成…':'Preparing…'):(zh?'生成整理后的 PDF':'Create organized PDF')}</button>
+  <button type="button" disabled={busy||!items.length} onClick={()=>void run()} className="min-h-12 rounded-xl bg-[#6d28d9] px-6 py-3 font-semibold text-white disabled:opacity-40">{busy?(zh?'正在生成…':'Preparing…'):(zh?'生成整理后的 PDF':'Create organized PDF')}</button>
   {error&&<p role="alert" className="text-sm text-rose-700">{error}</p>}
   {results.length>0&&<ResultPanel sourceSlug="pdf-workspace" files={results} messageZh="页面已整理完成，可保存或继续处理。" messageEn="Your pages are organized. Save or continue processing."/>}
  </div>;
