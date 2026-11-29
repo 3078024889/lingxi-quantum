@@ -6,6 +6,7 @@ import ResultPanel from "@/components/tools/ResultPanel";
 import {openPdf,renderPdfPage,canvasToBlob} from "@/lib/tools/pdf-render-client";
 import {useLingxiLang,type LingxiLang} from "@/lib/lingxi-i18n";
 import type {ToolResultFile} from "@/lib/tools/types";
+import {smallerFileResult} from "@/lib/tools/shared/compression-result";
 
 type C={light:string;recommended:string;strong:string;warning:string;compress:string;busy:string;cancel:string;done:string;error:string;before:string;after:string;change:string};
 const D:Record<LingxiLang,C>={
@@ -40,7 +41,8 @@ export default function PdfCompressWorkbench(){
    }finally{pdf.destroy?.()}
    const bytes=await out.save({useObjectStreams:true}),copy=new Uint8Array(bytes.length);copy.set(bytes);
    const b=new Blob([copy.buffer],{type:"application/pdf"});
-   setStats({before:file.size,after:b.size});setResult([{name:`compressed-${file.name}`,blob:b,mime:"application/pdf",size:b.size}]);setStage("");
+   const selected=smallerFileResult(file,b,`compressed-${file.name}`);
+   setStats({before:file.size,after:selected.blob.size});setResult([{name:selected.name,blob:selected.blob,mime:"application/pdf",size:selected.blob.size}]);setStage("");
   }catch(e){setError(e instanceof Error?e.message:String(e));setStage("")}
   finally{setBusy(false)}
  }
@@ -51,7 +53,7 @@ export default function PdfCompressWorkbench(){
  }:undefined,[stats,c]);
  return <div className="space-y-4">
   <FileDropzone accept="application/pdf,.pdf" files={files} onChange={f=>{setFiles(f);setResult([]);setStats(null);setError("")}} disabled={busy} kind="pdf" maxSizeMB={200}/>
-  <div className="flex flex-wrap gap-2">{([["light",c.light],["recommended",c.recommended],["strong",c.strong]] as const).map(([v,n])=><button key={v} onClick={()=>setMode(v)} className={`rounded-full px-4 py-2 text-sm ${mode===v?"bg-[var(--lx-ink)] text-[var(--lx-bg)]":"border border-[var(--lx-line)] bg-[var(--lx-panel)] text-[var(--lx-muted)]"}`}>{n}</button>)}</div>
+  <div className="flex flex-wrap gap-2">{([["light",c.light],["recommended",c.recommended],["strong",c.strong]] as const).map(([v,n])=><button key={v} disabled={busy} onClick={()=>{setMode(v);setResult([]);setStats(null);setError("")}} className={`rounded-full px-4 py-2 text-sm ${mode===v?"bg-[var(--lx-ink)] text-[var(--lx-bg)]":"border border-[var(--lx-line)] bg-[var(--lx-panel)] text-[var(--lx-muted)]"}`}>{n}</button>)}</div>
   <div className="rounded-xl border border-[var(--lx-line)] bg-[var(--lx-soft)] p-3 text-xs leading-5 text-[var(--lx-muted)]">{c.warning}</div>
   <div className="flex gap-3">
    <button disabled={!file||busy} onClick={run} className="rounded-xl bg-[var(--lx-ink)] px-5 py-2.5 text-sm text-[var(--lx-bg)] disabled:opacity-40">{busy?c.busy:c.compress}</button>

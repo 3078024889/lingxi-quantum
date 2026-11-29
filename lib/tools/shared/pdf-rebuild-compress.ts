@@ -2,6 +2,7 @@
 
 import { jsPDF } from "jspdf";
 import { openPdf, renderPdfPage } from "@/lib/tools/pdf-render-client";
+import { smallerFileResult } from "./compression-result";
 
 export type PdfCompressionPreset = "balanced" | "small" | "high";
 
@@ -47,14 +48,13 @@ export async function rebuildCompressedPdf(
   }
 
   if (!doc) throw new Error("PDF_REBUILD_NO_PAGES");
-  const blob = doc.output("blob");
+  const result = smallerFileResult(file, doc.output("blob"), `${file.name.replace(/\.pdf$/i, "") || "document"}-compressed.pdf`);
 
   return {
-    name: `${file.name.replace(/\.pdf$/i, "") || "document"}-compressed.pdf`,
-    blob,
+    ...result,
     pages: pdf.numPages,
     originalBytes: file.size,
-    resultBytes: blob.size,
+    resultBytes: result.blob.size,
     preset,
   };
 }

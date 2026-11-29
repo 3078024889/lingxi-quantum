@@ -302,11 +302,11 @@ async function runFileTool(
       files:[{name:out.name,blob:out.blob,mime:"application/pdf",size:out.blob.size}],
       messageZh:out.resultBytes<out.originalBytes
         ? `重建完成，体积减少约 ${Math.abs(delta).toFixed(1)}%。`
-        : "重建完成，但这个 PDF 没有变小；原文件可能已经高度压缩。",
+        : "原文件已经较小，已保留原文件，内容和清晰度不变。",
       messageEn:out.resultBytes<out.originalBytes
         ? `Rebuilt; size reduced by about ${Math.abs(delta).toFixed(1)}%.`
-        : "Rebuilt, but this PDF did not get smaller; the source may already be highly optimized.",
-      details:{pages:out.pages,originalKB:Number((out.originalBytes/1024).toFixed(1)),resultKB:Number((out.resultBytes/1024).toFixed(1)),preset:out.preset},
+        : "The original is already small. Kept the original file without changing its content or quality.",
+      details:{pages:out.pages,originalKB:Number((out.originalBytes/1024).toFixed(1)),resultKB:Number((out.resultBytes/1024).toFixed(1))},
     };
   }
 
