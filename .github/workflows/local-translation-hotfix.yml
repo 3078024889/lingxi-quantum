@@ -1,4 +1,4 @@
-name: Local document translation verified package
+name: Dual-site local tools verified packages
 on:
   push:
     branches: [fix/translation-local-live-20261128]
@@ -10,6 +10,11 @@ concurrency:
   cancel-in-progress: false
 jobs:
   package:
+    name: Verified local tools (${{ matrix.site }})
+    strategy:
+      fail-fast: false
+      matrix:
+        site: [cn, com]
     runs-on: ubuntu-24.04
     timeout-minutes: 55
     steps:
@@ -38,7 +43,7 @@ jobs:
         env:
           LINGXI_SELFHOST_BUILD: '1'
           NEXT_TELEMETRY_DISABLED: '1'
-          NEXT_PUBLIC_SITE_URL: https://lingxifield.cn
+          NEXT_PUBLIC_SITE_URL: ${{ matrix.site == 'com' && 'https://lingxifield.com' || 'https://lingxifield.cn' }}
           NEXT_PUBLIC_TOOL_PASS_ENFORCED: 'true'
           NEXT_PUBLIC_TOOL_FREE_ACCEPTANCE: 'true'
           NEXT_PUBLIC_SUPABASE_URL: https://sxsgdpqojepgbbrxrzlq.supabase.co
@@ -80,6 +85,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          PACKAGE_TAG_PREFIX: ${{ matrix.site == 'com' && 'tools-com' || 'translation-local' }}
         run: |
           set -Eeuo pipefail
           tar -C .next/standalone -czf local-translation-standalone.tar.gz .
@@ -91,8 +97,8 @@ jobs:
           python3 scripts/ops/build-release-delta.py "$RUNNER_TEMP/baseline.tar.gz" .next/standalone local-tools-delta.tar.gz \
             8113409d961c247e1c1d7d506043545db2d0eef6 "$GITHUB_SHA"
           sha256sum local-tools-delta.tar.gz > local-tools-delta.sha256
-          tag="translation-local-${GITHUB_SHA:0:12}"
+          tag="${PACKAGE_TAG_PREFIX}-${GITHUB_SHA:0:12}"
           gh release create "$tag" local-translation-standalone.tar.gz local-translation-standalone.sha256 local-tools-delta.tar.gz local-tools-delta.sha256 scripts/ops/restore-release-delta.py \
             --target "$GITHUB_SHA" --prerelease \
-            --title "Local document translation ${GITHUB_SHA:0:12}" \
+            --title "${PACKAGE_TAG_PREFIX} ${GITHUB_SHA:0:12}" \
             --notes 'Exact-source standalone package. Local translation regression checks and loopback smoke passed. Unlimited local acceptance enabled. This package does not deploy ECS or publish a mini program.'
