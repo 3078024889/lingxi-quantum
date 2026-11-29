@@ -143,7 +143,7 @@
       "kind": "local-contract"
     },
     "batch-image-watermark-remover": {
-      "kind": "online-contract"
+      "kind": "local-contract"
     },
     "batch-pdf": {
       "kind": "local-contract"
@@ -194,7 +194,7 @@
       "kind": "local-contract"
     },
     "document-translate": {
-      "kind": "online-contract"
+      "kind": "local-contract"
     },
     "docx-to-txt": {
       "kind": "local-contract"
@@ -245,10 +245,10 @@
       "fixtureGroup": "image-png"
     },
     "image-translator": {
-      "kind": "online-contract"
+      "kind": "local-contract"
     },
     "image-watermark-remover": {
-      "kind": "online-contract"
+      "kind": "local-contract"
     },
     "jfif-to-jpg": {
       "kind": "local-contract"
@@ -280,7 +280,7 @@
       "kind": "local-contract"
     },
     "ocr": {
-      "kind": "online-contract"
+      "kind": "local-contract"
     },
     "odt-to-txt": {
       "kind": "local-contract"
@@ -331,7 +331,7 @@
       "kind": "local-contract"
     },
     "pdf-ocr": {
-      "kind": "online-contract"
+      "kind": "local-contract"
     },
     "pdf-overlay": {
       "kind": "local-contract"
@@ -460,7 +460,7 @@
       "fixtureGroup": "subtitle-srt"
     },
     "subtitle-translate": {
-      "kind": "online-contract"
+      "kind": "local-contract"
     },
     "svg-to-png": {
       "kind": "fixture",
@@ -493,19 +493,19 @@
       "kind": "local-contract"
     },
     "video-dubbing": {
-      "kind": "online-contract"
+      "kind": "local-contract"
     },
     "video-toolkit": {
       "kind": "local-contract"
     },
     "video-transcription": {
-      "kind": "online-contract"
+      "kind": "local-contract"
     },
     "video-translate": {
-      "kind": "online-contract"
+      "kind": "local-contract"
     },
     "video-watermark-remover": {
-      "kind": "online-contract"
+      "kind": "local-contract"
     },
     "webp-to-jpg": {
       "kind": "local-contract"
@@ -529,5 +529,5 @@
       "fixtureGroup": "image-png"
     }
   },
-  "classificationCount": 124
+  "classificationCount": 126
 }

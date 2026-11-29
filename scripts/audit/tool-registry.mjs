@@ -24,6 +24,7 @@ const orphanClassifications=Object.keys(cls).filter(slug=>!slugs.includes(slug))
 if(missingClassifications.length)throw new Error("FIXTURE_CLASSIFICATION_MISSING_ALL:"+missingClassifications.join(","));
 if(orphanClassifications.length)throw new Error("ORPHAN_FIXTURE_CLASSIFICATION_ALL:"+orphanClassifications.join(","));
 must(Object.keys(cls).length===slugs.length,`FIXTURE_CLASSIFICATION_COUNT:${Object.keys(cls).length}:${slugs.length}`);
+must(fixture.classificationCount===Object.keys(cls).length,`FIXTURE_RECORDED_COUNT:${fixture.classificationCount}:${Object.keys(cls).length}`);
 
 must(slugs.includes("image-translator"),"IMAGE_TRANSLATOR_NOT_PUBLIC");
 console.log(`PUBLIC_TOOL_CATALOG=${slugs.length}`);
