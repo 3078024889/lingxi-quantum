@@ -3,6 +3,8 @@
 import ToolUiText from "@/components/tools/ToolUiText";
 import {calendarToCsv,contactsToCsv} from "@/lib/tools/shared/calendar-contact";
 import { useState } from "react";
+import {useLingxiLang} from '@/lib/lingxi-i18n';
+import {plainText} from '@/lib/tools/plain-copy';
 import {openBoundedArchive,readArchiveText} from '@/lib/files/bounded-archive';
 import {readEpub} from '@/lib/files/epub-reader';
 
@@ -33,6 +35,7 @@ async function odtToText(file:File){
 
 
 export default function LongtailDocumentWorkbench({mode}:{mode:LongtailMode}){
+ const {lang}=useLingxiLang();
  const[files,setFiles]=useState<File[]>([]),[busy,setBusy]=useState(false),[error,setError]=useState(""),[results,setResults]=useState<ToolResultFile[]>([]);
  const accept=mode==="epub-txt"?".epub,application/epub+zip":mode==="odt-txt"?".odt,application/vnd.oasis.opendocument.text":mode==="ics-csv"?".ics,text/calendar":".vcf,text/vcard,text/x-vcard";
  async function run(){
@@ -46,11 +49,12 @@ export default function LongtailDocumentWorkbench({mode}:{mode:LongtailMode}){
     if(mode==="vcf-csv")out.push(textBlob(file.name.replace(/\.vcf$/i,"")+".csv",contactsToCsv(await file.text()),"text/csv;charset=utf-8"));
    }
    setResults(out);
-  }catch(cause){setError(cause instanceof Error?cause.message:String(cause))}
+  }catch{setError(plainText(lang,'fileError'))}
   finally{setBusy(false)}
  }
  return <div className="space-y-4">
   <FileDropzone accept={accept} multiple append maxFiles={50} maxSizeMB={mode==="ics-csv"||mode==="vcf-csv"?10:50} files={files} onChange={f=>{setFiles(f);setResults([]);setError("")}} disabled={busy}/>
+  {(mode==='ics-csv'||mode==='vcf-csv')&&<p className="text-sm text-[var(--lx-muted)]">{lang==='zh'?'姓名、电话等按文字保存，避免表格软件把它们当成计算公式。导出的 CSV 用于表格查看，特殊内容前可能含有保护空白。':'Names and phone numbers are saved as text. CSVs are intended for spreadsheet viewing; formula-like fields may contain a protective leading tab.'}</p>}
 
   <button disabled={!files.length||busy} onClick={run} className="rounded-xl bg-[var(--lx-ink)] px-5 py-2.5 text-sm text-[var(--lx-bg)] disabled:opacity-40"><ToolUiText text={busy?"处理中…":"开始处理"} /></button>
   {!!results.length&&<ResultPanel files={results} messageZh={`已处理 ${results.length} 个文件。`} messageEn={`Processed ${results.length} file(s).`}/>}

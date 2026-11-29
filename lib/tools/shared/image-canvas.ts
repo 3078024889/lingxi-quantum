@@ -1,4 +1,5 @@
 import { replaceExt } from "./download";
+import {validateStaticBatchImage} from './batch-image-client';
 
 export async function loadImageBitmap(file: File): Promise<ImageBitmap> {
   return createImageBitmap(file);
@@ -17,8 +18,9 @@ export function canvasToBlob(canvas: HTMLCanvasElement, type: string, quality?: 
 export async function drawFileToCanvas(
   file: File,
   opts?: { maxWidth?: number; maxHeight?: number; width?: number; height?: number; background?: "white" | "transparent" },
-): Promise<{ canvas: HTMLCanvasElement; width: number; height: number }> {
+): Promise<{ canvas: HTMLCanvasElement; width: number; height: number;sourceWidth:number;sourceHeight:number }> {
   const bmp = await loadImageBitmap(file);
+  const sourceWidth=bmp.width,sourceHeight=bmp.height;
   let w = opts?.width ?? bmp.width;
   let h = opts?.height ?? bmp.height;
 
@@ -42,7 +44,7 @@ export async function drawFileToCanvas(
   }
   ctx.drawImage(bmp, 0, 0, w, h);
   bmp.close?.();
-  return { canvas, width: w, height: h };
+  return { canvas, width: w, height: h,sourceWidth,sourceHeight };
 }
 
 export async function convertImage(
@@ -96,7 +98,14 @@ export async function compressImageToTarget(
 ): Promise<{ blob: Blob; name: string; width: number; height: number; quality: number; rounds: number }> {
   const minQ = opts?.minQuality ?? 0.35;
   const maxDim = opts?.maxDimension ?? 4096;
-  let { canvas, width, height } = await drawFileToCanvas(file, { maxWidth: maxDim, maxHeight: maxDim });
+  if(!Number.isSafeInteger(targetBytes)||targetBytes<1||!Number.isFinite(minQ)||minQ<=0||minQ>.95||!Number.isSafeInteger(maxDim)||maxDim<1||maxDim>16384)throw Error('IMAGE_TARGET_INVALID');
+  if(['image/png','image/jpeg','image/webp'].includes(file.type))await validateStaticBatchImage(file);
+  let { canvas, width, height,sourceWidth,sourceHeight } = await drawFileToCanvas(file, { maxWidth: maxDim, maxHeight: maxDim });
+  if(file.size<=targetBytes&&sourceWidth<=maxDim&&sourceHeight<=maxDim&&['image/png','image/jpeg','image/webp'].includes(file.type)){
+    await validateStaticBatchImage(file);
+    return {blob:file,name:file.name,width:sourceWidth,height:sourceHeight,quality:1,rounds:0};
+  }
+  const sourceCanvas=canvas;
 
   let lo = minQ;
   let hi = 0.95;
@@ -120,7 +129,7 @@ export async function compressImageToTarget(
 
   // If still too large, shrink dimensions and retry
   let scale = 0.9;
-  while ((!best || best.size > targetBytes) && Math.min(width, height) > 320 && rounds < 24) {
+  while ((!best || best.size > targetBytes) && Math.min(width, height) > 128 && rounds < 80) {
     width = Math.max(1, Math.round(width * scale));
     height = Math.max(1, Math.round(height * scale));
     const next = document.createElement("canvas");
@@ -130,7 +139,8 @@ export async function compressImageToTarget(
     if (!ctx) break;
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, width, height);
-    ctx.drawImage(canvas, 0, 0, width, height);
+    ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+    ctx.drawImage(sourceCanvas, 0, 0, width, height);
     canvas = next;
     lo = minQ;
     hi = 0.92;
@@ -150,10 +160,11 @@ export async function compressImageToTarget(
   }
 
   if (!best) {
-    // Last resort: lowest quality at current size (may still exceed — caller should explain)
+    // Never present an oversized file as a successful target-size export.
     best = await canvasToBlob(canvas, "image/jpeg", minQ);
     bestQ = minQ;
   }
+  if(best.size>targetBytes)throw Error('IMAGE_TARGET_UNREACHED');
 
   return {
     blob: best,

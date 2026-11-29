@@ -41,7 +41,11 @@ function records(raw:string,target:'VEVENT'|'VCARD'){
  }
  if(stack.length||active||!rows.length)throw new Error('NO_COMPLETE_CONTENT_RECORDS');return rows;
 }
-function csv(rows:string[][]){return rows.map(row=>row.map(value=>'"'+value.replace(/"/g,'""')+'"').join(',')).join('\r\n');}
+/** CSVs are for spreadsheet viewing. A tab keeps formula-like imported fields
+ * as text; it intentionally remains in the underlying CSV cell.
+ * https://owasp.org/www-community/attacks/CSV_Injection */
+function spreadsheetText(value:string){return /^[\s\u0000-\u001f]*[=+\-@＝＋－＠]/u.test(value)||/^[\t\r\n]/.test(value)?'\t'+value:value;}
+function csv(rows:string[][]){return rows.map(row=>row.map(value=>'"'+spreadsheetText(value).replace(/"/g,'""')+'"').join(',')).join('\r\n');}
 const values=(row:Property[],key:string)=>row.filter(p=>p.name===key).map(p=>p.value);
 export function calendarToCsv(raw:string){
  const rows=[['summary','start','end','location','description','uid','start_timezone','end_timezone','recurrence_rule','recurrence_id']];

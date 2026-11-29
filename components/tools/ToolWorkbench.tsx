@@ -517,17 +517,18 @@ async function runFileTool(
 
   if (tool.slug === "compress-image" || tool.slug.startsWith("compress-image-to-")) {
     const target = opts.targetBytes || 100 * 1024;
-    const r = await compressImageToTarget(file, target);
+    let r:Awaited<ReturnType<typeof compressImageToTarget>>;
+    try{r=await compressImageToTarget(file,target)}catch(error){if(error instanceof Error&&error.message==='IMAGE_TARGET_UNREACHED')return{ok:false,reasonZh:'这个大小暂时无法满足，请选择更大的文件大小后重试。',reasonEn:'This size could not be reached. Choose a larger file size and try again.',hintZh:'原图未修改，也没有生成超过目标大小的文件。',hintEn:'Your original is unchanged. No oversized result was exported.'};throw error}
     const exceeded = r.blob.size > target;
     return {
       ok: true,
-      files: [{ name: r.name, blob: r.blob, mime: "image/jpeg", size: r.blob.size }],
+      files: [{ name: r.name, blob: r.blob, mime:r.blob.type, size: r.blob.size }],
       messageZh: exceeded
         ? `已尽力压缩到 ${(r.blob.size / 1024).toFixed(1)} KB（目标 ${(target / 1024).toFixed(0)} KB）。源图信息量过大，无法在不严重糊化的前提下进一步缩小。`
-        : `已压缩到 ${(r.blob.size / 1024).toFixed(1)} KB（目标 ≤${(target / 1024).toFixed(0)} KB），质量约 ${r.quality.toFixed(2)}。`,
+        : r.rounds===0?'原图已经符合所选大小，已保留原图。':`已压缩到 ${(r.blob.size / 1024).toFixed(1)} KB（目标 ≤${(target / 1024).toFixed(0)} KB）。请检查清晰度后保存。`,
       messageEn: exceeded
         ? `Reached ${(r.blob.size / 1024).toFixed(1)} KB (target ${(target / 1024).toFixed(0)} KB). Source has too much detail to go lower without severe quality loss.`
-        : `Compressed to ${(r.blob.size / 1024).toFixed(1)} KB (target ≤${(target / 1024).toFixed(0)} KB), quality ≈ ${r.quality.toFixed(2)}.`,
+        : r.rounds===0?'Your original already meets this size and has been preserved.':`Compressed to ${(r.blob.size / 1024).toFixed(1)} KB (target ≤${(target / 1024).toFixed(0)} KB). Review the image before saving.`,
       details: {
         width: r.width,
         height: r.height,
