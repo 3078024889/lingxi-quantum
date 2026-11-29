@@ -6,6 +6,8 @@ import ErrorExplain from "@/components/tools/ErrorExplain";
 import { useLingxiLang } from "@/lib/lingxi-i18n";
 import { toolRuntimeText } from "@/lib/tool-runtime-i18n";
 
+import {excelSerialToDate} from "@/lib/tools/shared/excel-date";
+
 type Unit = "auto" | "s" | "ms" | "us" | "ns";
 type ParsedUnit = Exclude<Unit, "auto"> | "date";
 
@@ -61,7 +63,7 @@ function multiplyIntegerString(value: string, zeroCount: number) {
 
 function millisecondsToScaledInteger(milliseconds: number, unit: "s" | "ms" | "us" | "ns") {
   const wholeMs = Math.trunc(milliseconds);
-  if (unit === "s") return String(Math.trunc(wholeMs / 1_000));
+  if (unit === "s") return String(Math.floor(wholeMs / 1_000));
   if (unit === "ms") return String(wholeMs);
   if (unit === "us") return multiplyIntegerString(String(wholeMs), 3);
   return multiplyIntegerString(String(wholeMs), 6);
@@ -138,14 +140,6 @@ function decodeJwt(raw: string) {
   }
 }
 
-function excelSerialToDate(serial: number, system1904: boolean) {
-  if (!Number.isFinite(serial)) return null;
-  const base = Date.UTC(system1904 ? 1904 : 1899, system1904 ? 0 : 11, system1904 ? 1 : 30);
-  let days = serial;
-  if (!system1904 && serial >= 60) days -= 1;
-  return new Date(base + days * 86_400_000);
-}
-
 export default function TimestampProWorkbench() {
   const { lang } = useLingxiLang();
   const t = (zh: string, en: string) => toolRuntimeText(lang, zh, en);
@@ -194,7 +188,7 @@ export default function TimestampProWorkbench() {
     [batch],
   );
   const excelDate = useMemo(
-    () => excelSerialToDate(Number(excel), system1904),
+    () => excel.trim() ? excelSerialToDate(Number(excel), system1904) : null,
     [excel, system1904],
   );
 
@@ -248,16 +242,16 @@ export default function TimestampProWorkbench() {
               className="rounded-xl border border-[var(--lx-line)] bg-[var(--lx-panel)] px-3"
             >
               <option value="auto">{t("自动识别", "Auto detect")}</option>
-              <option value="s">seconds</option>
-              <option value="ms">milliseconds</option>
-              <option value="us">microseconds</option>
-              <option value="ns">nanoseconds</option>
+              <option value="s">{t("秒", "Seconds")}</option>
+              <option value="ms">{t("毫秒", "Milliseconds")}</option>
+              <option value="us">{t("微秒", "Microseconds")}</option>
+              <option value="ns">{t("纳秒", "Nanoseconds")}</option>
             </select>
           </div>
 
           <div className="flex flex-wrap gap-2">
             <button
-              onClick={() => setInput(String(Math.floor(Date.now() / 1_000)))}
+              onClick={() => {setUnit("s");setInput(String(Math.floor(Date.now() / 1_000)));}}
               className="rounded-xl border border-[var(--lx-line)] px-4 py-2"
             >
               {t("现在", "Now")}
@@ -334,9 +328,9 @@ export default function TimestampProWorkbench() {
             <table className="w-full text-left text-xs">
               <thead>
                 <tr>
-                  <th className="p-2">Input</th>
-                  <th className="p-2">ISO 8601</th>
-                  <th className="p-2">Unix s</th>
+                  <th className="p-2">{t("原始内容", "Input")}</th>
+                  <th className="p-2">{t("标准时间", "Standard time")}</th>
+                  <th className="p-2">{t("秒时间戳", "Timestamp in seconds")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -347,7 +341,7 @@ export default function TimestampProWorkbench() {
                   >
                     <td className="p-2 font-mono">{row.input}</td>
                     <td className="p-2 font-mono">
-                      {row.parsed?.date.toISOString() || "INVALID"}
+                      {row.parsed?.date.toISOString() || t("无法识别这个日期", "Unrecognized date")}
                     </td>
                     <td className="p-2 font-mono">
                       {row.parsed
@@ -446,8 +440,8 @@ export default function TimestampProWorkbench() {
             />
           ) : (
             <ErrorExplain
-              reasonZh="无效的 Excel 日期序号。"
-              reasonEn="Invalid Excel date serial."
+              reasonZh="无法转换这个日期序号。请检查输入；1900 日期系统中的第 60 天不是真实日期。"
+              reasonEn="Cannot convert this serial. Check the input; day 60 in the 1900 system is not a real date."
             />
           )}
         </>

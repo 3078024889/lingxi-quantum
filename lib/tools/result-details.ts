@@ -1,4 +1,7 @@
 const labels:Record<string,[string,string]>={
+ ISO:['标准时间（UTC）','Standard time (UTC)'],local:['本地时间','Local time'],relative:['距现在','Relative time'],
+ unixSec:['秒时间戳','Timestamp in seconds'],unixMs:['毫秒时间戳','Timestamp in milliseconds'],
+ unixUs:['微秒时间戳','Timestamp in microseconds'],unixNs:['纳秒时间戳','Timestamp in nanoseconds'],
  files:['文件数量','Files'],inputFiles:['原始文件','Input files'],outputFiles:['生成文件','Output files'],
  pages:['页数','Pages'],slides:['幻灯片数','Slides'],images:['图片数量','Images'],
  characters:['文字数量','Characters'],totalCharacters:['文字数量','Characters'],
