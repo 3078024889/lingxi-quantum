@@ -7,6 +7,15 @@ export function convertIntegerBase(input:string,from:number,to:number):string{
  return (negative?-value:value).toString(to).toUpperCase();
 }
 
+export function parseUrlParts(input:string){
+ const url=new URL(input.trim());
+ const search=Object.fromEntries([...new Set(url.searchParams.keys())].map(key=>{
+  const values=url.searchParams.getAll(key);
+  return [key,values.length===1?values[0]:values];
+ }));
+ return {protocol:url.protocol,host:url.host,hostname:url.hostname,port:url.port,pathname:url.pathname,search,hash:url.hash,origin:url.origin};
+}
+
 export function csvToJson(input:string):Record<string,string>[] {
  if(input.length>500000)throw Error('CSV_TOO_LARGE');
  const rows:string[][]=[];let row:string[]=[],cell='',quoted=false,closed=false;

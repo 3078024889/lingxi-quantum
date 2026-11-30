@@ -5,6 +5,7 @@ import EditableNumberInput from "@/components/ui/EditableNumberInput";
 
 import { useState } from "react";
 import {useLingxiLang} from "@/lib/lingxi-i18n";
+import {toolRuntimeText} from "@/lib/tool-runtime-i18n";
 import {claimToolStart,ToolAccessError,toolAccessMessage} from "@/lib/tools/commerce/tool-start-client";
 
 type Field = { any: boolean; values: Set<number> };
@@ -127,17 +128,34 @@ export default function CronParserWorkbench() {
       const runs=nextRuns(expression,Math.max(1,Math.min(50,count)));
       setParsed({ok:true,runs,description:describe(expression)});
     }catch(e){
-      setParsed({ok:false,error:e instanceof ToolAccessError?toolAccessMessage(lang,e.code):e instanceof Error?e.message:String(e)});
+      const code=e instanceof Error?e.message:"";
+      const message=code==="STANDARD_CRON_REQUIRES_5_FIELDS"
+        ?toolRuntimeText(lang,"请依次填写分钟、小时、日期、月份和星期，共五项，用空格隔开。","Enter five fields separated by spaces: minute, hour, day, month and weekday.")
+        :code==="VALUE_OUT_OF_BOUNDS"||code==="RANGE_OUT_OF_BOUNDS"
+        ?toolRuntimeText(lang,"数值超出范围。分钟为 0–59，小时为 0–23，日期为 1–31，月份为 1–12，星期为 0–7；范围起点不能大于终点。","A value is out of range. Use minutes 0–59, hours 0–23, days 1–31, months 1–12 and weekdays 0–7. A range must start at or below its end.")
+        :code==="INVALID_STEP"
+        ?toolRuntimeText(lang,"间隔请填写大于零的整数，例如 */15 表示每隔十五分钟。","Use a positive whole number for the interval; */15 means every fifteen minutes in the minute field.")
+        :toolRuntimeText(lang,"请检查填写格式。可以使用数字、星号、逗号、范围和间隔，例如 */15 9-18 * * 1-5。","Check the expression format. Use numbers, *, lists, ranges and intervals, for example */15 9-18 * * 1-5.");
+      setParsed({ok:false,error:e instanceof ToolAccessError?toolAccessMessage(lang,e.code):message});
     }finally{setBusy(false)}
   }
 
   return (
     <div className="space-y-4">
+      <div className="flex flex-wrap gap-2">
+        {[
+          ["* * * * *","每分钟","Every minute"],
+          ["*/15 * * * *","每十五分钟","Every 15 minutes"],
+          ["0 9 * * *","每天上午九点","Daily at 9 am"],
+          ["0 9 * * 1-5","工作日上午九点","Weekdays at 9 am"],
+        ].map(([value,zh,en])=><button key={value} type="button" disabled={busy} onClick={()=>{setExpression(value);setParsed(null)}} className="rounded-full border border-[var(--lx-line)] px-3 py-2 text-sm disabled:opacity-50">{toolRuntimeText(lang,zh,en)}</button>)}
+      </div>
       <div className="grid gap-3 sm:grid-cols-[1fr_160px]">
         <label className="text-sm">
           <ToolUiText text="Cron 表达式" />
           <input
             value={expression}
+            disabled={busy}
             onChange={(event) => {setExpression(event.target.value);setParsed(null)}}
             className="mt-1 w-full rounded-xl border border-[var(--lx-line)] bg-[var(--lx-panel)] px-4 py-3 font-mono"
           />
@@ -149,6 +167,7 @@ export default function CronParserWorkbench() {
             min={1}
             max={50}
             value={count}
+            disabled={busy}
             onChange={(event) => {setCount(Number(event.target.value) || 10);setParsed(null)}}
             className="mt-1 w-full rounded-xl border border-[var(--lx-line)] bg-[var(--lx-panel)] px-3 py-3"
           />
@@ -162,7 +181,7 @@ export default function CronParserWorkbench() {
       </div>
 
       <p className="text-xs leading-5 text-[var(--lx-muted)]">
-        <ToolUiText text="支持标准 5 段 Cron 的" /> <code>*</code><ToolUiText text="、列表、范围和步长，例如" /> <code>*/15 9-18 * * 1-5</code><ToolUiText text="。结果按浏览器本地时区计算；不把 Quartz 6/7 段语法冒充成已支持。" />
+        {toolRuntimeText(lang,"可以直接选择常用时间，也可以填写五项表达式，例如","Choose a preset or enter a five-field expression, such as")} <code>*/15 9-18 * * 1-5</code>{toolRuntimeText(lang,"。结果使用你设备的时区，暂不支持六项或七项表达式。",". Times use your device’s time zone. Six- and seven-field expressions are not supported.")}
       </p>
 
       <button type="button" disabled={busy} onClick={()=>void run()}
