@@ -13,10 +13,11 @@ import{isFreeLocalAcceptanceTool}from"@/lib/tools/commerce/free-acceptance";
 const initial:NormalizedBox={x:.65,y:.72,w:.28,h:.18};
 
 function BoxSelector({file,box,onChange}:{file:File;box:NormalizedBox;onChange:(b:NormalizedBox)=>void}){
- const ref=useRef<HTMLDivElement>(null),[start,setStart]=useState<{x:number;y:number}|null>(null),[src,setSrc]=useState("");
+ const ref=useRef<HTMLDivElement>(null),start=useRef<{x:number;y:number}|null>(null),[src,setSrc]=useState("");
  useEffect(()=>{const u=URL.createObjectURL(file);setSrc(u);return()=>URL.revokeObjectURL(u)},[file]);
  const point=(e:PointerEvent)=>{const r=ref.current!.getBoundingClientRect();return{x:Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y:Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))}};
- return <div ref={ref} className="relative mx-auto mt-4 w-fit max-w-full touch-none overflow-hidden rounded-2xl" onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);const p=point(e);setStart(p);onChange({...p,w:0,h:0})}} onPointerMove={e=>{if(!start)return;const p=point(e);onChange({x:Math.min(start.x,p.x),y:Math.min(start.y,p.y),w:Math.abs(start.x-p.x),h:Math.abs(start.y-p.y)})}} onPointerUp={()=>setStart(null)} onPointerCancel={()=>setStart(null)}>
+ function update(e:PointerEvent){const anchor=start.current;if(!anchor)return;const p=point(e);onChange({x:Math.min(anchor.x,p.x),y:Math.min(anchor.y,p.y),w:Math.abs(anchor.x-p.x),h:Math.abs(anchor.y-p.y)})}
+ return <div ref={ref} data-testid="image-cleanup-box" className="relative mx-auto mt-4 w-fit max-w-full touch-none overflow-hidden rounded-2xl" onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);const p=point(e);start.current=p;onChange({...p,w:0,h:0})}} onPointerMove={update} onPointerUp={e=>{update(e);start.current=null}} onPointerCancel={()=>{start.current=null}}>
   {src&&<img src={src} alt="" draggable={false} className="block max-h-[560px] max-w-full select-none"/>}
   <div className="pointer-events-none absolute border-2 border-rose-500 bg-rose-500/15" style={{left:`${box.x*100}%`,top:`${box.y*100}%`,width:`${box.w*100}%`,height:`${box.h*100}%`}}/>
  </div>
