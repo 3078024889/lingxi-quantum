@@ -10,7 +10,7 @@ const routes=(await json('/zones/'+zone.id+'/workers/routes')).filter(r=>r.patte
 console.log('COM_ACTIVE_ROUTES',JSON.stringify(routes.map(r=>({pattern:r.pattern,script:r.script}))));
 try {
  const tunnels=await json('/accounts/'+account+'/cfd_tunnel?is_deleted=false');
- for(const tunnel of tunnels.filter(t=>/lingxi|com/i.test(t.name||''))){
+ for(const tunnel of tunnels.filter(t=>(/lingxi|com/i.test(t.name||'')||t.id==='44661624-fe87-4595-8fa9-6f3e03b29d44'))){
   const config=await json('/accounts/'+account+'/cfd_tunnel/'+tunnel.id+'/configurations');
   console.log('COM_TUNNEL_INGRESS',JSON.stringify({name:tunnel.name,status:tunnel.status,routes:(config.config?.ingress||[]).map(r=>({hostname:r.hostname,service:r.service}))}));
  }
