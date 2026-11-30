@@ -8,6 +8,13 @@ const zones=await json('/zones?name=lingxifield.com');
 const zone=zones.find(z=>z.name==='lingxifield.com'&&z.status==='active');if(!zone)throw Error('COM_ZONE_NOT_FOUND');
 const routes=(await json('/zones/'+zone.id+'/workers/routes')).filter(r=>r.pattern==='lingxifield.com/*'||r.pattern==='www.lingxifield.com/*');
 console.log('COM_ACTIVE_ROUTES',JSON.stringify(routes.map(r=>({pattern:r.pattern,script:r.script}))));
+try {
+ const tunnels=await json('/accounts/'+account+'/cfd_tunnel?is_deleted=false');
+ for(const tunnel of tunnels.filter(t=>/lingxi|com/i.test(t.name||''))){
+  const config=await json('/accounts/'+account+'/cfd_tunnel/'+tunnel.id+'/configurations');
+  console.log('COM_TUNNEL_INGRESS',JSON.stringify({name:tunnel.name,status:tunnel.status,routes:(config.config?.ingress||[]).map(r=>({hostname:r.hostname,service:r.service}))}));
+ }
+} catch(error){console.log('COM_TUNNEL_READ_UNAVAILABLE',error.message);}
 for(const name of new Set(routes.map(r=>r.script).filter(Boolean))){
  const path='/accounts/'+account+'/workers/scripts/'+encodeURIComponent(name);
  const settings=await json(path+'/settings');
