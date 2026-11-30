@@ -11,8 +11,8 @@ console.log('COM_ACTIVE_ROUTES',JSON.stringify(routes.map(r=>({pattern:r.pattern
 for(const name of new Set(routes.map(r=>r.script).filter(Boolean))){
  const path='/accounts/'+account+'/workers/scripts/'+encodeURIComponent(name);
  const settings=await json(path+'/settings');
- console.log('COM_BINDING_NAMES',JSON.stringify({worker:name,bindings:(settings.bindings||[]).map(b=>({name:b.name,type:b.type})),hasAssets:!!settings.assets,compatibilityDate:settings.compatibility_date}));
- const response=await request(path+'/content'),source=await response.text();
+ console.log('COM_BINDING_NAMES',JSON.stringify({worker:name,bindings:(settings.bindings||[]).map(b=>({name:b.name,type:b.type,...(b.type==='service'?{service:b.service}:{} )})),hasAssets:!!settings.assets,compatibilityDate:settings.compatibility_date}));
+ const response=await request(path+'/content/v2'),source=await response.text();
  const hosts=[...new Set([...source.matchAll(/https:\/\/([a-z0-9.-]+\.[a-z]{2,})/gi)].map(m=>m[1]))].filter(h=>h.endsWith('.lingxifield.com')||h==='lingxifield.com');
  console.log('COM_SOURCE_SIGNALS',JSON.stringify({worker:name,characters:source.length,staticDelivery:source.includes('workers-static-assets'),originHostnames:hosts,hasAssetsFetch:source.includes('ASSETS.fetch'),hasLegacyGateway:source.includes('LEGACY_GATEWAY'),hasProxy:source.includes('proxy'),contentType:response.headers.get('content-type')}));
  const deployments=await json(path+'/deployments');

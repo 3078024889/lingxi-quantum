@@ -2,6 +2,20 @@ name: Dual-site local tools verified packages
 on:
   push:
     branches: [fix/translation-local-live-20261128]
+    paths:
+      - 'app/**'
+      - 'components/**'
+      - 'lib/**'
+      - 'public/**'
+      - 'miniapp/**'
+      - 'tests/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'next.config.js'
+      - 'tailwind.config.*'
+      - 'tsconfig.json'
+      - 'scripts/ops/*release*'
+      - '.github/workflows/local-translation-hotfix.yml'
   workflow_dispatch:
 permissions:
   contents: write
