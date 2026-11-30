@@ -15,12 +15,16 @@ try {
   console.log('COM_TUNNEL_INGRESS',JSON.stringify({name:tunnel.name,status:tunnel.status,routes:(config.config?.ingress||[]).map(r=>({hostname:r.hostname,service:r.service}))}));
  }
 } catch(error){console.log('COM_TUNNEL_READ_UNAVAILABLE',error.message);}
-for(const name of new Set(routes.map(r=>r.script).filter(Boolean))){
+const workers=new Set(routes.map(r=>r.script).filter(Boolean));
+for(const name of workers){
  const path='/accounts/'+account+'/workers/scripts/'+encodeURIComponent(name);
  const settings=await json(path+'/settings');
+ for(const binding of settings.bindings||[]){
+  if(binding.type==='service'&&/^lingxifield-com-/.test(binding.service||'')&&workers.size<8)workers.add(binding.service);
+ }
  console.log('COM_BINDING_NAMES',JSON.stringify({worker:name,bindings:(settings.bindings||[]).map(b=>({name:b.name,type:b.type,...(b.type==='service'?{service:b.service}:{} )})),hasAssets:!!settings.assets,compatibilityDate:settings.compatibility_date}));
  const response=await request(path+'/content/v2'),source=await response.text();
- const hosts=[...new Set([...source.matchAll(/https:\/\/([a-z0-9.-]+\.[a-z]{2,})/gi)].map(m=>m[1]))].filter(h=>h.endsWith('.lingxifield.com')||h==='lingxifield.com');
+ const hosts=[...new Set([...source.matchAll(/https:\/\/([a-z0-9.-]+\.[a-z]{2,})/gi)].map(m=>m[1]))].filter(h=>/^(?:[a-z0-9-]+\.)*lingxifield\.(?:com|cn)$/.test(h)||h.endsWith('.trycloudflare.com')||h.endsWith('.workers.dev'));
  console.log('COM_SOURCE_SIGNALS',JSON.stringify({worker:name,characters:source.length,staticDelivery:source.includes('workers-static-assets'),originHostnames:hosts,hasAssetsFetch:source.includes('ASSETS.fetch'),hasLegacyGateway:source.includes('LEGACY_GATEWAY'),hasProxy:source.includes('proxy'),contentType:response.headers.get('content-type')}));
  const deployments=await json(path+'/deployments');
  console.log('COM_DEPLOYMENT_IDS',JSON.stringify({worker:name,deployments:(deployments.deployments||[]).slice(0,2).map(d=>({id:d.id,versions:d.versions}))}));
