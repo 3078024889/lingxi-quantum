@@ -57,6 +57,10 @@ export default function SasiMarketplaceProductDetail(){
    });
    const data=await res.json().catch(()=>({}));
    if(res.status===401){window.location.assign("/account?next="+encodeURIComponent(window.location.pathname));return}
+   if(data.error==="SELF_PURCHASE_NOT_ALLOWED"){
+    setPayError(sasiSoftwareUiText(lang,"你正在使用商品的卖家账户，不能购买自己的商品。","You are signed in as this product's seller and cannot buy your own product."));
+    setPayBusy(false);return;
+   }
    if(!res.ok||typeof data.url!=="string")throw Error("MARKET_PAYPAL_UNAVAILABLE");
    const target=new URL(data.url);
    if(target.protocol!=="https:"||!/(^|\.)paypal\.com$/.test(target.hostname))

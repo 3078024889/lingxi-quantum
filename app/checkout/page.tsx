@@ -89,7 +89,7 @@ function CheckoutInner() {
       .then(x=>{
         if(!active)return;
         setRemoteMarketProduct(x?.product||null);
-        setMarketProductCanBuy(x?.availableCny===true);
+        setMarketProductCanBuy(x?.availableCny===true||x?.available===true);
       }).catch(()=>{if(active)setRemoteMarketProduct(null)})
       .finally(()=>{if(active)setMarketProductLoading(false)});
     return()=>{active=false};
@@ -119,6 +119,17 @@ const orderIdRef = useRef<string | null>(null);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const doneRef = useRef(false);
   const startedRef = useRef(false);
+
+  function selectPaymentMethod(next:PaymentMethod){
+    if(next===paymentMethod||status==="loading"||status==="success"||checkingNow)return;
+    if(pollRef.current){clearInterval(pollRef.current);pollRef.current=null;}
+    setPaymentMethod(next);
+    setQrDataUrl("");
+    setError("");
+    setStatus("review");
+    // Keep the existing WeChat order and its prepay data for a switch back.
+    // Choosing Alipay creates its own order only after the next explicit submit.
+  }
 
   // v262：微信内置浏览器场景——微信自己不允许在自己的浏览器里弹二维码
   // 让用户"自己扫自己"，这条路径必须走JSAPI（直接在当前页面里唤起
@@ -521,7 +532,7 @@ const orderIdRef = useRef<string | null>(null);
             <div className="mt-3 grid grid-cols-2 gap-3">
               <button
                 type="button"
-                onClick={() => {if(wechatAvailable)setPaymentMethod("wechat")}}
+                onClick={() => {if(wechatAvailable)selectPaymentMethod("wechat")}}
                 disabled={!wechatAvailable}
                 aria-pressed={paymentMethod === "wechat"}
                 className={`rounded-sm border p-4 text-center transition ${!wechatAvailable?"cursor-not-allowed opacity-60":paymentMethod === "wechat" ? "border-[var(--lx-line-strong)] bg-[var(--lx-soft)] text-[var(--lx-ink)]" : "border-[var(--lx-line)] text-[var(--lx-muted)] hover:border-white/25"}`}
@@ -531,7 +542,7 @@ const orderIdRef = useRef<string | null>(null);
               </button>
               <button
                 type="button"
-                onClick={() => { if (alipayAvailable) setPaymentMethod("alipay"); }}
+                onClick={() => { if (alipayAvailable) selectPaymentMethod("alipay"); }}
                 disabled={!alipayAvailable}
                 aria-pressed={paymentMethod === "alipay"}
                 className={`rounded-sm border p-4 text-center transition ${paymentMethod === "alipay" ? "border-[#1677ff] bg-[#1677ff]/10 text-[#6ca7ff]" : alipayAvailable ? "border-[var(--lx-line)] text-[var(--lx-muted)] hover:border-white/25" : "cursor-not-allowed border-[var(--lx-line)] text-[var(--lx-faint)] opacity-60"}`}
@@ -588,7 +599,7 @@ const orderIdRef = useRef<string | null>(null);
             </div>
           )}
 
-          {status === "waiting" && qrDataUrl && !jsapiParamsRef.current && (
+          {status === "waiting" && paymentMethod === "wechat" && qrDataUrl && !jsapiParamsRef.current && (
             <div className="mt-8 text-center">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={qrDataUrl} alt="微信支付二维码" className="mx-auto h-56 w-56 rounded-sm bg-white p-2" />
