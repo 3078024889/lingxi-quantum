@@ -6,6 +6,7 @@ import {useLingxiLang} from "@/lib/lingxi-i18n";
 import {sasiSoftwareUiText} from "@/lib/sasi-software/ui-copy";
 import {usePreferredCurrency} from "@/components/CurrencyPreferenceProvider";
 import styles from "./SasiMarketplaceProductDetail.module.css";
+import PaypalRegionNotice from "./PaypalRegionNotice";
 type Product={id:string;name:string;nameEn:string;priceRmb:number;priceUsd:number;note:string;noteEn:string;};
 type Photo={id:string;kind:string;url:string};
 const EXCERPT_LIMIT=320;
@@ -106,6 +107,7 @@ export default function SasiMarketplaceProductDetail(){
         {sasiSoftwareUiText(lang,"购买并安全交付","Buy and receive securely")}
        </Link>):
        <p className={styles.disabled}>{sasiSoftwareUiText(lang,"支付渠道尚未完成商户验证，暂未开放购买。","Checkout opens after merchant verification.")}</p>}
+      {currency==="USD"&&<PaypalRegionNotice/>}
       {payError&&<p role="alert" className={styles.error}>{payError}</p>}
       <button type="button" onClick={()=>void share()} className={styles.share}>{shared?(sasiSoftwareUiText(lang,"链接已复制","Link copied")):(sasiSoftwareUiText(lang,"分享此软件","Share software"))} ↗</button>
       <div className={styles.deliveryInfo}><h3>{sasiSoftwareUiText(lang,"授权与交付","Licensing and delivery")}</h3>

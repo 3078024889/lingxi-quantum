@@ -2,6 +2,7 @@
 
 import {useEffect,useState} from "react";
 import Link from "next/link";
+import PaypalRegionNotice from "./PaypalRegionNotice";
 import {type LingxiLang,useLingxiLang} from "@/lib/lingxi-i18n";
 
 type HelpCopy={
@@ -36,6 +37,7 @@ export default function PaypalHelp({compact=false}:{compact?:boolean}){
   return <section className={`rounded-2xl border border-[var(--lx-line)] bg-[var(--lx-panel)] ${compact?"p-5":"p-6"}`} dir={lang==="ar"?"rtl":"ltr"}>
     <h2 className="text-lg font-semibold text-[var(--lx-ink)]">{c.title}</h2>
     <p className="mt-3 text-sm leading-7 text-[var(--lx-muted)]">{c.intro}</p>
+    <PaypalRegionNotice/>
     <p className="mt-3 text-sm leading-7 text-[var(--lx-muted)]">{c.noAccount}</p>
 
     {lang==="zh"?(

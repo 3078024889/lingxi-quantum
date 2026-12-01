@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
 import Link from "next/link";
+import PaypalRegionNotice from "@/components/PaypalRegionNotice";
 import {useLingxiLang} from "@/lib/lingxi-i18n";
 import {toolPassUiText} from "@/lib/tools/commerce/toolpass-premium-copy";
 import {usePreferredCurrency} from "@/components/CurrencyPreferenceProvider";
@@ -259,6 +260,7 @@ export default function AllToolsPassPage(){
       <span className={premium.payStatus}>{providers.paypal&&paymentReady?(toolPassUiText(lang,"切换美元支付","Pay in USD")):(toolPassUiText(lang,"暂未开放","Unavailable"))}</span>
      </button>}
     </div>
+    {currency==="USD"&&<PaypalRegionNotice/>}
     {message&&<p role="alert" className="mt-3 text-sm text-amber-700">{message}</p>}
     <div className={premium.payFooter}>
      <div><span className="block text-xs text-[var(--lx-muted)]">{toolPassUiText(lang,"应付金额","Total")}</span><strong>{currency==="CNY"?"¥":"$"}{selected.price}</strong></div>

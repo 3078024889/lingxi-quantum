@@ -329,7 +329,9 @@ const orderIdRef = useRef<string | null>(null);
           } catch { /* 掉到下面正常报错分支 */ }
         }
         setStatus("error");
-        setError((data.error || "创建订单失败") + (data.detail ? ` (${data.detail})` : ""));
+        setError(data.error==="SELF_PURCHASE_NOT_ALLOWED"
+          ?t("你正在使用商品的卖家账户，不能购买自己的商品。","You are signed in as this product's seller and cannot buy your own product.")
+          :(data.error || "创建订单失败") + (data.detail ? ` (${data.detail})` : ""));
         return false;
       }
       orderIdRef.current = data.orderId;
@@ -356,7 +358,9 @@ const orderIdRef = useRef<string | null>(null);
       const data = await res.json() as { url?: string; orderId?: string; error?: string };
       if (!res.ok || !data.url || !data.orderId) {
         setStatus("error");
-        setError(data.error || t("支付宝订单创建失败", "Could not create the Alipay order"));
+        setError(data.error==="SELF_PURCHASE_NOT_ALLOWED"
+          ?t("你正在使用商品的卖家账户，不能购买自己的商品。","You are signed in as this product's seller and cannot buy your own product.")
+          :data.error || t("支付宝订单创建失败", "Could not create the Alipay order"));
         return;
       }
       orderIdRef.current = data.orderId;
