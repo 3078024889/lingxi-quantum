@@ -1,4 +1,4 @@
-import {PDFDict, PDFDocument, PDFName, PDFRef, PDFStream, PDFString, PDFHexString} from 'pdf-lib';
+import {PDFArray, PDFDict, PDFDocument, PDFName, PDFRef, PDFStream, PDFString, PDFHexString,type PDFObject} from 'pdf-lib';
 
 export type PdfMetadataSnapshot = {fields: Record<string,string>; xmpStreams: number};
 
@@ -38,10 +38,35 @@ export function clearPdfMetadata(doc:PDFDocument){
  for(const ref of metadataRefs)doc.context.delete(ref);
 }
 
+/** Saving all parsed objects would retain orphaned indirect author/XMP values.
+ * Follow the remaining document roots before removing unreachable objects.
+ * Shared values used by annotations or other retained content must survive.
+ */
+function discardUnreachableObjects(doc:PDFDocument){
+ const refs=new Set<string>(),objects=new Set<PDFObject>();
+ const pending=Object.values(doc.context.trailerInfo).filter(Boolean) as PDFObject[];
+ let steps=0;
+ while(pending.length){
+  if(++steps>1_000_000)throw Error('PDF_METADATA_DOCUMENT_TOO_COMPLEX');
+  const object=pending.pop()!;
+  if(object instanceof PDFRef){
+   const key=object.toString();if(refs.has(key))continue;refs.add(key);
+   const value=doc.context.lookup(object);if(value)pending.push(value);
+   continue;
+  }
+  if(objects.has(object))continue;objects.add(object);
+  if(object instanceof PDFStream)pending.push(object.dict);
+  else if(object instanceof PDFDict)for(const [,value]of object.entries())pending.push(value);
+  else if(object instanceof PDFArray)for(let i=0;i<object.size();i++)pending.push(object.get(i));
+ }
+ for(const [ref]of doc.context.enumerateIndirectObjects())if(!refs.has(ref.toString()))doc.context.delete(ref);
+}
+
 export async function cleanPdfMetadata(input:ArrayBuffer|Uint8Array){
  const doc=await PDFDocument.load(input,{updateMetadata:false});
  const before=inspectPdfMetadata(doc),pages=doc.getPageCount();
  clearPdfMetadata(doc);
+ discardUnreachableObjects(doc);
  const bytes=await doc.save();
  const check=await PDFDocument.load(bytes,{updateMetadata:false});
  const after=inspectPdfMetadata(check);
