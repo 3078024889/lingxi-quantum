@@ -1,10 +1,19 @@
-# Wallet and provider reads use the current runtime, not the retired backend.
-# Public catalog uses bounded anonymous REST; private reads remain authenticated.
+# The candidate has no production routes or enabled payments.
+# Public catalog and selected APIs retain explicitly bound production dependencies.
 name: COM current source isolated refresh (NO PRODUCTION ROUTES)
 on:
   push:
     branches: [fix/translation-local-live-20261128]
-    paths: ['.github/workflows/com-current-isolated-refresh-20261202.yml', 'scripts/ci/install-build-font.sh', 'scripts/cloudflare/stage-large-public-assets.mjs', 'scripts/cloudflare/stage-r2-public-assets.mjs', 'scripts/cloudflare/public-market-listings.mjs']
+    paths:
+      - '.github/workflows/com-current-isolated-refresh-20261202.yml'
+      - 'scripts/ci/install-build-font.sh'
+      - 'scripts/cloudflare/stage-large-public-assets.mjs'
+      - 'scripts/cloudflare/stage-r2-public-assets.mjs'
+      - 'scripts/cloudflare/public-market-listings.mjs'
+      - 'scripts/cloudflare/anonymous-private-response.mjs'
+      - 'scripts/cloudflare/patch-critical-static-html-20261108.mjs'
+      - 'tests/com-anonymous-private-edge.test.mjs'
+      - 'tests/com-public-market-edge.test.mjs'
   workflow_dispatch:
 permissions:
   contents: read
