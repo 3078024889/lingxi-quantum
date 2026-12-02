@@ -47,6 +47,7 @@ jobs:
         run: |
           set -Eeuo pipefail
           pnpm install --frozen-lockfile
+          node --test tests/checkout-method-switch-20261201.test.mjs tests/download-click-authorization-20261201.test.mjs
           node scripts/audit/tool-registry.mjs
           node --test tests/developer-output-preservation.test.mjs tests/image-box-repair.test.mjs tests/excel-date-result.test.mjs tests/pdf-compression-result.test.mjs tests/pdf-search-worker.test.mjs tests/calendar-contact-export.test.mjs tests/image-target-compression.test.mjs tests/transcript-edit.test.mjs tests/privacy-cleaner-output.test.mjs tests/subtitle-workspace.test.mjs tests/checksum-result.test.mjs tests/admin-tool-quota.test.mjs tests/tool-workspaces.test.mjs tests/local-document-translation.test.mjs tests/subtitle-device-translation.test.mjs tests/video-translation-subtitle-export.test.mjs tests/video-cancel-restart.test.mjs tests/retired-media-api.test.mjs tests/document-translation-free-acceptance.test.mjs tests/cn-payment-activation-20261109.test.mjs
           pnpm exec tsc --noEmit --incremental false

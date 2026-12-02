@@ -91,7 +91,9 @@ export async function privateMobilePreview(blob: Blob, name: string) {
 export async function downloadBlob(blob: Blob, filename: string): Promise<DownloadOutcome> {
   const toolId=typeof location!=="undefined"?location.pathname.match(/\/tools\/([a-z][a-z0-9-]*)/)?.[1]:null;
   if(toolId)trackToolEvent("export_clicked",toolId);
-  await ensureToolExportAccess(blob,filename);
+  // Already-authorized local results must start the download in this click.
+  // Avoid an asynchronous boundary before the browser download when possible.
+  if(!isExportAccessGranted(blob))await ensureToolExportAccess(blob,filename);
   const file = deliveryFile(blob, filename), url = URL.createObjectURL(file), a = document.createElement("a");
   a.href = url; a.download = file.name; a.rel = "noopener";
   document.body.appendChild(a); a.click(); a.remove();
