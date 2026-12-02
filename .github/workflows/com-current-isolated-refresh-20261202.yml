@@ -46,6 +46,7 @@ jobs:
           node --test tests/published-featured-listings-20261202.test.mjs tests/download-click-authorization-20261201.test.mjs tests/checkout-method-switch-20261201.test.mjs tests/com-public-market-edge.test.mjs
           node tests/sasi-marketplace-security-contract.test.mjs
           node tests/toolpass-direct-fulfillment-20261108.test.mjs
+          node --test tests/cloudflare-large-public-assets.test.mjs tests/cloudflare-partial-assets-20261202.test.mjs
           echo TYPECHECK_START
           timeout 8m pnpm exec tsc --noEmit --incremental false
           echo TYPECHECK_PASSED
