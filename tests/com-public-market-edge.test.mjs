@@ -19,6 +19,15 @@ test('network fallback uses only anonymous published fields from the internal ga
  await publicMarketListings(req,{...env,LINGXI_COM_LEGACY_GATEWAY:gateway},async()=>new Response('',{status:403}));
  assert.equal(called,0);
 });
+
+test('dedicated verified catalog service takes priority and never leaks draft data',async()=>{
+ let oldCalls=0;
+ const result=await publicMarketListings(request('/api/sasi/marketplace/listings'),{
+  ...env,LINGXI_COM_LEGACY_GATEWAY:{fetch:()=>{oldCalls++;throw Error('retired gateway')}},
+  LINGXI_PUBLIC_CATALOG_FALLBACK:{fetch:async()=>Response.json({items:[{id:'private',title:'Draft',description:'private',category:'software',price_cny_minor:100,price_usd_minor:100,status:'draft',scan_status:'clean'}]})}
+ },async()=>{throw TypeError('network')});
+ assert.equal(oldCalls,0);assert.equal(result.status,503);assert.doesNotMatch(await result.text(),/Draft|private/);
+});
 test('public query selects only clean published listings with public credentials',async()=>{
  const result=await publicMarketListings(request('/api/sasi/marketplace/listings'),env,async(url,opts)=>{
   const q=new URL(url).searchParams;

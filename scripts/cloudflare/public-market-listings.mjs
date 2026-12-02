@@ -37,11 +37,12 @@ export async function publicMarketListings(request,env,fetcher=fetch){
  if(["upstream-network-error","upstream-timeout","upstream-502","upstream-503","upstream-504"].includes(reason)){
   // Use the existing internal public gateway when the edge cannot reach either
   // external origin. Start a fresh GET: never forward cookies or authorization.
-  if(env.LINGXI_COM_LEGACY_GATEWAY?.fetch)try{
+  const publicGateway=env.LINGXI_PUBLIC_CATALOG_FALLBACK||env.LINGXI_COM_LEGACY_GATEWAY;
+  if(publicGateway?.fetch)try{
    const publicRequest=new Request('https://lingxifield.com/api/sasi/marketplace/listings',{
     headers:{accept:'application/json'},signal:AbortSignal.timeout(9000)
    });
-   const response=await env.LINGXI_COM_LEGACY_GATEWAY.fetch(publicRequest);
+   const response=await publicGateway.fetch(publicRequest);
    if(response.status===200){
     const data=await response.json(),rows=data?.items;
     if(Array.isArray(rows)&&rows.length<=36&&rows.every(row=>row&&typeof row.id==='string'&&typeof row.title==='string'&&
