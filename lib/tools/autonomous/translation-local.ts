@@ -61,6 +61,9 @@ export async function translateWithGlossary(engine:Engine,text:string,glossary:{
  const pattern=new RegExp(terms.map(term=>escape(term.source)).join('|'),'gu');
  const parts:string[]=[];let start=0;
  for(const match of text.matchAll(pattern)){
+  // Latin terms match complete word edges; Chinese terms may touch Chinese text.
+  const index=match.index!,term=match[0];
+  if((/^[A-Za-z0-9]/.test(term)&&/[A-Za-z0-9]/.test(text[index-1]||''))||(/[A-Za-z0-9]$/.test(term)&&/[A-Za-z0-9]/.test(text[index+term.length]||'')))continue;
   const before=text.slice(start,match.index);
   if(before.trim())parts.push(await engine.translate(before));else parts.push(before);
   parts.push(terms.find(term=>term.source===match[0])!.target);

@@ -2,6 +2,7 @@ import {openBoundedArchive,readArchiveText} from '@/lib/files/bounded-archive';
 import {PDFDocument} from 'pdf-lib';
 import {openPdf,renderPdfPage,canvasToBlob} from '@/lib/tools/pdf-render-client';
 import type {TranslationSegment} from '@/lib/tools/document-translation-contract';
+import {subtitleBlocks,rebuildSubtitles} from './subtitle-document';
 
 type PdfBlock={id:string;x:number;y:number;width:number;height:number;fontSize:number};
 export type TranslationDocument={segments:TranslationSegment[];finish:(values:Map<string,string>,layout:'layout'|'bilingual',signal:AbortSignal)=>Promise<Blob>;dispose:()=>void;pages:number};
@@ -19,8 +20,17 @@ export async function prepareTranslationDocument(file:File,signal:AbortSignal):P
  const noDispose=()=>{};
  if(['txt','md','srt','vtt'].includes(ext||'')){
   const text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+  if(ext==='srt'||ext==='vtt'){
+   const blocks=subtitleBlocks(text),ids=new Map<number,string>();
+   blocks.forEach((block,i)=>{if(block.text!==null&&needsTranslation(block.text))ids.set(i,add(block.text))});
+   return {segments,pages:0,dispose:noDispose,finish:async(values,_layout,s)=>{
+    checkpoint(s);const translations=new Map<number,string>();
+    blocks.forEach((block,i)=>{if(block.text!==null)translations.set(i,ids.has(i)?translatedValue(values,ids.get(i)!):block.text)});
+    return new Blob([rebuildSubtitles(blocks,translations)],{type:ext==='vtt'?'text/vtt;charset=utf-8':'application/x-subrip;charset=utf-8'});
+   }};
+  }
   const pieces=text.split(/(\r?\n)/),ids=new Map<number,string>();
-  pieces.forEach((line,i)=>{if(needsTranslation(line)&&!/^WEBVTT|^\d{2}:\d{2}/.test(line))ids.set(i,add(line))});
+  pieces.forEach((line,i)=>{if(needsTranslation(line))ids.set(i,add(line))});
   return {segments,pages:0,dispose:noDispose,finish:async(values,_layout,s)=>{checkpoint(s);return new Blob([pieces.map((line,i)=>ids.has(i)?translatedValue(values,ids.get(i)!):line).join('')],{type:'text/plain;charset=utf-8'})}};
  }
  if(['docx','pptx','xlsx','odt','epub'].includes(ext||'')){

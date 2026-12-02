@@ -78,6 +78,17 @@ test('custom terms are literal, longest matches win, and translated text is reta
  assert(!result.includes('C++'));
 });
 
+test('Latin glossary terms do not corrupt longer words, while adjacent Chinese remains supported',async()=>{
+ const {translateWithGlossary}=load('lib/tools/autonomous/translation-local.ts');
+ const result=await translateWithGlossary({translate:async text=>text},'RAIL AI AIs 甲AI乙 C++ Current C.',[
+  {source:'AI',target:'人工智能'},{source:'C++',target:'cplusplus'},{source:'C',target:'carbon'},
+ ]);
+ for(const intact of ['RAIL','AIs','Current'])assert(result.includes(intact));
+ assert.equal((result.match(/人工智能/g)||[]).length,2);
+ assert(result.includes('cplusplus'));assert(result.includes('carbon'));
+ assert(!result.includes('carbonurrent'));
+});
+
 test('explicit currencies and amounts never enter a model that may substitute dollars',async()=>{
  const {translateWithGlossary}=load('lib/tools/autonomous/translation-local.ts');
  const inputs=[];
