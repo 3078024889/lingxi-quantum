@@ -40,3 +40,16 @@ test('metadata cleanup preserves a shared value that is still visible in an anno
  const annotation=annotations.lookup(0,pdf.PDFDict);
  assert.equal(annotation.lookup(pdf.PDFName.of('Contents'),pdf.PDFString).decodeText(),secret);
 });
+
+test('editable form values and widget appearance survive cleanup of a cyclic PDF object graph',async()=>{
+ const doc=await pdf.PDFDocument.load(await fixture());
+ const field=doc.getForm().createTextField('customer-note');field.setText('Keep form value');
+ field.addToPage(doc.getPage(0),{x:20,y:50,width:250,height:30});
+ const result=await mod.exports.cleanPdfMetadata(await doc.save());
+ const output=await pdf.PDFDocument.load(result.bytes,{updateMetadata:false});
+ assert.equal(output.getForm().getTextField('customer-note').getText(),'Keep form value');
+ const annotations=output.getPage(0).node.lookup(pdf.PDFName.of('Annots'),pdf.PDFArray);
+ const widget=annotations.lookup(0,pdf.PDFDict);
+ assert.equal(widget.get(pdf.PDFName.of('Subtype')),pdf.PDFName.of('Widget'));
+ assert(widget.lookup(pdf.PDFName.of('AP'),pdf.PDFDict).get(pdf.PDFName.of('N')));
+});
