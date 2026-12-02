@@ -65,6 +65,18 @@ test('Image compression preset exports a decodable JPEG within the selected size
   }, output.toString('base64'));
   expect(dimensions[0]).toBeGreaterThan(0);
   expect(dimensions[1]).toBeGreaterThan(0);
+  // Changing export settings must not leave a downloadable file from the old run.
+  await page.getByRole('button', { name: '20 KB', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Save file', exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Process now', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Save file', exact: true })).toBeVisible();
+  await page.getByRole('spinbutton', { name: 'Target size (KB)', exact: true }).fill('100');
+  await expect(page.getByRole('button', { name: 'Save file', exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Process now', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Save file', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Clear', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Save file', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Process now', exact: true })).toBeDisabled();
 });
 
 test('PDF compression preserves the physical dimensions of each exported page', async ({ page }) => {

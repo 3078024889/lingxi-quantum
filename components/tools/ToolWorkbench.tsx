@@ -113,6 +113,7 @@ function FileToolWorkbench({ tool }: { tool: ToolMeta }) {
   }, [tool.slug, customKb]);
 
   function moveFile(index:number,direction:-1|1){
+    setResult(null);
     setFiles(current=>{
       const next=[...current];
       const target=index+direction;
@@ -177,11 +178,11 @@ function FileToolWorkbench({ tool }: { tool: ToolMeta }) {
       {tool.slug === "webp-to-jpg" && (
         <div className="mt-4 flex flex-wrap gap-3 text-sm text-bone-dim">
           <label className="flex items-center gap-2">
-            <input type="radio" checked={webpTarget === "image/jpeg"} onChange={() => setWebpTarget("image/jpeg")} />
+            <input type="radio" disabled={busy} checked={webpTarget === "image/jpeg"} onChange={() => {setWebpTarget("image/jpeg");setResult(null)}} />
             JPG
           </label>
           <label className="flex items-center gap-2">
-            <input type="radio" checked={webpTarget === "image/png"} onChange={() => setWebpTarget("image/png")} />
+            <input type="radio" disabled={busy} checked={webpTarget === "image/png"} onChange={() => {setWebpTarget("image/png");setResult(null)}} />
             PNG
           </label>
         </div>
@@ -196,7 +197,7 @@ function FileToolWorkbench({ tool }: { tool: ToolMeta }) {
                 type="button"
                 disabled={busy}
                 aria-pressed={customKb === size}
-                onClick={() => setCustomKb(size)}
+                onClick={() => {setCustomKb(size);setResult(null)}}
                 className="min-h-11 rounded-full border border-[var(--lx-line)] px-4 text-sm text-[var(--lx-ink)] aria-pressed:bg-[var(--lx-soft)] aria-pressed:font-semibold"
               >
                 {size} KB
@@ -211,7 +212,7 @@ function FileToolWorkbench({ tool }: { tool: ToolMeta }) {
               max={5000}
               disabled={busy}
               value={customKb}
-              onChange={(e) => setCustomKb(Number(e.target.value))}
+              onChange={(e) => {setCustomKb(Number(e.target.value));setResult(null)}}
               className="bg-void mt-1 w-full rounded-sm border border-white/15 px-3 py-2 text-bone outline-none focus:border-lattice/50"
             />
           </label>
@@ -221,7 +222,7 @@ function FileToolWorkbench({ tool }: { tool: ToolMeta }) {
 
 
       {files.length>0&&<div className="mt-4 flex flex-wrap gap-2">
-        <button type="button" onClick={()=>setFiles([])} className="rounded-sm border border-white/15 px-3 py-2 text-xs text-bone-dim">{t("清空","Clear")}</button>
+        <button type="button" disabled={busy} onClick={()=>{acceptUploadedFiles([]);setAccessError("")}} className="rounded-sm border border-white/15 px-3 py-2 text-xs text-bone-dim">{t("清空","Clear")}</button>
         {(tool.slug==="merge-pdf"||tool.slug==="image-to-pdf")&&files.length>1&&files.map((file,index)=><span key={`${file.name}-${file.lastModified}`} className="inline-flex items-center gap-1 rounded-sm border border-white/10 px-2 py-1 text-xs text-bone-dim">
           {index+1}. {file.name}
           <button type="button" disabled={index===0} onClick={()=>moveFile(index,-1)} aria-label={t("上移","Move up")}>↑</button>
@@ -232,7 +233,7 @@ function FileToolWorkbench({ tool }: { tool: ToolMeta }) {
       {tool.slug==="compress-pdf"&&<div className="mt-4 rounded-sm border border-white/10 p-4 text-sm text-bone-dim">
         <label className="block">
           {t("压缩强度","Compression preset")}
-          <select value={pdfCompression} onChange={e=>setPdfCompression(e.target.value as PdfCompressionPreset)} className="bg-void mt-2 w-full rounded-sm border border-white/15 px-3 py-2 text-bone">
+          <select disabled={busy} value={pdfCompression} onChange={e=>{setPdfCompression(e.target.value as PdfCompressionPreset);setResult(null)}} className="bg-void mt-2 w-full rounded-sm border border-white/15 px-3 py-2 text-bone">
             <option value="high">{t("高清 · 文件较大","High quality · larger")}</option>
             <option value="balanced">{t("均衡","Balanced")}</option>
             <option value="small">{t("更小体积","Smaller file")}</option>
