@@ -26,7 +26,7 @@ function Thumbnail({file,page,rotation}:{file:File;page:number;rotation:number})
  return <div ref={host} className="flex h-44 items-center justify-center overflow-hidden rounded-xl bg-slate-100 p-4"><canvas ref={canvas} aria-hidden="true" className="max-h-full max-w-full bg-white shadow-sm" style={{transform:`rotate(${rotation}deg)`}}/></div>;
 }
 
-export default function PdfWorkspace(){
+export default function PdfWorkspace({toolSlug='pdf-workspace'}:{toolSlug?:'pdf-workspace'|'pdf-pages'}={}){
  const {lang}=useLingxiLang(),zh=lang==='zh';
  const [files,setFiles]=useState<File[]>([]),[items,setItems]=useState<WorkspacePage[]>([]),[past,setPast]=useState<WorkspacePage[][]>([]);
  const [busy,setBusy]=useState(false),[separate,setSeparate]=useState(false),[error,setError]=useState(''),[results,setResults]=useState<ToolResultFile[]>([]);
@@ -49,7 +49,7 @@ export default function PdfWorkspace(){
  async function run(){
   if(busy||!items.length)return;setBusy(true);setError('');setResults([]);
   try{
-   claim.current??=crypto.randomUUID();await claimToolStart('pdf-workspace',1,claim.current);
+   claim.current??=crypto.randomUUID();await claimToolStart(toolSlug,1,claim.current);
    const output=await buildWorkspacePdfs(files,items,separate);
    setResults(output.map(file=>{const blob=new Blob([new Uint8Array(file.bytes)],{type:'application/pdf'});return{name:file.name,blob,mime:blob.type,size:blob.size}}));claim.current=null;
   }catch(error){setError(error instanceof ToolAccessError?toolAccessMessage(lang,error.code):zh?'处理没有完成，原文件未修改。请检查文件后重试。':'Processing did not finish. Your original files are unchanged; check them and retry.')}
