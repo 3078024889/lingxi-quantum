@@ -1,6 +1,23 @@
 /** Device-only translation. Model downloads contain no document text. */
 export type LocalTranslationOptions={signal?:AbortSignal;onProgress?:(message:string)=>void};
 type Engine={translate(text:string):Promise<string>;destroy?():void};
+/** Reuse identical paragraphs within one document only; never persist document text. */
+export async function translateDocumentSegmentsLocal(engine:Engine,segments:ReadonlyArray<{id:string;text:string}>,glossary:{source:string;target:string}[],options:{signal:AbortSignal;onProgress?:(completed:number,total:number)=>void}){
+ const translated=new Map<string,string>(),repeated=new Map<string,string>();
+ for(const segment of segments){
+  options.signal.throwIfAborted();
+  let text=repeated.get(segment.text);
+  if(text===undefined){
+   text=await translateWithGlossary(engine,segment.text,glossary);
+   options.signal.throwIfAborted();
+   if(!text.trim()||text.includes('\uFFFD'))throw Error('LOCAL_TRANSLATION_INCOMPLETE');
+   repeated.set(segment.text,text);
+  }
+  translated.set(segment.id,text);
+  options.onProgress?.(translated.size,segments.length);
+ }
+ return translated;
+}
 /** Release the UI even when a browser/model promise ignores cancellation. */
 export function awaitLocalOperation<T>(operation:Promise<T>,signal?:AbortSignal,timeoutMs=120_000):Promise<T>{
  signal?.throwIfAborted();

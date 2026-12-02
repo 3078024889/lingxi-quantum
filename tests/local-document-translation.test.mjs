@@ -87,3 +87,25 @@ test('explicit currencies and amounts never enter a model that may substitute do
  assert(result.includes('20 EUR'));
  assert(!inputs.some(text=>/10元|1,234.50美元|20欧元/.test(text)));
 });
+
+test('repeated document paragraphs reuse local results while preserving every position and progress',async()=>{
+ const {translateDocumentSegmentsLocal}=load('lib/tools/autonomous/translation-local.ts');
+ const calls=[],progress=[];
+ const result=await translateDocumentSegmentsLocal({translate:async text=>{calls.push(text);return 'English '+text}},[
+  {id:'a',text:'天心'},{id:'b',text:'自然曰道'},{id:'c',text:'天心'},
+ ],[],{signal:new AbortController().signal,onProgress:(done,total)=>progress.push([done,total])});
+ assert.deepEqual(calls,['天心','自然曰道']);
+ assert.deepEqual([...result.keys()],['a','b','c']);
+ assert.equal(result.get('a'),result.get('c'));
+ assert.deepEqual(progress,[[1,3],[2,3],[3,3]]);
+ const changed=await translateDocumentSegmentsLocal({translate:async text=>text},[{id:'a',text:'天心'}],[{source:'天心',target:'Heavenly Heart'}],{signal:new AbortController().signal});
+ assert.equal(changed.get('a').trim(),'Heavenly Heart');
+});
+
+test('cached paragraphs still honor cancellation and incomplete output never completes a document',async()=>{
+ const {translateDocumentSegmentsLocal}=load('lib/tools/autonomous/translation-local.ts');
+ const controller=new AbortController();let calls=0;
+ await assert.rejects(translateDocumentSegmentsLocal({translate:async()=>{calls++;return 'Done'}},[{id:'a',text:'重复'},{id:'b',text:'重复'}],[],{signal:controller.signal,onProgress:()=>controller.abort()}),{name:'AbortError'});
+ assert.equal(calls,1);
+ for(const bad of ['', '\uFFFD'])await assert.rejects(translateDocumentSegmentsLocal({translate:async()=>bad},[{id:'a',text:'测试'}],[],{signal:new AbortController().signal}),/LOCAL_TRANSLATION_INCOMPLETE/);
+});

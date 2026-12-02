@@ -7,7 +7,7 @@ import ResultPanel from './ResultPanel';
 import {prepareTranslationDocument,type TranslationDocument} from '@/lib/tools/shared/document-translation';
 import {TRANSLATION_LANGUAGES} from '@/lib/tools/document-translation-contract';
 import type {ToolResultFile} from '@/lib/tools/types';
-import {createLocalTranslator,translateWithGlossary} from '@/lib/tools/autonomous/translation-local';
+import {createLocalTranslator,translateDocumentSegmentsLocal} from '@/lib/tools/autonomous/translation-local';
 const names={zh:'中文',en:'English',ja:'日本語',ko:'한국어',fr:'Français',de:'Deutsch',es:'Español',pt:'Português',ar:'العربية'};
 const limitsCopy={zh:'PDF 试用上限 200 页。超长文档请先按章节拆分；暂不支持旧版 DOC / PPT / XLS。',en:'PDF preview limit: 200 pages. Split longer documents by chapter. Legacy DOC / PPT / XLS are not supported.',ja:'PDF試用は200ページまで。長い文書は章ごとに分割してください。旧形式DOC・PPT・XLSは未対応です。',ko:'PDF 시험은 최대 200페이지입니다. 긴 문서는 장별로 나누세요. 구형 DOC / PPT / XLS는 지원하지 않습니다.',fr:'Limite PDF : 200 pages. Divisez les longs documents par chapitre. DOC / PPT / XLS anciens non pris en charge.',de:'PDF-Testlimit: 200 Seiten. Längere Dokumente kapitelweise teilen. Alte DOC- / PPT- / XLS-Formate werden nicht unterstützt.',es:'Límite PDF: 200 páginas. Divide documentos largos por capítulos. No admite DOC / PPT / XLS antiguos.',pt:'Limite PDF: 200 páginas. Divida documentos longos por capítulo. DOC / PPT / XLS antigos não são aceitos.',ar:'حد PDF التجريبي 200 صفحة. قسّم المستندات الطويلة حسب الفصول. صيغ DOC وPPT وXLS القديمة غير مدعومة.'};
 const loginCopy={zh:['请先登录账户，再回到本页重试。文件仍保留在当前页面。','登录账户'],en:['Sign in, then retry here. Your file remains on this page.','Sign in'],ja:['ログインしてからこのページで再試行してください。ファイルはこのページに保持されます。','ログイン'],ko:['로그인 후 이 페이지에서 다시 시도하세요. 파일은 이 페이지에 유지됩니다.','로그인'],fr:['Connectez-vous puis réessayez ici. Votre fichier reste sur cette page.','Se connecter'],de:['Anmelden und hier erneut versuchen. Die Datei bleibt auf dieser Seite.','Anmelden'],es:['Inicia sesión y reintenta aquí. El archivo permanece en esta página.','Iniciar sesión'],pt:['Entre e tente novamente aqui. O arquivo permanece nesta página.','Entrar'],ar:['سجّل الدخول ثم أعد المحاولة هنا. يبقى الملف في هذه الصفحة.','تسجيل الدخول']};
@@ -31,6 +31,7 @@ export default function DocumentTranslateWorkbench(){
  const [needsLogin,setNeedsLogin]=useState(false);
  const active=useRef<AbortController|null>(null);
  useEffect(()=>()=>active.current?.abort(),[]);
+ function clearOutput(){setResults([]);setStatus('');setError('');setNeedsLogin(false)}
  async function run(){
   if(active.current||!files[0])return;const controller=new AbortController();active.current=controller;setBusy(true);setError('');setNeedsLogin(false);setResults([]);setStatus(t[10]);let document:TranslationDocument|undefined;let translator:Awaited<ReturnType<typeof createLocalTranslator>>|undefined;
   try{
@@ -39,18 +40,7 @@ export default function DocumentTranslateWorkbench(){
    document=await prepareTranslationDocument(files[0],controller.signal);if(!document.segments.length)throw Error('NO_TEXT');
    setStatus(lang==='zh'?`已读取 ${document.segments.length} 段文字，正在准备翻译…`:`Read ${document.segments.length} text sections. Preparing translation…`);
    translator=await createLocalTranslator(source,target,document.segments.slice(0,12).map(x=>x.text).join(' '),{signal:controller.signal,onProgress:setStatus});
-   const translated=new Map<string,string>();
-   for(let start=0;start<document.segments.length;){
-    let end=start,chars=0;while(end<document.segments.length&&end-start<30&&chars+document.segments[end].text.length<=4000){chars+=document.segments[end].text.length;end++}
-    const batch=document.segments.slice(start,end);setStatus(`${translated.size} / ${document.segments.length}`);
-    for(const item of batch){
-     controller.signal.throwIfAborted();
-     const text=await translateWithGlossary(translator,item.text,glossary);
-     if(!text.trim()||text.includes('\uFFFD'))throw Error('LOCAL_TRANSLATION_INCOMPLETE');
-     translated.set(item.id,text);setStatus(`${translated.size} / ${document.segments.length}`);
-    }
-    start=end;
-   }
+   const translated=await translateDocumentSegmentsLocal(translator,document.segments,glossary,{signal:controller.signal,onProgress:(done,total)=>setStatus(`${done} / ${total}`)});
    setStatus(t[11]);const blob=await document.finish(translated,layout,controller.signal);if(controller.signal.aborted)throw Error('CANCELLED');
    setResults([{name:`${target}-${files[0].name}`,blob,mime:blob.type,size:blob.size}]);setStatus(t[7]);
   }catch(cause){setStatus('');const auth=cause instanceof Error&&cause.message==='AUTH_REQUIRED';setNeedsLogin(auth);setError(auth?loginCopy[lang][0]:cause instanceof Error&&cause.message==='TRANSLATION_RATE_LIMITED'&&lang==='zh'?'翻译请求较多，请稍后重试。原文件未被修改。':controller.signal.aborted?t[8]:cause instanceof Error&&cause.message==='LOCAL_TRANSLATION_TIMEOUT'?(lang==='zh'?'本次准备或翻译等待过久，已停止。请点开始翻译重试；若仍无进展，请重新打开页面。原文件未修改。':'Translation took too long and was stopped. Start again; if it remains stalled, reopen this page. Your original is unchanged.'):cause instanceof Error&&cause.message.startsWith('LOCAL_')?(lang==='zh'?'请明确选择原文语言并重试。本设备尚不能完成所选语言或术语的本地翻译，原文件未修改，也不会转用收费服务。':'Choose a source language and retry. This device cannot complete the selected local language or glossary. Your original is unchanged; no paid service will be used.'):cause instanceof Error&&/^PDF_(LAYOUT|ROTATED|SCAN)/.test(cause.message)?t[12]:t[9])}finally{translator?.destroy?.();document?.dispose();active.current=null;setBusy(false)}
@@ -59,14 +49,14 @@ export default function DocumentTranslateWorkbench(){
   <FileDropzone accept=".pdf,.docx,.pptx,.xlsx,.odt,.epub,.txt,.md,.srt,.vtt" normalizeDocuments={false} files={files} disabled={busy} maxSizeMB={40} onChange={next=>{setFiles(next);setResults([]);setError('');setStatus('')}}/>
   <p className="text-xs text-[var(--lx-muted)]">PDF · DOCX · PPTX · XLSX · ODT · EPUB · TXT · MD · SRT · VTT</p>
   <p className="text-xs text-[var(--lx-muted)]">{limitsCopy[lang]} <Link href="/tools/split-pdf" className="underline">PDF →</Link></p>
-  <div className="grid gap-3 sm:grid-cols-2"><label>{t[0]}<select className="mt-1 w-full rounded-lg border bg-[var(--lx-panel)] p-2" disabled={busy} value={source} onChange={e=>setSource(e.target.value)}><option value="auto">{t[1]}</option>{TRANSLATION_LANGUAGES.map(x=><option key={x} value={x}>{names[x]}</option>)}</select></label><label>{t[2]}<select className="mt-1 w-full rounded-lg border bg-[var(--lx-panel)] p-2" disabled={busy} value={target} onChange={e=>setTarget(e.target.value)}>{TRANSLATION_LANGUAGES.map(x=><option key={x} value={x}>{names[x]}</option>)}</select></label></div>
-  {files[0]?.name.toLowerCase().endsWith('.pdf')&&<select aria-label="PDF" className="w-full rounded-lg border bg-[var(--lx-panel)] p-2" disabled={busy} value={layout} onChange={e=>setLayout(e.target.value as typeof layout)}><option value="bilingual">{t[4]}</option><option value="layout">{t[3]}</option></select>}
+  <div className="grid gap-3 sm:grid-cols-2"><label>{t[0]}<select className="mt-1 w-full rounded-lg border bg-[var(--lx-panel)] p-2" disabled={busy} value={source} onChange={e=>{setSource(e.target.value);clearOutput()}}><option value="auto">{t[1]}</option>{TRANSLATION_LANGUAGES.map(x=><option key={x} value={x}>{names[x]}</option>)}</select></label><label>{t[2]}<select className="mt-1 w-full rounded-lg border bg-[var(--lx-panel)] p-2" disabled={busy} value={target} onChange={e=>{setTarget(e.target.value);clearOutput()}}>{TRANSLATION_LANGUAGES.map(x=><option key={x} value={x}>{names[x]}</option>)}</select></label></div>
+  {files[0]?.name.toLowerCase().endsWith('.pdf')&&<select aria-label="PDF" className="w-full rounded-lg border bg-[var(--lx-panel)] p-2" disabled={busy} value={layout} onChange={e=>{setLayout(e.target.value as typeof layout);clearOutput()}}><option value="bilingual">{t[4]}</option><option value="layout">{t[3]}</option></select>}
   <p className="text-sm text-[var(--lx-muted)]">{lang==='zh'?'在你的设备上翻译，不上传文档或文字。首次使用需下载语言包；请保持页面打开。中英互译可使用下载模型，其余语言取决于设备支持。译文供初步阅读，古文和专业内容请对照原文校对。':'Translated on your device without uploading text. Language packs download on first use. Keep this page open. Downloadable models support Chinese–English; other languages depend on device support. Translation is a reading draft; review classical and specialist text against the original.'}</p>
   {files[0]?.name.toLowerCase().endsWith('.pdf')&&<p className="text-xs text-[var(--lx-muted)]">
    {layout==='bilingual'&&lang==='zh'?'扫描件请先识别文字。译文放不下时会自动排到独立的译文页。':layout==='bilingual'&&lang==='en'?'Run OCR on scans first. Text that does not fit the original layout flows onto separate translation pages.':t[12]}{" "}
    <Link className="underline" href="/tools/pdf-ocr">OCR →</Link>
   </p>}
-  <details className="text-sm"><summary className="cursor-pointer">{lang==="zh"?"自定义术语（可选）":"Custom terms (optional)"}</summary><label className="mt-2 block">{glossaryLabel[lang]}<textarea disabled={busy} value={glossaryText} maxLength={7260} onChange={e=>setGlossaryText(e.target.value)} rows={3} className="mt-2 w-full rounded-lg border bg-[var(--lx-panel)] p-2"/></label></details>
+  <details className="text-sm"><summary className="cursor-pointer">{lang==="zh"?"自定义术语（可选）":"Custom terms (optional)"}</summary><label className="mt-2 block">{glossaryLabel[lang]}<textarea disabled={busy} value={glossaryText} maxLength={7260} onChange={e=>{setGlossaryText(e.target.value);clearOutput()}} rows={3} className="mt-2 w-full rounded-lg border bg-[var(--lx-panel)] p-2"/></label></details>
   <button disabled={busy||!files.length} onClick={()=>void run()} className="rounded-xl bg-[var(--lx-ink)] px-5 py-2.5 text-[var(--lx-bg)] disabled:opacity-40">{t[5]}</button>{busy&&<button onClick={()=>active.current?.abort()} className="mx-3 rounded-xl border px-4 py-2">{t[6]}</button>}
   {status&&<p role="status">{status}</p>}{error&&<p role="alert">{error}</p>}{needsLogin&&<Link href="/account" target="_blank" rel="noreferrer" className="inline-block underline">{loginCopy[lang][1]} ↗</Link>}{results.length>0&&<ResultPanel sourceSlug="document-translate" files={results} messageZh="翻译文件已生成，请核对内容与排版。" messageEn="Translation generated. Review the text and layout."/>}
  </div>;
