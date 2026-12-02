@@ -21,7 +21,15 @@ if(manifest.releaseReady!==false||manifest.bucketName!==bucket||
  cfg.r2_buckets[0]?.binding!=="LINGXI_PUBLIC_LARGE_R2")
  throw Error("UNVERIFIED_PUBLIC_R2_BUCKET_BINDING");
 const assets=manifest.assets||[];
-if(assets.length!==8)throw Error("R2_OBJECT_COUNT_MUST_BE_EIGHT");
+const remoteAssets=manifest.existingRemoteAssets||[];
+if(assets.length+remoteAssets.length!==8)throw Error("R2_OBJECT_COUNT_MUST_BE_EIGHT");
+const remotePaths=new Set();
+for(const asset of remoteAssets){
+ const expected=largePublicAssets[asset.path];
+ if(remotePaths.has(asset.path)||!expected||asset.bytes!==expected.bytes||asset.contentType!==expected.contentType)
+  throw Error('INVALID_EXISTING_REMOTE_ASSET');
+ remotePaths.add(asset.path);
+}
 const entries=[];
 const seen=new Set();
 async function digest(file){
@@ -31,7 +39,7 @@ async function digest(file){
 }
 for(const asset of assets){
  const p=String(asset.path||"");
- if(!/^\/[a-zA-Z0-9._/-]+$/.test(p)||p.includes("..")||p.includes("//")||seen.has(p))
+ if(!/^\/[a-zA-Z0-9._/-]+$/.test(p)||p.includes("..")||p.includes("//")||seen.has(p)||remotePaths.has(p))
   throw Error("INVALID_PUBLIC_R2_PATH");
  seen.add(p);
  const hashed=/^\/_next\/static\/media\/ort-wasm-simd-threaded\.asyncify\.[a-f0-9]{8,64}\.wasm$/.test(p);
@@ -45,17 +53,19 @@ for(const asset of assets){
  if(await digest(path)!==asset.sha256)throw Error("PUBLIC_R2_SOURCE_SHA256_MISMATCH:"+p);
  entries.push({path,object:bucket+"/"+asset.r2Key,sha256:asset.sha256,bytes:asset.bytes,contentType:asset.contentType});
 }
-if(entries.length!==8||!seen.has("/media/ffmpeg-0.12.10/ffmpeg-core.wasm")||
+if(entries.length+remoteAssets.length!==8||!seen.has("/media/ffmpeg-0.12.10/ffmpeg-core.wasm")||
  [...seen].filter(x=>x.startsWith("/_next/static/media/")).length!==1)
  throw Error("R2_REQUIRED_WASM_MANIFEST_NOT_COMPLETE");
 const total=entries.reduce((n,e)=>n+e.bytes,0);
-console.log("R2_EIGHT_SOURCE_FILES_SHA256_VERIFIED");
+console.log("R2_LOCAL_SOURCE_FILES_SHA256_VERIFIED="+entries.length);
+console.log("R2_EXISTING_REMOTE_FILES_NOT_VERIFIED="+remoteAssets.length);
 console.log("R2_PUBLIC_BYTES="+total);
 if(process.argv[2]==="--audit"){
  console.log("R2_AUDIT_ONLY_NO_REMOTE_CALLS");
  process.exit(0);
 }
 if(process.argv[2]!=="--upload-verified")throw Error("USAGE: --audit OR --upload-verified");
+if(remoteAssets.length)throw Error('PARTIAL_LOCAL_MANIFEST_UPLOAD_FORBIDDEN');
 if(process.env.LINGXI_R2_UPLOAD_APPROVED!=="YES-STAGE-ONLY"||
  !process.env.CLOUDFLARE_API_TOKEN||!process.env.CLOUDFLARE_ACCOUNT_ID)
  throw Error("R2_REMOTE_UPLOAD_EXPLICIT_APPROVAL_OR_CREDENTIALS_MISSING");

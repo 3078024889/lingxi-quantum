@@ -27,11 +27,17 @@ async function walk(dir){
  return out;
 }
 const manifest=[];
+const existingRemoteAssets=[];
+async function optionalStat(file){try{return await stat(file)}catch(error){if(error.code==='ENOENT')return null;throw error}}
 for(const [path,metadata] of Object.entries(largePublicAssets)){
  const relativeName=path.slice(1);
  const input=join(root,"public",relativeName);
  const compiled=join(assetRoot,relativeName);
- const [orig,generated]=await Promise.all([stat(input),stat(compiled)]);
+ const [orig,generated]=await Promise.all([optionalStat(input),optionalStat(compiled)]);
+ // Historical public models live in R2, not Git. Record them for remote
+ // readiness checks; never fabricate missing files or upload replacements.
+ if(!orig&&!generated){existingRemoteAssets.push({path,...metadata});continue}
+ if(!orig||!generated)throw Error('INCOMPLETE_LOCAL_ASSET_COPY:'+relativeName);
  if(!orig.isFile()||!generated.isFile()||orig.size!==metadata.bytes||generated.size!==metadata.bytes||generated.size<=limit)
   throw Error("OVERSIZE_FILE_SHAPE_MISMATCH:"+relativeName);
  const [sourceSha,copySha]=await Promise.all([sha256(input),sha256(compiled)]);
@@ -86,6 +92,6 @@ export default {
 await writeFile(join(root,".open-next","offload-worker.mjs"),wrapper);
 const summary={schemaVersion:1,sourceSha:process.env.GITHUB_SHA||null,
  bucketBinding:"LINGXI_PUBLIC_LARGE_R2",bucketName:"lingxifield-com-large-public",
- releaseReady:false,remainingOversizeCount:0,assets:manifest};
+ releaseReady:false,remainingOversizeCount:0,assets:manifest,existingRemoteAssets};
 await writeFile(join(root,"cloudflare-offload-report.json"),JSON.stringify(summary,null,2)+"\n");
 console.log(JSON.stringify({OFFLOADED_LARGE_FILES:manifest.length,assetBytes:manifest.reduce((s,x)=>s+x.bytes,0),remainingOversizeCount:0,WORKER_R2_NOT_VALIDATED:true}));

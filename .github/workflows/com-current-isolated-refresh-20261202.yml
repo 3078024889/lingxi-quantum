@@ -4,7 +4,7 @@ name: COM current source isolated refresh (NO PRODUCTION ROUTES)
 on:
   push:
     branches: [fix/translation-local-live-20261128]
-    paths: ['.github/workflows/com-current-isolated-refresh-20261202.yml', 'scripts/ci/install-build-font.sh']
+    paths: ['.github/workflows/com-current-isolated-refresh-20261202.yml', 'scripts/ci/install-build-font.sh', 'scripts/cloudflare/stage-large-public-assets.mjs', 'scripts/cloudflare/stage-r2-public-assets.mjs']
   workflow_dispatch:
 permissions:
   contents: read
