@@ -54,6 +54,9 @@ export async function convertImage(
 ): Promise<{ blob: Blob; name: string; width: number; height: number }> {
   const { canvas, width, height } = await drawFileToCanvas(file,{background:target==="image/jpeg"?"white":"transparent"});
   const blob = await canvasToBlob(canvas, target, target === "image/png" ? undefined : quality);
+  // Canvas falls back to PNG when an encoder is unavailable. Never attach a
+  // different extension to those bytes or present it as the requested format.
+  if (blob.type !== target) throw new Error("IMAGE_OUTPUT_FORMAT_UNSUPPORTED");
   const ext = target === "image/jpeg" ? "jpg" : target === "image/png" ? "png" : "webp";
   return { blob, name: replaceExt(file.name, ext), width, height };
 }

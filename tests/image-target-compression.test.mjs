@@ -11,7 +11,26 @@ const {createCanvas,loadImage}=canvasRequire('@napi-rs/canvas');
 function load(file,dependencies={},globals={}){const exports={};new Function('exports','require',...Object.keys(globals),ts.transpileModule(readFileSync(new URL('../'+file,import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(exports,name=>dependencies[name]||require(name),...Object.values(globals));return exports}
 const document={createElement:()=>{const canvas=createCanvas(1,1);canvas.toBlob=(done,mime,quality)=>{const encoded=sharp(canvas.toBuffer('image/png'));void(mime==='image/jpeg'?encoded.jpeg({quality:Math.round((quality??.92)*100)}):encoded.png()).toBuffer().then(bytes=>done(new Blob([bytes],{type:mime})));};return canvas}};
 const bitmap=async file=>{const image=await loadImage(Buffer.from(await file.arrayBuffer()));image.close=()=>{};return image};
-const {compressImageToTarget}=load('lib/tools/shared/image-canvas.ts',{'./download':{replaceExt:(name,extension)=>name.replace(/\.[^.]+$/,'')+'.'+extension},'./batch-image-client':load('lib/tools/shared/batch-image-client.ts')},{document,createImageBitmap:bitmap});
+const dependencies={'./download':{replaceExt:(name,extension)=>name.replace(/\.[^.]+$/,'')+'.'+extension},'./batch-image-client':load('lib/tools/shared/batch-image-client.ts')};
+const {compressImageToTarget,convertImage}=load('lib/tools/shared/image-canvas.ts',dependencies,{document,createImageBitmap:bitmap});
+
+test('image conversion produces the requested file format and preserves dimensions',async()=>{
+ const bytes=await sharp({create:{width:80,height:40,channels:4,background:'#ff000080'}}).png().toBuffer();
+ const file=new File([bytes],'transparent.png',{type:'image/png'});
+ for(const [mime,format,extension] of [['image/jpeg','jpeg','jpg'],['image/png','png','png']]){
+  const result=await convertImage(file,mime);
+  const metadata=await sharp(Buffer.from(await result.blob.arrayBuffer())).metadata();
+  assert.equal(metadata.format,format);assert.equal(metadata.width,80);assert.equal(metadata.height,40);
+  assert.equal(result.blob.type,mime);assert.equal(result.name,'transparent.'+extension);
+ }
+});
+
+test('an unavailable encoder cannot silently export PNG with a WebP extension',async()=>{
+ const bytes=await sharp({create:{width:8,height:4,channels:3,background:'#f00'}}).png().toBuffer();
+ const pngFallbackDocument={createElement:()=>{const canvas=createCanvas(1,1);canvas.toBlob=done=>done(new Blob([canvas.toBuffer('image/png')],{type:'image/png'}));return canvas;}};
+ const fallback=load('lib/tools/shared/image-canvas.ts',dependencies,{document:pngFallbackDocument,createImageBitmap:bitmap});
+ await assert.rejects(fallback.convertImage(new File([bytes],'source.png',{type:'image/png'}),'image/webp'),/IMAGE_OUTPUT_FORMAT_UNSUPPORTED/);
+});
 test('20KB image compression reaches its target and the exported QR code still scans',async()=>{
  const expected='https://lingxifield.cn/tools?acceptance=20261128';
  const source=await sharp(await QRCode.toBuffer(expected,{width:1024,margin:2,errorCorrectionLevel:'H'})).ensureAlpha().png({compressionLevel:0}).toBuffer();
