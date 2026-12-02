@@ -1,10 +1,12 @@
 "use client";
-import {useMemo,useRef,useState,type PointerEvent} from "react";
+import {useEffect,useMemo,useRef,useState,type PointerEvent} from "react";
 import {PDFDocument} from "pdf-lib";
 import FileDropzone from "@/components/tools/FileDropzone";
 import ResultPanel from "@/components/tools/ResultPanel";
 import {useLingxiLang,type LingxiLang} from "@/lib/lingxi-i18n";
 import type {ToolResultFile} from "@/lib/tools/types";
+import {consumeToolHandoff} from "@/lib/tools/workspace/handoff";
+import {claimToolStart,ToolAccessError,toolAccessMessage} from "@/lib/tools/commerce/tool-start-client";
 type PageSize="fit"|"a4"|"letter";
 type Orientation="auto"|"portrait"|"landscape";
 type Margin="none"|"small"|"big";
@@ -35,6 +37,22 @@ export default function ImageToPdfWorkbench(){
  const[pageSize,setPageSize]=useState<PageSize>("fit"),[orientation,setOrientation]=useState<Orientation>("auto"),[margin,setMargin]=useState<Margin>("small"),[dragOver,setDragOver]=useState<number|null>(null);const dragSource=useRef<number|null>(null);
  const listRef=useRef<HTMLDivElement>(null);
  const orderTouch=useRef<{pointer:number;from:number}|null>(null);
+ useEffect(()=>{
+  let cancelled=false;
+  const token=new URL(window.location.href).searchParams.get('handoff');
+  if(!token)return;
+  void consumeToolHandoff(token).then(async payload=>{
+   if(cancelled||!payload?.files.length)return;
+   const incoming=payload.files;
+   if(incoming.length>100||incoming.some(file=>file.size>50*1024*1024||!['image/jpeg','image/png'].includes(file.type))){setError(c.error);return;}
+   await claimToolStart('image-to-pdf',incoming.length);
+   if(cancelled)return;
+   setFiles(incoming);setResult([]);setError('');
+   const clean=new URL(window.location.href);clean.searchParams.delete('handoff');
+   history.replaceState(history.state,'',clean.pathname+clean.search+clean.hash);
+  }).catch(error=>{if(!cancelled)setError(error instanceof ToolAccessError?toolAccessMessage(lang,error.code):c.error)});
+  return()=>{cancelled=true};
+ },[lang,c.error]);
  function targetPage(event:PointerEvent<HTMLButtonElement>){
   const item=document.elementFromPoint(event.clientX,event.clientY)?.closest<HTMLElement>("[data-pdf-sort-index]");
   return item&&listRef.current?.contains(item)?Number(item.dataset.pdfSortIndex):null;

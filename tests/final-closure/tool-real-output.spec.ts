@@ -1,6 +1,7 @@
 import {test,expect,type Page} from './export-test';
 import {readFile} from 'node:fs/promises';
 import {PDFDocument,PDFName,PDFDict} from 'pdf-lib';
+import sharp from 'sharp';
 
 for(const [slug,input,expected] of [
  ['remove-duplicate-lines','first\r\nsecond\r\nfirst','first\nsecond'],
@@ -27,6 +28,21 @@ async function saveOutput(page:Page){
  const download=await pending;expect(await download.failure()).toBeNull();
  const path=await download.path();expect(path).toBeTruthy();return readFile(path!);
 }
+
+test('a processed image passes directly into image-to-PDF without uploading again',async({page})=>{
+ await page.goto('/tools/remove-exif?lang=en');
+ const png=await sharp({create:{width:12,height:8,channels:3,background:'#55aaff'}}).png().toBuffer();
+ await page.locator('main input[type=file]').first().setInputFiles({name:'handoff-pixel.png',mimeType:'image/png',buffer:png});
+ await page.getByRole('button',{name:'Process now',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Save file',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Turn images into PDF',exact:true}).click();
+ await expect(page).toHaveURL(/\/tools\/image-to-pdf/);
+ await expect(page.getByRole('button',{name:'Create PDF',exact:true})).toBeEnabled();
+ await expect(page.getByTestId('image-to-pdf-sort-item')).toHaveCount(1);
+ await page.getByRole('button',{name:'Create PDF',exact:true}).click();
+ const exported=await PDFDocument.load(await saveOutput(page));
+ expect(exported.getPageCount()).toBe(1);
+});
 
 test('Image compression preset exports a decodable JPEG within the selected size', async ({ page }) => {
   await page.goto('/tools/compress-image?lang=en');
