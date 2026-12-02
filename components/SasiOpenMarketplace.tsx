@@ -5,8 +5,8 @@ import JSZip from "jszip";
 import AfternoonArtworkIcon,{type AfternoonIconKind} from "./AfternoonArtworkIcon";
 import {useLingxiLang} from "@/lib/lingxi-i18n";
 import {sasiSoftwareUiText} from "@/lib/sasi-software/ui-copy";
-import {SASI_SOFTWARE_CATALOG} from "@/lib/sasi-software/catalog";
 import {parseMarketplacePayoutMinorUnits} from "@/lib/sasi-marketplace/fees";
+import {selectFeaturedListings} from "@/lib/sasi-marketplace/featured-listings";
 import styles from "./SasiOpenMarketplace.module.css";
 type Listing={id:string;seller_id:string;title:string;description:string;category:string;price_cny_minor:number;price_usd_minor:number;status:string;scan_status:string;created_at:string;published_at?:string|null;rejection_reason?:string|null;};
 type Seller={user_id:string;display_name:string;status:string;kyc_status:string;payout_provider:string|null};
@@ -28,11 +28,6 @@ function format(value:number){return (value/100).toLocaleString("en-US",{minimum
 export default function SasiOpenMarketplace({view="marketplace"}:{view?:"marketplace"|"seller"}){
  const {lang}=useLingxiLang();const zh=lang==="zh";const sellerOnly=view==="seller";
  const [listings,setListings]=useState<Listing[]>([]);
- const featured=SASI_SOFTWARE_CATALOG[0];
- const [featuredReady,setFeaturedReady]=useState(false);
- const [featuredPayment,setFeaturedPayment]=useState({wechat:false,alipay:false,paypal:false});
- const [featuredPaypalBusy,setFeaturedPaypalBusy]=useState(false);
- const [featuredPaypalError,setFeaturedPaypalError]=useState("");
  const [images,setImages]=useState<Record<string,Array<{id:string;kind:string;url:string}>>>({});
  const [mine,setMine]=useState<Listing[]>([]);
  const [mineCounts,setMineCounts]=useState<{published:number|null;pending:number|null}|null>(null);
@@ -76,17 +71,6 @@ export default function SasiOpenMarketplace({view="marketplace"}:{view?:"marketp
   return()=>{live=false};
  },[mine]);
  useEffect(()=>{
-  let live=true;
-  fetch("/api/sasi/software/catalog",{cache:"no-store"})
-    .then(r=>r.ok?r.json():null)
-    .then(j=>{if(live){
-      setFeaturedReady(j?.products?.[featured.id]?.available===true);
-      setFeaturedPayment({wechat:j?.payment?.wechat===true,alipay:j?.payment?.alipay===true,paypal:j?.payment?.paypal===true});
-    }})
-    .catch(()=>{if(live){setFeaturedReady(false);setFeaturedPayment({wechat:false,alipay:false,paypal:false})}});
-  return()=>{live=false};
- },[featured.id]);
- useEffect(()=>{
   if(!studioMountedRef.current){studioMountedRef.current=true;return;}
   if(!showStudio)return;
   const frame=requestAnimationFrame(()=>document.getElementById("sasi-seller-studio")?.scrollIntoView({block:"start",behavior:"smooth"}));
@@ -110,16 +94,14 @@ export default function SasiOpenMarketplace({view="marketplace"}:{view?:"marketp
    return Date.parse(b.published_at||b.created_at)-Date.parse(a.published_at||a.created_at);
   });
  },[listings,filter,search,sort]);
- const featuredSide:Listing[]=[];
+ const featuredSide=selectFeaturedListings(listings);
  const remainingVisible=visible;
- const featuredFallbacks:string[]=[];
  const publishedCount=mineCounts?(mineCounts.published??"—"):mine.filter(item=>item.status==="published").length;
  const pendingCount=mineCounts?(mineCounts.pending??"—"):mine.filter(item=>item.status==="submitted").length;
  const activeDraft=mine.find(item=>item.id===activeDraftId&&["draft","rejected"].includes(item.status))??null;
  const resumableDraft=mine.find(item=>["draft","rejected"].includes(item.status))??null;
  const cnyGross=payments?.balances?.CNY?.grossMinor??0;
  const usdGross=payments?.balances?.USD?.grossMinor??0;
- const featuredVisualTitle=(zh?featured.titleZh:featured.titleEn).match(/SI\s*[\d.]+/i)?.[0]??"COPERNICUS SI";
  const post=async(url:string,payload:unknown,method:"POST"|"PATCH"="POST")=>{
   const r=await fetch(url,{method,headers:{"content-type":"application/json"},body:JSON.stringify(payload),credentials:"same-origin"});
   const result=await r.json().catch(()=>null);
@@ -252,25 +234,6 @@ export default function SasiOpenMarketplace({view="marketplace"}:{view?:"marketp
    else {await navigator.clipboard.writeText(url);setStatus(sasiSoftwareUiText(lang,"商品分享链接已复制。","Product link copied."));}
   }catch{}
  };
- const payFeaturedPaypal=async()=>{
-  if(!featuredReady||!featuredPayment.paypal||featuredPaypalBusy)return;
-  setFeaturedPaypalBusy(true);setFeaturedPaypalError("");
-  try{
-   const res=await fetch("/api/pay/create",{
-    method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",
-    body:JSON.stringify({productId:featured.id,returnPath:"/account/software"})
-   });
-   const data=await res.json().catch(()=>({}));
-   if(res.status===401){window.location.assign("/account?next="+encodeURIComponent("/sasi"));return;}
-   if(!res.ok||typeof data.url!=="string")throw Error("PAYPAL_SOFTWARE_CHECKOUT_UNAVAILABLE");
-   const target=new URL(data.url);
-   if(target.protocol!=="https:"||!/(^|\.)paypal\.com$/.test(target.hostname))
-    throw Error("INVALID_PAYPAL_REDIRECT");
-   window.location.assign(target.href);
-  }catch{
-   setFeaturedPaypalError(sasiSoftwareUiText(lang,"PayPal 暂时无法创建订单，请稍后重试。","PayPal checkout is temporarily unavailable. Please try again."));
-  }finally{setFeaturedPaypalBusy(false);}
- };
  const payout=async()=>{
   setBusy("payout");setError("");setStatus("");
   try{
@@ -310,34 +273,10 @@ export default function SasiOpenMarketplace({view="marketplace"}:{view?:"marketp
     <span><strong>{sasiSoftwareUiText(lang,item.zh,item.en)}</strong><small>{sasiSoftwareUiText(lang,item.zhDesc,item.enDesc)}</small></span>
    </div>)}
   </div>
-   <section id="featured" className={styles.featured} data-testid="featured-copernicus-source">
+   {featuredSide.length>0&&<section id="featured" className={styles.featured} data-testid="featured-published-software">
    <div className={styles.sectionHeading}><div><h2>{sasiSoftwareUiText(lang,"精选软件","Featured software")}</h2></div>
     <a href="#products" className={styles.featuredBrowse}>{sasiSoftwareUiText(lang,"浏览开发者作品","Browse creator software")}</a></div>
-   <div className={styles.featuredShelf}>
-   <article className={styles.featuredCard}>
-    <div className={styles.featuredVisual} aria-hidden="true"><small>MT5 · SOURCE</small><strong>{featuredVisualTitle}</strong><span>CODE · LICENSE</span></div>
-    <div className={styles.featuredDescription}>
-     <p className={styles.featuredBadge}>{sasiSoftwareUiText(lang,"仅售源码授权版","Source code license only")}</p>
-     <h3>{zh?featured.titleZh:featured.titleEn}</h3>
-     <p>{zh?featured.featureZh:featured.featureEn}</p>
-     <div className={styles.featuredChips}><span>MT5</span><span>{sasiSoftwareUiText(lang,"源码交付","Source delivery")}</span><span>{sasiSoftwareUiText(lang,"安装与使用教程","Installation and user guide")}</span><span>{sasiSoftwareUiText(lang,"只读观察","Read-only observation")}</span></div>
-    </div>
-    <div className={styles.featuredPrice}>
-     <strong>¥{featured.priceCny.toLocaleString("en-US")}</strong>
-     <small>USD {"$"}{featured.priceUsd.toLocaleString("en-US")}</small>
-     {featuredReady&&(featuredPayment.wechat||featuredPayment.alipay)&&<Link href={"/checkout?productId="+encodeURIComponent(featured.id)+"&redirect=%2Faccount%2Fsoftware"}
-      className={styles.featuredAction}>{sasiSoftwareUiText(lang,"人民币支付 · 微信 / 支付宝","Pay in CNY · WeChat / Alipay")}</Link>}
-     {featuredReady&&featuredPayment.paypal&&<button type="button" disabled={featuredPaypalBusy} onClick={()=>void payFeaturedPaypal()}
-      className={styles.featuredAction+" "+styles.featuredPaypalAction}>
-      {featuredPaypalBusy?sasiSoftwareUiText(lang,"正在连接 PayPal…","Connecting to PayPal…"):sasiSoftwareUiText(lang,"美元支付 · PayPal","Pay in USD · PayPal")}
-     </button>}
-     {featuredPaypalError&&<small role="alert" className={styles.featuredPaypalError}>{featuredPaypalError}</small>}
-     {!featuredReady?
-      <span role="status" aria-live="polite" className={styles.featuredUnavailable}>{sasiSoftwareUiText(lang,"商品文件与 SHA256 正在核验，暂不可购买","Product files and SHA-256 are being verified; purchases are disabled.")}</span>:
-      !featuredPayment.wechat&&!featuredPayment.alipay&&!featuredPayment.paypal?
-      <span className={styles.featuredUnavailable}>{sasiSoftwareUiText(lang,"当前没有可用的支付方式","No payment method is currently available")}</span>:null}
-    </div>
-   </article>
+   <div className={styles.publishedFeaturedShelf}>
     {featuredSide.map(item=>{
      const cover=images[item.id]?.find(photo=>photo.kind==="cover")?.url;
      return <article className={styles.featuredMiniCard} key={item.id}>
@@ -352,13 +291,8 @@ export default function SasiOpenMarketplace({view="marketplace"}:{view?:"marketp
       </div>
      </article>;
     })}
-    {featuredFallbacks.map(kind=>kind==="browse"?<Link key={kind} href="#products" className={styles.featuredMiniCta}>
-     <span className={styles.featuredMiniCtaIcon}>◈</span><strong>{sasiSoftwareUiText(lang,"浏览全部软件","Browse all software")}</strong><small>{sasiSoftwareUiText(lang,"查看已审核发布的商品与开发者作品。","Explore reviewed software and developer listings.")}</small><b>{sasiSoftwareUiText(lang,"浏览软件","Browse software")} →</b>
-    </Link>:<Link key={kind} href="/sasi/seller" className={styles.featuredMiniCta}>
-     <span className={styles.featuredMiniCtaIcon}>✧</span><strong>{sasiSoftwareUiText(lang,"开发者发布","Publish as a developer")}</strong><small>{sasiSoftwareUiText(lang,"提交软件资料，审核通过后展示并自动交付。","Submit software for review and verified automatic delivery.")}</small><b>{sasiSoftwareUiText(lang,"进入卖家工作台","Open seller workspace")} →</b>
-    </Link>)}
    </div>
-  </section>
+  </section>}
   <section id="products" className={styles.section}><div className={styles.sectionHeading}><div><h2>{sasiSoftwareUiText(lang,"开发者作品","Software & seller services")}</h2></div>
    <div className={styles.find}>
     <input aria-label={sasiSoftwareUiText(lang,"搜索软件","Search software")} placeholder={sasiSoftwareUiText(lang,"搜索 EA、指标、应用…","Find EAs and software…")} value={search} onChange={e=>setSearch(e.target.value)}/>
