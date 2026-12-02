@@ -3,6 +3,22 @@ import assert from 'node:assert/strict';
 import {publicMarketListings} from '../scripts/cloudflare/public-market-listings.mjs';
 const env={NEXT_PUBLIC_SUPABASE_URL:'https://sxsgdpqojepgbbrxrzlq.supabase.co',NEXT_PUBLIC_SUPABASE_ANON_KEY:'public-test-key',SUPABASE_SERVICE_ROLE_KEY:'must-not-use'};
 const request=p=>new Request('https://lingxifield.com'+p);
+
+test('network fallback uses only anonymous published fields from the internal gateway',async()=>{
+ let called=0;
+ const gateway={fetch:async req=>{
+  called++;assert.equal(req.headers.get('cookie'),null);assert.equal(req.headers.get('authorization'),null);
+  assert.equal(new URL(req.url).search,'');assert.equal(req.method,'GET');
+  return Response.json({items:[{id:'one',title:'Released',description:'Details',category:'software',price_cny_minor:100,price_usd_minor:100,status:'published',scan_status:'clean',quarantine_path:'private'}]});
+ }};
+ const req=new Request('https://lingxifield.com/api/sasi/marketplace/listings',{headers:{cookie:'private',authorization:'private'}});
+ const result=await publicMarketListings(req,{...env,LINGXI_COM_LEGACY_GATEWAY:gateway},async()=>{throw TypeError('network')});
+ assert.equal(result.status,200);assert.equal(called,1);
+ assert.equal(Object.hasOwn((await result.json()).items[0],'quarantine_path'),false);
+ called=0;
+ await publicMarketListings(req,{...env,LINGXI_COM_LEGACY_GATEWAY:gateway},async()=>new Response('',{status:403}));
+ assert.equal(called,0);
+});
 test('public query selects only clean published listings with public credentials',async()=>{
  const result=await publicMarketListings(request('/api/sasi/marketplace/listings'),env,async(url,opts)=>{
   const q=new URL(url).searchParams;

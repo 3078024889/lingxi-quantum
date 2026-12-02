@@ -35,6 +35,23 @@ export async function publicMarketListings(request,env,fetcher=fetch){
  // reads the same RLS-restricted published catalog and is a verified public-only fallback.
  // Never use it for 401/403, private 'mine', mutations or invalid upstream rows.
  if(["upstream-network-error","upstream-timeout","upstream-502","upstream-503","upstream-504"].includes(reason)){
+  // Use the existing internal public gateway when the edge cannot reach either
+  // external origin. Start a fresh GET: never forward cookies or authorization.
+  if(env.LINGXI_COM_LEGACY_GATEWAY?.fetch)try{
+   const publicRequest=new Request('https://lingxifield.com/api/sasi/marketplace/listings',{
+    headers:{accept:'application/json'},signal:AbortSignal.timeout(9000)
+   });
+   const response=await env.LINGXI_COM_LEGACY_GATEWAY.fetch(publicRequest);
+   if(response.status===200){
+    const data=await response.json(),rows=data?.items;
+    if(Array.isArray(rows)&&rows.length<=36&&rows.every(row=>row&&typeof row.id==='string'&&typeof row.title==='string'&&
+     typeof row.description==='string'&&typeof row.category==='string'&&Number.isSafeInteger(row.price_cny_minor)&&
+     Number.isSafeInteger(row.price_usd_minor)&&row.status==='published'&&row.scan_status==='clean')){
+     const keys=['id','seller_id','title','description','category','price_cny_minor','price_usd_minor','status','scan_status','published_at','created_at'];
+     return reply({items:rows.map(row=>Object.fromEntries(keys.map(key=>[key,key==='description'?row.description.slice(0,800):row[key]??null])))},200,'internal-public-gateway');
+    }
+   }
+  }catch{}
   try{
    const fallback=await fetcher("https://lingxifield.cn/api/sasi/marketplace/listings",{
     method:"GET",headers:{accept:"application/json"},redirect:"error",signal:AbortSignal.timeout(9000)
