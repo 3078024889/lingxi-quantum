@@ -13,7 +13,9 @@ for(const name of ['proof.txt','input.pdf'])test(`pdf-attachments: add, inspect 
  test.setTimeout(90000);await upload(page,'pdf-attachments',await source());await page.getByRole('button',{name:'Inspect PDF',exact:true}).click();
  await page.getByLabel('Choose a file to attach',{exact:true}).setInputFiles({name,mimeType:'text/plain',buffer:Buffer.from('Attachment payload 123')});await page.getByRole('button',{name:'Add attachment',exact:true}).click();
  await expect(page.getByRole('button',{name:'Save file',exact:true})).toBeVisible({timeout:15000});const added=await download(page);const pdf=await PDFDocument.load(added);expect(pdf.getPageCount()).toBe(2);expect(pdf.catalog.has(PDFName.of('Names'))).toBe(true);
- await page.getByLabel('Attachment key to remove',{exact:true}).fill(name);await page.getByRole('button',{name:'Remove attachment',exact:true}).click();const removed=await PDFDocument.load(await download(page));const names=removed.catalog.lookupMaybe(PDFName.of('Names'),PDFDict);const embedded=names?.lookupMaybe(PDFName.of('EmbeddedFiles'),PDFDict);expect(embedded?.toString()||'').not.toContain(name);
+ await page.getByRole('button',{name:`Remove attachment: ${name}`,exact:true}).click();const removed=await PDFDocument.load(await download(page));const names=removed.catalog.lookupMaybe(PDFName.of('Names'),PDFDict);const embedded=names?.lookupMaybe(PDFName.of('EmbeddedFiles'),PDFDict);expect(embedded?.toString()||'').not.toContain(name);
+ expect(removed.getPageCount()).toBe(2);
+ expect(removed.context.enumerateIndirectObjects().filter(([,object])=>object instanceof PDFRawStream&&object.dict.get(PDFName.of('Type'))===PDFName.of('EmbeddedFile'))).toHaveLength(0);
 });
 test('pdf-page-size: all four paper sizes are applied to every page',async({page})=>{
  await upload(page,'pdf-page-size',await source());const sizes={A4:[595.28,841.89],A3:[841.89,1190.55],Letter:[612,792],Legal:[612,1008]};
