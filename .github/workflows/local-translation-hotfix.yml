@@ -15,6 +15,7 @@ on:
       - 'tailwind.config.*'
       - 'tsconfig.json'
       - 'scripts/ops/*release*'
+      - 'scripts/ci/install-build-font.sh'
       - '.github/workflows/local-translation-hotfix.yml'
   workflow_dispatch:
 permissions:
@@ -55,9 +56,7 @@ jobs:
           echo TYPECHECK_START
           timeout 8m pnpm exec tsc --noEmit --incremental false
           echo TYPECHECK_PASSED_FONT_SETUP_START
-          timeout 3m sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 update -qq
-          timeout 3m sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 install -y fonts-noto-cjk >/dev/null
-          timeout 1m fc-cache -f >/dev/null
+          bash scripts/ci/install-build-font.sh
           echo FONT_SETUP_PASSED
       - name: Build exact source with unlimited local acceptance
         env:

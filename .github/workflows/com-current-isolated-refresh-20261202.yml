@@ -4,7 +4,7 @@ name: COM current source isolated refresh (NO PRODUCTION ROUTES)
 on:
   push:
     branches: [fix/translation-local-live-20261128]
-    paths: ['.github/workflows/com-current-isolated-refresh-20261202.yml']
+    paths: ['.github/workflows/com-current-isolated-refresh-20261202.yml', 'scripts/ci/install-build-font.sh']
   workflow_dispatch:
 permissions:
   contents: read
@@ -55,6 +55,7 @@ jobs:
       - name: Build full official Cloudflare runtime and offload oversized assets
         run: |
           set -Eeuo pipefail
+          bash scripts/ci/install-build-font.sh
           pnpm add -D @opennextjs/cloudflare@1.20.16 wrangler@4.158.0 --save-exact
           pnpm exec opennextjs-cloudflare build
           node scripts/cloudflare/stage-large-public-assets.mjs
