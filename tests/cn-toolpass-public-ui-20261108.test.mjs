@@ -50,22 +50,15 @@ test("free-use guard is in API/DB and upgrade prompt, not pricing cards",()=>{
  assert.match(messages,/100\+ 实用工具随心用，新工具也包含/);
 });
 
-test("upgrade popup, ticker and archive use one published announcement feed",()=>{
- const modal=read("components/PublicUpgradeAnnouncementModal.tsx");
+test("historical upgrade stays in announcement feed without interrupting tools with a popup",()=>{
  const ticker=read("components/PublicAnnouncementTicker.tsx");
  const page=read("components/PublicAnnouncementsPage.tsx");
  const api=read("app/api/site-announcements/route.ts");
  const layout=read("app/layout.tsx");
- assert.match(modal,/fetch\("\/api\/site-announcements"/);
- assert.match(modal,/web-cn-upgrade-20261108/);
- assert.match(modal,/localStorage\.setItem\(storageKey,"closed"\)/);
- assert.match(modal,/aria-modal="true"/);
- for(const lang of ["zh","en","ja","ko","fr","de","es","pt","ar"])
-   assert.match(modal,new RegExp(" "+lang+":"));
  assert.match(ticker,/fetch\("\/api\/site-announcements"/);
  assert.match(page,/fetch\("\/api\/site-announcements"/);
  assert.match(api,/\.eq\("is_active",true\)/);
- assert.match(layout,/<PublicUpgradeAnnouncementModal \/>/);
+ assert.doesNotMatch(layout,/PublicUpgradeAnnouncementModal/);
 });
 
 test("all direct tool-pass gateways obey the explicit commerce gate",()=>{
