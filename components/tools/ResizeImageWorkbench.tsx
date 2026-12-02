@@ -1,4 +1,6 @@
 "use client";
+import {useIncomingToolFiles} from '@/lib/tools/workspace/use-incoming-tool-files';
+import {claimToolStart,ToolAccessError,toolAccessMessage} from '@/lib/tools/commerce/tool-start-client';
 import EditableNumberInput from "@/components/ui/EditableNumberInput";
 
 import{useEffect,useMemo,useRef,useState,type PointerEvent}from"react";
@@ -30,6 +32,13 @@ export default function ResizeImageWorkbench({tool}:Props){
  const sourceFile=files[0],previewUrl=useObjectUrl(sourceFile),ratioRef=useRef(ratio);
  const frameRef=useRef<HTMLDivElement>(null),sizeDrag=useRef<SizeDrag|null>(null);
  const previewDrag=useRef<DragStart|null>(null),settingsVersion=useRef(0),filesVersion=useRef(0);
+ useIncomingToolFiles(async incoming=>{
+  try{
+   if(incoming.length>20||incoming.some(file=>file.size>80*1024*1024||!['image/jpeg','image/png','image/webp'].includes(file.type)))throw Error('INVALID_IMAGES');
+   await claimToolStart(tool.slug,incoming.length);
+   filesVersion.current++;setFiles(incoming);setResults([]);setError('');
+  }catch(error){setError(error instanceof ToolAccessError?toolAccessMessage(lang,error.code):t('无法读取这些图片，请使用 JPG、PNG 或 WebP。','Cannot read these images. Use JPG, PNG or WebP.'));throw error;}
+ });
  ratioRef.current=ratio;
  // A previously generated file must never masquerade as output for changed settings.
  useEffect(()=>{settingsVersion.current++;setResults([]);setMethods([])},[width,height,ratio,fit,fx,fy,bg,output,quality,upscale]);
