@@ -1,5 +1,6 @@
 name: COM active delivery read-only audit
 on:
+  workflow_dispatch:
   push:
     branches: [fix/translation-local-live-20261128]
     paths: ['.github/workflows/com-active-delivery-audit.yml', 'scripts/cloudflare/audit-active-delivery.mjs']
