@@ -36,6 +36,9 @@ export function clearPdfMetadata(doc:PDFDocument){
   if(dict.get(PDFName.of('Type'))===PDFName.of('Metadata'))metadataRefs.push(ref);
  }
  for(const ref of metadataRefs)doc.context.delete(ref);
+ // Batch processing and redaction call this shared entry point directly.
+ // Removing dictionary entries alone would leave private orphan objects saved.
+ discardUnreachableObjects(doc);
 }
 
 /** Saving all parsed objects would retain orphaned indirect author/XMP values.
@@ -66,7 +69,6 @@ export async function cleanPdfMetadata(input:ArrayBuffer|Uint8Array){
  const doc=await PDFDocument.load(input,{updateMetadata:false});
  const before=inspectPdfMetadata(doc),pages=doc.getPageCount();
  clearPdfMetadata(doc);
- discardUnreachableObjects(doc);
  const bytes=await doc.save();
  const check=await PDFDocument.load(bytes,{updateMetadata:false});
  const after=inspectPdfMetadata(check);

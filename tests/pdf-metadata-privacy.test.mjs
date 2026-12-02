@@ -17,6 +17,14 @@ async function fixture(shared=false){
 }
 function storedStrings(doc){return doc.context.enumerateIndirectObjects().flatMap(([,object])=>object instanceof pdf.PDFString||object instanceof pdf.PDFHexString?[object.decodeText()]:[])}
 
+test('shared cleanup used by batch PDF also removes detached author values before saving',async()=>{
+ const doc=await pdf.PDFDocument.load(await fixture(),{updateMetadata:false});
+ mod.exports.clearPdfMetadata(doc);
+ const output=await pdf.PDFDocument.load(await doc.save(),{updateMetadata:false});
+ assert(!storedStrings(output).includes(secret));
+ assert.equal(output.getPageCount(),1);
+});
+
 test('clearing PDF metadata removes detached indirect author values from the saved file',async()=>{
  const input=await fixture(),original=await pdf.PDFDocument.load(input,{updateMetadata:false});
  const result=await mod.exports.cleanPdfMetadata(input);
