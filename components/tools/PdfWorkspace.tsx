@@ -4,24 +4,27 @@ import {PDFDocument} from 'pdf-lib';
 import {useIncomingToolFiles} from '@/lib/tools/workspace/use-incoming-tool-files';
 import {useLingxiLang} from '@/lib/lingxi-i18n';
 import {openPdf,renderPdfPage} from '@/lib/tools/pdf-render-client';
+import {createPdfPreviewPool} from '@/lib/tools/shared/pdf-preview-pool';
 import {buildWorkspacePdfs,moveWorkspacePage,PDF_WORKSPACE_MAX_PAGES,PDF_WORKSPACE_PREVIEW_PAGES,type WorkspacePage} from '@/lib/tools/shared/pdf-workspace';
 import {claimToolStart,toolAccessMessage,ToolAccessError} from '@/lib/tools/commerce/tool-start-client';
 import type {ToolResultFile} from '@/lib/tools/types';
 import FileDropzone from './FileDropzone';
 import ResultPanel from './ResultPanel';
 
+const previewDocuments=createPdfPreviewPool(openPdf);
+
 function Thumbnail({file,page,rotation}:{file:File;page:number;rotation:number}){
  const canvas=useRef<HTMLCanvasElement>(null),host=useRef<HTMLDivElement>(null);
  useEffect(()=>{
-  let cancelled=false,pdf:any,started=false;
-  const draw=async()=>{if(started)return;started=true;try{
-   pdf=await openPdf(file);if(cancelled)return;
+  let cancelled=false,started=false;
+  const draw=async()=>{if(started||cancelled)return;started=true;const lease=previewDocuments.acquire(file);try{
+   const pdf=await lease.document;if(cancelled)return;
    const rendered=await renderPdfPage(pdf,page+1,.25);
    if(!cancelled&&canvas.current){canvas.current.width=rendered.width;canvas.current.height=rendered.height;canvas.current.getContext('2d')?.drawImage(rendered.canvas,0,0)}
-  }catch{/* Page numbers and controls remain available if preview fails. */}finally{void pdf?.destroy()}};
+  }catch{/* Page numbers and controls remain available if preview fails. */}finally{lease.release()}};
   const observer=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting)){observer.disconnect();void draw()}},{rootMargin:'100px'});
   if(host.current)observer.observe(host.current);
-  return()=>{cancelled=true;observer.disconnect();void pdf?.destroy()};
+  return()=>{cancelled=true;observer.disconnect()};
  },[file,page]);
  return <div ref={host} className="flex h-44 items-center justify-center overflow-hidden rounded-xl bg-slate-100 p-4"><canvas ref={canvas} aria-hidden="true" className="max-h-full max-w-full bg-white shadow-sm" style={{transform:`rotate(${rotation}deg)`}}/></div>;
 }
