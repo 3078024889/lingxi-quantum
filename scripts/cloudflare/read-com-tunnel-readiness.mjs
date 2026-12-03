@@ -12,8 +12,10 @@ const zones=await get('/zones?name=lingxifield.com');
 const zone=zones.filter(row=>row.name==='lingxifield.com'&&row.status==='active');
 if(zone.length!==1)throw Error('COM_ZONE_NOT_UNIQUE');
 for(const name of ['lingxifield.com','www.lingxifield.com','node-preview.lingxifield.com']){
+ try{
  const rows=await get(`/zones/${zone[0].id}/dns_records?name=${name}`);
  console.log('COM_DNS',JSON.stringify(rows.filter(row=>['A','AAAA','CNAME'].includes(row.type)).map(row=>({id:row.id,name:row.name,type:row.type,content:row.content,proxied:row.proxied}))));
+ }catch(error){console.log('COM_DNS_READ_UNAVAILABLE',name,error.message)}
 }
 const tunnels=await get(`/accounts/${account}/cfd_tunnel?name=lingxifield-com-node-ecs&is_deleted=false`);
 const matched=tunnels.filter(row=>row.name==='lingxifield-com-node-ecs'&&!row.deleted_at);
