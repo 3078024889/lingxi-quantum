@@ -61,3 +61,17 @@ test('worker reads only fixed public readiness endpoints and never forwards call
   assert.equal((await worker.fetch(new Request('https://lingxifield.com/api/pay/create',{method:'POST'}))).status,404);
  }finally{globalThis.fetch=original}
 });
+
+test('probe identifies disabled deployments without exposing response bodies or arbitrary headers',async()=>{
+ const {default:worker}=await import('data:text/javascript,'+encodeURIComponent(originProbeSource('124-1')));
+ const original=globalThis.fetch;let call=0;
+ globalThis.fetch=async()=>new Response('PRIVATE_ERROR_BODY',{status:402,headers:{'x-vercel-error':++call===1?'DEPLOYMENT_DISABLED':'PRIVATE_HEADER_VALUE'}});
+ try{
+  const result=await worker.fetch(new Request('https://lingxifield.com/__lingxi_origin_probe_124-1'));
+  const text=await result.text(),report=JSON.parse(text);
+  assert.equal(report.checks[0].deploymentDisabled,true);
+  assert.equal(report.checks[1].deploymentDisabled,false);
+  assert(report.checks.every(check=>check.status===402));
+  assert.equal(text.includes('PRIVATE_'),false);
+ }finally{globalThis.fetch=original}
+});

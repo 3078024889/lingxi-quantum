@@ -11,7 +11,7 @@ export function originProbeSource(runId) {
    try{
     const target=new URL(path,url.origin);
     const response=await fetch(new Request(target,{method:"GET",redirect:"manual",headers:{accept:"application/json","cache-control":"no-cache"},signal:AbortSignal.timeout(12000)}));
-    const check={path,status:response.status};
+    const check={path,status:response.status,deploymentDisabled:response.headers.get("x-vercel-error")==="DEPLOYMENT_DISABLED"};
     if(path==="/api/pay/providers"&&response.status===200&&response.headers.get("content-type")?.includes("application/json")){
      const data=await response.json();
      check.providers=Object.fromEntries(["wechat","alipay","paypal","cnyBalanceTopupReady","usdBalanceTopupReady"].map(key=>[key,data[key]===true]));
