@@ -5,7 +5,7 @@ import {calendarToCsv,contactsToCsv} from "@/lib/tools/shared/calendar-contact";
 import { useState } from "react";
 import {useLingxiLang} from '@/lib/lingxi-i18n';
 import {plainText} from '@/lib/tools/plain-copy';
-import {openBoundedArchive,readArchiveText} from '@/lib/files/bounded-archive';
+import {readOdtText} from '@/lib/files/odt-reader';
 import {readEpub} from '@/lib/files/epub-reader';
 
 import FileDropzone from "@/components/tools/FileDropzone";
@@ -18,19 +18,13 @@ function textBlob(name:string,text:string,type="text/plain;charset=utf-8"):ToolR
  const blob=new Blob([text],{type});
  return{name,blob,mime:type,size:blob.size};
 }
-function xml(raw:string){return new DOMParser().parseFromString(raw,"application/xml")}
 
 async function epubToText(file:File){
  return (await readEpub(file)).text;
 }
 
 async function odtToText(file:File){
- const zip=await openBoundedArchive(file),raw=await readArchiveText(zip,"content.xml");
- if(!raw)throw new Error("ODT_CONTENT_MISSING");
- const doc=xml(raw),blocks=Array.from(doc.getElementsByTagName("*")).filter(n=>{
-  const name=n.localName;return name==="p"||name==="h";
- }).map(n=>(n.textContent||"").trim()).filter(Boolean);
- return blocks.join("\n");
+ return readOdtText(file);
 }
 
 
