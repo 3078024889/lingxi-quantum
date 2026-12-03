@@ -4,7 +4,7 @@ import {PDFDocument} from 'pdf-lib';
 import {useIncomingToolFiles} from '@/lib/tools/workspace/use-incoming-tool-files';
 import {useLingxiLang} from '@/lib/lingxi-i18n';
 import {openPdf,renderPdfPage} from '@/lib/tools/pdf-render-client';
-import {buildWorkspacePdfs,moveWorkspacePage,type WorkspacePage} from '@/lib/tools/shared/pdf-workspace';
+import {buildWorkspacePdfs,moveWorkspacePage,PDF_WORKSPACE_MAX_PAGES,PDF_WORKSPACE_PREVIEW_PAGES,type WorkspacePage} from '@/lib/tools/shared/pdf-workspace';
 import {claimToolStart,toolAccessMessage,ToolAccessError} from '@/lib/tools/commerce/tool-start-client';
 import type {ToolResultFile} from '@/lib/tools/types';
 import FileDropzone from './FileDropzone';
@@ -30,20 +30,25 @@ export default function PdfWorkspace({toolSlug='pdf-workspace'}:{toolSlug?:'pdf-
  const {lang}=useLingxiLang(),zh=lang==='zh';
  const [files,setFiles]=useState<File[]>([]),[items,setItems]=useState<WorkspacePage[]>([]),[past,setPast]=useState<WorkspacePage[][]>([]);
  const [busy,setBusy]=useState(false),[separate,setSeparate]=useState(false),[error,setError]=useState(''),[results,setResults]=useState<ToolResultFile[]>([]);
+ const [previewGroup,setPreviewGroup]=useState(0);
+ const previewGroups=Math.ceil(items.length/PDF_WORKSPACE_PREVIEW_PAGES);
+ const activeGroup=Math.min(previewGroup,Math.max(0,previewGroups-1));
+ const previewStart=activeGroup*PDF_WORKSPACE_PREVIEW_PAGES;
  const itemsRef=useRef(items);itemsRef.current=items;
  const version=useRef(0),drag=useRef<string|null>(null),claim=useRef<string|null>(null);
  function edit(update:(items:WorkspacePage[])=>WorkspacePage[]){const current=itemsRef.current,next=update(current);if(next===current)return;itemsRef.current=next;setPast(history=>[...history.slice(-19),current]);setResults([]);setItems(next)}
  async function choose(next:File[]){
-  const current=++version.current;setFiles(next);setResults([]);setItems([]);setPast([]);setError('');claim.current=null;
+  const current=++version.current;setFiles(next);setResults([]);setItems([]);setPast([]);setPreviewGroup(0);setError('');claim.current=null;
   try{
    if(next.reduce((sum,file)=>sum+file.size,0)>400*1024*1024)throw Error('SIZE_LIMIT');
    const pages:WorkspacePage[]=[];
    for(const [fileIndex,file] of next.entries()){
     const document=await PDFDocument.load(await file.arrayBuffer());
-    for(let page=0;page<document.getPageCount();page++){pages.push({id:`${fileIndex}:${page}`,file:fileIndex,page,rotation:0});if(pages.length>500)throw Error('PAGE_LIMIT')}
+    if(pages.length+document.getPageCount()>PDF_WORKSPACE_MAX_PAGES)throw Error('PAGE_LIMIT');
+    for(let page=0;page<document.getPageCount();page++)pages.push({id:`${fileIndex}:${page}`,file:fileIndex,page,rotation:0});
    }
    if(current===version.current)setItems(pages);
-  }catch{if(current===version.current)setError(zh?'无法读取这批 PDF。请检查文件，最多可整理500页、共400MB。':'Cannot read these PDFs. Use up to 500 pages and 400 MB total.')}
+  }catch{if(current===version.current)setError(zh?`无法读取这批 PDF。请检查文件，最多可整理${PDF_WORKSPACE_MAX_PAGES}页、共400MB。`:`Cannot read these PDFs. Use up to ${PDF_WORKSPACE_MAX_PAGES} pages and 400 MB total.`)}
  }
  useIncomingToolFiles(next=>choose(next));
  async function run(){
@@ -60,7 +65,14 @@ export default function PdfWorkspace({toolSlug='pdf-workspace'}:{toolSlug?:'pdf-
   <p className="text-sm text-slate-500">{zh?'一次选择多个 PDF 即可合并。按住页面上的拖动按钮排序，也可以用前后移动按钮。':'Choose several PDFs to merge them. Drag page handles to reorder, or use the move buttons.'}</p>
   {!!(items.length||past.length)&&<>
    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4"><b>{items.length} {zh?'页':'pages'}</b><button type="button" disabled={!past.length||busy} className="min-h-11 rounded-xl border px-4 disabled:opacity-40" onClick={()=>{const last=past[past.length-1];if(last){setItems(last);setPast(past.slice(0,-1));setResults([])}}}>{zh?'撤销':'Undo'}</button><label className="flex min-h-11 items-center gap-2"><input type="checkbox" checked={separate} disabled={busy} onChange={event=>{setSeparate(event.target.checked);setResults([])}}/>{zh?'每页分别保存':'Save each page separately'}</label></div>
-   <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">{items.map((item,index)=><article key={item.id} data-page-key={item.id} className="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+   {previewGroups>1&&<nav aria-label={zh?'浏览 PDF 页面':'Browse PDF pages'} className="flex flex-wrap items-center gap-3">
+    <button type="button" disabled={busy||activeGroup===0} onClick={()=>setPreviewGroup(activeGroup-1)} className="min-h-11 rounded-xl border px-4 disabled:opacity-40">{zh?'上一组':'Previous'}</button>
+    <select aria-label={zh?'显示的页面范围':'Displayed page range'} disabled={busy} value={activeGroup} onChange={event=>setPreviewGroup(Number(event.target.value))} className="min-h-11 rounded-xl border bg-white px-3">
+     {Array.from({length:previewGroups},(_,group)=><option key={group} value={group}>{zh?'第 ':''}{group*PDF_WORKSPACE_PREVIEW_PAGES+1}–{Math.min(items.length,(group+1)*PDF_WORKSPACE_PREVIEW_PAGES)}{zh?' 页':' pages'}</option>)}
+    </select>
+    <button type="button" disabled={busy||activeGroup===previewGroups-1} onClick={()=>setPreviewGroup(activeGroup+1)} className="min-h-11 rounded-xl border px-4 disabled:opacity-40">{zh?'下一组':'Next'}</button>
+   </nav>}
+   <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">{items.slice(previewStart,previewStart+PDF_WORKSPACE_PREVIEW_PAGES).map((item,offset)=>{const index=previewStart+offset;return <article key={item.id} data-page-key={item.id} className="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
     <Thumbnail file={files[item.file]} page={item.page} rotation={item.rotation}/><p className="mt-3 truncate text-sm font-medium" title={files[item.file].name}>{files[item.file].name}</p><p className="text-xs text-slate-500">{zh?'原页码':'Original page'} {item.page+1} · {zh?'当前位置':'Position'} {index+1}</p>
     <div className="mt-3 flex flex-wrap gap-1.5">
      <button type="button" disabled={busy} aria-label={zh?'拖动排序':'Drag to reorder'} className="min-h-11 touch-none rounded-lg border px-3" onPointerDown={event=>{drag.current=item.id;event.currentTarget.setPointerCapture(event.pointerId)}} onPointerMove={event=>{if(!drag.current)return;const target=document.elementFromPoint(event.clientX,event.clientY)?.closest<HTMLElement>('[data-page-key]')?.dataset.pageKey;if(target)edit(current=>moveWorkspacePage(current,drag.current!,target))}} onPointerUp={()=>{drag.current=null}} onPointerCancel={()=>{drag.current=null}}>⠿</button>
@@ -69,7 +81,7 @@ export default function PdfWorkspace({toolSlug='pdf-workspace'}:{toolSlug?:'pdf-
      <button type="button" disabled={busy} aria-label={zh?'旋转页面':'Rotate page'} className="min-h-11 rounded-lg border px-3" onClick={()=>edit(current=>current.map(page=>page.id===item.id?{...page,rotation:(page.rotation+90)%360}:page))}>↻</button>
      <button type="button" disabled={busy} className="min-h-11 rounded-lg border px-3 text-rose-600" onClick={()=>edit(current=>current.filter(page=>page.id!==item.id))}>{zh?'删除':'Delete'}</button>
     </div>
-   </article>)}</div>
+   </article>})}</div>
   </>}
   <button type="button" disabled={busy||!items.length} onClick={()=>void run()} className="min-h-12 rounded-xl bg-[#6d28d9] px-6 py-3 font-semibold text-white disabled:opacity-40">{busy?(zh?'正在生成…':'Preparing…'):(zh?'生成整理后的 PDF':'Create organized PDF')}</button>
   {error&&<p role="alert" className="text-sm text-rose-700">{error}</p>}

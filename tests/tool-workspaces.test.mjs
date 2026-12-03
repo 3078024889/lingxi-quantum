@@ -51,6 +51,23 @@ test('PDF workspace produces real merged and split PDFs in the chosen order and 
  await assert.rejects(buildWorkspacePdfs(inputs,[{id:'bad',file:0,page:99,rotation:0}]),/PAGE_INVALID/);
  await assert.rejects(buildWorkspacePdfs(inputs,[]),/PAGE_LIMIT/);
 });
+test('PDF workspace accepts a 966-page continuation while retaining order beyond preview groups',async()=>{
+ const exports={};new Function('exports','require',ts.transpileModule(readFileSync(new URL('../lib/tools/shared/pdf-workspace.ts',import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(exports,require);
+ const {buildWorkspacePdfs,moveWorkspacePage,PDF_WORKSPACE_MAX_PAGES}=exports;
+ const source=await PDFDocument.create();source.addPage([201,301]);source.addPage([202,302]);
+ const bytes=await source.save(),files=[{arrayBuffer:async()=>bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength)}];
+ const pages=Array.from({length:966},(_,index)=>({id:String(index),file:0,page:index%2,rotation:index===965?90:0}));
+ const ordered=moveWorkspacePage(pages,'25','23');
+ const [result]=await buildWorkspacePdfs(files,ordered),pdf=await PDFDocument.load(result.bytes);
+ assert.equal(pdf.getPageCount(),966);
+ assert.equal(pdf.getPage(23).getWidth(),202);
+ assert.equal(pdf.getPage(24).getWidth(),202);
+ assert.equal(pdf.getPage(25).getWidth(),201);
+ assert.equal(pdf.getPage(965).getRotation().angle,90);
+ await assert.rejects(buildWorkspacePdfs(files,Array.from({length:PDF_WORKSPACE_MAX_PAGES+1},()=>pages[0])),/PAGE_LIMIT/);
+ await evidence('workspace-966-pages.pdf',result.bytes);
+});
+
 test('image workspace really crops pixels, resizes, paints a watermark and places a signature',async()=>{
  const canvasRequire=createRequire(require.resolve('pdfjs-dist/legacy/build/pdf.mjs'));
  const {createCanvas,loadImage}=canvasRequire('@napi-rs/canvas');

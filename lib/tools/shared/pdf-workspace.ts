@@ -1,4 +1,6 @@
 import {PDFDocument,degrees} from 'pdf-lib';
+export const PDF_WORKSPACE_MAX_PAGES=2000;
+export const PDF_WORKSPACE_PREVIEW_PAGES=24;
 export type WorkspacePage={id:string;file:number;page:number;rotation:number};
 export function moveWorkspacePage(items:WorkspacePage[],id:string,target:string){
  const from=items.findIndex(item=>item.id===id),to=items.findIndex(item=>item.id===target);
@@ -6,7 +8,7 @@ export function moveWorkspacePage(items:WorkspacePage[],id:string,target:string)
  const next=[...items],entry=next.splice(from,1)[0];next.splice(to,0,entry);return next;
 }
 export async function buildWorkspacePdfs(files:{arrayBuffer():Promise<ArrayBuffer>}[],items:WorkspacePage[],separate=false){
- if(!items.length||items.length>500)throw Error('PDF_PAGE_LIMIT');
+ if(!items.length||items.length>PDF_WORKSPACE_MAX_PAGES)throw Error('PDF_PAGE_LIMIT');
  const docs=new Map<number,PDFDocument>();
  const output:Array<{name:string;bytes:Uint8Array}>=[];
  const groups=separate?items.map(item=>[item]):[items];
