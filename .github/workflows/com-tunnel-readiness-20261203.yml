@@ -1,0 +1,24 @@
+name: Read existing international tunnel readiness
+on:
+  push:
+    branches: [fix/translation-local-live-20261128]
+    paths:
+      - 'scripts/cloudflare/read-com-tunnel-readiness.mjs'
+      - '.github/workflows/com-tunnel-readiness-20261203.yml'
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  read:
+    environment: cloudflare-production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with: {node-version: '24'}
+      - name: Read existing DNS and tunnel routing without changing anything
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node scripts/cloudflare/read-com-tunnel-readiness.mjs
