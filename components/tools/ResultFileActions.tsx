@@ -8,8 +8,14 @@ import {fileDeliveryCopy} from "@/lib/tools/shared/file-delivery-copy";
 
 export default function ResultFileActions({blob,name,saveLabel}:{blob:Blob;name:string;saveLabel?:string}) {
  const {lang}=useLingxiLang(),c=fileDeliveryCopy(lang);
- const [busy,setBusy]=useState(false),[notice,setNotice]=useState<number|null>(null),[help,setHelp]=useState(false),[audio,setAudio]=useState(""),[sharePrepared,setSharePrepared]=useState(false);
- useEffect(()=>{setNotice(null);setHelp(false);setSharePrepared(false);const file=deliveryFile(blob,name);if(!file.type.startsWith("audio/")){setAudio("");return}const url=URL.createObjectURL(file);setAudio(url);return()=>URL.revokeObjectURL(url)},[blob,name]);
+ const [busy,setBusy]=useState(false),[notice,setNotice]=useState<number|null>(null),[help,setHelp]=useState(false),[audio,setAudio]=useState(""),[image,setImage]=useState(""),[sharePrepared,setSharePrepared]=useState(false);
+ useEffect(()=>{
+  setNotice(null);setHelp(false);setSharePrepared(false);setAudio("");setImage("");
+  const file=deliveryFile(blob,name),isAudio=file.type.startsWith("audio/"),isImage=/^image\/(png|jpeg|webp|gif|avif|bmp)$/.test(file.type);
+  if(!isAudio&&!isImage)return;
+  const url=URL.createObjectURL(file);if(isAudio)setAudio(url);else setImage(url);
+  return()=>URL.revokeObjectURL(url);
+ },[blob,name]);
  async function save(){setBusy(true);try{await downloadBlob(blob,name);setNotice(5);if(miniLikeEnvironment())setHelp(true)}catch{setNotice(4);setHelp(true)}finally{setBusy(false)}}
  async function send(){
  setBusy(true);
@@ -29,6 +35,7 @@ export default function ResultFileActions({blob,name,saveLabel}:{blob:Blob;name:
 }
  async function temporary(){setBusy(true);try{await privateMobilePreview(blob,name)}catch{setNotice(10)}finally{setBusy(false)}}
  return <div className="min-w-0 w-full space-y-3" data-testid="result-file-actions">
+  {image&&<img src={image} alt={name} loading="lazy" decoding="async" className="max-h-80 max-w-full rounded-xl border border-[var(--lx-line)] bg-[var(--lx-soft)] object-contain"/>}
   {audio&&<audio aria-label={name} className="block w-full max-w-full" controls preload="metadata" src={audio}/>}
   <div className="flex flex-wrap gap-2"><button type="button" disabled={busy} onClick={save} className="rounded-xl bg-[var(--lx-ink)] px-5 py-2.5 text-sm font-medium text-[var(--lx-bg)]">{busy?plainText(lang,"working"):(saveLabel||plainText(lang,"save"))}</button><button type="button" disabled={busy} onClick={send} className="rounded-xl border border-[var(--lx-line)] px-5 py-2.5 text-sm">{sharePrepared?c[12]:c[0]}</button></div>
   {notice!==null&&<p role="status" className="break-words text-sm leading-6 text-[var(--lx-muted)]">{c[notice]}</p>}
