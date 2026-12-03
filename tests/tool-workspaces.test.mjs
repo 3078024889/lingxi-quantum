@@ -68,6 +68,22 @@ test('PDF workspace accepts a 966-page continuation while retaining order beyond
  await evidence('workspace-966-pages.pdf',result.bytes);
 });
 
+test('PDF workspace copies shared image resources once instead of multiplying output size',async()=>{
+ const exports={};new Function('exports','require',ts.transpileModule(readFileSync(new URL('../lib/tools/shared/pdf-workspace.ts',import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(exports,require);
+ const canvasRequire=createRequire(require.resolve('pdfjs-dist/legacy/build/pdf.mjs'));
+ const {createCanvas}=canvasRequire('@napi-rs/canvas'),canvas=createCanvas(64,64),ctx=canvas.getContext('2d'),pixels=ctx.createImageData(64,64);
+ let seed=12345;
+ for(let i=0;i<pixels.data.length;i+=4){for(let c=0;c<3;c++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;pixels.data[i+c]=seed>>>24}pixels.data[i+3]=255}
+ ctx.putImageData(pixels,0,0);
+ const source=await PDFDocument.create(),image=await source.embedPng(canvas.toBuffer('image/png'));
+ for(let i=0;i<24;i++)source.addPage([200+i,300]).drawImage(image,{x:10,y:10,width:64,height:64});
+ const bytes=await source.save(),files=[{arrayBuffer:async()=>bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength)}];
+ const items=Array.from({length:24},(_,page)=>({id:String(page),file:0,page,rotation:0})).reverse();
+ const [result]=await exports.buildWorkspacePdfs(files,items),pdf=await PDFDocument.load(result.bytes);
+ assert.equal(pdf.getPageCount(),24);assert.equal(pdf.getPage(0).getWidth(),223);assert.equal(pdf.getPage(23).getWidth(),200);
+ assert.ok(result.bytes.length<bytes.length*2,`Shared resources inflated ${bytes.length} bytes to ${result.bytes.length}`);
+});
+
 test('image workspace really crops pixels, resizes, paints a watermark and places a signature',async()=>{
  const canvasRequire=createRequire(require.resolve('pdfjs-dist/legacy/build/pdf.mjs'));
  const {createCanvas,loadImage}=canvasRequire('@napi-rs/canvas');
