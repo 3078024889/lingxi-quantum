@@ -8,7 +8,7 @@ import {publicToolSurface,type PublicToolSurfaceItem}from"@/lib/tools/public-sur
 import {useLingxiLang}from"@/lib/lingxi-i18n";
 import {toolTitle}from"@/lib/tools/card-i18n";
 import {toolCategoryLabel,toolHubCopy,toolCardLine}from"@/lib/tools/hub-copy-v1470";
-import {TOOL_DISPLAY_CATEGORIES,type ToolDisplayCategory}from"@/lib/tools/display-taxonomy";
+import {TOOL_DISPLAY_CATEGORIES,toolDisplayCategories,type ToolDisplayCategory}from"@/lib/tools/display-taxonomy";
 import {searchToolItems}from"@/lib/tools/search-intents-v44r2.mjs";
 import RecentTools from"@/components/tools/RecentTools";
 import {localFreeCopy} from '@/lib/tools/local-free-tools';
@@ -29,7 +29,7 @@ export default function ToolsHubV11(){
  }catch{}},[]);
  const tools=useMemo(()=>publicToolSurface(),[]);
  const list=useMemo<PublicToolSurfaceItem[]>(()=>searchToolItems(
-  freeOnly?(showAll||q.trim()?tools:coreToolSurface(tools)).filter(item=>item.localOnly):(showAll||q.trim()?tools:coreToolSurface(tools)),q,category,(item:PublicToolSurfaceItem)=>item.category,
+  (showAll||q.trim()||category!=='all'?tools:coreToolSurface(tools)).filter(item=>!freeOnly||item.localOnly),q,category,(item:PublicToolSurfaceItem)=>toolDisplayCategories(item.slug),
   (item:PublicToolSurfaceItem)=>[
    toolTitle(lang,item.slug,lang==="zh"?item.titleZh:item.titleEn),
    toolCardLine(lang,item.slug,item.kind,item.descZh,item.descEn),

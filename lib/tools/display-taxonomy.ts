@@ -62,3 +62,10 @@ export function toolDisplayKind(category:Exclude<ToolDisplayCategory,"all">){
  if(category==="recognition")return"ai" as const;
  return"utility" as const;
 }
+
+/** A task may be discoverable in several groups without duplicating its tool or quota. */
+export function toolDisplayCategories(slug:string):Exclude<ToolDisplayCategory,"all">[]{
+ const primary=toolDisplayCategory(slug);
+ if(['video-translate','video-dubbing','video-transcription','audio-transcription'].includes(slug))return['media','subtitle'];
+ return[primary];
+}
