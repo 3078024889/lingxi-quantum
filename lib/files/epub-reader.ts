@@ -18,6 +18,12 @@ function chapterText(raw:string){
  doc.querySelectorAll('script,style,noscript').forEach(node=>node.remove());
  doc.querySelectorAll('br').forEach(node=>node.replaceWith('\n'));
  doc.querySelectorAll('p,div,li,h1,h2,h3,h4,h5,h6').forEach(node=>node.append('\n'));
+ // textContent alone joins table columns, turning "Gold | 0.01" into "Gold0.01".
+ // Preserve row and column boundaries in plain-text exports and knowledge intake.
+ doc.querySelectorAll('tr').forEach(row=>{
+  const cells=Array.from(row.children).filter(cell=>cell.localName==='td'||cell.localName==='th');
+  if(cells.length)row.replaceWith(cells.map(cell=>(cell.textContent||'').replace(/\s+/g,' ').trim()).join('\t')+'\n');
+ });
  return (doc.body.textContent||'').replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
 }
 
