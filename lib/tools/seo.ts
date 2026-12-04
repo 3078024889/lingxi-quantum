@@ -28,7 +28,7 @@ const SEO:Record<string,SeoEntry>={
  "subtitle-translate":{title:"字幕翻译｜保留时间轴翻译SRT/VTT",description:"翻译 SRT、VTT 字幕内容并保留原有时间轴结构。",keywords:["字幕翻译","SRT翻译","VTT翻译","视频字幕翻译"]},
  "subtitle-tools":{title:"字幕工具｜SRT/VTT转换与时间轴调整",description:"调整字幕时间、转换 SRT/VTT/TXT，整理字幕文件。",keywords:["SRT工具","VTT工具","字幕时间轴"]},
  "video-toolkit":{title:"在线视频工具｜压缩、裁剪、提取音频",description:"处理常见视频任务：压缩、裁剪、提取音频并保存结果。",keywords:["视频压缩","视频裁剪","视频提取音频"]},
- "video-dubbing":{title:"视频翻译配音｜尚未开放",description:"尚未开放，现在不能当作已上线、可免费使用或已完成的工具。",keywords:["视频配音","视频翻译","翻译配音"]},
+ "video-dubbing":{title:"视频翻译配音｜生成英语配音和字幕",description:"将视频或音频转成英语配音，导出 MP4 和字幕。语音识别、翻译和配音在设备上完成。",keywords:["视频配音","视频翻译","翻译配音"]},
  "image-watermark-remover":{title:"图片去水印｜修复选中区域",description:"框选图片中需要移除的水印或覆盖区域并修复背景。仅处理有权使用的内容。",keywords:["图片去水印","去水印","图片修复"]},
  "batch-image-watermark-remover":{title:"批量图片去水印｜多图同位置处理",description:"批量处理多张图片相同位置的水印或覆盖区域。",keywords:["批量去水印","图片批量去水印"]},
  "video-watermark-remover":{title:"视频去水印｜处理固定区域",description:"处理视频中的固定水印区域并导出结果。仅处理有权使用的内容。",keywords:["视频去水印","去视频水印"]},

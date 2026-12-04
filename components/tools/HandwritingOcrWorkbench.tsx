@@ -44,6 +44,8 @@ async function segmentLines(file: File) {
 
     const pixels = context.getImageData(0, 0, width, height).data;
     const darkPixelsPerRow = new Array<number>(height).fill(0);
+    const inkLeft = new Int32Array(height).fill(width);
+    const inkRight = new Int32Array(height);
 
     for (let y = 0; y < height; y++) {
       let dark = 0;
@@ -53,7 +55,11 @@ async function segmentLines(file: File) {
           0.2126 * pixels[index] +
           0.7152 * pixels[index + 1] +
           0.0722 * pixels[index + 2];
-        if (luminance < 190) dark++;
+        if (luminance < 190) {
+          dark++;
+          inkLeft[y] = Math.min(inkLeft[y], x);
+          inkRight[y] = x + 2;
+        }
       }
       darkPixelsPerRow[y] = dark;
     }
@@ -79,23 +85,39 @@ async function segmentLines(file: File) {
     }
 
     const blobs: Blob[] = [];
-    for (const [top, bottom] of bands.slice(0, 120)) {
+    for (const [index, [bandTop, bandBottom]] of bands.slice(0, 120).entries()) {
+      const linePadding = Math.max(6, Math.round((bandBottom - bandTop) * 0.35));
+      const prevBand = bands[index - 1];
+      const nextBand = bands[index + 1];
+      const top = Math.max(0, bandTop - linePadding, prevBand ? Math.floor((prevBand[1] + bandTop) / 2) : 0);
+      const bottom = Math.min(height, bandBottom + linePadding, nextBand ? Math.floor((bandBottom + nextBand[0]) / 2) : height);
+      let left = width;
+      let right = 0;
+      for (let y = top; y < bottom; y++) {
+        left = Math.min(left, inkLeft[y]);
+        right = Math.max(right, inkRight[y]);
+      }
+      if (right <= left) continue;
+      const padding = Math.max(6, Math.round((bandBottom - bandTop) * 0.18));
+      left = Math.max(0, left - padding);
+      right = Math.min(width, right + padding);
       const line = document.createElement("canvas");
-      line.width = width;
+      line.width = right - left;
       line.height = bottom - top;
 
       const lineContext = line.getContext("2d");
       if (!lineContext) continue;
 
+      lineContext.filter = "grayscale(1)";
       lineContext.drawImage(
         canvas,
-        0,
+        left,
         top,
-        width,
+        line.width,
         bottom - top,
         0,
         0,
-        width,
+        line.width,
         bottom - top,
       );
       blobs.push(await canvasToPng(line));
