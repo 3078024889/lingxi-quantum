@@ -8,6 +8,7 @@ import PaidActionButton from "@/components/tools/PaidActionButton";
 import ResultPanel from "@/components/tools/ResultPanel";
 import type{ToolResultFile}from"@/lib/tools/types";
 import {createOcrWorker} from "@/lib/tools/shared/ocr-runtime";
+import type {Block, Worker} from "tesseract.js";
 import{draftFiles,loadPaidTaskDraft,newPaidTaskDraftId,savePaidTaskDraft}from"@/lib/tools/workspace/paid-task-draft";
 import{useLingxiLang}from"@/lib/lingxi-i18n";
 import type{LingxiLang}from"@/lib/lingxi-i18n";
@@ -35,7 +36,11 @@ async function translate(text:string,source:string,target:string,_quoteId:string
 
 function blobOf(c:HTMLCanvasElement){return new Promise<Blob>((resolve,reject)=>c.toBlob(x=>x?resolve(x):reject(new Error("IMAGE_EXPORT_FAILED")),"image/png"))}
 function sample(ctx:CanvasRenderingContext2D,x:number,y:number,w:number,h:number){const pts=[[x-2,y-2],[x+w+2,y-2],[x-2,y+h+2],[x+w+2,y+h+2]].map(([px,py])=>ctx.getImageData(Math.max(0,Math.min(ctx.canvas.width-1,px)),Math.max(0,Math.min(ctx.canvas.height-1,py)),1,1).data);return[0,1,2].map(c=>Math.round(pts.reduce((s,p)=>s+p[c],0)/pts.length))}
-function linesFromBlocks(blocks:any[]){const out:any[]=[];for(const b of blocks||[])for(const p of b.paragraphs||[])for(const l of p.lines||[])if(l?.text?.trim()&&l?.bbox)out.push({text:String(l.text).trim(),bbox:l.bbox});return out}
+function linesFromBlocks(blocks:Block[]){
+ return blocks.flatMap(block=>block.paragraphs.flatMap(paragraph=>paragraph.lines))
+  .filter(line=>line.confidence>=45&&/[\p{L}\p{N}]/u.test(line.text))
+  .map(line=>({text:line.text.trim(),bbox:line.bbox}));
+}
 function friendlyError(error:unknown,c:Copy){const message=error instanceof Error?error.message:String(error);if(message.startsWith("NO_TEXT_FOUND:"))return c.noText.replace("{file}",message.slice("NO_TEXT_FOUND:".length));if(message==="TRANSLATE_FAILED"||message==="EMPTY_TRANSLATION_RESULT")return c.translateFailed;if(message==="IMAGE_EXPORT_FAILED")return c.exportFailed;return c.genericError}
 
 export default function ImageTranslatorWorkbench(){
@@ -44,9 +49,11 @@ export default function ImageTranslatorWorkbench(){
  useEffect(()=>{const id=new URLSearchParams(location.search).get("resumeDraft")||"";if(!id){setDraftReady(true);return}void(async()=>{const d=await loadPaidTaskDraft<any>(id),f=draftFiles(d);if(d?.toolId==="image-translator"){setDraftId(id);setFiles(f);setSource(d.state?.source||"zh");setTarget(d.state?.target||"en")}setDraftReady(true)})()},[]);
  useEffect(()=>{if(!draftReady||!files.length)return;const id=draftId||newPaidTaskDraftId();if(!draftId)setDraftId(id);const tm=setTimeout(()=>void savePaidTaskDraft({id,toolId:"image-translator",files,state:{source,target}}),120);return()=>clearTimeout(tm)},[files,source,target,draftId,draftReady]);
  async function run(quoteId:string){
-  setBusy(true);setOutputs([]);setError("");let worker:any=null;
+  setBusy(true);setOutputs([]);setError("");let worker:Worker|null=null;
   try{
    worker=await createOcrWorker(LANGS_BY_SOURCE[source]||"eng");
+   const {PSM}=await import("tesseract.js");
+   await worker.setParameters({tessedit_pageseg_mode:PSM.SPARSE_TEXT});
    const all:ToolResultFile[]=[];
    for(let i=0;i<files.length;i++){
     const f=files[i];setStage(`${i+1}/${files.length} · ${c.recognizing}`);
