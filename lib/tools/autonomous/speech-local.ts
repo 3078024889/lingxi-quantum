@@ -1,6 +1,36 @@
 /** Speech synthesis runs on the device; only public model assets are downloaded. */
 import {awaitLocalOperation,splitTranslationText} from './translation-local';
-let synthesizer:Promise<any>|undefined;
+const SPEECH_MODEL='Xenova/speecht5_tts';
+const SPEECH_REVISION='1723781b8ce2d02f0400c8337be04ae8ee3d6d56';
+const SPEAKER_URL='https://huggingface.co/datasets/Xenova/transformers.js-docs/resolve/542437c29cc5273cfd29e25c77696f2b349badd7/speaker_embeddings.bin';
+let synthesizer:ReturnType<typeof loadLocalVoice>|undefined;
+
+async function loadLocalVoice(){
+ const {env,AutoTokenizer,SpeechT5ForTextToSpeech,AutoModel,Tensor}=await import('@huggingface/transformers');
+ if(env.backends?.onnx?.wasm)env.backends.onnx.wasm.numThreads=1;
+ env.allowLocalModels=true;
+ env.localModelPath='/models/';
+ env.useBrowserCache=true;
+ const [tokenizer,model,vocoder,speakerBytes]=await Promise.all([
+  AutoTokenizer.from_pretrained(SPEECH_MODEL,{revision:SPEECH_REVISION}),
+  SpeechT5ForTextToSpeech.from_pretrained(SPEECH_MODEL,{device:'wasm',dtype:'q8',revision:SPEECH_REVISION}),
+  AutoModel.from_pretrained('Xenova/speecht5_hifigan',{device:'wasm',dtype:'fp32',revision:'cf980c3610d7b7f20919960031066ef7905737bd'}),
+  fetch(SPEAKER_URL).then(response=>{
+   if(!response.ok)throw Error('LOCAL_VOICE_SPEAKER_UNAVAILABLE');
+   return response.arrayBuffer();
+  }),
+ ]);
+ const speaker=new Float32Array(speakerBytes);
+ if(speaker.length!==512||!speaker.every(Number.isFinite))throw Error('LOCAL_VOICE_SPEAKER_INVALID');
+ const embedding=new Tensor('float32',speaker,[1,512]);
+ const speechModel=model as InstanceType<typeof SpeechT5ForTextToSpeech>;
+ return async (text:string)=>{
+  const {input_ids}=tokenizer(text);
+  const {waveform}=await speechModel.generate_speech(input_ids,embedding,{vocoder});
+  if(!(waveform?.data instanceof Float32Array)||!waveform.data.length)throw Error('LOCAL_VOICE_EMPTY');
+  return new Float32Array(waveform.data);
+ };
+}
 export function pcmToWav(samples:Float32Array,rate:number){
  if(!Number.isInteger(rate)||rate<=0||!samples.length)throw Error('LOCAL_VOICE_EMPTY');
  const buffer=new ArrayBuffer(44+samples.length*2),view=new DataView(buffer);
@@ -15,21 +45,14 @@ export function pcmToWav(samples:Float32Array,rate:number){
 export async function synthesizeLocal(text:string,language:string):Promise<Blob>{
  if(language!=='en')throw Error('LOCAL_VOICE_LANGUAGE_UNSUPPORTED');
  if(!text.trim()||text.length>40000)throw Error('LOCAL_VOICE_TEXT_INVALID');
- if(!synthesizer)synthesizer=(async()=>{
-  const mod:any=await import('@huggingface/transformers');
-  if(mod.env.backends?.onnx?.wasm)mod.env.backends.onnx.wasm.numThreads=1;
-  mod.env.allowLocalModels=true;mod.env.localModelPath='/models/';mod.env.useBrowserCache=true;
-  return mod.pipeline('text-to-speech','Xenova/speecht5_tts',{device:'wasm',dtype:'q8',revision:'1723781b8ce2d02f0400c8337be04ae8ee3d6d56'});
- })().catch(error=>{synthesizer=undefined;throw error});
- const pipe=await awaitLocalOperation(synthesizer,undefined,300_000),parts:Float32Array[]=[];let rate=0;
+ if(!synthesizer)synthesizer=loadLocalVoice().catch(error=>{synthesizer=undefined;throw error});
+ const synthesize=await awaitLocalOperation(synthesizer,undefined,300_000),parts:Float32Array[]=[];
  // Bound the model context; never silently truncate a long narration.
  for(const part of splitTranslationText(text,200)){
   if(!part.trim())continue;
-  const output=await awaitLocalOperation<any>(pipe(part,{speaker_embeddings:'https://huggingface.co/datasets/Xenova/transformers.js-docs/resolve/main/speaker_embeddings.bin'}),undefined,120_000);
-  if(!output.audio?.length||!output.sampling_rate||rate&&rate!==output.sampling_rate)throw Error('LOCAL_VOICE_EMPTY');
-  rate=output.sampling_rate;parts.push(new Float32Array(output.audio));
+  parts.push(await awaitLocalOperation(synthesize(part),undefined,120_000));
  }
  const audio=new Float32Array(parts.reduce((n,part)=>n+part.length,0));let offset=0;
  for(const part of parts){audio.set(part,offset);offset+=part.length}
- return pcmToWav(audio,rate);
+ return pcmToWav(audio,16000);
 }

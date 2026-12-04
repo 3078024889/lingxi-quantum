@@ -30,3 +30,44 @@ test('local voice export encodes valid PCM WAV samples and rejects unsupported l
  assert.equal(view.getInt16(44,true),-32768);assert.equal(view.getInt16(46,true),0);assert.equal(view.getInt16(48,true),32767);
  await assert.rejects(exports.synthesizeLocal('你好','zh'),/LANGUAGE_UNSUPPORTED/);
 });
+
+test('local SpeechT5 uses the spectrogram model with speaker and vocoder inputs', async()=>{
+ const exports={};
+ const vocoder={};
+ const tokens={};
+ const sentences=[];
+ let downloads=0;
+ class Tensor {
+  constructor(type,data,shape){assert.equal(type,'float32');assert.equal(data.length,512);assert.deepEqual(Array.from(shape),[1,512])}
+ }
+ const transformers={
+  env:{},
+  Tensor,
+  AutoTokenizer:{from_pretrained:async()=>text=>{sentences.push(text);return{input_ids:tokens}}},
+  SpeechT5ForTextToSpeech:{from_pretrained:async()=>({generate_speech:async(input,speaker,options)=>{
+   assert.equal(input,tokens);
+   assert.ok(speaker instanceof Tensor);
+   assert.equal(options.vocoder,vocoder);
+   return{waveform:{data:new Float32Array([0,0.5,-0.5])}};
+  }})},
+  AutoModel:{from_pretrained:async()=>vocoder},
+ };
+ runInNewContext(compile('lib/tools/autonomous/speech-local.ts'),{
+  exports,Blob,Float32Array,DataView,ArrayBuffer,Error,
+  require:name=>name==='@huggingface/transformers'?transformers:{
+   awaitLocalOperation:operation=>operation,splitTranslationText:text=>[text],
+  },
+  fetch:async url=>{
+   assert.match(url,/^https:\/\/huggingface\.co\/datasets\/.+\/speaker_embeddings\.bin$/);
+   downloads++;
+   return{ok:true,arrayBuffer:async()=>new Float32Array(512).buffer};
+  },
+ });
+ for(const text of ['First line.','Second line.']){
+  const blob=await exports.synthesizeLocal(text,'en');
+  assert.equal(blob.type,'audio/wav');
+  assert.equal(new DataView(await blob.arrayBuffer()).getInt16(46,true),16384);
+ }
+ assert.deepEqual(sentences,['First line.','Second line.']);
+ assert.equal(downloads,1);
+});
