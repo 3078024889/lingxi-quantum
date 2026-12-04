@@ -3,7 +3,7 @@ import {useEffect,useRef,useState} from "react";
 import PaidActionButton from "@/components/tools/PaidActionButton";
 import {claimToolStart,TOOL_PASS_ENFORCED,ToolAccessError,toolAccessMessage} from "@/lib/tools/commerce/tool-start-client";
 import {useLingxiLang,type LingxiLang} from "@/lib/lingxi-i18n";
-import {recognizeFoodImage} from "@/lib/tools/food/image-recognition-local";
+import {recognizeFoodImage,type FoodVisionPrediction} from "@/lib/tools/food/image-recognition-local";
 import {foodLabel} from "@/lib/tools/food/vision-labels";
 import {foodText} from "@/lib/tools/food/workbench-copy";
 import {extraText} from "@/lib/tools/food/workbench-extra-copy";
@@ -24,7 +24,7 @@ async function search(q:string,signal?:AbortSignal):Promise<FoodChoice[]>{
 }
 // Browser WASM models share a session: don't run twenty inferences at once.
 let visionQueue:Promise<unknown>=Promise.resolve();
-function queuedVision(file:File,active:()=>boolean){const work=visionQueue.then(()=>active()?recognizeFoodImage(file):[]);visionQueue=work.catch(()=>[]);return work;}
+function queuedVision(file:File,active:()=>boolean,onPreview:(rows:FoodVisionPrediction[])=>void){const work=visionQueue.then(()=>active()?recognizeFoodImage(file,undefined,onPreview):[]);visionQueue=work.catch(()=>[]);return work;}
 export default function FoodCalorieWorkbench(){
  const[hydrated,setHydrated]=useState(false);useEffect(()=>setHydrated(true),[]);
  const {lang}=useLingxiLang();const[mode,setMode]=useState<'single'|'batch'|'custom'>('single');const[files,setFiles]=useState<File[]>([]);const[revision,setRevision]=useState(0);const[error,setError]=useState('');
@@ -93,11 +93,22 @@ function AnalysisCheckout({lang,prepared}:{lang:LingxiLang;prepared:Prepared}){
 }
 function FoodEntry({lang,file,selected,setSelected,disabled}:{lang:LingxiLang;file?:File;selected:Selection[];setSelected:(v:Selection[])=>void;disabled:boolean}){
  const[q,setQ]=useState(''),[grams,setGrams]=useState('100'),[hits,setHits]=useState<FoodChoice[]>([]),[message,setMessage]=useState(''),[searching,setSearching]=useState(false),[preview,setPreview]=useState(''),[predictions,setPredictions]=useState<string[]>([]),[recognizing,setRecognizing]=useState(Boolean(file));const request=useRef<AbortController|null>(null);
- useEffect(()=>{if(!file)return;let live=true;const url=URL.createObjectURL(file);setPreview(url);setRecognizing(true);void queuedVision(file,()=>live).then(xs=>{if(live)setPredictions(xs.filter(x=>x.score>=.08).slice(0,8).map(x=>x.label))}).catch(()=>{if(live)setPredictions([])}).finally(()=>{if(live)setRecognizing(false)});return()=>{live=false;URL.revokeObjectURL(url)}},[file]);
+ useEffect(()=>{
+  if(!file)return;
+  let live=true;
+  const url=URL.createObjectURL(file);
+  setPreview(url);setRecognizing(true);setPredictions([]);
+  const show=(rows:FoodVisionPrediction[])=>{
+   const candidates=rows.filter(row=>row.score>=.08).slice(0,8).map(row=>row.label);
+   if(live&&candidates.length)setPredictions(candidates);
+  };
+  void queuedVision(file,()=>live,show).then(show).catch(()=>{}).finally(()=>{if(live)setRecognizing(false)});
+  return()=>{live=false;URL.revokeObjectURL(url)};
+ },[file]);
  useEffect(()=>()=>request.current?.abort(),[]);
  async function find(value=q){request.current?.abort();if(!value.trim()){setHits([]);return;}const controller=new AbortController();request.current=controller;setSearching(true);setMessage('');try{const list=await search(value,controller.signal);if(!controller.signal.aborted){setHits(list);setMessage(list.length?'':t(lang,'noMatch'))}}catch{if(!controller.signal.aborted){setHits([]);setMessage(t(lang,'failed'))}}finally{if(!controller.signal.aborted)setSearching(false)}}
  function add(food:FoodChoice){if(portionValue(grams)===null){setMessage(t(lang,'amountError'));return;}if(selected.length>=30)return;setSelected([...selected,{food,grams}]);setHits([]);setQ('');setMessage('')}
- return <div className="space-y-4">{file&&<><img src={preview||undefined} alt={file.name} className="max-h-72 w-full rounded-2xl object-contain bg-[var(--lx-soft)]"/><p role="status" className="text-sm text-[var(--lx-muted)]">{t(lang,recognizing?'checking':predictions.length?'confirmed':'visionFail')}</p><div className="flex flex-wrap gap-2">{predictions.map(p=><button type="button" key={p} className={button} disabled={disabled} onClick={()=>{setQ(p);void find(p)}}>{foodLabel(p,lang)}</button>)}</div></>}
+ return <div className="space-y-4">{file&&<><img src={preview||undefined} alt={file.name} className="max-h-72 w-full rounded-2xl object-contain bg-[var(--lx-soft)]"/><p role="status" className="text-sm text-[var(--lx-muted)]">{t(lang,predictions.length?'confirmed':recognizing?'checking':'visionFail')}</p><div className="flex flex-wrap gap-2">{predictions.map(p=><button type="button" key={p} className={button} disabled={disabled} onClick={()=>{setQ(p);void find(p)}}>{foodLabel(p,lang)}</button>)}</div></>}
  <form onSubmit={e=>{e.preventDefault();void find()}} className="space-y-2"><label className="block text-sm font-medium">{t(lang,'search')}<input value={q} maxLength={120} onChange={e=>{setQ(e.target.value);request.current?.abort();setSearching(false);setHits([]);setMessage('')}} placeholder={t(lang,'input')} className={field+' mt-2 w-full'} disabled={disabled}/></label><p className="text-xs text-[var(--lx-muted)]">{t(lang,'searchHint')}</p><div className="flex items-end gap-2"><label className="min-w-0 flex-1 text-xs">{t(lang,'portion')}<input type="text" inputMode="decimal" autoComplete="off" value={grams} onChange={e=>setGrams(e.target.value)} className={field+' mt-1 w-full'} disabled={disabled}/></label><button className={button} disabled={searching||disabled||!q.trim()}>{t(lang,searching?'working':'search')}</button></div></form>
  {message&&<p role="status" className="text-sm leading-6">{message}</p>}{hits.length>0&&<ul className="max-h-80 overflow-y-auto rounded-xl border border-[var(--lx-line)]">{hits.map(food=><li key={food.food_id}><button type="button" disabled={disabled} onClick={()=>add(food)} className="flex w-full items-center justify-between gap-3 border-b border-[var(--lx-line)] p-3 text-start hover:bg-[var(--lx-soft)]"><span className="min-w-0"><span className="block text-sm">{name(food,lang)}</span><small className="text-[var(--lx-muted)]">{food.source}{food.per100?.kcal!=null?` · ${food.per100.kcal} kcal / 100 g`:''}</small></span><span aria-label={t(lang,'add')}>＋</span></button></li>)}</ul>}
  <LabelEntry lang={lang} add={add} disabled={disabled}/>
