@@ -17,6 +17,8 @@ test("PDF original text is double-click editable as a visual replacement with no
  await input.press("Enter");
  await expect(page.getByTestId("pdf-overlay").filter({hasText:"Invoice total 456"})).toBeVisible();
  await expect(page.getByTestId("pdf-overlay").first()).toHaveAttribute("data-native","true");
+ await expect(page.getByRole("button",{name:"Rotate page",exact:true})).toBeDisabled();
+ await expect(page.getByText("Rotate this page before adding content. You can save your current edits.")).toBeVisible();
  await expect(page.getByTestId("pdf-source-text-region")).toHaveCount(0);
  await expect(page.locator('input[aria-label="Signature rotation degrees"]')).toHaveCount(0);
  await expect(page.getByTestId("paid-export-result")).toHaveCount(0);
