@@ -122,7 +122,7 @@ export async function positionedTextPagesToXlsx(fileName:string,inputPages:Array
  const bytes=await workbook.xlsx.writeBuffer();
  const blob=new Blob([bytes],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
  const confidence=pages.length?pages.reduce((n,p)=>n+p.confidence,0)/pages.length:0;
- return{name:baseName(fileName)+".xlsx",blob,pages:pages.length,rows:totalRows+textLines,columns:Math.max(maxColumns,2),tokens:totalTokens,confidence,textLines,hasTables:pages.length>0};
+ return{name:baseName(fileName)+".xlsx",blob,pages:pages.length,rows:totalRows+textLines,tableRows:totalRows,columns:Math.max(maxColumns,2),tokens:totalTokens,confidence,textLines,hasTables:pages.length>0};
 }
 
 export async function pdfToXlsx(file:File){

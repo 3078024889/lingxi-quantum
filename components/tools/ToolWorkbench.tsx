@@ -403,9 +403,12 @@ async function runFileTool(
       return {
         ok:true,
         files:[{name:out.name,blob:out.blob,mime:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",size:out.blob.size}],
-        messageZh:`已生成 Excel：${out.pages} 个工作表，共提取 ${out.rows} 行。`,
-        messageEn:`Excel created: ${out.pages} worksheet(s), ${out.rows} extracted row(s).`,
-        details:{pages:out.pages,rows:out.rows,columns:out.columns,textItems:out.tokens,structureConfidence:Number(out.confidence.toFixed(2))},
+        messageZh:out.hasTables
+          ?`已整理 ${out.tableRows} 行表格内容，另附 ${out.textLines} 行原文供核对。`
+          :`已将 ${out.textLines} 行原文保存到 Excel，未识别到可整理的表格。`,
+        messageEn:out.hasTables
+          ?`Excel includes ${out.tableRows} table rows and ${out.textLines} lines of source text for reference.`
+          :`Saved ${out.textLines} lines of source text to Excel. No table was detected.`,
       };
     }catch(error){
       if(error instanceof Error&&error.message==="PDF_TABLE_TEXT_NOT_FOUND"){

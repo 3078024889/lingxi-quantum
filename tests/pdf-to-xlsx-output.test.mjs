@@ -21,8 +21,23 @@ test('one readable text item exports to a valid workbook with a finite confidenc
   await workbook.xlsx.load(await result.blob.arrayBuffer());
   assert.equal(result.name,'label.xlsx');
   assert.equal(result.hasTables,false);
+  assert.equal(result.tableRows,0);
+  assert.equal(result.textLines,1);
   assert.equal(result.confidence,0);
   assert.equal(workbook.getWorksheet('Extracted Text').getCell('B2').value,'Order 123');
+});
+
+test('table row count excludes the separate source text worksheet',async()=>{
+  const expected=[['Product','Units','Total'],['Notebook','3','24.00'],['Pencil','12','18.00'],['Marker','5','20.00']];
+  const tokens=expected.flatMap((row,rowIndex)=>row.map((text,columnIndex)=>({
+    ...token(text),x:40+130*columnIndex,y:250-30*rowIndex,
+  })));
+  const result=await positionedTextPagesToXlsx('table.pdf',[{tokens}]);
+  const workbook=new ExcelJS.Workbook();
+  await workbook.xlsx.load(await result.blob.arrayBuffer());
+  assert.equal(result.tableRows,4);
+  assert.equal(result.textLines,4);
+  assert.deepEqual(workbook.getWorksheet('Page 1').getSheetValues().slice(1).map(row=>row.slice(1)),expected);
 });
 
 test('whitespace-only OCR tokens cannot produce a headings-only workbook',async()=>{
