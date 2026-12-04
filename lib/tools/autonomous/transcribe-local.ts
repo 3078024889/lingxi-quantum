@@ -75,7 +75,8 @@ async function pipelineFor(device:"webgpu"|"wasm",onProgress?:(p:number,msg:stri
  const pipe=await mod.pipeline(
   "automatic-speech-recognition",
   "onnx-community/whisper-tiny",
-  {device,progress_callback:(x:any)=>{
+  // Match the quantized Whisper files shipped with the site on either backend.
+  {device,dtype:"q8",progress_callback:(x:any)=>{
    if(typeof x?.progress==="number")onProgress?.(Math.max(0,Math.min(1,x.progress/100)),"正在准备语音识别能力…");
   }}
  );
