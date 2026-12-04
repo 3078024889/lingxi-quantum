@@ -74,7 +74,8 @@ const SIGNING_WORDS:Record<string,{ink:string;seal:string;extract:string;again:s
  pt:{ink:"Extrair assinatura manuscrita",seal:"Adicionar carimbo",extract:"Sensibilidade da tinta",again:"Extrair novamente",download:"Salvar assinatura transparente",preview:"Prévia da assinatura transparente",failure:"Não foi possível identificar a escrita. Recorte o fundo e tente novamente com mais luz.",hint:"Remove papel e sombras, mantendo só a escrita. Processamento no dispositivo."},
  ar:{ink:"استخراج التوقيع بخط اليد",seal:"إضافة ختم",extract:"حساسية الحبر",again:"استخراج مجددًا",download:"حفظ التوقيع الشفاف",preview:"معاينة توقيع شفاف",failure:"لم يتم العثور على كتابة واضحة. اقتطع الخلفية وحاول مجددًا بإضاءة أفضل.",hint:"إزالة الورق والظلال والإبقاء على الكتابة فقط. تتم المعالجة على جهازك."}
 };
-type Overlay={id:number;kind:"text"|"cover"|"image";page:number;x:number;y:number;w:number;h:number;ratio?:number;angle?:number;text?:string;size?:number;data?:string;coverOriginal?:boolean;sourceKey?:string;nativeTarget?:NativePdfTextTarget;nativeImageTarget?:ImageEditTarget;nativeImageOriginal?:{x:number;y:number;w:number;h:number};nativeImageDeleted?:boolean;nativeImageReplacement?:boolean};
+type Overlay={id:number;kind:"text"|"cover"|"image";page:number;x:number;y:number;w:number;h:number;ratio?:number;angle?:number;text?:string;size?:number;data?:string;stampSliceOf?:number;coverOriginal?:boolean;sourceKey?:string;nativeTarget?:NativePdfTextTarget;nativeImageTarget?:ImageEditTarget;nativeImageOriginal?:{x:number;y:number;w:number;h:number};nativeImageDeleted?:boolean;nativeImageReplacement?:boolean};
+type StampSource={data:string;ratio:number;overlayId?:number};
 const ROTATE_BEFORE_EDIT = {
  zh: "请在添加内容前旋转此页。当前编辑可直接保存。",
  en: "Rotate this page before adding content. You can save your current edits.",
@@ -100,7 +101,7 @@ export default function PdfEditorWorkbench({signingOnly=false}:{signingOnly?:boo
  const [inkSensitivity,setInkSensitivity]=useState(60);
  const [showDrawPad,setShowDrawPad]=useState(false);
  const [inkError,setInkError]=useState("");
- const[file,setFile]=useState<File|null>(null),[pages,setPages]=useState(0),[draftId,setDraftId]=useState(""),[officeReady,setOfficeReady]=useState(false),[officeFormats,setOfficeFormats]=useState<string[]>(["pdf"]),[overlays,setOverlays]=useState<Overlay[]>([]),[selectedPageInput,setSelectedPageInput]=useState("1"),[selectedPage,setSelectedPage]=useState(1),[text,setText]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState(""),[pageRange,setPageRange]=useState(""),[stamp,setStamp]=useState<{data:string;ratio:number}|null>(null),[seamSide,setSeamSide]=useState<"right"|"left"|"top"|"bottom">("right"),[pageImage,setPageImage]=useState(""),[previewImages,setPreviewImages]=useState<string[]>([]),[previewNote,setPreviewNote]=useState(""),[rendering,setRendering]=useState(false),[seamNote,setSeamNote]=useState(""),[doneNote,setDoneNote]=useState("");
+ const[file,setFile]=useState<File|null>(null),[pages,setPages]=useState(0),[draftId,setDraftId]=useState(""),[officeReady,setOfficeReady]=useState(false),[officeFormats,setOfficeFormats]=useState<string[]>(["pdf"]),[overlays,setOverlays]=useState<Overlay[]>([]),[selectedPageInput,setSelectedPageInput]=useState("1"),[selectedPage,setSelectedPage]=useState(1),[text,setText]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState(""),[pageRange,setPageRange]=useState(""),[stamp,setStamp]=useState<StampSource|null>(null),[seamSide,setSeamSide]=useState<"right"|"left"|"top"|"bottom">("right"),[pageImage,setPageImage]=useState(""),[previewImages,setPreviewImages]=useState<string[]>([]),[previewNote,setPreviewNote]=useState(""),[rendering,setRendering]=useState(false),[seamNote,setSeamNote]=useState(""),[doneNote,setDoneNote]=useState("");
  const [output,setOutput]=useState<{blob:Blob;name:string}|null>(null);
   const [editingTextId,setEditingTextId]=useState<number|null>(null);
  const [selectedOverlayId,setSelectedOverlayId]=useState<number|null>(null);
@@ -266,7 +267,7 @@ export default function PdfEditorWorkbench({signingOnly=false}:{signingOnly?:boo
     const prepared=await prepareSignatureOrStamp(f,kind,inkSensitivity);
     const ratio=prepared.width/prepared.height;
     const id=Date.now();
-    if(kind==="stamp")setStamp({data:prepared.dataUrl,ratio});
+    if(kind==="stamp")setStamp({data:prepared.dataUrl,ratio,overlayId:id});
     const w=22,pageAspect=stageRef.current?stageRef.current.clientWidth/Math.max(1,stageRef.current.clientHeight):.707,h=Math.min(30,w*pageAspect/ratio);
     setOverlays(v=>[...v,{id,kind:"image",page:selectedPage,x:50,y:58,w,h,ratio,data:prepared.dataUrl}]);setSelectedOverlayId(id);
     if(kind==="signature")setInkPreview({file:f,id,data:prepared.dataUrl});
@@ -292,8 +293,41 @@ export default function PdfEditorWorkbench({signingOnly=false}:{signingOnly?:boo
   }catch{setInkError(sw.failure)}
  }
 
- async function seam(){setSeamNote("");if(!stamp||!plan.valid)return;const img=await new Promise<HTMLImageElement>((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=stamp.data});const horizontal=seamSide==="top"||seamSide==="bottom",pieces:{data:string;ratio:number}[]=[];for(let i=0;i<plan.pages.length;i++){const part=document.createElement("canvas"),ctx=part.getContext("2d");if(!ctx)continue;if(horizontal){const sy=Math.floor(img.naturalHeight*i/plan.pages.length),ey=Math.floor(img.naturalHeight*(i+1)/plan.pages.length),sh=Math.max(1,ey-sy);part.width=img.naturalWidth;part.height=sh;ctx.drawImage(img,0,sy,img.naturalWidth,sh,0,0,img.naturalWidth,sh);}else{const sx=Math.floor(img.naturalWidth*i/plan.pages.length),ex=Math.floor(img.naturalWidth*(i+1)/plan.pages.length),sw=Math.max(1,ex-sx);part.width=sw;part.height=img.naturalHeight;ctx.drawImage(img,sx,0,sw,img.naturalHeight,0,0,sw,img.naturalHeight);}pieces.push({data:part.toDataURL("image/png"),ratio:part.width/part.height});}
-  setOverlays(v=>[...v,...pieces.map((piece,i)=>{const page=plan.pages[i],base=horizontal?52:9,w=horizontal?base:Math.max(2,Math.min(12,base)),h=horizontal?Math.max(2,Math.min(12,w/piece.ratio)):Math.max(18,Math.min(65,w/piece.ratio));return{id:Date.now()+i,kind:"image" as const,page,x:seamSide==="right"?100-w:seamSide==="left"?0:24,y:seamSide==="bottom"?100-h:seamSide==="top"?0:22,w,h,ratio:piece.ratio,data:piece.data};})]);setSeamNote(plainText(lang,"appliedCount",{count:plan.pages.length}));}
+ async function seam(){
+  setSeamNote("");
+  if(!stamp||!plan.valid)return;
+  const img=await new Promise<HTMLImageElement>((resolve,reject)=>{
+   const image=new Image();image.onload=()=>resolve(image);image.onerror=reject;image.src=stamp.data;
+  });
+  const horizontal=seamSide==="top"||seamSide==="bottom";
+  const sourceLength=horizontal?img.naturalHeight:img.naturalWidth;
+  const pieces=plan.pages.map((page,index)=>{
+   const start=Math.floor(sourceLength*index/plan.pages.length);
+   const length=Math.max(1,Math.floor(sourceLength*(index+1)/plan.pages.length)-start);
+   const part=document.createElement("canvas");
+   part.width=horizontal?img.naturalWidth:length;
+   part.height=horizontal?length:img.naturalHeight;
+   const ctx=part.getContext("2d");
+   if(!ctx)throw new Error("STAMP_CANVAS_UNAVAILABLE");
+   ctx.drawImage(img,horizontal?0:start,horizontal?start:0,part.width,part.height,0,0,part.width,part.height);
+   const ratio=part.width/part.height;
+   const w=horizontal?52:9;
+   const h=horizontal?Math.max(2,Math.min(12,w/ratio)):Math.max(18,Math.min(65,w/ratio));
+   return{kind:"image" as const,page,x:seamSide==="right"?100-w:seamSide==="left"?0:24,
+    y:seamSide==="bottom"?100-h:seamSide==="top"?0:22,w,h,ratio,data:part.toDataURL("image/png")};
+  });
+  const legacyStampId=[...overlays].reverse().find(item=>item.kind==="image"&&item.data===stamp.data)?.id;
+  const sliceGroupId=stamp.overlayId??legacyStampId??Date.now();
+  setOverlays(current=>{
+   const originalId=stamp.overlayId??legacyStampId;
+   const remaining=current.filter(item=>item.id!==originalId&&(originalId===undefined||item.stampSliceOf!==originalId));
+   const firstId=current.reduce((next,item)=>Math.max(next,item.id+1),Date.now());
+   return[...remaining,...pieces.map((piece,index)=>({...piece,id:firstId+index,stampSliceOf:sliceGroupId}))];
+  });
+  if(stamp.overlayId===undefined)setStamp({...stamp,overlayId:sliceGroupId});
+  setSelectedOverlayId(null);
+  setSeamNote(plainText(lang,"appliedCount",{count:plan.pages.length}));
+ }
  async function verifyPdfPageCount(bytes:Uint8Array){const copy=new Uint8Array(bytes.length);copy.set(bytes);const candidate=new File([copy.buffer],"verify.pdf",{type:"application/pdf"});const reopened=await openPdf(candidate);try{return reopened.numPages}finally{await reopened.destroy?.()}}
   async function build(){if(!file)throw new Error("NO_FILE");if(!plan.valid)throw new Error(plan.error||"INVALID_EXPORT_PLAN");let baseBytes:Uint8Array=new Uint8Array(await file.arrayBuffer());const nativeEdits=overlays.filter(o=>o.kind==="text"&&o.nativeTarget).map(o=>({pageIndex:o.page-1,target:o.nativeTarget!}));if(nativeEdits.length){const {removeNativePdfTextRuns}=await import("@/lib/tools/pdf-native/native-text-edit");baseBytes=await removeNativePdfTextRuns(baseBytes,nativeEdits)}const imageOverlays=overlays.filter(o=>o.kind==="image"&&o.nativeImageTarget);
  if(imageOverlays.length){
