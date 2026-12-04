@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
 import PaidActionButton from "@/components/tools/PaidActionButton";
+import ToolPassUpgradeLink from "./ToolPassUpgradeLink";
 import {claimToolStart,TOOL_PASS_ENFORCED,ToolAccessError,toolAccessMessage} from "@/lib/tools/commerce/tool-start-client";
 import {useLingxiLang,type LingxiLang} from "@/lib/lingxi-i18n";
 import {recognizeFoodImage,type FoodVisionPrediction} from "@/lib/tools/food/image-recognition-local";
@@ -15,6 +16,7 @@ const t=(l:LingxiLang,k:string)=>extraText(l,k)||foodText(l,k);
 const field="min-w-0 rounded-xl border border-[var(--lx-line)] bg-[var(--lx-bg)] px-3 py-3";
 const button="rounded-xl border border-[var(--lx-line)] px-4 py-3 text-sm disabled:opacity-40";
 const FREE_ACCEPTANCE=process.env.NEXT_PUBLIC_TOOL_FREE_ACCEPTANCE==="true";
+const needsToolPass=(error:unknown)=>error instanceof ToolAccessError&&["DAILY_TOOL_FREE_USED","TOOL_PASS_REQUIRED"].includes(error.code);
 const primary=button+" bg-[var(--lx-ink)] text-[var(--lx-bg)]";
 type Selection={food:FoodChoice;grams:string};
 const name=(f:FoodChoice,l:LingxiLang)=>f.displayNames?.[l]||(l==="zh"?f.name_zh:(f.name_en||f.name_zh));
@@ -30,10 +32,11 @@ export default function FoodCalorieWorkbench(){
  const {lang}=useLingxiLang();const[mode,setMode]=useState<'single'|'batch'|'custom'>('single');const[files,setFiles]=useState<File[]>([]);const[revision,setRevision]=useState(0);const[error,setError]=useState('');
  const startClaimed=useRef(false);
  const startClaimRequestId=useRef("");
- async function load(input:File[]){if(input.length>20||input.some(f=>!f.type.startsWith('image/')||f.size>15*1024*1024)){setError(t(lang,'fileError'));return;}const accepted=input.slice(0,mode==='single'?1:20);try{const ticket=await claimToolStart('food-calorie',accepted.length);startClaimRequestId.current=ticket.requestId||"";startClaimed.current=true;setError('');setFiles(accepted);setRevision(n=>n+1);}catch(e){setError(e instanceof ToolAccessError?toolAccessMessage(lang,e.code):t(lang,'fileError'));}}
+ const [passRequired,setPassRequired]=useState(false);
+ async function load(input:File[]){setPassRequired(false);if(input.length>20||input.some(f=>!f.type.startsWith('image/')||f.size>15*1024*1024)){setError(t(lang,'fileError'));return;}const accepted=input.slice(0,mode==='single'?1:20);try{const ticket=await claimToolStart('food-calorie',accepted.length);startClaimRequestId.current=ticket.requestId||"";startClaimed.current=true;setError('');setFiles(accepted);setRevision(n=>n+1);}catch(e){setPassRequired(needsToolPass(e));setError(e instanceof ToolAccessError?toolAccessMessage(lang,e.code):t(lang,'fileError'));}}
  return <section dir={lang==='ar'?'rtl':'ltr'} className="space-y-5"><p className="text-sm leading-7 text-[var(--lx-muted)]">{FREE_ACCEPTANCE?t(lang,'drop2'):foodBillingText(lang,'pricing')}</p><RecoveredFoodAnalysis lang={lang}/><nav aria-label={t(lang,'custom')} className="grid grid-cols-3 gap-2">{(['single','batch','custom'] as const).map((m,i)=><button type="button" key={m} disabled={!hydrated} aria-pressed={mode===m} className={mode===m?primary:button} onClick={()=>{setMode(m);startClaimed.current=false;startClaimRequestId.current="";setFiles([]);setRevision(n=>n+1);setError('')}}>{t(lang,['upload','batch','custom'][i])}</button>)}</nav>
  {mode!=='custom'&&<label onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();void load(Array.from(e.dataTransfer.files))}} className="flex min-h-40 cursor-pointer flex-col items-center justify-center gap-3 rounded-3xl border border-dashed border-[var(--lx-line)] bg-[var(--lx-soft)] p-6 text-center"><span aria-hidden="true" className="text-3xl">＋</span><b>{t(lang,'drop')}</b><span className="text-sm text-[var(--lx-muted)]">{t(lang,'confirmed')}</span><input aria-label={t(lang,'upload')} type="file" accept="image/*" multiple={mode==='batch'} className="max-w-full text-sm" onChange={e=>{void load(Array.from(e.target.files||[]));e.target.value=''}}/></label>}
- {error&&<p role="alert">{error}</p>}{(mode==='custom'||files.length>0)&&<MealWorkspace key={`${mode}-${revision}`} lang={lang} files={files} manual={mode==='custom'} hasUploadClaim={startClaimed.current} initialAccessRequestId={startClaimRequestId.current}/>}
+ {error&&<p role="alert">{error}</p>}{passRequired&&error&&<ToolPassUpgradeLink/>}{(mode==='custom'||files.length>0)&&<MealWorkspace key={`${mode}-${revision}`} lang={lang} files={files} manual={mode==='custom'} hasUploadClaim={startClaimed.current} initialAccessRequestId={startClaimRequestId.current}/>}
  </section>;
 }
 type Prepared={id:string;quantity:number;mode:'image'|'custom';freeEligible:boolean;completed?:boolean;accessRequestId?:string};
@@ -43,12 +46,14 @@ function MealWorkspace({lang,files,manual,hasUploadClaim,initialAccessRequestId}
   const accessRequestId=useRef(initialAccessRequestId);
  const[groups,setGroups]=useState<Selection[][]>(()=>Array.from({length:Math.max(1,files.length)},()=>[]));
  const[prepared,setPrepared]=useState<Prepared|null>(null),[busy,setBusy]=useState(false),[msg,setMsg]=useState('');
+ const [passRequired,setPassRequired]=useState(false);
  const requestId=useRef('');
  const[acceptanceResult,setAcceptanceResult]=useState<MealResult|null>(null);
  const all=groups.flat(),valid=all.length>0&&all.length<=30&&all.every(x=>portionValue(x.grams)!==null)&&groups.every(x=>x.length>0);
  function change(i:number,next:Selection[]){if(manual){claimed.current=false;accessRequestId.current="";}requestId.current='';setAcceptanceResult(null);setGroups(xs=>xs.map((x,j)=>j===i?next:x));setMsg('');}
  async function prepare(){
-  try{if(!claimed.current){const ticket=await claimToolStart("food-calorie",1);accessRequestId.current=ticket.requestId||"";claimed.current=true;}}catch(e){setMsg(e instanceof ToolAccessError?toolAccessMessage(lang,e.code):t(lang,"fileError"));return;}
+  setPassRequired(false);
+  try{if(!claimed.current){const ticket=await claimToolStart("food-calorie",1);accessRequestId.current=ticket.requestId||"";claimed.current=true;}}catch(e){setPassRequired(needsToolPass(e));setMsg(e instanceof ToolAccessError?toolAccessMessage(lang,e.code):t(lang,"fileError"));return;}
   if(!valid||busy)return;setBusy(true);setMsg('');
   try{
    if(FREE_ACCEPTANCE){
@@ -67,7 +72,7 @@ function MealWorkspace({lang,files,manual,hasUploadClaim,initialAccessRequestId}
  return <div className="space-y-5"><div className={files.length>1?'grid gap-4 xl:grid-cols-2':'space-y-4'}>{groups.map((selected,i)=><article key={i} className="min-w-0 rounded-3xl border border-[var(--lx-line)] p-4 sm:p-5"><FoodEntry lang={lang} file={files[i]} selected={selected} setSelected={next=>change(i,next)} disabled={busy||!!prepared}/></article>)}</div>
  {acceptanceResult&&<ResultCard lang={lang} result={acceptanceResult}/>}
  {prepared?<><AnalysisCheckout key={prepared.id} lang={lang} prepared={prepared}/><button type="button" className={button} onClick={()=>setPrepared(null)}>{foodBillingText(lang,'edit')}</button></>:all.length>0&&<button type="button" className={primary} disabled={!valid||busy} onClick={()=>void prepare()}>{t(lang,busy?'working':'view')}</button>}
- {msg&&<p role="alert">{msg}</p>}</div>;
+ {msg&&<p role="alert">{msg}</p>}{passRequired&&msg&&<ToolPassUpgradeLink/>}</div>;
 }
 function RecoveredFoodAnalysis({lang}:{lang:LingxiLang}){
  const[prepared,setPrepared]=useState<Prepared|null>(null);

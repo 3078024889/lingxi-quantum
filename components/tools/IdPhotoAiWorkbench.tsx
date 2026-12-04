@@ -5,6 +5,7 @@ import {deliveryText} from "@/lib/tools/commerce/delivery-copy";
 import {useLingxiLang} from "@/lib/lingxi-i18n";
 import ResultFileActions from './ResultFileActions';
 import {isFreeLocalAcceptanceTool} from "@/lib/tools/commerce/free-acceptance";
+import {TOOL_PASS_ENFORCED} from "@/lib/tools/commerce/tool-start-client";
 const FREE_ACCEPTANCE=isFreeLocalAcceptanceTool("id-photo-ai");
 type PreviewSettings={preset:string;background:string;zoom:number;x:number;y:number};
 type PortraitDrag={pointer:number;x:number;y:number;width:number;height:number;offsetX:number;offsetY:number};
@@ -28,6 +29,8 @@ export default function IdPhotoAiWorkbench(){
  const[files,setFiles]=useState<File[]>([]),[preset,setPreset]=useState("cn-1inch"),[background,setBackground]=useState("white"),[zoom,setZoom]=useState(1.15),[x,setX]=useState(0),[y,setY]=useState(0),[busy,setBusy]=useState(false),[result,setResult]=useState<R|null>(null),[error,setError]=useState(""),[draftId,setDraftId]=useState("");
  const [previewSettings,setPreviewSettings]=useState<PreviewSettings|null>(null);
  const [reviewed,setReviewed]=useState(false);
+ const [authorizedInput,setAuthorizedInput]=useState(false);
+ const localSave=FREE_ACCEPTANCE||(TOOL_PASS_ENFORCED&&authorizedInput);
  const portraitDrag=useRef<PortraitDrag|null>(null);
  const previewCurrent=previewSettings?.preset===preset&&previewSettings.background===background&&
   previewSettings.zoom===zoom&&previewSettings.x===x&&previewSettings.y===y;
@@ -39,7 +42,7 @@ export default function IdPhotoAiWorkbench(){
   setBusy(true);setError("");
   try{
    await build(file,next);
-   if(!FREE_ACCEPTANCE){
+   if(!localSave){
     const id=draftId||newPaidTaskDraftId();
     await savePaidTaskDraft({id,toolId:"id-photo-ai",file,fileName:file.name,fileType:file.type,state:next});
     setDraftId(id);
@@ -84,7 +87,7 @@ export default function IdPhotoAiWorkbench(){
  }
  async function paidSave(){if(!result)throw new Error("PHOTO_RESULT_MISSING");setDelivered(result.hdBlob);await downloadBlob(result.hdBlob,"lingxifield-id-photo-hd.png")} async function finishPaidSave(){const old=draftId;if(result){URL.revokeObjectURL(result.url);URL.revokeObjectURL(result.hdUrl)}setFiles([]);setResult(null);setDraftId("");if(old)await deletePaidTaskDraft(old)}
  return <div className="space-y-5">{delivered&&<section role="status" className="rounded-2xl border p-4 space-y-3"><p>{deliveryText(lang,"ready")}</p><ResultFileActions blob={delivered} name="lingxifield-id-photo-hd.png"/><button className="rounded-xl border px-4 py-3" onClick={()=>setDelivered(null)}>{deliveryText(lang,"fresh")}</button></section>}<div className="rounded-2xl bg-[var(--lx-soft)] px-4 py-3 text-sm leading-6 text-[var(--lx-muted)]">{FREE_ACCEPTANCE?(lang==="zh"?"上传照片，调整背景和位置，然后保存高清照片。":"Upload a photo, adjust the background and position, then save in HD."):<ToolUiText text="生成、换底色、尺寸和位置调整可以先免费预览；确认满意后再导出高清照片。" />}</div>
-  <FileDropzone accept="image/*" multiple={false} maxFiles={1} maxSizeMB={15} files={files} onChange={z=>{setFiles(z.slice(0,1));setResult(null);setDraftId("");setError("");setReviewed(false)}} disabled={busy} kind="image"/>
+  <FileDropzone accept="image/*" multiple={false} maxFiles={1} maxSizeMB={15} files={files} onChange={z=>{setFiles(z.slice(0,1));setAuthorizedInput(Boolean(z[0]));setResult(null);setDraftId("");setError("");setReviewed(false)}} disabled={busy} kind="image"/>
   <label className="block max-w-md space-y-1 text-sm"><ToolUiText text="尺寸" /><select value={preset} onChange={e=>setPreset(e.target.value)} className="w-full rounded-xl border border-[var(--lx-line)] bg-transparent p-3">{ID_PHOTO_PRESETS.map(z=><option key={z.id} value={z.id}><ToolUiText text={z.label}/></option>)}</select></label>
   <div className="flex flex-wrap gap-2">{[["white","白底"],["blue","蓝底"],["red","红底"],["gray","灰底"]].map(([v,n])=><button type="button" key={v} aria-pressed={background===v} onClick={()=>setBackground(v)} className={`rounded-full px-4 py-2 text-sm ${background===v?"bg-[var(--lx-ink)] text-[var(--lx-bg)]":"border border-[var(--lx-line)]"}`}><ToolUiText text={n}/></button>)}</div>
   <details className="text-sm">
@@ -109,7 +112,7 @@ export default function IdPhotoAiWorkbench(){
     <input type="checkbox" checked={reviewed} disabled={busy||!previewCurrent} onChange={event=>setReviewed(event.target.checked)}/>
     {lang==="zh"?"我已检查：人脸清晰，头顶完整，边缘干净，画面里没有杂物。":"I checked that the face is clear, the full head is visible, and there are no stray edges or objects."}
    </label>
-   <div className="mt-3">{FREE_ACCEPTANCE?<button type="button" data-testid="acceptance-save-id-photo" disabled={busy||!previewCurrent||!reviewed}
+   <div className="mt-3">{localSave?<button type="button" data-testid="acceptance-save-id-photo" disabled={busy||!previewCurrent||!reviewed}
    onClick={()=>void downloadBlob(result.hdBlob,"lingxifield-id-photo-hd.png").catch(()=>setError(lang==="zh"?"保存未完成，请重试。":"Could not save the photo. Try again."))}
    className="rounded-xl bg-[var(--lx-ink)] px-5 py-2.5 text-[var(--lx-bg)] disabled:opacity-40">{lang==="zh"?"保存高清照片":"Save HD photo"}</button>
    :<PaidExportButton toolId="id-photo-ai" disabled={busy||!previewCurrent||!reviewed} quantity={1} draftId={draftId} metadata={{kind:"id-photo-hd"}} onUnlocked={paidSave} onCompleted={finishPaidSave} label="确认价格并保存高清照片"/>}</div></div>}

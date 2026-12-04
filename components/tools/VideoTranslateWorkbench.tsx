@@ -7,6 +7,8 @@ import FreeMediaActionButton from "@/components/tools/FreeMediaActionButton";
 import ToolUiText from "@/components/tools/ToolUiText";
 import {useEffect,useMemo,useState} from "react";
 import FileDropzone from "@/components/tools/FileDropzone";
+import {claimToolStart,TOOL_PASS_ENFORCED,ToolAccessError,toolAccessMessage} from "@/lib/tools/commerce/tool-start-client";
+import ToolPassUpgradeLink from "./ToolPassUpgradeLink";
 import RemoteMediaImporter from "@/components/tools/RemoteMediaImporter";
 import PaidActionButton from "@/components/tools/PaidActionButton";
 import ResultPanel from "@/components/tools/ResultPanel";
@@ -48,7 +50,19 @@ export default function VideoTranslateWorkbench(){
  useEffect(()=>{if(!files.length){setDraftId("");return}if(!draftId)setDraftId(newPaidTaskDraftId())},[files.length,draftId]);
 
  function addTarget(v:Target){setTargets(cur=>cur.includes(v)?cur.filter(x=>x!==v):(cur.length>=3?cur:[...cur,v]))}
- async function addRemote(file:File){setFiles(cur=>[...cur,file].slice(0,20));setVideos([]);setSubs([]);setError("")}
+ const [remotePassRequired,setRemotePassRequired]=useState(false);
+ async function addRemote(file:File){
+  setRemotePassRequired(false);
+  try{await claimToolStart("video-translate")}
+  catch(error){
+   if(error instanceof ToolAccessError){
+    setRemotePassRequired(["DAILY_TOOL_FREE_USED","TOOL_PASS_REQUIRED"].includes(error.code));
+    setError(toolAccessMessage(lang,error.code));
+   }
+   throw error;
+  }
+  setFiles(cur=>[...cur,file].slice(0,20));setVideos([]);setSubs([]);setError("");
+ }
  async function saveDraft(){
   if(!draftId)return;
   await savePaidTaskDraft({id:draftId,toolId:"video-translate",files:persistFiles?files:undefined,state:{source,targets,mode,startedMinutes,fileNames:files.map(f=>f.name),largeBatch:!persistFiles}});
@@ -96,6 +110,7 @@ export default function VideoTranslateWorkbench(){
  return <div className="space-y-5">
   <FileDropzone accept="video/*" multiple append maxFiles={20} maxSizeMB={500} files={files} onChange={f=>{setFiles(f);setVideos([]);setSubs([]);setError("")}} disabled={busy} kind="media"/>
   <RemoteMediaImporter acceptKind="video" onImported={addRemote} disabled={busy}/>
+  {remotePassRequired&&<ToolPassUpgradeLink/>}
   <p className="text-xs leading-5 text-[var(--lx-faint)]"><ToolUiText text="支持本地视频、直接公开 HTTPS 媒体地址，以及当前解析器支持的抖音、TikTok、小红书、快手公开分享链接。不会绕过登录、DRM、私有权限或平台访问控制。" /></p>
 
   <div className="grid gap-3 sm:grid-cols-2">
@@ -123,7 +138,7 @@ export default function VideoTranslateWorkbench(){
    {!persistFiles&&<p className="mt-2 text-xs text-[var(--lx-faint)]"><ToolUiText text="这批视频较大，为避免浏览器数据库保存超大文件，处理期间请保持当前页面打开。" /></p>}
   </section>}
 
-  {files.length>0&&targets.length>0&&(process.env.NEXT_PUBLIC_TOOL_FREE_ACCEPTANCE==="true"?<FreeMediaActionButton disabled={busy} onRun={()=>run("")}/>: <PaidActionButton toolId="video-translate" quantity={quantity} draftId={persistFiles?draftId:undefined} draftReady={true} beforePayment={persistFiles?saveDraft:undefined} metadata={{startedMinutes,targetCount:targets.length,mode,files:files.length}} onPaid={run} label="查看本次视频翻译价格"/>)}
+  {files.length>0&&targets.length>0&&((TOOL_PASS_ENFORCED||process.env.NEXT_PUBLIC_TOOL_FREE_ACCEPTANCE==="true")?<FreeMediaActionButton disabled={busy} onRun={()=>run("")}/>: <PaidActionButton toolId="video-translate" quantity={quantity} draftId={persistFiles?draftId:undefined} draftReady={true} beforePayment={persistFiles?saveDraft:undefined} metadata={{startedMinutes,targetCount:targets.length,mode,files:files.length}} onPaid={run} label="查看本次视频翻译价格"/>)}
   {busy&&<p className="text-sm text-[var(--lx-muted)]"><ToolUiText text={stage||"正在处理…"}/></p>}
   <p className="text-xs leading-5 text-[var(--lx-faint)]"><ToolUiText text="高质量模式优先保留原视频码流，只新增翻译字幕轨；需要兼容重编码时使用 H.264 高质量参数。AI 配音为整轨合成语音，不宣称口型同步、原声克隆或逐句声纹复刻。" /></p>
   {error&&<p role="alert" className="rounded-xl border border-[var(--lx-danger)] p-4 text-sm text-[var(--lx-danger)]">{error}</p>}

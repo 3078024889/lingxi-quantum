@@ -2,7 +2,7 @@
 import {useEffect,useState} from "react";
 import Link from "next/link";
 import {useParams} from "next/navigation";
-import {useLingxiLang} from "@/lib/lingxi-i18n";
+import {useLingxiLang,type LingxiLang} from "@/lib/lingxi-i18n";
 import {sasiSoftwareUiText} from "@/lib/sasi-software/ui-copy";
 import {usePreferredCurrency} from "@/components/CurrencyPreferenceProvider";
 import styles from "./SasiMarketplaceProductDetail.module.css";
@@ -10,6 +10,21 @@ import PaypalRegionNotice from "./PaypalRegionNotice";
 type Product={id:string;name:string;nameEn:string;priceRmb:number;priceUsd:number;note:string;noteEn:string;};
 type Photo={id:string;kind:string;url:string};
 const EXCERPT_LIMIT=320;
+const COPERNICUS_LISTINGS=new Set([
+ "57bc041c-0c40-495f-b827-3173637ac1b1",
+ "0e5966a2-6d21-46c2-87e5-bdd7b135ed9c",
+]);
+const copernicusMarketCopy:Record<LingxiLang,{note:string;link:string}>={
+ zh:{note:"哥白尼 SI 也已在 MetaTrader 5 的 MQL5 市场上线。软件面板支持九种语言。",link:"在 MQL5 查看哥白尼 SI"},
+ en:{note:"Copernicus SI is also listed on the MQL5 Market for MetaTrader 5. The software panel supports nine languages.",link:"View Copernicus SI on MQL5"},
+ ja:{note:"Copernicus SI は MetaTrader 5 向けの MQL5 マーケットでも公開されています。パネルは9言語に対応しています。",link:"MQL5 で Copernicus SI を見る"},
+ ko:{note:"Copernicus SI는 MetaTrader 5용 MQL5 마켓에도 등록되어 있습니다. 소프트웨어 패널은 9개 언어를 지원합니다.",link:"MQL5에서 Copernicus SI 보기"},
+ fr:{note:"Copernicus SI est également disponible sur le Market MQL5 pour MetaTrader 5. Le panneau du logiciel est disponible en neuf langues.",link:"Voir Copernicus SI sur MQL5"},
+ de:{note:"Copernicus SI ist auch im MQL5 Market für MetaTrader 5 gelistet. Das Bedienfeld ist in neun Sprachen verfügbar.",link:"Copernicus SI auf MQL5 ansehen"},
+ es:{note:"Copernicus SI también está disponible en el Mercado MQL5 para MetaTrader 5. El panel del software admite nueve idiomas.",link:"Ver Copernicus SI en MQL5"},
+ pt:{note:"O Copernicus SI também está disponível no Mercado MQL5 para MetaTrader 5. O painel do software está disponível em nove idiomas.",link:"Ver Copernicus SI no MQL5"},
+ ar:{note:"يتوفر Copernicus SI أيضًا في سوق MQL5 لمنصة MetaTrader 5. تدعم لوحة البرنامج تسع لغات.",link:"عرض Copernicus SI على MQL5"},
+};
 export default function SasiMarketplaceProductDetail(){
  const params=useParams(),id=typeof params?.id==="string"?params.id:"";
  const {lang}=useLingxiLang(),zh=lang==="zh";
@@ -48,6 +63,10 @@ export default function SasiMarketplaceProductDetail(){
  const fullDescription=(zh?product?.note:product?.noteEn||product?.note)||"";
  const hasMore=fullDescription.length>EXCERPT_LIMIT||details.length>0;
  const excerpt=fullDescription.length>EXCERPT_LIMIT?fullDescription.slice(0,EXCERPT_LIMIT).trimEnd()+"…":fullDescription;
+ const visibleDescription=descriptionOpen?fullDescription:excerpt;
+ const firstBreak=visibleDescription.match(/\r?\n[ \t]*\r?\n/);
+ const firstParagraphEnd=firstBreak?.index??visibleDescription.length;
+ const remainingDescription=visibleDescription.slice(firstParagraphEnd+(firstBreak?.[0].length??0));
  const payPaypal=async()=>{
   if(!product||!ready||payBusy)return;
   setPayBusy(true);setPayError("");
@@ -121,7 +140,20 @@ export default function SasiMarketplaceProductDetail(){
     </div>
     <section className={styles.details} aria-labelledby="sasi-product-full-details">
      <h2 id="sasi-product-full-details">{sasiSoftwareUiText(lang,"软件详情","Software details")}</h2>
-     <div id="sasi-product-expanded" className={styles.description}><p>{descriptionOpen?fullDescription:excerpt}</p></div>
+     <div id="sasi-product-expanded" className={styles.description}>
+      {COPERNICUS_LISTINGS.has(id)?<>
+       <p>{visibleDescription.slice(0,firstParagraphEnd)}</p>
+       <div className="my-3">
+        <p>{copernicusMarketCopy[lang].note}{" "}
+         <a className="font-semibold underline underline-offset-4"
+          href={`https://www.mql5.com/${zh?"zh":"en"}/market/product/211819`} target="_blank" rel="noopener noreferrer">
+          {copernicusMarketCopy[lang].link}
+         </a>
+        </p>
+       </div>
+       {remainingDescription&&<p>{remainingDescription}</p>}
+      </>:<p>{visibleDescription}</p>}
+     </div>
      {descriptionOpen&&details.length>0&&<div className={styles.detailGrid} aria-label={sasiSoftwareUiText(lang,"详情图片","Detail images")}>
        {details.map((photo,index)=><div key={photo.id} className={styles.detailImage}>
         <img src={photo.url} alt={zh?"软件详情图 "+(index+1):"Software detail "+(index+1)} loading="lazy" referrerPolicy="no-referrer"/>

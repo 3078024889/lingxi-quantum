@@ -1,4 +1,5 @@
 "use client";
+import {TOOL_PASS_ENFORCED} from "@/lib/tools/commerce/tool-start-client";
 import {useEffect,useMemo,useRef,useState} from "react";
 import FileDropzone from "@/components/tools/FileDropzone";
 import {isFreeLocalAcceptanceTool} from "@/lib/tools/commerce/free-acceptance";
@@ -13,7 +14,8 @@ import {plainText,type PlainCopyKey} from "@/lib/tools/plain-copy";
 export default function TranscriptionWorkbench({video=false}:{video?:boolean}){
  const {lang}=useLingxiLang();
  const toolId=video?"video-transcription":"audio-transcription";
- const freeAcceptance=isFreeLocalAcceptanceTool(toolId);
+ const [authorizedInput,setAuthorizedInput]=useState(false);
+ const freeAcceptance=isFreeLocalAcceptanceTool(toolId)||(TOOL_PASS_ENFORCED&&authorizedInput);
  const [files,setFiles]=useState<File[]>([]),[minutes,setMinutes]=useState(0),[busy,setBusy]=useState(false),[progress,setProgress]=useState(0),[segments,setSegments]=useState<LocalSegment[]>([]),[error,setError]=useState<PlainCopyKey|null>(null),[draftId,setDraftId]=useState(""),[draftReady,setDraftReady]=useState(false),[restored,setRestored]=useState(false);
  const running=useRef(false),original=useRef<LocalSegment[]>([]),generation=useRef(0);
  useEffect(()=>()=>{generation.current++},[]);
@@ -25,7 +27,7 @@ export default function TranscriptionWorkbench({video=false}:{video?:boolean}){
  const exports=useMemo(()=>transcriptExports(segments),[segments]);
  const text=segments.map(segment=>segment.text.trim()).filter(Boolean).join('\n');
  return <div className="space-y-4">
-  <FileDropzone accept={video?"video/*,audio/*,.mp4,.mov,.m4v,.mkv,.webm,.wav,.mp3,.m4a,.aac,.ogg,.opus,.flac":"audio/*,.wav,.mp3,.m4a,.aac,.ogg,.opus,.flac"} files={files} onChange={f=>{generation.current++;setDraftReady(false);setFiles(f);setSegments([]);original.current=[];setError(null);setDraftId(f[0]?newPaidTaskDraftId():"")}} disabled={busy||!restored} kind="media" maxSizeMB={250}/>
+  <FileDropzone accept={video?"video/*,audio/*,.mp4,.mov,.m4v,.mkv,.webm,.wav,.mp3,.m4a,.aac,.ogg,.opus,.flac":"audio/*,.wav,.mp3,.m4a,.aac,.ogg,.opus,.flac"} files={files} onChange={f=>{setAuthorizedInput(Boolean(f[0]));generation.current++;setDraftReady(false);setFiles(f);setSegments([]);original.current=[];setError(null);setDraftId(f[0]?newPaidTaskDraftId():"")}} disabled={busy||!restored} kind="media" maxSizeMB={250}/>
   {files.length>0&&restored&&(freeAcceptance?<button type="button" data-testid="acceptance-start-transcription" disabled={busy||minutes<=0} onClick={()=>void run().catch(()=>{})} className="min-h-11 rounded-xl bg-[var(--lx-fg)] px-4 py-2 font-semibold text-[var(--lx-bg)] disabled:opacity-50">{lang==="zh"?"开始转文字":"Transcribe"}</button>:<PaidActionButton toolId={toolId} quantity={minutes} draftId={draftId} draftReady={draftReady} beforePayment={persistDraft} metadata={{minutes,mode:"local-open-model"}} onPaid={run} label={plainText(lang,"price")}/>)}
   {busy&&<p className="text-sm text-[var(--lx-muted)]">{plainText(lang,"working")} {progress}%</p>}
   {draftReady&&<p role="status" data-testid="draft-saved" className="text-xs text-[var(--lx-muted)]">{plainText(lang,"draftSaved")}</p>}

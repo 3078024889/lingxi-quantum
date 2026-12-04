@@ -6,7 +6,7 @@ const out=path.join(base,target+'-'+sha.slice(0,8)+'-'+Date.now());
 if(!out.startsWith(base+path.sep)||fs.existsSync(out))throw Error('Unexpected output path');
 const tempPages=new Set(['mail-home','web','share','orders']),tempUtils=new Set(['app-profile.js','share.js','i18n.js']),mainPages=new Set(JSON.parse(fs.readFileSync(path.join(source,'app.json'),'utf8')).pages.map(p=>p.split('/')[1]));
 fs.mkdirSync(base,{recursive:true});fs.cpSync(source,out,{recursive:true,filter:p=>{
- if(['project.private.config.json','node_modules'].includes(path.basename(p)))return false;
+ if(['project.private.config.json','project.private.config.json.example','node_modules'].includes(path.basename(p)))return false;
  if(target==='main'){const rel=path.relative(source,p).replaceAll('\\','/');return !rel.startsWith('pages/')||mainPages.has(rel.split('/')[1]);}
  const rel=path.relative(source,p).replaceAll('\\','/');if(!rel)return true;
  if(rel==='pages'||rel==='utils'||rel==='assets')return true;
