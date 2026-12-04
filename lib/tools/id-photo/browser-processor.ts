@@ -49,6 +49,19 @@ function composite(
       const index=y*width+x,offset=index*4;
       let alpha=opacity[index],oldBackground=-1;
       if(alpha>.04 && alpha<.97 && x>2 && x<width-3 && y>2 && y<height-3){
+        // Refine the resampled mask only at the boundary, using the original photo as a guide.
+        let weight=2,weightedAlpha=2*alpha;
+        for(let oy=-2;oy<=2;oy+=2){
+          for(let ox=-2;ox<=2;ox+=2){
+            if(ox===0&&oy===0)continue;
+            const neighbor=index+oy*width+ox, p=neighbor*4;
+            const difference=Math.abs(original[offset]-original[p])+Math.abs(original[offset+1]-original[p+1])+Math.abs(original[offset+2]-original[p+2]);
+            const similarity=1/(1+(difference/54)**2);
+            weightedAlpha+=opacity[neighbor]*similarity;
+            weight+=similarity;
+          }
+        }
+        alpha=weightedAlpha/weight;
         const dx=opacity[index-2]-opacity[index+2],dy=opacity[index-width*2]-opacity[index+width*2];
         const length=Math.hypot(dx,dy);
         if(length>.025){
@@ -59,14 +72,11 @@ function composite(
             if(opacity[neighbor]<.04 && original[neighbor*4+3]===255){oldBackground=neighbor*4;break;}
           }
         }
-        if(oldBackground>=0){
-          const separation=Math.hypot(original[offset]-original[oldBackground],original[offset+1]-original[oldBackground+1],original[offset+2]-original[oldBackground+2]);
-          alpha=Math.min(alpha,separation/60);
-        }
       }
+      const correction=.75*(1-alpha)*Math.min(1,alpha/.20);
       for(let c=0;c<3;c++){
         const source=original[offset+c];
-        const recovered=oldBackground<0?source:Math.max(0,Math.min(255,(source-(1-alpha)*original[oldBackground+c])/Math.max(.06,alpha)));
+        const recovered=oldBackground<0?source:Math.max(0,Math.min(255,source+(source-original[oldBackground+c])*correction));
         data[offset+c]=recovered*alpha+background[c]*(1-alpha);
       }
       data[offset+3]=255;
