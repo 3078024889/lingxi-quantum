@@ -50,8 +50,13 @@ test('browser FFmpeg retains variable-rate frames when reencoding or adding dubb
     const runtime = {
       createFfmpegRuntime: async () => ({
         writeFile: async (name, data) => core.FS.writeFile(name, data),
-        readFile: async name => core.FS.readFile(name),
+        readFile: async (name, encoding) => core.FS.readFile(name, {encoding: encoding || 'binary'}),
         exec: async args => exec(...args),
+        ffprobe: async args => {
+          const code = core.ffprobe(...args);
+          core.reset();
+          return code;
+        },
         terminate() {},
       }),
     };
@@ -62,20 +67,24 @@ test('browser FFmpeg retains variable-rate frames when reencoding or adding dubb
       './video-frame-timing': frameTiming,
     };
     const {muxTranslatedVideo} = loadModule('../lib/tools/media/video-translate-client.ts', deps);
-    const {muxDubbedVideo} = loadModule('../lib/tools/media/client.ts', deps);
     const video = new File([core.FS.readFile('source.webm')], 'source.webm', {type: 'video/webm'});
     run('-f', 'lavfi', '-i', 'sine=duration=0.4', 'voice.wav');
     const voice = new Blob([core.FS.readFile('voice.wav')], {type: 'audio/wav'});
+    run('-f', 'lavfi', '-i', "aevalsrc='if(gte(t,2.1),0.2*sin(2*PI*440*t),0)':duration=3", 'long-voice.wav');
+    const longVoice = new Blob([core.FS.readFile('long-voice.wav')], {type: 'audio/wav'});
     const subtitles = '1\n00:00:00,100 --> 00:00:00,500\nExample';
-    const translated = await muxTranslatedVideo({video, subtitles, language: 'eng', duration: 1.6, dubbedAudio: voice});
-    const dubbed = await muxDubbedVideo(video, voice);
-    for (const [name, blob] of [['translate-check.mp4', translated], ['dub-check.mp4', dubbed]]) {
+    for (const [name, dubbedAudio] of [['short-dub.mp4', voice], ['long-dub.mp4', longVoice]]) {
+      const blob = await muxTranslatedVideo({video, subtitles, language: 'eng', duration: 2, dubbedAudio});
       core.FS.writeFile(name, new Uint8Array(await blob.arrayBuffer()));
       log = [];
       const actual = timestamps(name);
       assert.equal(actual.length, original.length, name);
       assert.ok(actual.every((time, index) => Math.abs(time - original[index]) <= 0.001), name);
     }
+    run('-ss', '1.5', '-i', 'long-dub.mp4', '-map', '0:a:0', '-f', 's16le', 'tail.pcm');
+    const tail = core.FS.readFile('tail.pcm');
+    assert.ok(new Int16Array(tail.buffer, tail.byteOffset, tail.byteLength / 2).some(sample => Math.abs(sample) > 100),
+      'the portion of the original dubbing beyond the video duration must remain audible');
     run('-i', 'source.webm', '-vf', 'transpose=1', '-c:v', 'libx264',
       ...frameTiming.PRESERVE_VIDEO_FRAME_TIMING, 'rotated.mp4');
     assert.deepEqual(timestamps('rotated.mp4'), original);

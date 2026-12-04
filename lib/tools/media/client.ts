@@ -1,7 +1,6 @@
 "use client";
 import{fetchFile}from"@ffmpeg/util";
 import{createFfmpegRuntime}from"./runtime";
-import {PRESERVE_VIDEO_FRAME_TIMING} from "./video-frame-timing";
 
 export async function extractCompactAudio(file:File,onProgress?:(p:number)=>void){
  const ff=await createFfmpegRuntime(onProgress);
@@ -13,22 +12,5 @@ export async function extractCompactAudio(file:File,onProgress?:(p:number)=>void
   const data=await ff.readFile(output),bytes=data instanceof Uint8Array?data:new TextEncoder().encode(String(data));
   const copy=new Uint8Array(bytes.byteLength);copy.set(bytes);
   return new File([copy.buffer],"speech.mp3",{type:"audio/mpeg"});
- }finally{try{ff.terminate()}catch{}}
-}
-
-export async function muxDubbedVideo(video:File,audio:Blob,onProgress?:(p:number)=>void){
- const ff=await createFfmpegRuntime(onProgress);
- try{
-  const ext=video.name.split(".").pop()||"mp4",vin=`video.${ext}`,ain="dub.mp3",out="dubbed.mp4";
-  await ff.writeFile(vin,await fetchFile(video));await ff.writeFile(ain,await fetchFile(audio));
-  let code=await ff.exec(["-i",vin,"-i",ain,"-map","0:v:0","-map","1:a:0","-c:v","copy","-c:a","aac","-af","apad","-shortest",out]);
-  if(code!==0){
-   code=await ff.exec(["-i",vin,"-i",ain,"-map","0:v:0","-map","1:a:0","-c:v","libx264","-preset","veryfast","-crf","22",...PRESERVE_VIDEO_FRAME_TIMING,"-c:a","aac","-af","apad","-shortest",out]);
-  }
-  if(code!==0)throw new Error(`DUB_MUX_${code}`);
-  const data=await ff.readFile(out),bytes=data instanceof Uint8Array?data:new TextEncoder().encode(String(data));
-  const copy=new Uint8Array(bytes.length);copy.set(bytes);
-  if(!copy.length)throw new Error("DUB_OUTPUT_EMPTY");
-  return new Blob([copy.buffer],{type:"video/mp4"});
  }finally{try{ff.terminate()}catch{}}
 }

@@ -53,23 +53,36 @@ export async function muxTranslatedVideo(input:{
   await ff.writeFile(sin,new TextEncoder().encode(input.subtitles));
   if(input.dubbedAudio){
    if(!Number.isFinite(input.duration)||input.duration<=0)throw new Error("VIDEO_DURATION_UNAVAILABLE");
-   const fitDubbedAudio=`apad,atrim=duration=${input.duration.toFixed(6)}`;
-   await ff.writeFile("dub.mp3",await fetchFile(input.dubbedAudio));
+   const voice="dub-audio";
+   await ff.writeFile(voice,await fetchFile(input.dubbedAudio));
+   // The shipped WASM core can return -1 even when ffprobe writes a valid result.
+   await ff.ffprobe(["-v","error","-show_entries","format=duration",
+    "-of","default=noprint_wrappers=1:nokey=1","-o","voice-duration.txt",voice]);
+   const voiceDuration=Number(await ff.readFile("voice-duration.txt","utf8").catch(()=>""));
+   if(!Number.isFinite(voiceDuration)||voiceDuration<=0)throw new Error("DUB_AUDIO_DURATION_UNAVAILABLE");
+   const audioFilters=["apad",`atrim=duration=${input.duration.toFixed(6)}`];
+   if(voiceDuration>input.duration){
+    // Chain modest tempo changes so all of the narration fits in the original video.
+    const speed=voiceDuration/input.duration;
+    const steps=Math.ceil(Math.log2(speed));
+    const factor=Math.min(2,Math.ceil(Math.pow(speed,1/steps)*1e6)/1e6);
+    audioFilters.unshift(...Array<string>(steps).fill(`atempo=${factor}`));
+   }
    let code=await ff.exec([
-    "-i",vin,"-i","dub.mp3","-i",sin,
+    "-i",vin,"-i",voice,"-i",sin,
     "-map","0:v:0","-map","1:a:0","-map","2:0",
     "-c:v","copy","-c:a","aac","-b:a","192k","-c:s","mov_text",
     "-metadata:s:s:0",`language=${input.language}`,
-    "-af",fitDubbedAudio,
+    "-af",audioFilters.join(","),
     "-movflags","+faststart",out
    ]);
    if(code!==0)code=await ff.exec([
-    "-i",vin,"-i","dub.mp3","-i",sin,
+    "-i",vin,"-i",voice,"-i",sin,
     "-map","0:v:0","-map","1:a:0","-map","2:0",
     "-c:v","libx264","-preset","veryfast","-crf","20",...PRESERVE_VIDEO_FRAME_TIMING,
     "-c:a","aac","-b:a","192k","-c:s","mov_text",
     "-metadata:s:s:0",`language=${input.language}`,
-    "-af",fitDubbedAudio,
+    "-af",audioFilters.join(","),
     "-movflags","+faststart",out
    ]);
    if(code!==0)throw new Error(`VIDEO_TRANSLATE_MUX_${code}`);

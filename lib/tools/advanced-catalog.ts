@@ -25,7 +25,7 @@ export const ADVANCED_TOOLS: AdvancedToolCard[] = [
   { href:"/tools/batch-image", title:"批量图片处理", description:"批量压缩、改尺寸、转 JPG/PNG/WebP，打包 ZIP 下载。", keywords:["批量压缩","批量改尺寸","批量转换","ZIP","图片批处理"], category:"image", popular:true, localOnly:true },
   { href:"/tools/heic-local", title:"HEIC 转 JPG", description:"iPhone HEIC 照片直接在浏览器转 JPG。", keywords:["HEIC","JPG","iPhone照片","苹果照片"], category:"image", localOnly:true },
 
-  { href:"/tools/video-dubbing", title:"视频翻译配音", description:"语音识别、字幕翻译、AI 配音并合成为可下载 MP4；同时导出翻译字幕。", keywords:["视频翻译","英文视频中文","配音","多语言","字幕翻译"], category:"video", badge:"AI", popular:true },
+  { href:"/tools/video-dubbing", title:"视频翻译配音", description:"给视频或音频生成英语配音。可下载 MP4 或 WAV，也可单独保存翻译字幕。", keywords:["视频翻译","英文视频中文","配音","多语言","字幕翻译"], category:"video", badge:"AI", popular:true },
   { href:"/tools/video-translate", title:"视频翻译", description:"批量上传视频或导入公开视频链接，自动转写并翻译，导出带翻译字幕的 MP4、SRT/VTT/TXT，可选 AI 配音。", keywords:["视频翻译","批量视频翻译","视频链接翻译","翻译字幕","AI配音"], category:"video", badge:"AI", popular:true },
   { href:"/tools/video-toolkit", title:"视频压缩 / 裁剪 / 提取音频", description:"常用视频处理用 FFmpeg 在浏览器本地完成。", keywords:["视频压缩","裁剪视频","提取音频","MP3","视频转音频"], category:"video", popular:true, localOnly:true },
   { href:"/tools/rotate-video", title:"视频旋转 / 方向纠正", description:"90°、180°、270°真实旋转视频画面，保留完整时长并导出兼容 MP4。", keywords:["视频旋转","视频方向纠正","视频横竖屏","rotate video","video rotator","横屏变竖屏"], category:"video", popular:true, localOnly:true },
