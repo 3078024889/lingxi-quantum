@@ -1,88 +1,104 @@
-import{presetPixels,type IdPhotoPreset}from"./presets";
-import{portraitMatte}from"./modnet-runtime";
+"use client";
 
-export type IdPhotoProcessOptions={background:string;preset:IdPhotoPreset;zoom:number;offsetX:number;offsetY:number;matting?:boolean};
-export type IdPhotoProcessResult={blob:Blob;hdBlob:Blob;width:number;height:number;hdWidth:number;hdHeight:number;faceDetected:boolean;mattingApplied:boolean;quality:string;warnings:string[];rotation:number};
+import {presetPixels,type IdPhotoPreset} from "./presets";
+import {inspectFace,inspectMatte,type PhotoFrame} from "./portrait-vision";
 
-const backgrounds:Record<string,[number,number,number]>={white:[255,255,255],blue:[67,142,219],red:[217,54,62],gray:[229,231,235]};
-function toBlob(c:HTMLCanvasElement){return new Promise<Blob>((resolve,reject)=>c.toBlob(x=>x?resolve(x):reject(new Error("IMAGE_EXPORT_FAILED")),"image/png"))}
-function clamp(v:number,a=0,b=1){return Math.max(a,Math.min(b,v))}
-type FaceInfo={box:{x:number;y:number;width:number;height:number};angle:number};
+export type IdPhotoProcessOptions = {background:string;preset:IdPhotoPreset;zoom:number;offsetX:number;offsetY:number};
+export type IdPhotoProcessResult = {blob:Blob;hdBlob:Blob;width:number;height:number;hdWidth:number;hdHeight:number};
 
-async function detectFace(bitmap:ImageBitmap):Promise<FaceInfo|null>{
- const FD=(globalThis as any).FaceDetector;if(!FD)return null;
- try{
-  const faces=await new FD({fastMode:false,maxDetectedFaces:1}).detect(bitmap),f=faces?.[0];if(!f?.boundingBox)return null;
-  let angle=0;
-  const marks=Array.isArray(f.landmarks)?f.landmarks:[];
-  const eyes=marks.filter((m:any)=>String(m.type||"").toLowerCase().includes("eye"));
-  if(eyes.length>=2){
-   const point=(m:any)=>m.locations?.[0]||m.location||m;
-   const a=point(eyes[0]),b=point(eyes[1]);
-   if(Number.isFinite(a?.x)&&Number.isFinite(a?.y)&&Number.isFinite(b?.x)&&Number.isFinite(b?.y))
-    angle=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;
+const backgrounds:Record<string,[number,number,number]> = {
+  white:[255,255,255],blue:[67,142,219],red:[217,54,62],gray:[229,231,235],
+};
+
+function cropFrame(image:ImageBitmap,face:Awaited<ReturnType<typeof inspectFace>>,headTop:number,options:IdPhotoProcessOptions,width:number,height:number):PhotoFrame {
+  const aspect=width/height;
+  const zoom=Math.max(.85,Math.min(1.8,options.zoom));
+  const w=Math.max(face.width/.59,(face.chin-headTop)*aspect/.62)/zoom;
+  const h=w/aspect;
+  const x=face.x-w/2+options.offsetX*w*.16;
+  const y=headTop-h*.065+options.offsetY*h*.16;
+  if (x<0 || y < -h*.10 || x+w>image.width || y+h>image.height || headTop<image.height*.012 ||
+    headTop-y<h*.035 || y+h-face.chin<h*.12 ||
+    Math.abs(x+w/2-face.x)>w*.09 || face.width/w<.43 || face.width/w>.78) {
+    throw Error("ID_PHOTO_FRAMING");
   }
-  return{box:f.boundingBox,angle};
- }catch{return null}
+  return {x,y,width:w,height:h};
 }
 
-async function rotateBitmap(bitmap:ImageBitmap,degrees:number){
- if(Math.abs(degrees)<.6)return bitmap;
- const r=degrees*Math.PI/180,cs=Math.abs(Math.cos(r)),sn=Math.abs(Math.sin(r));
- const w=Math.ceil(bitmap.width*cs+bitmap.height*sn),h=Math.ceil(bitmap.width*sn+bitmap.height*cs);
- const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d")!;
- x.translate(w/2,h/2);x.rotate(r);x.drawImage(bitmap,-bitmap.width/2,-bitmap.height/2);
- const next=await createImageBitmap(c);bitmap.close?.();return next;
+function png(canvas:HTMLCanvasElement) {
+  return new Promise<Blob>((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error("IMAGE_EXPORT_FAILED")),"image/png"));
 }
 
-function smoothAlpha(a:number){a=clamp(a);const lo=.025,hi=.975;if(a<=lo)return 0;if(a>=hi)return 1;const t=(a-lo)/(hi-lo);return t*t*(3-2*t)}
-function compositePixel(fr:number,fg:number,fb:number,a:number,bg:[number,number,number]){
- // Edge decontamination: remove a conservative estimate of the original background spill
- // only in semi-transparent pixels. Fully opaque facial pixels remain untouched.
- if(a>.995)return[fr,fg,fb] as const;
- const safe=Math.max(.08,a),spill=1-a;
- const rr=clamp((fr/255-spill*.92)/safe)*255;
- const gg=clamp((fg/255-spill*.92)/safe)*255;
- const bb=clamp((fb/255-spill*.92)/safe)*255;
- const edge=clamp((a-.08)/.84);
- const er=rr*edge+fr*(1-edge),eg=gg*edge+fg*(1-edge),eb=bb*edge+fb*(1-edge);
- return[
-  Math.round(er*a+bg[0]*(1-a)),
-  Math.round(eg*a+bg[1]*(1-a)),
-  Math.round(eb*a+bg[2]*(1-a))
- ] as const;
+function composite(
+  pixels:ImageData,
+  frame:PhotoFrame,
+  alphaAt:(x:number,y:number)=>number,
+  background:[number,number,number],
+) {
+  const {width,height,data}=pixels;
+  const original=data.slice();
+  const opacity=new Float32Array(width*height);
+  for(let y=0;y<height;y++){
+    for(let x=0;x<width;x++){
+      const index=y*width+x;
+      opacity[index]=original[index*4+3]===0?0:alphaAt(frame.x+(x+.5)*frame.width/width,frame.y+(y+.5)*frame.height/height);
+    }
+  }
+  for(let y=0;y<height;y++){
+    for(let x=0;x<width;x++){
+      const index=y*width+x,offset=index*4;
+      let alpha=opacity[index],oldBackground=-1;
+      if(alpha>.04 && alpha<.97 && x>2 && x<width-3 && y>2 && y<height-3){
+        const dx=opacity[index-2]-opacity[index+2],dy=opacity[index-width*2]-opacity[index+width*2];
+        const length=Math.hypot(dx,dy);
+        if(length>.025){
+          for(let distance=3;distance<=18;distance+=3){
+            const sx=Math.round(x+dx/length*distance),sy=Math.round(y+dy/length*distance);
+            if(sx<0 || sy<0 || sx>=width || sy>=height)break;
+            const neighbor=sy*width+sx;
+            if(opacity[neighbor]<.04 && original[neighbor*4+3]===255){oldBackground=neighbor*4;break;}
+          }
+        }
+        if(oldBackground>=0){
+          const separation=Math.hypot(original[offset]-original[oldBackground],original[offset+1]-original[oldBackground+1],original[offset+2]-original[oldBackground+2]);
+          alpha=Math.min(alpha,separation/60);
+        }
+      }
+      for(let c=0;c<3;c++){
+        const source=original[offset+c];
+        const recovered=oldBackground<0?source:Math.max(0,Math.min(255,(source-(1-alpha)*original[oldBackground+c])/Math.max(.06,alpha)));
+        data[offset+c]=recovered*alpha+background[c]*(1-alpha);
+      }
+      data[offset+3]=255;
+    }
+  }
 }
 
-async function render(img:ImageBitmap,matte:any,face:FaceInfo|null,o:IdPhotoProcessOptions,width:number,height:number,scale:number){
- const W=width*scale,H=height*scale,c=document.createElement("canvas");c.width=W;c.height=H;
- const ctx=c.getContext("2d",{willReadFrequently:true})!,bg=backgrounds[o.background]||backgrounds.white;
- ctx.fillStyle=`rgb(${bg[0]} ${bg[1]} ${bg[2]})`;ctx.fillRect(0,0,W,H);
- const targetAspect=width/height,srcAspect=img.width/img.height;let sw=img.width,sh=img.height;
- if(srcAspect>targetAspect)sw=img.height*targetAspect;else sh=img.width/targetAspect;
- const zoom=Math.max(.82,Math.min(2.2,o.zoom||1));sw/=zoom;sh/=zoom;
- let cx=face?face.box.x+face.box.width/2:img.width/2,cy=face?face.box.y+face.box.height*.58:img.height*.44;
- cx+=o.offsetX*sw*.32;cy+=o.offsetY*sh*.32;
- const sx=Math.max(0,Math.min(img.width-sw,cx-sw/2)),sy=Math.max(0,Math.min(img.height-sh,cy-sh*.43));
- const fg=document.createElement("canvas");fg.width=W;fg.height=H;const fc=fg.getContext("2d",{willReadFrequently:true})!;
- fc.imageSmoothingEnabled=true;fc.imageSmoothingQuality="high";fc.drawImage(img,sx,sy,sw,sh,0,0,W,H);
- if(!matte){ctx.drawImage(fg,0,0);return c}
- const im=fc.getImageData(0,0,W,H),d=im.data,out=ctx.createImageData(W,H),od=out.data;
- for(let y=0;y<H;y++)for(let x=0;x<W;x++){
-  const i=(y*W+x)*4,ix=sx+(x/W)*sw,iy=sy+(y/H)*sh,a=smoothAlpha(matte.alphaAt(ix,iy));
-  const [r,g,b]=compositePixel(d[i],d[i+1],d[i+2],a,bg);od[i]=r;od[i+1]=g;od[i+2]=b;od[i+3]=255;
- }
- ctx.putImageData(out,0,0);return c;
-}
-
-export async function processIdPhoto(file:File,o:IdPhotoProcessOptions):Promise<IdPhotoProcessResult>{
- let img=await createImageBitmap(file,{imageOrientation:"from-image"} as ImageBitmapOptions);
- if(Math.min(img.width,img.height)<600)throw new Error("PHOTO_TOO_SMALL");
- let face=await detectFace(img),rotation=face?.angle||0;
- if(Math.abs(rotation)>18){img.close?.();throw new Error("FACE_ANGLE_TOO_LARGE")}
- if(Math.abs(rotation)>.8){img=await rotateBitmap(img,-rotation);face=await detectFace(img)}
- const matte=o.matting===false?null:await portraitMatte(img),{width,height}=presetPixels(o.preset);
- const standard=await render(img,matte,face,o,width,height,1),hd=await render(img,matte,face,o,width,height,3);
- const warnings:string[]=[];if(!face)warnings.push("FACE_NOT_DETECTED");
- const result={blob:await toBlob(standard),hdBlob:await toBlob(hd),width,height,hdWidth:width*3,hdHeight:height*3,faceDetected:Boolean(face),mattingApplied:Boolean(matte),quality:matte?"portrait-matted":"crop-only",warnings,rotation};
- img.close?.();return result;
+export async function processIdPhoto(file:File,options:IdPhotoProcessOptions):Promise<IdPhotoProcessResult> {
+  const image=await createImageBitmap(file,{imageOrientation:"from-image"});
+  try {
+    if (Math.min(image.width,image.height)<600) throw Error("PHOTO_TOO_SMALL");
+    const face=await inspectFace(image);
+    const {width,height}=presetPixels(options.preset);
+    const {frame,alphaAt}=await inspectMatte(image,face,headTop=>cropFrame(image,face,headTop,options,width,height));
+    const canvas=document.createElement("canvas");
+    const hdWidth=canvas.width=width*3, hdHeight=canvas.height=height*3;
+    const context=canvas.getContext("2d",{willReadFrequently:true});
+    if (!context) throw Error("IMAGE_EXPORT_FAILED");
+    context.imageSmoothingQuality="high";
+    context.drawImage(image,frame.x,frame.y,frame.width,frame.height,0,0,hdWidth,hdHeight);
+    const pixels=context.getImageData(0,0,hdWidth,hdHeight);
+    composite(pixels,frame,alphaAt,backgrounds[options.background]??backgrounds.white);
+    context.putImageData(pixels,0,0);
+    const hdBlob=await png(canvas);
+    const preview=document.createElement("canvas");
+    preview.width=width;preview.height=height;
+    const previewContext=preview.getContext("2d");
+    if (!previewContext) throw Error("IMAGE_EXPORT_FAILED");
+    previewContext.imageSmoothingQuality="high";
+    previewContext.drawImage(canvas,0,0,width,height);
+    return {blob:await png(preview),hdBlob,width,height,hdWidth,hdHeight};
+  } finally {
+    image.close();
+  }
 }

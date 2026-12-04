@@ -48,6 +48,7 @@ Thumbs.db
 /public/media/ffmpeg-0.12.10/
 /public/media/ocr-7.0.0-v1/
 /public/media/qpdf-0.2.1-v1/
+/public/media/id-photo-vision-0.10.32/
 
 # Private source material; derived knowledge must be reviewed before commit.
 /research/source-materials/raw/

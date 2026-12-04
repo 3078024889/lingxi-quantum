@@ -3,8 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "predev": "node scripts/prepare-media-runtime.cjs",
-    "prebuild": "node scripts/generate-social-assets.mjs && node scripts/prepare-media-runtime.cjs && node scripts/prepare-wordpress-plugin.cjs",
+    "predev": "node scripts/prepare-media-runtime.cjs && node scripts/id-photo/prepare-vision.mjs",
+    "prebuild": "node scripts/generate-social-assets.mjs && node scripts/prepare-media-runtime.cjs && node scripts/id-photo/prepare-vision.mjs && node scripts/prepare-wordpress-plugin.cjs",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
