@@ -38,3 +38,21 @@ test('empty and malformed slides produce distinct errors instead of a headings-o
   await assert.rejects(pptxToText(await slides('<d:p/>')),/PPTX_NO_TEXT/);
   await assert.rejects(pptxToText(await slides('<d:p>')),/PPTX_XML_INVALID/);
 });
+
+test('PPTX follows presentation order, ignores orphan parts and rejects external slide links',async()=>{
+  const zip=await JSZip.loadAsync(await (await slides(
+    '<d:p><d:r><d:t>Physical file 1</d:t></d:r></d:p>',
+    '<d:p><d:r><d:t>Orphan slide</d:t></d:r></d:p>',
+    '<d:p><d:r><d:t>Physical file 3</d:t></d:r></d:p>',
+  )).arrayBuffer());
+  const ns='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  zip.file('ppt/presentation.xml',`<p:presentation xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:r="${ns}"><p:sldIdLst><p:sldId r:id="third"/><p:sldId r:id="first"/></p:sldIdLst></p:presentation>`);
+  const rels=(target,mode='')=>`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="first" Type="${ns}/slide" Target="/ppt/slides/slide1.xml"/><Relationship Id="third" Type="${ns}/slide" Target="${target}" ${mode}/></Relationships>`;
+  const makeFile=async()=>new File([await zip.generateAsync({type:'uint8array'})],'reordered.pptx');
+  zip.file('ppt/_rels/presentation.xml.rels',rels('slides/slide3.xml'));
+  const output=await pptxToText(await makeFile());
+  assert.equal(output.slides,2);
+  assert.equal(await output.blob.text(),'# Slide 1\nPhysical file 3\n\n# Slide 2\nPhysical file 1');
+  zip.file('ppt/_rels/presentation.xml.rels',rels('https://example.com/slide.xml','TargetMode="External"'));
+  await assert.rejects(pptxToText(await makeFile()),/PPTX_SLIDE_RELATIONSHIPS_INVALID/);
+});

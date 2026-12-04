@@ -6,9 +6,23 @@ const DRAWING_NAMESPACES = [
   "http://purl.oclc.org/ooxml/drawingml/main",
 ];
 
-function xmlText(xml: string) {
+const PRESENTATION_NAMESPACES = [
+  "http://schemas.openxmlformats.org/presentationml/2006/main",
+  "http://purl.oclc.org/ooxml/presentationml/main",
+];
+const RELATIONSHIP_NAMESPACES = [
+  "http://schemas.openxmlformats.org/officeDocument/2006/relationships",
+  "http://purl.oclc.org/ooxml/officeDocument/relationships",
+];
+
+function parseXml(xml: string) {
   const document = new DOMParser().parseFromString(xml, "application/xml");
   if (document.getElementsByTagName("parsererror").length) throw new Error("PPTX_XML_INVALID");
+  return document;
+}
+
+function xmlText(xml: string) {
+  const document = parseXml(xml);
   const isDrawing = (element: Element) => DRAWING_NAMESPACES.includes(element.namespaceURI ?? "");
   const paragraphs = Array.from(document.getElementsByTagNameNS("*", "p")).filter(isDrawing);
   return paragraphs.map(paragraph => Array.from(paragraph.children).map(element => {
@@ -21,15 +35,49 @@ function xmlText(xml: string) {
   }).join("")).join("\n");
 }
 
+async function slidePaths(zip: Awaited<ReturnType<typeof openBoundedArchive>>) {
+  const xml = await readArchiveText(zip, "ppt/presentation.xml");
+  if (xml === undefined) {
+    // Some minimal archives only contain numbered slide parts.
+    return Object.keys(zip.files)
+      .filter(name => /^ppt\/slides\/slide\d+\.xml$/i.test(name))
+      .sort((a,b) => Number(a.match(/slide(\d+)/i)?.[1]) - Number(b.match(/slide(\d+)/i)?.[1]));
+  }
+
+  const presentation = parseXml(xml);
+  const list = Array.from(presentation.documentElement.children).find(element =>
+    element.localName === "sldIdLst" && PRESENTATION_NAMESPACES.includes(element.namespaceURI ?? ""));
+  if (!list) return [];
+  const ids = Array.from(list.children).filter(element =>
+    element.localName === "sldId" && element.namespaceURI === list.namespaceURI);
+  if (!ids.length) return [];
+
+  const relationshipsXml = await readArchiveText(zip, "ppt/_rels/presentation.xml.rels");
+  if (!relationshipsXml) throw new Error("PPTX_SLIDE_RELATIONSHIPS_INVALID");
+  const relationships = parseXml(relationshipsXml);
+  const targets = new Map<string, string>();
+  for (const rel of Array.from(relationships.getElementsByTagNameNS(
+    "http://schemas.openxmlformats.org/package/2006/relationships", "Relationship"))) {
+    if (!RELATIONSHIP_NAMESPACES.some(ns => rel.getAttribute("Type") === `${ns}/slide`)) continue;
+    if (rel.getAttribute("TargetMode") === "External") continue;
+    const id = rel.getAttribute("Id");
+    const target = rel.getAttribute("Target");
+    if (!id || !target || targets.has(id)) throw new Error("PPTX_SLIDE_RELATIONSHIPS_INVALID");
+    const url = new URL(target, "https://package.invalid/ppt/presentation.xml");
+    if (url.origin !== "https://package.invalid" || url.search || url.hash) continue;
+    targets.set(id, decodeURIComponent(url.pathname.slice(1)));
+  }
+  return ids.map(element => {
+    const id = RELATIONSHIP_NAMESPACES.map(ns => element.getAttributeNS(ns, "id")).find(Boolean);
+    const path = id && targets.get(id);
+    if (!path || !zip.file(path)) throw new Error("PPTX_SLIDE_RELATIONSHIPS_INVALID");
+    return path;
+  });
+}
+
 export async function pptxToText(file: File) {
   const zip = await openBoundedArchive(file);
-  const slides = Object.keys(zip.files)
-    .filter((name) => /^ppt\/slides\/slide\d+\.xml$/i.test(name))
-    .sort((a, b) => {
-      const na = Number(a.match(/slide(\d+)/i)?.[1] || 0);
-      const nb = Number(b.match(/slide(\d+)/i)?.[1] || 0);
-      return na - nb;
-    });
+  const slides = await slidePaths(zip);
 
   if (!slides.length) throw new Error("PPTX_SLIDES_MISSING");
 
