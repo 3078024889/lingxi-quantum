@@ -35,9 +35,10 @@ test("all account recharge entry points use the 6.0.0 wallet API",()=>{
  assert.doesNotMatch(read("components/Nav.tsx"),/openMiniRecharge/);assert.doesNotMatch(read("components/MiniPaymentBoundary.tsx"),/openMiniRecharge/);
 });
 
-test("release project metadata is versioned 6.0.0",()=>{
+test("release project metadata is versioned 6.1.0",()=>{
  const project=JSON.parse(read("miniapp/project.config.json"));assert.equal(project.appid,"wxbf4ae90406e7e26b");
- assert.ok(project.description.includes("6.0.0"));
+ assert.equal(project.projectname,"lingxifield-miniapp-6.1.0");
+ assert.ok(project.description.includes("6.1.0"));
  assert.ok(exists("scripts/package-miniapp-6-0-0.cjs"));
 });
 

@@ -17,7 +17,7 @@ fs.mkdirSync(base,{recursive:true});fs.cpSync(source,out,{recursive:true,filter:
 }});
 const appId=target==='main'?'wxbf4ae90406e7e26b':'wx3330b29f4613a08e';
 const configFile=path.join(out,'project.config.json'),config=JSON.parse(fs.readFileSync(configFile,'utf8'));
-config.appid=appId;config.projectname=target==='main'?'lingxi-field':'lingxi-temp-mail';fs.writeFileSync(configFile,JSON.stringify(config,null,2));
+config.appid=appId;if(target==='temp-mail')config.projectname='lingxi-temp-mail';fs.writeFileSync(configFile,JSON.stringify(config,null,2));
 if(target==='temp-mail'){
  const ts=require('typescript'),appSource=fs.readFileSync(path.join(out,'app.js'),'utf8'),parsed=ts.createSourceFile('app.js',appSource,ts.ScriptTarget.ES2022,true,ts.ScriptKind.JS);
  const transformed=ts.transform(parsed,[context=>{const visit=node=>{
