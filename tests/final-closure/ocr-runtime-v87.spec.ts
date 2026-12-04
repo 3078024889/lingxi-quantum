@@ -18,6 +18,27 @@ async function setup(page:Page,lang='eng'){
 }
 async function stopped(page:Page){await expect.poll(()=>page.evaluate(()=>(window as any).__ocrWorkers.filter((w:any)=>w.url.includes('/media/ocr-')&&w.active).length)).toBe(0)}
 
+test('acceptance mode runs and exports OCR for every page of a scanned PDF',async({page})=>{
+ test.skip(process.env.NEXT_PUBLIC_TOOL_FREE_ACCEPTANCE!=='true','Requires the free acceptance build');
+ test.setTimeout(90000);
+ await page.goto('/tools/pdf-ocr?lang=en');
+ const doc=await PDFDocument.create();
+ const scan=await doc.embedPng(await image(page));
+ for(let i=0;i<2;i++){
+  const pdfPage=doc.addPage([600,300]);
+  pdfPage.drawImage(scan,{x:20,y:80,width:560,height:123.2});
+ }
+ await page.locator('input[type=file]').first().setInputFiles({name:'two-scans.pdf',mimeType:'application/pdf',buffer:Buffer.from(await doc.save())});
+ const main=page.getByRole('main');
+ await main.getByRole('combobox').selectOption('eng');
+ await main.getByRole('button',{name:'Full OCR · Free',exact:true}).click();
+ await expect(main.getByRole('textbox')).toHaveValue(/Page 1[\s\S]*HELLO WORLD 12345[\s\S]*Page 2[\s\S]*HELLO WORLD 12345/,{timeout:60000});
+ const pending=page.waitForEvent('download');
+ await main.getByRole('button',{name:'Save file',exact:true}).click();
+ const output=await pending;
+ expect(await fs.readFile((await output.path())!,'utf8')).toMatch(/Page 2[\s\S]*HELLO WORLD 12345/);
+});
+
 for(const lang of ['eng','chi_sim+eng','chi_tra+eng','jpn+eng','kor+eng','fra+eng','deu+eng','spa+eng','por+eng','ara+eng'])test(`OCR really loads ${lang} and downloads recognized text without external CDN`,async({page})=>{
  test.setTimeout(90000);const external:string[]=[];
  await page.route(/https:\/\/(cdn\.jsdelivr\.net|unpkg\.com)\//,route=>{external.push(route.request().url());return route.abort()});

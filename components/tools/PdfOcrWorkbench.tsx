@@ -12,6 +12,7 @@ import{toolRuntimeText}from"@/lib/tool-runtime-i18n";
 import type{ToolResultFile}from"@/lib/tools/types";
 import {createOcrWorker} from '@/lib/tools/shared/ocr-runtime';
 import {ocrCopy} from '@/lib/tools/shared/ocr-copy';
+import {isFreeLocalAcceptanceTool} from '@/lib/tools/commerce/free-acceptance';
 
 type OcrWord={text?:string;bbox?:{x0?:number;y0?:number;x1?:number;y1?:number}};
 type OcrBlock={paragraphs?:Array<{lines?:Array<{words?:OcrWord[]}>}>};
@@ -30,6 +31,7 @@ function blockTokens(blocks:OcrBlock[]|null|undefined):PositionedTextToken[]{
 
 export default function PdfOcrWorkbench(){
  const{lang:uiLang}=useLingxiLang(),t=(zh:string,en:string)=>toolRuntimeText(uiLang,zh,en);
+ const fullOcrFree=isFreeLocalAcceptanceTool("pdf-ocr");
  const[files,setFiles]=useState<File[]>([]),[pages,setPages]=useState(0),[ocrLang,setOcrLang]=useState("chi_sim+eng");
  const[text,setText]=useState(""),[busy,setBusy]=useState(false),[stage,setStage]=useState(""),[error,setError]=useState("");
  const[tableFile,setTableFile]=useState<ToolResultFile|null>(null),[tableNote,setTableNote]=useState(""),[handoffSource,setHandoffSource]=useState("");
@@ -107,12 +109,12 @@ export default function PdfOcrWorkbench(){
  return <div className="space-y-4">
   <FileDropzone accept="application/pdf,.pdf" files={files} onChange={rows=>{setFiles(rows);setText("");setError("");setTableFile(null);setTableNote("");setHandoffSource("")}} disabled={busy} kind="pdf" maxSizeMB={200}/>
   {handoffSource==="pdf-to-xlsx"&&<p className="rounded-xl border border-[var(--lx-line)] bg-[var(--lx-soft)] px-4 py-3 text-sm text-[var(--lx-muted)]">{t("这是从 PDF 转 Excel 自动继续过来的扫描件。OCR 后会尝试直接生成 Excel，不需要重新上传。","This scanned PDF was continued from PDF to Excel. After OCR, an Excel file will be created when a stable table structure is found.")}</p>}
-  <p className="text-sm text-[var(--lx-muted)]">{t("第 1 页免费识别；完整文档从第 2 页起按现有 OCR 规则计费。","Page 1 can be recognized free. Full-document processing follows the existing OCR pricing from page 2 onward.")}{pages?` · ${pages} ${t("页","pages")}`:""}</p>
+  <p className="text-sm text-[var(--lx-muted)]">{fullOcrFree?t("可免费识别整份 PDF，文件只在当前设备处理。","Recognize the full PDF for free on this device."):t("第 1 页免费识别；完整文档从第 2 页起按现有 OCR 规则计费。","Page 1 can be recognized free. Full-document processing follows the existing OCR pricing from page 2 onward.")}{pages?` · ${pages} ${t("页","pages")}`:""}</p>
   <select value={ocrLang} onChange={e=>setOcrLang(e.target.value)} className="rounded-xl border px-3 py-2"><option value="chi_sim+eng"><ToolUiText text="简体中文 + English" /></option><option value="chi_tra+eng"><ToolUiText text="繁體中文 + English" /></option><option value="eng">English</option><option value="jpn+eng"><ToolUiText text="日本語 + English" /></option><option value="kor+eng">한국어 + English</option></select>
   <div className="flex flex-wrap gap-3">
    {file&&!busy&&<button onClick={()=>void run(1)} className="rounded-xl border px-5 py-2.5 text-sm">{t("免费识别第 1 页","Recognize page 1 free")}</button>}
-   {file&&pages===1&&!busy&&<button onClick={()=>void run()} className="rounded-xl bg-[var(--lx-ink)] px-5 py-2.5 text-sm text-[var(--lx-bg)]">{t("完整 OCR · 免费","Full OCR · Free")}</button>}
-   {file&&pages>1&&<PaidActionButton toolId="pdf-ocr" quantity={pages} metadata={{pages,freePages:1,continuedFrom:handoffSource||null}} onPaid={()=>run(undefined,true)} label={t("查看完整 OCR 价格","See full OCR price")}/>}
+   {file&&pages>0&&!busy&&(fullOcrFree||pages===1)&&<button onClick={()=>void run()} className="rounded-xl bg-[var(--lx-ink)] px-5 py-2.5 text-sm text-[var(--lx-bg)]">{t("完整 OCR · 免费","Full OCR · Free")}</button>}
+   {file&&pages>1&&!fullOcrFree&&<PaidActionButton toolId="pdf-ocr" quantity={pages} metadata={{pages,freePages:1,continuedFrom:handoffSource||null}} onPaid={()=>run(undefined,true)} label={t("查看完整 OCR 价格","See full OCR price")}/>}
    {busy&&<button onClick={()=>{stop.current=true;controller.current?.abort()}} className="rounded-xl border px-4 py-2">{t("取消","Cancel")}</button>}
   </div>
   {stage&&<p className="text-sm text-[var(--lx-muted)]">{stage}</p>}
