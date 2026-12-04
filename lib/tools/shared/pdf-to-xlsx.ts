@@ -83,15 +83,18 @@ function alignRows(rows:RowToken[][]){
 
 export async function positionedTextPagesToXlsx(fileName:string,inputPages:Array<{name?:string;tokens:PositionedTextToken[]}>){
  const pages:Array<{name:string;rows:string[][];confidence:number}>=[];
+ const textRows:string[][]=[];
  let totalTokens=0,totalRows=0,maxColumns=0;
  for(let i=0;i<inputPages.length;i++){
   const input=inputPages[i];totalTokens+=input.tokens.length;
-  const table=alignRows(groupPageRows(input.tokens));
+  const rows=groupPageRows(input.tokens);
+  textRows.push(rows.map(row=>row.map(cell=>cell.text).join(" ")));
+  const table=alignRows(rows);
   if(!table.rows.length)continue;
   totalRows+=table.rows.length;maxColumns=Math.max(maxColumns,table.columns);
   pages.push({name:(input.name||`Page ${i+1}`).slice(0,31),rows:table.rows,confidence:table.confidence});
  }
- if(totalTokens<2)throw new Error("PDF_TABLE_TEXT_NOT_FOUND");
+ if(!textRows.some(rows=>rows.length))throw new Error("PDF_TABLE_TEXT_NOT_FOUND");
 
  const ExcelJSImport=await import("exceljs"),ExcelJS=(ExcelJSImport as any).default||ExcelJSImport;
  const workbook=new ExcelJS.Workbook();workbook.creator="LINGXIFIELD";workbook.created=new Date();
@@ -100,12 +103,8 @@ export async function positionedTextPagesToXlsx(fileName:string,inputPages:Array
  const textSheet=workbook.addWorksheet("Extracted Text");
  textSheet.addRow(["Page","Text"]);
  let textLines=0;
- for(let i=0;i<inputPages.length;i++){
-  const rows=groupPageRows(inputPages[i].tokens);
-  for(const row of rows){
-   const line=row.map(cell=>cell.text).join(" ").trim();
-   if(line){textSheet.addRow([i+1,line]);textLines++;}
-  }
+ for(const [index,rows] of textRows.entries()){
+  for(const line of rows){textSheet.addRow([index+1,line]);textLines++;}
  }
  textSheet.getColumn(1).width=10;textSheet.getColumn(2).width=100;
  textSheet.views=[{state:"frozen",ySplit:1}];
@@ -122,7 +121,7 @@ export async function positionedTextPagesToXlsx(fileName:string,inputPages:Array
  }
  const bytes=await workbook.xlsx.writeBuffer();
  const blob=new Blob([bytes],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
- const confidence=pages.reduce((n,p)=>n+p.confidence,0)/pages.length;
+ const confidence=pages.length?pages.reduce((n,p)=>n+p.confidence,0)/pages.length:0;
  return{name:baseName(fileName)+".xlsx",blob,pages:pages.length,rows:totalRows+textLines,columns:Math.max(maxColumns,2),tokens:totalTokens,confidence,textLines,hasTables:pages.length>0};
 }
 
