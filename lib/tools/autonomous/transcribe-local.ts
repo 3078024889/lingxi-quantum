@@ -84,7 +84,7 @@ async function pipelineFor(device:"webgpu"|"wasm",onProgress?:(p:number,msg:stri
  return pipe;
 }
 
-export async function transcribeLocal(file:File,onProgress?:(p:number,msg:string)=>void):Promise<LocalTranscript>{
+export async function transcribeLocal(file:File,onProgress?:(p:number,msg:string)=>void,sourceLanguage="auto"):Promise<LocalTranscript>{
  const pcm=await audio(file);
  onProgress?.(.08,"正在准备语音识别…");
  const preferred:(("webgpu"|"wasm"))[]=Boolean((navigator as any).gpu)?["webgpu","wasm"]:["wasm"];
@@ -93,7 +93,10 @@ export async function transcribeLocal(file:File,onProgress?:(p:number,msg:string
   try{
    const pipe=await pipelineFor(device,(p,m)=>onProgress?.(.08+.32*p,m));
    onProgress?.(.45,device==="webgpu"?"正在使用图形加速识别…":"正在使用兼容模式识别…");
-   const result:any=await pipe(pcm,{chunk_length_s:30,stride_length_s:5,return_timestamps:true});
+   const result:any=await pipe(pcm,{
+    chunk_length_s:30,stride_length_s:5,return_timestamps:true,task:"transcribe",
+    ...(sourceLanguage==="auto"?{}:{language:sourceLanguage}),
+   });
    const chunks=Array.isArray(result?.chunks)?result.chunks:[];
    const duration=pcm.length/16000;
    const segments:LocalSegment[]=chunks.flatMap((chunk:any,index:number)=>{

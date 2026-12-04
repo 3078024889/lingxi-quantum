@@ -33,7 +33,7 @@ export default function VideoDubbingWorkbench(){
   try{
    for(let i=0;i<files.length;i++){
     const f=files[i];setStage(`${i+1}/${files.length} · 正在识别语音…`);
-    const local=await transcribeLocal(f,(p,m)=>setStage(`${i+1}/${files.length} · ${m} ${Math.round(p*100)}%`));
+    const local=await transcribeLocal(f,(p,m)=>setStage(`${i+1}/${files.length} · ${m} ${Math.round(p*100)}%`),source);
     const srt=toSrt(local.segments);
     setStage(`${i+1}/${files.length} · 正在翻译…`);
     const blocks=subtitleBlocks(srt),translations=new Map<number,string>();

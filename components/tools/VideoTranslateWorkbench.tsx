@@ -78,7 +78,7 @@ export default function VideoTranslateWorkbench(){
     setStage(`${fi+1}/${files.length} · 正在识别语音…`);
     let original:TimedText[]=[];
     try{
-      const local=await transcribeLocal(file,(p,m)=>setStage(`${fi+1}/${files.length} · ${m} ${Math.round(p*100)}%`));
+      const local=await transcribeLocal(file,(p,m)=>setStage(`${fi+1}/${files.length} · ${m} ${Math.round(p*100)}%`),source);
       original=local.segments.map(x=>({start:x.start,end:x.end,text:x.text}));
       if(!original.length&&local.text&&duration>0)original=[{start:0,end:duration,text:local.text}];
     }catch(error){throw error}
