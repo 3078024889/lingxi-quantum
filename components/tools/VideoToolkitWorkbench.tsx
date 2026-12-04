@@ -13,6 +13,7 @@ import type {ToolResultFile} from "@/lib/tools/types";
 import {useLingxiLang} from "@/lib/lingxi-i18n";
 import {videoUiText} from "@/lib/tools/media/video-labels";
 import {chooseCompressionDelivery} from "@/lib/tools/media/compression-delivery";
+import {PRESERVE_VIDEO_FRAME_TIMING} from "@/lib/tools/media/video-frame-timing";
 import {workbenchCopy} from "@/lib/tools/workbench-i18n-v1473";
 import {safeFilename} from "@/lib/tools/shared/download";
 
@@ -68,6 +69,7 @@ export default function VideoToolkitWorkbench({initialMode="compress",standalone
     if(mode==="speed"){
       const s=Math.max(.5,Math.min(2,speed)),filters=videoFilters([`setpts=${(1/s).toFixed(4)}*PTS`]),atempo=s.toFixed(3);args=[...base,"-vf",filters.join(","),"-filter:a",`atempo=${atempo}`,"-c:v","libx264","-preset","veryfast","-c:a","aac",output];name=`${stem}-${s}x.mp4`;
     }
+    if(fps<=0)args.splice(args.length-1,0,...PRESERVE_VIDEO_FRAME_TIMING);
     const code=await f.exec(args);if(code!==0)throw new Error(`FFmpeg exited with code ${code}`);
     const data=await f.readFile(output),bytes=data instanceof Uint8Array?data:new TextEncoder().encode(String(data)),copy=new Uint8Array(bytes.length);copy.set(bytes);const blob=new Blob([copy.buffer],{type:"video/mp4"});
     if(!blob.size)throw new Error("EMPTY_VIDEO_OUTPUT");

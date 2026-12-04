@@ -28,6 +28,7 @@ test('cancelled video jobs cannot terminate or replace a newer job',async()=>{
    if(name.endsWith('lingxi-i18n'))return{useLingxiLang:()=>({lang:'en'})};
    if(name.endsWith('video-labels'))return{videoUiText:(_lang,_zh,en)=>en};
    if(name.endsWith('compression-delivery'))return{chooseCompressionDelivery:()=> 'encoded'};
+   if(name.endsWith('video-frame-timing'))return{PRESERVE_VIDEO_FRAME_TIMING:[]};
    if(name.endsWith('workbench-i18n-v1473'))return{workbenchCopy:()=> 'Preparing'};
    if(name.endsWith('plain-copy'))return{plainText:(_lang,key)=>key,plainMessage:(_lang,text)=>text};
    if(name.endsWith('shared/download'))return{safeFilename:text=>text};

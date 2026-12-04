@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useMemo,useRef,useState,type PointerEvent} from "react";
 import FileDropzone from "@/components/tools/FileDropzone";
+import {PRESERVE_VIDEO_FRAME_TIMING} from "@/lib/tools/media/video-frame-timing";
 import PaidActionButton from "@/components/tools/PaidActionButton";
 import {isFreeLocalAcceptanceTool} from "@/lib/tools/commerce/free-acceptance";
 
@@ -81,7 +82,7 @@ export default function VideoWatermarkWorkbench(){
    const px=Math.max(2,Math.min(w-10,Math.round(w*box.x/100))),py=Math.max(2,Math.min(h-10,Math.round(h*box.y/100)));
    const pw=Math.min(w-px-2,Math.max(8,Math.round(w*box.w/100))),ph=Math.min(h-py-2,Math.max(8,Math.round(h*box.h/100)));
    if(pw<8||ph<8)throw new Error("WATERMARK_REGION_INVALID");
-   const code=await f.exec(["-i",input,"-vf",`delogo=x=${px}:y=${py}:w=${pw}:h=${ph}:show=0`,"-c:v","libx264","-preset","veryfast","-crf","20","-c:a","aac","-b:a","160k",output]);
+   const code=await f.exec(["-i",input,"-vf",`delogo=x=${px}:y=${py}:w=${pw}:h=${ph}:show=0`,"-c:v","libx264","-preset","veryfast","-crf","20",...PRESERVE_VIDEO_FRAME_TIMING,"-c:a","aac","-b:a","160k",output]);
    if(code!==0)throw new Error(`FFMPEG_EXIT_${code}`);
    const data=await f.readFile(output),bytes=data instanceof Uint8Array?data:new TextEncoder().encode(String(data)),copy=new Uint8Array(bytes.length);copy.set(bytes);if(copy.byteLength===0)throw new Error("EMPTY_VIDEO_RESULT");
    const blob=new Blob([copy.buffer],{type:"video/mp4"}),url=URL.createObjectURL(blob);resultUrls.current.push(url);return{name:item.file.name,url,blob};

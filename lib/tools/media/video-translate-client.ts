@@ -1,6 +1,7 @@
 "use client";
 import {fetchFile} from "@ffmpeg/util";
 import {createFfmpegRuntime} from "@/lib/tools/media/runtime";
+import {PRESERVE_VIDEO_FRAME_TIMING} from "./video-frame-timing";
 
 export type TimedText={start:number;end:number;text:string};
 
@@ -51,21 +52,24 @@ export async function muxTranslatedVideo(input:{
   await ff.writeFile(vin,await fetchFile(input.video));
   await ff.writeFile(sin,new TextEncoder().encode(input.subtitles));
   if(input.dubbedAudio){
+   if(!Number.isFinite(input.duration)||input.duration<=0)throw new Error("VIDEO_DURATION_UNAVAILABLE");
+   const fitDubbedAudio=`apad,atrim=duration=${input.duration.toFixed(6)}`;
    await ff.writeFile("dub.mp3",await fetchFile(input.dubbedAudio));
    let code=await ff.exec([
     "-i",vin,"-i","dub.mp3","-i",sin,
     "-map","0:v:0","-map","1:a:0","-map","2:0",
     "-c:v","copy","-c:a","aac","-b:a","192k","-c:s","mov_text",
     "-metadata:s:s:0",`language=${input.language}`,
-    "-af","apad","-t",String(Math.max(1,input.duration)),
+    "-af",fitDubbedAudio,
     "-movflags","+faststart",out
    ]);
    if(code!==0)code=await ff.exec([
     "-i",vin,"-i","dub.mp3","-i",sin,
     "-map","0:v:0","-map","1:a:0","-map","2:0",
-    "-c:v","libx264","-preset","veryfast","-crf","20",
+    "-c:v","libx264","-preset","veryfast","-crf","20",...PRESERVE_VIDEO_FRAME_TIMING,
     "-c:a","aac","-b:a","192k","-c:s","mov_text",
-    "-af","apad","-t",String(Math.max(1,input.duration)),
+    "-metadata:s:s:0",`language=${input.language}`,
+    "-af",fitDubbedAudio,
     "-movflags","+faststart",out
    ]);
    if(code!==0)throw new Error(`VIDEO_TRANSLATE_MUX_${code}`);
@@ -80,8 +84,9 @@ export async function muxTranslatedVideo(input:{
    if(code!==0)code=await ff.exec([
     "-i",vin,"-i",sin,
     "-map","0:v:0","-map","0:a?","-map","1:0",
-    "-c:v","libx264","-preset","veryfast","-crf","20",
+    "-c:v","libx264","-preset","veryfast","-crf","20",...PRESERVE_VIDEO_FRAME_TIMING,
     "-c:a","aac","-b:a","192k","-c:s","mov_text",
+    "-metadata:s:s:0",`language=${input.language}`,
     "-movflags","+faststart",out
    ]);
    if(code!==0)throw new Error(`VIDEO_TRANSLATE_MUX_${code}`);

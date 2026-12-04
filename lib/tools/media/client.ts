@@ -1,6 +1,7 @@
 "use client";
 import{fetchFile}from"@ffmpeg/util";
 import{createFfmpegRuntime}from"./runtime";
+import {PRESERVE_VIDEO_FRAME_TIMING} from "./video-frame-timing";
 
 export async function extractCompactAudio(file:File,onProgress?:(p:number)=>void){
  const ff=await createFfmpegRuntime(onProgress);
@@ -22,7 +23,7 @@ export async function muxDubbedVideo(video:File,audio:Blob,onProgress?:(p:number
   await ff.writeFile(vin,await fetchFile(video));await ff.writeFile(ain,await fetchFile(audio));
   let code=await ff.exec(["-i",vin,"-i",ain,"-map","0:v:0","-map","1:a:0","-c:v","copy","-c:a","aac","-af","apad","-shortest",out]);
   if(code!==0){
-   code=await ff.exec(["-i",vin,"-i",ain,"-map","0:v:0","-map","1:a:0","-c:v","libx264","-preset","veryfast","-crf","22","-c:a","aac","-af","apad","-shortest",out]);
+   code=await ff.exec(["-i",vin,"-i",ain,"-map","0:v:0","-map","1:a:0","-c:v","libx264","-preset","veryfast","-crf","22",...PRESERVE_VIDEO_FRAME_TIMING,"-c:a","aac","-af","apad","-shortest",out]);
   }
   if(code!==0)throw new Error(`DUB_MUX_${code}`);
   const data=await ff.readFile(out),bytes=data instanceof Uint8Array?data:new TextEncoder().encode(String(data));

@@ -59,13 +59,14 @@ export default function VideoTranslateWorkbench(){
   const vo:ToolResultFile[]=[],so:ToolResultFile[]=[];
   try{
    for(let fi=0;fi<files.length;fi++){
-    const file=files[fi],duration=durations[fi]||await localMediaDuration(file).catch(()=>60),stem=file.name.replace(/\.[^.]+$/,"");
+    const file=files[fi],duration=await localMediaDuration(file).catch(()=>0),stem=file.name.replace(/\.[^.]+$/,"");
+    if(mode==="dub"&&duration<=0)throw new Error("VIDEO_DURATION_UNAVAILABLE");
     setStage(`${fi+1}/${files.length} · 正在识别语音…`);
     let original:TimedText[]=[];
     try{
       const local=await transcribeLocal(file,(p,m)=>setStage(`${fi+1}/${files.length} · ${m} ${Math.round(p*100)}%`));
       original=local.segments.map(x=>({start:x.start,end:x.end,text:x.text}));
-      if(!original.length&&local.text)original=[{start:0,end:duration,text:local.text}];
+      if(!original.length&&local.text&&duration>0)original=[{start:0,end:duration,text:local.text}];
     }catch(error){throw error}
     if(!original.length)throw new Error("TRANSCRIPT_EMPTY");
 

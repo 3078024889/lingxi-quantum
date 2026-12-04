@@ -1,5 +1,6 @@
 "use client";
 import EditableNumberInput from "@/components/ui/EditableNumberInput";
+import {PRESERVE_VIDEO_FRAME_TIMING} from "@/lib/tools/media/video-frame-timing";
 
 
 import {useState} from "react";
@@ -33,6 +34,7 @@ export default function VideoEffectsWorkbench({mode}:{mode:VideoEffectMode}){
  if(mode==="stop-motion"){const interval=Math.max(.1,Math.min(5,frameInterval)),fps=Math.max(2,Math.min(30,playbackFps));
  // Keep each sampled frame visible for its source-time interval, rather than speeding playback up.
  const sample=`fps=1/${interval},setpts=N*${interval}/TB`;args=boomerang?["-i",input,"-filter_complex",`[0:v]${sample},split[v1][v2];[v2]reverse[v2r];[v1][v2r]concat=n=2:v=1:a=0[v]`,"-map","[v]","-an","-r",String(fps),"-c:v","libx264","-preset","veryfast","-crf","21","-pix_fmt","yuv420p","-movflags","+faststart",out]:["-i",input,"-vf",sample,"-an","-r",String(fps),"-c:v","libx264","-preset","veryfast","-crf","21","-pix_fmt","yuv420p","-movflags","+faststart",out]}
+ if(mode!=="stop-motion")args.splice(args.length-1,0,...PRESERVE_VIDEO_FRAME_TIMING);
  const code=await ffmpeg.exec(args);if(code!==0)throw new Error("VIDEO_PROCESS_FAILED");const data=copyBytes(await ffmpeg.readFile(out));if(data.byteLength<1024)throw new Error("EMPTY_VIDEO_RESULT");const blob=new Blob([data.buffer],{type:"video/mp4"});output.push({name:file.name.replace(/\.[^.]+$/,"")+`-${mode}.mp4`,blob,mime:"video/mp4",size:blob.size})}finally{try{ffmpeg.terminate()}catch{}}}setResults(output);setStage(c.done)}catch{setStage("");setError(c.error)}finally{setBusy(false)}}
  return <div dir={lang==='ar'?'rtl':'ltr'} className="space-y-4"><FileDropzone accept="video/*" multiple append maxFiles={10} maxSizeMB={500} files={files} onChange={n=>{setFiles(n);setResults([]);setError("")}} disabled={busy} kind="media"/>
  {mode==="reverse"&&<div className="grid gap-3 sm:grid-cols-2"><label className="text-sm">{c.speed} {reverseSpeed.toFixed(2)}×<input type="range" min={.5} max={2} step={.05} value={reverseSpeed} onChange={e=>setReverseSpeed(Number(e.target.value))} className="mt-2 w-full"/></label><label className="mt-6 flex items-center gap-2 text-sm"><input type="checkbox" checked={mute} onChange={e=>setMute(e.target.checked)}/>{c.mute}</label></div>}
