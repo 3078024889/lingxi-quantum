@@ -1,16 +1,24 @@
 "use client";
 
 import {openBoundedArchive,readArchiveText} from '@/lib/files/bounded-archive';
-import {decodeXmlEntities as decodeXml} from '@/lib/files/xml-entities';
+const DRAWING_NAMESPACES = [
+  "http://schemas.openxmlformats.org/drawingml/2006/main",
+  "http://purl.oclc.org/ooxml/drawingml/main",
+];
 
 function xmlText(xml: string) {
-  return decodeXml(
-    [...xml.matchAll(/<a:t>([\s\S]*?)<\/a:t>/g)]
-      .map((hit) => hit[1])
-      .join("\n"),
-  )
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
+  const document = new DOMParser().parseFromString(xml, "application/xml");
+  if (document.getElementsByTagName("parsererror").length) throw new Error("PPTX_XML_INVALID");
+  const isDrawing = (element: Element) => DRAWING_NAMESPACES.includes(element.namespaceURI ?? "");
+  const paragraphs = Array.from(document.getElementsByTagNameNS("*", "p")).filter(isDrawing);
+  return paragraphs.map(paragraph => Array.from(paragraph.children).map(element => {
+    if (!isDrawing(element)) return "";
+    if (element.localName === "br") return "\n";
+    if (element.localName !== "r" && element.localName !== "fld") return "";
+    return Array.from(element.children)
+      .filter(child => isDrawing(child) && child.localName === "t")
+      .map(child => child.textContent ?? "").join("");
+  }).join("")).join("\n");
 }
 
 export async function pptxToText(file: File) {
@@ -26,15 +34,17 @@ export async function pptxToText(file: File) {
   if (!slides.length) throw new Error("PPTX_SLIDES_MISSING");
 
   const blocks: string[] = [];
+  let hasText = false;
   for (let i = 0; i < slides.length; i++) {
     const xml = await readArchiveText(zip,slides[i]);
     if (!xml) continue;
     const text = xmlText(xml);
+    if (text.trim()) hasText = true;
     blocks.push(`# Slide ${i + 1}\n${text}`);
   }
 
   const text = blocks.join("\n\n").trim();
-  if (!text) throw new Error("PPTX_NO_TEXT");
+  if (!hasText) throw new Error("PPTX_NO_TEXT");
 
   const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
   return {

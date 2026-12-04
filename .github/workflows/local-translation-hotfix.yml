@@ -51,7 +51,7 @@ jobs:
           set -Eeuo pipefail
           pnpm install --frozen-lockfile
           node --test tests/checkout-method-switch-20261201.test.mjs tests/download-click-authorization-20261201.test.mjs tests/published-featured-listings-20261202.test.mjs
-          node --test tests/text-result-preview.test.mjs tests/pdf-preview-pool.test.mjs tests/odt-text-output.test.mjs tests/epub-text-output.test.mjs
+          node --test tests/text-result-preview.test.mjs tests/pdf-preview-pool.test.mjs tests/odt-text-output.test.mjs tests/epub-text-output.test.mjs tests/pptx-text-output.test.mjs
           node --test tests/tool-category-discovery.test.mjs
           node --test tests/subtitle-language-pack-readiness.test.mjs tests/subtitle-online-fallback.test.mjs
           node --test tests/pdf-annotation-preservation.test.mjs
