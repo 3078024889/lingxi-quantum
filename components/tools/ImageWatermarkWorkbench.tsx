@@ -49,24 +49,22 @@ export default function ImageWatermarkWorkbench({batch=false}:{batch?:boolean}){
  const freeAcceptance=isFreeLocalAcceptanceTool(toolId);
  const[files,setFiles]=useState<File[]>([]),[box,setBox]=useState(initial),[strokes,setStrokes]=useState<NormalizedStroke[]>([]);
  const[mode,setMode]=useState<"brush"|"box">(batch?"box":"brush"),[busy,setBusy]=useState(false),[error,setError]=useState("");
- const[results,setResults]=useState<Array<{name:string;blob:Blob;url:string}>>([]),[draftId,setDraftId]=useState(""),[draftReady,setDraftReady]=useState(false);
+ const[results,setResults]=useState<Array<{name:string;blob:Blob}>>([]),[draftId,setDraftId]=useState(""),[draftReady,setDraftReady]=useState(false);
 
  useEffect(()=>{const id=new URLSearchParams(location.search).get("resumeDraft")||"";if(!id){setDraftReady(true);return}void(async()=>{const d=await loadPaidTaskDraft<any>(id),f=draftFiles(d);if(d?.toolId===toolId){setDraftId(id);setFiles(f);if(d.state?.box)setBox(d.state.box);if(Array.isArray(d.state?.strokes))setStrokes(d.state.strokes);if(d.state?.mode==="brush"||d.state?.mode==="box")setMode(batch?"box":d.state.mode)}setDraftReady(true)})()},[toolId,batch]);
  useEffect(()=>{if(!draftReady||!files.length)return;const id=draftId||newPaidTaskDraftId();if(!draftId)setDraftId(id);const tm=setTimeout(()=>void savePaidTaskDraft({id,toolId,files,state:{box,strokes,mode,batch}}),120);return()=>clearTimeout(tm)},[files,box,strokes,mode,batch,draftId,draftReady,toolId]);
- useEffect(()=>()=>{for(const r of results)URL.revokeObjectURL(r.url)},[results]);
 
  const selectionReady=mode==="brush"?strokes.some(s=>s.points.length>0):box.w>=.01&&box.h>=.01;
  async function run(){
   if(!selectionReady||!files.length)throw Error('PROCESSING_INPUT_MISSING');setBusy(true);setError("");
-  const out=[] as Array<{name:string;blob:Blob;url:string}>;
+  const out:Array<{name:string;blob:Blob}>=[];
   try{
    for(const file of files){
     const blob=mode==="brush"?await localInpaintMask(file,strokes):await localInpaint(file,box);
-    out.push({name:file.name,blob,url:URL.createObjectURL(blob)});
+    out.push({name:file.name,blob});
    }
    setResults(out);
   }catch(cause){
-   for(const r of out)URL.revokeObjectURL(r.url);
    setError(t("这次没有完成修复。请缩小选区，或分几次处理复杂区域。","Cleanup could not finish. Use a smaller selection or repair complex areas in several passes."));
    throw cause;
   }finally{setBusy(false)}
@@ -88,6 +86,6 @@ export default function ImageWatermarkWorkbench({batch=false}:{batch?:boolean}){
    :selectionReady&&<PaidActionButton toolId={toolId} quantity={files.length} draftId={draftId} draftReady={draftReady} metadata={{mode:"local",selectionMode:mode,box,strokes:mode==="brush"?strokes.length:0}} onPaid={run} label={t("查看本次价格","See price")}/>)}
   {busy&&<p className="text-sm text-[var(--lx-muted)]">{t("正在根据选区修复画面…","Repairing the selected area…")}</p>}
   {error&&<p role="alert" className="text-sm text-[var(--lx-danger)]">{error}</p>}
-  {results.length>0&&<div className="grid gap-4 sm:grid-cols-2">{results.map((r,i)=><div key={r.name+i} className="rounded-2xl border p-3"><img src={r.url} alt={t("处理结果","Result")} className="w-full rounded-xl"/><ResultFileActions blob={r.blob} name={`clean-${r.name.replace(/\.[^.]+$/,".png")}`} saveLabel={t("保存结果","Save result")}/></div>)}</div>}
+  {results.length>0&&<div className="grid gap-4 sm:grid-cols-2">{results.map((r,i)=><div key={r.name+i} className="rounded-2xl border p-3"><ResultFileActions blob={r.blob} name={`clean-${r.name.replace(/\.[^.]+$/,".png")}`} saveLabel={t("保存结果","Save result")}/></div>)}</div>}
  </div>;
 }
