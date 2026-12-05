@@ -29,7 +29,7 @@ export default function SasiMarketplaceProductDetail(){
  const params=useParams(),id=typeof params?.id==="string"?params.id:"";
  const {lang}=useLingxiLang(),zh=lang==="zh";
  const {currency}=usePreferredCurrency();
- const [product,setProduct]=useState<Product|null>(null),[ready,setReady]=useState(false),[loading,setLoading]=useState(true);
+ const [product,setProduct]=useState<Product|null>(null),[availability,setAvailability]=useState({cny:false,usd:false}),[loading,setLoading]=useState(true);
  const [photos,setPhotos]=useState<Photo[]>([]);
  const [selectedPhoto,setSelectedPhoto]=useState<Photo|null>(null);
  const [lightboxOpen,setLightboxOpen]=useState(false);
@@ -37,15 +37,17 @@ export default function SasiMarketplaceProductDetail(){
  const [payBusy,setPayBusy]=useState(false),[payError,setPayError]=useState(""),[shared,setShared]=useState(false);
  useEffect(()=>{
   if(!id){setLoading(false);return}
-  const controller=new AbortController();setLoading(true);setProduct(null);setReady(false);setPhotos([]);setSelectedPhoto(null);setLightboxOpen(false);setDescriptionOpen(false);
-  fetch("/api/sasi/marketplace/product?id="+encodeURIComponent("sasi-market:"+id)+"&currency="+currency,
+  const controller=new AbortController();setLoading(true);setProduct(null);setAvailability({cny:false,usd:false});setPhotos([]);setSelectedPhoto(null);setLightboxOpen(false);setDescriptionOpen(false);
+  fetch("/api/sasi/marketplace/product?id="+encodeURIComponent("sasi-market:"+id),
    {cache:"no-store",signal:controller.signal})
    .then(r=>r.ok?r.json():null)
-   .then(data=>{if(controller.signal.aborted)return;setProduct(data?.product||null);setReady(data?.available===true)})
+   .then(data=>{if(controller.signal.aborted)return;setProduct(data?.product||null);setAvailability({cny:data?.availableCny===true,usd:data?.availableUsd===true})})
    .catch(()=>{})
    .finally(()=>{if(!controller.signal.aborted)setLoading(false)});
   return()=>controller.abort();
- },[id,currency]);
+ },[id]);
+ const ready=product?.id==="sasi-market:"+id&&(currency==="USD"?availability.usd:availability.cny);
+ useEffect(()=>{setPayError("")},[currency,id]);
  useEffect(()=>{
   if(!id||!product)return;
   const controller=new AbortController();
@@ -64,6 +66,7 @@ export default function SasiMarketplaceProductDetail(){
  const hasMore=fullDescription.length>EXCERPT_LIMIT||details.length>0;
  const excerpt=fullDescription.length>EXCERPT_LIMIT?fullDescription.slice(0,EXCERPT_LIMIT).trimEnd()+"…":fullDescription;
  const visibleDescription=descriptionOpen?fullDescription:excerpt;
+ const cnyCheckoutHref=product?"/checkout?productId="+encodeURIComponent(product.id)+"&redirect=%2Faccount%2Fsoftware":"";
  const firstBreak=visibleDescription.match(/\r?\n[ \t]*\r?\n/);
  const firstParagraphEnd=firstBreak?.index??visibleDescription.length;
  const remainingDescription=visibleDescription.slice(firstParagraphEnd+(firstBreak?.[0].length??0));
@@ -122,11 +125,12 @@ export default function SasiMarketplaceProductDetail(){
        <button type="button" onClick={()=>void payPaypal()} disabled={payBusy} className={styles.buy}>
         {payBusy?(sasiSoftwareUiText(lang,"正在连接…","Connecting…")):(sasiSoftwareUiText(lang,"PayPal 安全支付","Pay securely with PayPal"))}
        </button>:
-       <Link className={styles.buy} href={"/checkout?productId="+encodeURIComponent(product.id)+"&redirect=%2Faccount%2Fsoftware"}>
+       <Link className={styles.buy} href={cnyCheckoutHref}>
         {sasiSoftwareUiText(lang,"购买并安全交付","Buy and receive securely")}
        </Link>):
        <p className={styles.disabled}>{sasiSoftwareUiText(lang,"支付渠道尚未完成商户验证，暂未开放购买。","Checkout opens after merchant verification.")}</p>}
-      {currency==="USD"&&<PaypalRegionNotice/>}
+      {currency==="USD"&&<><PaypalRegionNotice/>{availability.cny&&product.id==="sasi-market:"+id&&
+       <Link href={cnyCheckoutHref} className={styles.share}>{sasiSoftwareUiText(lang,"用人民币支付","Pay in CNY")} →</Link>}</>}
       {payError&&<p role="alert" className={styles.error}>{payError}</p>}
       <button type="button" onClick={()=>void share()} className={styles.share}>{shared?(sasiSoftwareUiText(lang,"链接已复制","Link copied")):(sasiSoftwareUiText(lang,"分享此软件","Share software"))} ↗</button>
       <div className={styles.deliveryInfo}><h3>{sasiSoftwareUiText(lang,"授权与交付","Licensing and delivery")}</h3>

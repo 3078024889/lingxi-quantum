@@ -6,6 +6,7 @@ import {createHash} from "node:crypto";
 const file=(path)=>fs.readFileSync(path,"utf8");
 const pass=file("app/tools/pass/page.tsx");
 const artwork=file("components/SasiOpenMarketplace.tsx");
+const detail=file("components/SasiMarketplaceProductDetail.tsx");
 const style=file("components/SasiOpenMarketplace.module.css");
 const passStyle=file("app/tools/pass/ToolPassPremium.module.css");
 const price=file("lib/tools/commerce/all-tools-pass.ts");
@@ -35,7 +36,7 @@ test("ToolPass modal is connected to verified real order and user balance, never
  for(const path of ["/api/tools/pass","/api/pay/providers","/api/money/summary","/api/pay/create"])
   assert.ok(pass.includes(path),path);
  assert.match(pass,/data\?\.available===true/);
- assert.match(pass,/wallet\?\.ok/);
+ assert.match(pass,/fetch\("\/api\/money\/summary"[^\n]+\n\s*\.then\(wallet=>wallet\.ok\?wallet\.json\(\):null\)/);
  assert.match(pass,/Number\.isSafeInteger\(actual\)/);
  assert.match(pass,/selectedChoice\?\.ready/);
  assert.match(pass,/crypto\.randomUUID\(\)/);
@@ -95,16 +96,18 @@ test("SASI uses a complete scene with real controls and reviewed real listings",
  assert.ok(style.includes(".steps{display:grid;grid-template-columns:repeat(4"));
  for(const retired of ["¥2,888","2,888","非源码版本","1,268","4.9 ("])assert.ok(!artwork.includes(retired));
 });
-test("SASI seller revenue split is shown only upon consent, never in public product tiles",()=>{
+test("SASI seller terms stay in the seller flow while featured cards link to verified checkout on the detail page",()=>{
  assert.match(artwork,/\{terms&&<p/);
  assert.match(artwork,/85%/);
  assert.match(artwork,/15%/);
  assert.match(artwork,/if\(!put\.ok\)/);
  assert.match(artwork,/submitReview/);
  assert.match(artwork,/<section id="featured" className=\{styles\.featured\}/);
- assert.match(artwork,/featuredReady&&\(featuredPayment\.wechat/);
- assert.match(artwork,/Product files and SHA-256 are being verified/);
- assert.match(artwork,/role="status" aria-live="polite"/);
+ const featured=artwork.slice(artwork.indexOf('<section id="featured"'),artwork.indexOf('<section id="products"'));
+ assert.match(featured,/href=\{"\/sasi\/marketplace\/"\+item\.id\}/);
+ assert.doesNotMatch(featured,/\/checkout\?|SHA-256|85%|15%/);
+ assert.match(detail,/currency==="USD"\?availability\.usd:availability\.cny/);
+ assert.match(detail,/ready\?\(currency==="USD"\?/);
 });
 
 

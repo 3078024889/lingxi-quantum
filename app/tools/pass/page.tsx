@@ -37,7 +37,7 @@ export default function AllToolsPassPage(){
  useEffect(()=>{if(currencyReady)setCurrency(preferredCurrency)},[currencyReady,preferredCurrency]);
  const [expiry,setExpiry]=useState<string|null>(null);
  const [selected,setSelected]=useState<Offer|null>(null);
- const [method,setMethod]=useState<PaymentChoice>("wallet");
+ const [method,setMethod]=useState<PaymentChoice|null>(null);
  const [busy,setBusy]=useState(false);
  const [available,setAvailable]=useState(false);
  const [checkingPayment,setCheckingPayment]=useState(true);
@@ -121,7 +121,7 @@ export default function AllToolsPassPage(){
  ]);
  const selectedChoice=choices.find(x=>x.id===method);
  function openOffer(offer:Offer){
-  setSelected(offer);setMethod(currency==="USD"?"paypal":"wallet");setMessage("");setRequest(null);
+  setSelected(offer);setMethod(null);setMessage("");setRequest(null);
   void refresh();
  }
  async function confirm(){
@@ -143,7 +143,7 @@ export default function AllToolsPassPage(){
      body:JSON.stringify({productId:selected.sku,returnPath:"/tools/pass"})
     });
     const data=await response.json().catch(()=>({}));
-    if(response.status===401){setMessage(c.login);return;}
+    if(response.status===401){window.location.assign("/account?next=%2Ftools%2Fpass");return;}
     if(!response.ok||!data.url)throw Error("PAYPAL_ORDER_UNAVAILABLE");
     const target=new URL(data.url);
     if(target.protocol!=="https:"||!/(^|\.)paypal\.com$/.test(target.hostname))
@@ -159,7 +159,7 @@ export default function AllToolsPassPage(){
    });
    const data=await response.json().catch(()=>({}));
    if(response.ok&&data.ok){setMessage(c.success);setRequest(null);await refresh();setSelected(null);}
-   else if(response.status===401)setMessage(c.login);
+   else if(response.status===401)window.location.assign("/account?next=%2Ftools%2Fpass");
    else if(response.status===402)setMessage(c.insufficient);
    else setMessage(c.unavailable);
   }catch{setMessage(c.unavailable);}
@@ -261,7 +261,7 @@ export default function AllToolsPassPage(){
        <small className="block text-xs text-[var(--lx-muted)]">{toolPassUiText(lang,"当前余额","Balance")}：{currency==="CNY"?"¥":"$"}{(walletBalanceMinor/100).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})}</small>:null}</span>
       <span className={premium.payStatus}>{checkingPayment?checkingLabel:choice.ready?toolPassUiText(lang,"可使用","Available"):unavailableLabel}</span>
      </button>)}
-     {currency==="CNY"&&<button type="button" className={premium.payMethod} disabled={busy}
+     {currency==="CNY"&&<button type="button" className={premium.payMethod} disabled={busy||!paymentReady||!providers.paypal}
       onClick={()=>{setCurrency("USD");setPreferredCurrency("USD");setMethod("paypal");setMessage("");}}>
       <span aria-hidden="true" className={premium.radio}/><span className={premium.payIcon}>P</span>
       <span className={premium.payLabel}>PayPal <small className="block text-xs text-[var(--lx-muted)]">USD</small></span>
@@ -275,7 +275,8 @@ export default function AllToolsPassPage(){
      <button type="button" onClick={()=>void confirm()} disabled={busy||!selectedChoice?.ready}>{busy?c.processing:toolPassUiText(lang,"立即支付","Pay now")}</button>
     </div>
     {checkingPayment?<p role="status" className={premium.modalNote}>{toolPassUiText(lang,"正在确认可用的支付方式。","Checking available payment methods.")}</p>:
-     !choices.some(choice=>choice.ready)&&<p role="status" className={premium.modalNote}>{toolPassUiText(lang,"暂时无法确认支付方式，请稍后重试。","Payment methods could not be confirmed. Please try again.")}</p>}
+     !choices.some(choice=>choice.ready)?<p role="status" className={premium.modalNote}>{toolPassUiText(lang,"暂时无法确认支付方式，请稍后重试。","Payment methods could not be confirmed. Please try again.")}</p>:
+     !selectedChoice?.ready&&<p role="status" className={premium.modalNote}>{toolPassUiText(lang,"请选择支付方式后继续。","Choose a payment method to continue.")}</p>}
     <p className={premium.modalNote}><Link href={`/ai-wallet?currency=${currency}#wallet-topup`} className="underline underline-offset-4">{toolPassUiText(lang,"查看余额与充值","View balance & top up")}</Link></p>
    </section>
   </div>}
