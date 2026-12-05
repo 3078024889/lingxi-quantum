@@ -37,5 +37,13 @@ export const TOOL_ACCESS_MESSAGES:Record<string,Record<string,string>>={
 };
 export function toolAccessMessage(lang:string,error:string):string{
  const localized=TOOL_ACCESS_MESSAGES[lang]||TOOL_ACCESS_MESSAGES.en;
+ if(error==='DEVICE_SESSION_READY'){
+  if(lang==='zh')return '浏览器没有保留设备信息。请允许此网站保存 Cookie，再重新选择文件。';
+  if(lang==='en')return 'Your browser did not keep the device cookie. Allow cookies for this site and select your file again.';
+ }
+ if(error==='RATE_LIMITED'){
+  if(lang==='zh')return '操作过于频繁，请稍后再试。';
+  if(lang==='en')return 'Too many requests. Please wait and try again.';
+ }
  return localized[error]||localized.TOOL_ACCESS_UNAVAILABLE;
 }
