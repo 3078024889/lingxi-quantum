@@ -1,4 +1,5 @@
 import {GLOBAL_TOOL_CATALOG,SEO_LOCALES,SITE,localePath,toolTitle,toolDescription,type SeoLocale} from './global-seo';
+import {DOCUMENT_TRANSLATION_PRIVACY} from '@/lib/tools/product-copy';
 import {FACT_LABELS} from './product-facts';
 import {getTool} from '@/lib/tools/registry';
 import {isPublicPaidToolId} from '@/lib/tools/paid-catalog';
@@ -32,6 +33,11 @@ function fact(title:string,description:string,path:string,locale:SeoLocale,kind?
 }
 export function toolGeoFact(slug:string,locale:SeoLocale):GeoFact|null{
  const tool=GLOBAL_TOOL_CATALOG.find(t=>t.slug===slug);if(!tool)return null;
+ if(slug==='document-translate'){
+  const acceptance=isFreeTranslationAcceptanceTool(slug);
+  const description=[toolDescription(locale,tool),DOCUMENT_TRANSLATION_PRIVACY[locale],acceptance?acceptanceNotice(locale):text(FREE,locale)].join(' ');
+  return fact(toolTitle(locale,tool),description,'/tools/'+slug,locale,'free-local');
+ }
  if(isFreeLocalAcceptanceTool(slug)||isFreeTranslationAcceptanceTool(slug)){
   const privacy=['video-toolkit','video-watermark-remover','video-translate'].includes(slug)?text(ONLINE,locale):text(LOCAL,locale);
   return fact(toolTitle(locale,tool),[toolDescription(locale,tool),privacy,acceptanceNotice(locale)].join(' '),'/tools/'+slug,locale,'free-local');
@@ -47,10 +53,6 @@ export function toolGeoFact(slug:string,locale:SeoLocale):GeoFact|null{
  if(slug==="video-watermark-remover"){
   const copy={"zh":"上传本地文件后由浏览器中的 FFmpeg 处理；如从公开视频链接载入，则先由服务器获取公开视频再送回浏览器。收费处理前先确认价格。仅适用于固定位置的水印。","en":"Uploaded files are processed by browser FFmpeg. Public video links are fetched server-side and returned to the browser. Price confirmation precedes paid processing. Best for fixed-position watermarks.","ja":"ローカルファイルはブラウザのFFmpegで処理。公開リンクはサーバーで取得し、ブラウザへ返します。有料処理前に料金を確認。固定位置の透かし向けです。","ko":"로컬 파일은 브라우저 FFmpeg로 처리합니다. 공개 링크는 서버가 가져와 브라우저로 보냅니다. 유료 처리 전에 요금을 확인합니다. 고정 워터마크에 적합합니다.","fr":"Les fichiers importés sont traités par FFmpeg dans le navigateur ; les liens publics sont récupérés par le serveur. Le prix est confirmé avant traitement. Filigranes fixes uniquement.","de":"Dateien werden im Browser per FFmpeg verarbeitet; öffentliche Links ruft der Server ab. Vor der Verarbeitung wird der Preis bestätigt. Nur für feste Wasserzeichen.","es":"Los archivos se procesan en el navegador con FFmpeg; los enlaces públicos los recupera el servidor. El precio se confirma antes de procesar. Solo marcas fijas.","pt":"Os ficheiros são processados no navegador por FFmpeg; links públicos são obtidos pelo servidor. O preço é confirmado antes de processar. Apenas marcas fixas.","ar":"تُعالج الملفات عبر FFmpeg في المتصفح؛ أما الروابط العامة فيجلبها الخادم أولًا. يؤكد السعر قبل المعالجة. مناسب للعلامات الثابتة فقط."};
   return fact(toolTitle(locale,tool),toolDescription(locale,tool)+" "+copy[locale],"/tools/"+slug,locale,"paid-online");
- }
- if(slug==='document-translate'){
-  const limits=['使用 SASI 体验额度，额度不足会停止；不自动付费重试。PDF 译文为图像，Office 长译文需检查分页。','Uses included SASI allowance and stops when unavailable, without automatic paid retries. PDF translations are images; check Office pagination.','SASI体験枠を使用し、不足時は停止します。有料の自動再試行はありません。翻訳PDFは画像で、Officeの改ページは要確認です。','SASI 체험 한도를 사용하며 부족하면 중지됩니다. 자동 유료 재시도는 없습니다. 번역 PDF는 이미지이며 Office 페이지 나눔을 확인하세요.','Utilise le quota SASI inclus et s’arrête si indisponible, sans relance payante. Le PDF traduit est une image ; vérifiez la pagination Office.','Nutzt das SASI-Kontingent und stoppt ohne kostenpflichtige Wiederholung. Übersetzte PDFs sind Bilder; Office-Seitenumbrüche prüfen.','Usa la cuota SASI incluida y se detiene sin reintentos de pago. El PDF traducido es una imagen; revise páginas de Office.','Usa a cota SASI e para sem novas tentativas pagas. O PDF traduzido é uma imagem; confira a paginação Office.','يستخدم حصة SASI ويتوقف عند نفادها دون إعادة محاولة مدفوعة. PDF المترجم صور؛ تحقق من صفحات Office.'];
-  return fact(toolTitle(locale,tool),toolDescription(locale,tool)+' '+text(limits,locale),'/tools/'+slug,locale,'free-online');
  }
  if(slug==='temp-mail'&&!TEMP_MAIL_BATCH_SALES_ENABLED){const copy=['每天免费 10 个，同时按 IP 和账户限制。批量生成暂未开放，不接受新的批量付费。','10 free inboxes daily, limited by both IP and account. Batch purchases are paused.','1日10個まで無料。IPとアカウントで制限。一括購入は停止中。','하루 무료 10개, IP와 계정별 제한. 일괄 구매 중단.','10 boîtes gratuites par jour, limitées par IP et compte. Achats par lot suspendus.','10 kostenlose Postfächer täglich, begrenzt nach IP und Konto. Stapelkäufe pausiert.','10 buzones gratis diarios, limitados por IP y cuenta. Compras por lotes suspendidas.','10 caixas gratuitas diárias, limitadas por IP e conta. Compras em lote suspensas.','10 صناديق مجانية يومياً بحدود لعنوان IP والحساب. شراء الدفعات معلق.'];return fact(toolTitle(locale,tool),[toolDescription(locale,tool),text(ONLINE,locale),text(copy,locale)].join(' '),'/tools/'+slug,locale,'free-online');}
  const billingSlug=slug==='burn-after-read'?'burn-after-read-file':slug==='temp-mail'?'temp-mail-batch':slug;

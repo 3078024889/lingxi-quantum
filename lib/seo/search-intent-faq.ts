@@ -173,6 +173,18 @@ const OVERRIDES: Record<string, QOverride> = {
       {q:"Will removing PDF comments keep forms and links?",a:"The tool keeps forms, links, and document attachments while removing highlights, comments, and page stamps. Review the retained content before sharing."},
     ],
   },
+  "document-translate": {
+    zh: [
+      {q:"怎么把中文 PDF 或 Word 翻译成英文？",a:"选择文件，将源语言设为中文、目标语言设为 English，然后开始翻译。首次使用可能需要下载语言包，下载和翻译期间请保持页面打开。"},
+      {q:"扫描版 PDF 能直接翻译吗？",a:"如果页面上的字无法选中，先用 PDF OCR 识别文字。下载并检查识别出的 TXT，再把 TXT 加到文档翻译工具。"},
+      {q:"能同时保留 PDF 原文和译文吗？",a:"选择「原文＋译文对照 PDF」。译文放不进原页面时会排到独立译文页。下载后请比对页码、专有名词和数字。"},
+    ],
+    en: [
+      {q:"How do I translate a Chinese PDF or Word document into English?",a:"Select the file, choose Chinese as the source and English as the target, then start. Keep the page open while the language pack downloads and translation runs."},
+      {q:"Can I translate a scanned PDF?",a:"If the page text cannot be selected, run PDF OCR first. Download and check the recognized text as a TXT file, then select that file in the translation tool."},
+      {q:"Can I keep both the original and the translation in a PDF?",a:"Choose the Original + Translation PDF option. Text that does not fit the original layout flows onto separate translation pages. Check page numbers, specialist terms, and numbers after downloading."},
+    ],
+  },
   "video-translate": {
     zh: [
       {q:"怎么给视频加英文字幕并导出 MP4？",a:"添加视频，选择英语和「翻译字幕 + 原音高质量 MP4」。处理后预览字幕，并保存 MP4。首次使用可能需要下载语言包。"},

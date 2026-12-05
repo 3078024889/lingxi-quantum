@@ -1,4 +1,16 @@
 import type {LingxiLang} from "@/lib/lingxi-i18n";
+export const DOCUMENT_TRANSLATION_PRIVACY = {
+  zh: '在设备上翻译，文档和文字留在浏览器中。首次使用可能需要下载语言包。中英互译可使用下载模型，其他语言取决于设备支持。译文供初步阅读，专业内容请对照原文校对。',
+  en: 'Translate on your device. Documents and text stay in your browser. The first run may download a language pack. Downloadable models support Chinese–English translation. Other languages depend on your device. Review specialist translations against the original.',
+  ja: '端末内で翻訳し、文書とテキストはブラウザー内に保持します。初回は言語パックが必要な場合があります。中英翻訳にはモデルをダウンロードできます。他の言語は端末の対応状況によります。専門文書は原文と照合してください。',
+  ko: '기기에서 번역하며 문서와 텍스트는 브라우저에 남습니다. 처음에는 언어 팩을 내려받을 수 있습니다. 중국어와 영어 간에는 다운로드 모델을 쓸 수 있습니다. 다른 언어는 기기 지원 여부를 확인하세요. 전문 번역은 원문과 대조하세요.',
+  fr: 'La traduction se fait sur votre appareil. Les documents et le texte restent dans le navigateur. Un pack linguistique peut être téléchargé au premier usage. Des modèles téléchargeables couvrent le chinois et l’anglais. Les autres langues dépendent de votre appareil. Relisez les textes spécialisés avec l’original.',
+  de: 'Die Übersetzung läuft auf deinem Gerät. Dokumente und Text bleiben im Browser. Beim ersten Start kann ein Sprachpaket geladen werden. Herunterladbare Modelle übersetzen zwischen Chinesisch und Englisch. Andere Sprachen hängen vom Gerät ab. Fachtexte mit dem Original abgleichen.',
+  es: 'La traducción se realiza en tu dispositivo. Los documentos y el texto permanecen en el navegador. El primer uso puede descargar un paquete de idioma. Hay modelos descargables para chino e inglés. Los demás idiomas dependen del dispositivo. Revisa los textos especializados con el original.',
+  pt: 'A tradução é feita no seu dispositivo. Os documentos e o texto ficam no navegador. No primeiro uso, pode ser necessário descarregar um pacote de idioma. Há modelos transferíveis para chinês e inglês. Os restantes idiomas dependem do dispositivo. Confira textos especializados com o original.',
+  ar: 'تتم الترجمة على جهازك وتبقى المستندات والنصوص في المتصفح. قد يلزم تنزيل حزمة لغة عند الاستخدام الأول. تتوفر نماذج قابلة للتنزيل للترجمة بين الصينية والإنجليزية. تعتمد اللغات الأخرى على دعم جهازك. راجع النصوص المتخصصة بمقارنتها بالأصل.',
+} satisfies Record<LingxiLang, string>;
+
 export const TOOL_INTROS = {
  'image-translator':{
   zh:'识别图片中的文字，翻译成指定语言，并尽量保留原文字的位置与排版。支持单张和批量图片。',
@@ -12,7 +24,7 @@ export const TOOL_INTROS = {
   ar:'يتعرّف على النص داخل الصور ويترجمه إلى اللغة المختارة مع الحفاظ قدر الإمكان على موضعه وتنسيقه الأصلي. يدعم صورة واحدة أو مجموعة صور.'
  },
  'document-translate':{
-  zh:'翻译 PDF、Office、EPUB 与文本文件，支持九种语言和 PDF 原文对照。',en:'Translate PDFs, Office, EPUB and text files in nine languages, with original/translation PDF output.',ja:'PDF・Office・EPUB・テキストを9言語で翻訳し、原文と訳文のPDFを出力。',ko:'PDF, Office, EPUB, 텍스트를 9개 언어로 번역하고 원문 대조 PDF를 만드세요.',fr:'Traduisez PDF, Office, EPUB et textes en neuf langues, avec PDF original et traduction.',de:'PDF-, Office-, EPUB- und Textdateien in neun Sprachen übersetzen, mit Original und Übersetzung als PDF.',es:'Traduce PDF, Office, EPUB y texto en nueve idiomas, con PDF original y traducido.',pt:'Traduza PDF, Office, EPUB e texto em nove idiomas, com PDF original e traduzido.',ar:'ترجم ملفات PDF وOffice وEPUB والنصوص بتسع لغات مع الأصل والترجمة في PDF.'
+  zh:'翻译 PDF、Office、EPUB 与文本文件，可导出 PDF 原文译文对照。',en:'Translate PDFs, Office, EPUB and text files with original/translation PDF output.',ja:'PDF・Office・EPUB・テキストを翻訳し、原文と訳文のPDFを出力。',ko:'PDF, Office, EPUB, 텍스트를 번역하고 원문 대조 PDF를 만드세요.',fr:'Traduisez PDF, Office, EPUB et textes avec PDF original et traduction.',de:'PDF-, Office-, EPUB- und Textdateien übersetzen, mit Original und Übersetzung als PDF.',es:'Traduce PDF, Office, EPUB y texto con PDF original y traducido.',pt:'Traduza PDF, Office, EPUB e texto com PDF original e traduzido.',ar:'ترجم ملفات PDF وOffice وEPUB والنصوص مع الأصل والترجمة في PDF.'
  },
   "pdf-editor": {
     "zh": "添加文字、图片和签名，轻松整理你的 PDF。",

@@ -7,6 +7,10 @@ import { PRIMARY_SITE } from "./site-domains";
 const SITE = PRIMARY_SITE;
 
 const TITLE_OVERRIDES: Record<string, Partial<Record<SeoLocale, string>>> = {
+  "document-translate": {
+    zh: "PDF 和 Word 文档翻译｜本地中英互译",
+    en: "Translate PDF and Word Documents On Your Device",
+  },
   "pdf-compress": {
     zh: "PDF压缩｜PDF文件太大怎么压缩变小",
     en: "Compress PDF｜Make a PDF File Smaller",
