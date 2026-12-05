@@ -41,11 +41,11 @@ export function clearPdfMetadata(doc:PDFDocument){
  discardUnreachableObjects(doc);
 }
 
-/** Saving all parsed objects would retain orphaned indirect author/XMP values.
+/** Saving all parsed objects would retain orphaned data from removed document content.
  * Follow the remaining document roots before removing unreachable objects.
  * Shared values used by annotations or other retained content must survive.
  */
-function discardUnreachableObjects(doc:PDFDocument){
+export function discardUnreachableObjects(doc:PDFDocument){
  const refs=new Set<string>(),objects=new Set<PDFObject>();
  const pending=Object.values(doc.context.trailerInfo).filter(Boolean) as PDFObject[];
  let steps=0;
