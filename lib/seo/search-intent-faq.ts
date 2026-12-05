@@ -151,16 +151,36 @@ const OVERRIDES: Record<string, QOverride> = {
   },
   "compress-image-to-100kb": {
     zh: [
-      {q:"图片怎么压缩到100KB以内？",a:"打开 100KB 图片压缩工具，选择图片后执行压缩，工具会自动逼近目标体积并显示实际结果。"},
+      {q:"报名照片要求 100KB 以内，怎么压缩？",a:"先确认报名系统要求的图片格式和像素尺寸，再选择照片并开始压缩。下载前核对实际大小，下载后打开照片检查人脸和文字是否清晰。"},
       {q:"照片怎么压缩到100KB？",a:"上传照片并以 100KB 为目标进行压缩；原图像素很大时，先调整尺寸通常更容易兼顾清晰度。"},
       {q:"图片压不到100KB怎么办？",a:"先降低图片像素尺寸，再重新压缩；不要只反复降低质量，否则更容易变模糊。"},
       {q:"图片压缩到100KB会变模糊吗？",a:"压缩可能影响清晰度。建议先缩小过大的像素尺寸，再逼近 100KB，并检查最终图片。"},
     ],
     en: [
-      {q:"How do I compress an image to under 100KB?",a:"Open the 100KB image compressor, select the image, run compression, and check the actual output size."},
+      {q:"How do I compress an application photo to under 100 KB?",a:"Check the form’s required format and dimensions first. Select your photo, compress it, check the output size, and reopen the downloaded image to make sure faces and text are clear."},
       {q:"How do I make a photo smaller than 100KB?",a:"Set a 100KB target. If the original image is very large, reduce its pixel dimensions first to preserve better visual quality."},
       {q:"What if the image cannot reach 100KB?",a:"Reduce the image dimensions and compress again. Repeatedly lowering quality alone can make the image unnecessarily blurry."},
       {q:"Will compressing an image to 100KB make it blurry?",a:"It can. Reducing excessive pixel dimensions before compression often gives a better quality-size balance."},
+    ],
+  },
+  "pdf-remove-annotations": {
+    zh: [
+      {q:"怎么删除 PDF 里的高亮、便签和批注？",a:"选择 PDF，点开始处理，再保存清理后的副本。打开新文件检查原有页面、正文和需要保留的表单。"},
+      {q:"删批注时会保留表单和链接吗？",a:"工具保留表单、链接和文档附件，移除高亮、批注和页面图章。发送前先检查这些保留内容是否适合分享。"},
+    ],
+    en: [
+      {q:"How do I remove highlights, comments, and sticky notes from a PDF?",a:"Select your PDF, run the cleanup, and save a copy. Reopen the result to check the original pages, page text, and any forms you need."},
+      {q:"Will removing PDF comments keep forms and links?",a:"The tool keeps forms, links, and document attachments while removing highlights, comments, and page stamps. Review the retained content before sharing."},
+    ],
+  },
+  "video-translate": {
+    zh: [
+      {q:"怎么给视频加英文字幕并导出 MP4？",a:"添加视频，选择英语和「翻译字幕 + 原音高质量 MP4」。处理后预览字幕，并保存 MP4。首次使用可能需要下载语言包。"},
+      {q:"能单独下载翻译后的字幕吗？",a:"可以。处理完成后可单独保存 SRT、VTT 或 TXT，用于剪辑、网页字幕或校对。当前本地配音支持英语。"},
+    ],
+    en: [
+      {q:"How do I add English subtitles to a video and export MP4?",a:"Add your video, choose English, and select the MP4 output that keeps the original audio. Review the subtitles and save the video. Your first run may need to download language files."},
+      {q:"Can I download the translated subtitles separately?",a:"Yes. Save SRT, VTT, or TXT for editing, web captions, or proofreading. On-device dubbing currently supports English."},
     ],
   },
   "heic-to-jpg": {

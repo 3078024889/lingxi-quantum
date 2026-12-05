@@ -51,6 +51,14 @@ const TITLE_OVERRIDES: Record<string, Partial<Record<SeoLocale, string>>> = {
     zh: "视频转文字｜视频怎么转成文字",
     en: "Video to Text｜Transcribe a Video",
   },
+  "pdf-remove-annotations": {
+    zh: "删除 PDF 批注和高亮｜保留正文、表单和链接",
+    en: "Remove PDF Comments and Highlights｜Keep Forms and Links",
+  },
+  "video-translate": {
+    zh: "视频翻译｜生成英文字幕并保存 MP4 或 SRT",
+    en: "Translate Video｜Export an MP4 or Translated Subtitles",
+  },
   "audio-transcription": {
     zh: "音频转文字｜录音怎么转成文字",
     en: "Audio to Text｜Transcribe a Recording",
