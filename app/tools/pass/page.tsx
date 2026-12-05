@@ -40,6 +40,7 @@ export default function AllToolsPassPage(){
  const [method,setMethod]=useState<PaymentChoice>("wallet");
  const [busy,setBusy]=useState(false);
  const [available,setAvailable]=useState(false);
+ const [checkingPayment,setCheckingPayment]=useState(true);
  const [providers,setProviders]=useState({wechat:false,alipay:false,paypal:false});
  const [message,setMessage]=useState("");
  const [walletBalanceMinor,setWalletBalanceMinor]=useState<number|null>(null);
@@ -57,24 +58,29 @@ export default function AllToolsPassPage(){
 
  async function refresh(){
   const ticket=++latestRefresh.current;
+  setCheckingPayment(true);
   setAvailable(false);setVerifiedCurrency(null);setWalletBalanceMinor(null);
+  // Wallet balance is optional for a gateway purchase and can load independently.
+  void fetch("/api/money/summary",{cache:"no-store",credentials:"same-origin"})
+   .then(wallet=>wallet.ok?wallet.json():null)
+   .then(account=>{
+    const actual=account?.balances?.[currency]?.availableMinor;
+    if(ticket===latestRefresh.current)
+     setWalletBalanceMinor(typeof actual==="number"&&Number.isSafeInteger(actual)&&actual>=0?actual:null);
+   }).catch(()=>{});
   try {
    const [p,g]=await Promise.all([
     fetch("/api/tools/pass?currency="+currency,{cache:"no-store",credentials:"same-origin"}),
     fetch("/api/pay/providers",{cache:"no-store",credentials:"same-origin"}),
    ]);
    const data=p.ok?await p.json():null,channels=g.ok?await g.json():null;
-   // Only authenticated account data can supply a balance, never a client-side placeholder.
-   const wallet=await fetch("/api/money/summary",{cache:"no-store",credentials:"same-origin"}).catch(()=>null);
-   const account=wallet?.ok?await wallet.json().catch(()=>null):null;
-   const actual=account?.balances?.[currency]?.availableMinor;
    if(ticket!==latestRefresh.current)return;
    setExpiry(data?.expiresAt||null);
    setAvailable(data?.available===true);
    setProviders({wechat:channels?.wechat===true,alipay:channels?.alipay===true,paypal:channels?.paypal===true});
-   setWalletBalanceMinor(typeof actual==="number"&&Number.isSafeInteger(actual)&&actual>=0?actual:null);
    setVerifiedCurrency(currency);
   }catch{if(ticket!==latestRefresh.current)return;setAvailable(false);setProviders({wechat:false,alipay:false,paypal:false});setWalletBalanceMinor(null);setVerifiedCurrency(null);}
+  finally{if(ticket===latestRefresh.current)setCheckingPayment(false);}
  }
  useEffect(()=>{void refresh()},[currency]);
  useEffect(()=>{paymentBusyRef.current=busy},[busy]);
@@ -103,6 +109,8 @@ export default function AllToolsPassPage(){
  },[selected?.sku]);
 
  const paymentReady=available&&verifiedCurrency===currency;
+ const checkingLabel=toolPassUiText(lang,"正在确认…","Checking…");
+ const unavailableLabel=toolPassUiText(lang,"暂未开放","Unavailable");
  const choices=(currency==="CNY"?[
   {id:"wallet" as const,label:toolPassUiText(lang,"账户余额","Wallet balance"),ready:paymentReady},
   {id:"wechat" as const,label:toolPassUiText(lang,"微信支付","WeChat Pay"),ready:paymentReady&&providers.wechat},
@@ -251,13 +259,13 @@ export default function AllToolsPassPage(){
       <span className={premium.payIcon} aria-hidden="true">{choice.id==="wallet"?"▣":choice.id==="wechat"?"微":choice.id==="alipay"?"支":"P"}</span>
       <span className={premium.payLabel}>{choice.label}{choice.id==="wallet"&&verifiedCurrency===currency&&walletBalanceMinor!==null?
        <small className="block text-xs text-[var(--lx-muted)]">{toolPassUiText(lang,"当前余额","Balance")}：{currency==="CNY"?"¥":"$"}{(walletBalanceMinor/100).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})}</small>:null}</span>
-      <span className={premium.payStatus}>{choice.ready?(toolPassUiText(lang,"可使用","Available")):(toolPassUiText(lang,"暂未开放","Unavailable"))}</span>
+      <span className={premium.payStatus}>{checkingPayment?checkingLabel:choice.ready?toolPassUiText(lang,"可使用","Available"):unavailableLabel}</span>
      </button>)}
      {currency==="CNY"&&<button type="button" className={premium.payMethod} disabled={busy}
       onClick={()=>{setCurrency("USD");setPreferredCurrency("USD");setMethod("paypal");setMessage("");}}>
       <span aria-hidden="true" className={premium.radio}/><span className={premium.payIcon}>P</span>
       <span className={premium.payLabel}>PayPal <small className="block text-xs text-[var(--lx-muted)]">USD</small></span>
-      <span className={premium.payStatus}>{providers.paypal&&paymentReady?(toolPassUiText(lang,"切换美元支付","Pay in USD")):(toolPassUiText(lang,"暂未开放","Unavailable"))}</span>
+      <span className={premium.payStatus}>{checkingPayment?checkingLabel:providers.paypal&&paymentReady?toolPassUiText(lang,"切换美元支付","Pay in USD"):unavailableLabel}</span>
      </button>}
     </div>
     {currency==="USD"&&<PaypalRegionNotice/>}
@@ -266,7 +274,8 @@ export default function AllToolsPassPage(){
      <div><span className="block text-xs text-[var(--lx-muted)]">{toolPassUiText(lang,"应付金额","Total")}</span><strong>{currency==="CNY"?"¥":"$"}{selected.price}</strong></div>
      <button type="button" onClick={()=>void confirm()} disabled={busy||!selectedChoice?.ready}>{busy?c.processing:toolPassUiText(lang,"立即支付","Pay now")}</button>
     </div>
-    {!choices.some(choice=>choice.ready)&&<p role="status" className={premium.modalNote}>{toolPassUiText(lang,"当前支付方式暂未开放，完成商户验证后可使用。","Payment methods open after merchant verification.")}</p>}
+    {checkingPayment?<p role="status" className={premium.modalNote}>{toolPassUiText(lang,"正在确认可用的支付方式。","Checking available payment methods.")}</p>:
+     !choices.some(choice=>choice.ready)&&<p role="status" className={premium.modalNote}>{toolPassUiText(lang,"暂时无法确认支付方式，请稍后重试。","Payment methods could not be confirmed. Please try again.")}</p>}
     <p className={premium.modalNote}><Link href={`/ai-wallet?currency=${currency}#wallet-topup`} className="underline underline-offset-4">{toolPassUiText(lang,"查看余额与充值","View balance & top up")}</Link></p>
    </section>
   </div>}

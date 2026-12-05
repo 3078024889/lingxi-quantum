@@ -2,6 +2,19 @@
 type ToolPassLocale="ja"|"ko"|"fr"|"de"|"es"|"pt"|"ar";
 const index:Record<ToolPassLocale,number>={ja:0,ko:1,fr:2,de:3,es:4,pt:5,ar:6};
 const TABLE:Record<string,readonly string[]> = Object.freeze({
+ "Checking…": ["確認中…","확인 중…","Vérification…","Wird geprüft…","Comprobando…","A verificar…","جارٍ التحقق…"],
+ "Checking available payment methods.": [
+  "利用できる支払い方法を確認しています。","사용 가능한 결제 수단을 확인하고 있습니다.",
+  "Vérification des moyens de paiement disponibles.","Verfügbare Zahlungsmethoden werden geprüft.",
+  "Estamos comprobando los métodos de pago disponibles.","A verificar os métodos de pagamento disponíveis.",
+  "جارٍ التحقق من طرق الدفع المتاحة."
+ ],
+ "Payment methods could not be confirmed. Please try again.": [
+  "支払い方法を確認できませんでした。もう一度お試しください。","결제 수단을 확인할 수 없습니다. 다시 시도해 주세요.",
+  "Impossible de confirmer les moyens de paiement. Veuillez réessayer.","Die Zahlungsmethoden konnten nicht bestätigt werden. Bitte versuchen Sie es erneut.",
+  "No se pudieron confirmar los métodos de pago. Inténtalo de nuevo.","Não foi possível confirmar os métodos de pagamento. Tente novamente.",
+  "تعذّر التحقق من طرق الدفع. يُرجى المحاولة مرة أخرى."
+ ],
  "Wallet balance": [
   "ウォレット残高",
   "지갑 잔액",
