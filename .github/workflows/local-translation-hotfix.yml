@@ -59,7 +59,7 @@ jobs:
           node --test tests/text-result-preview.test.mjs tests/pdf-preview-pool.test.mjs tests/odt-text-output.test.mjs tests/epub-text-output.test.mjs tests/pptx-text-output.test.mjs tests/pdf-to-xlsx-output.test.mjs
           node --test tests/tool-category-discovery.test.mjs
           node --test tests/subtitle-language-pack-readiness.test.mjs tests/subtitle-online-fallback.test.mjs
-          node --test tests/pdf-annotation-preservation.test.mjs
+          node --test tests/pdf-annotation-preservation.test.mjs tests/pdf-metadata-privacy.test.mjs tests/video-dubbing-translated-cues.test.mjs
           node scripts/audit/tool-registry.mjs
           node --test tests/developer-output-preservation.test.mjs tests/image-box-repair.test.mjs tests/excel-date-result.test.mjs tests/pdf-compression-result.test.mjs tests/pdf-search-worker.test.mjs tests/calendar-contact-export.test.mjs tests/image-target-compression.test.mjs tests/transcript-edit.test.mjs tests/privacy-cleaner-output.test.mjs tests/subtitle-workspace.test.mjs tests/checksum-result.test.mjs tests/admin-tool-quota.test.mjs tests/tool-workspaces.test.mjs tests/local-document-translation.test.mjs tests/subtitle-device-translation.test.mjs tests/video-translation-subtitle-export.test.mjs tests/video-cancel-restart.test.mjs tests/retired-media-api.test.mjs tests/document-translation-free-acceptance.test.mjs tests/cn-payment-activation-20261109.test.mjs
           echo TYPECHECK_START
@@ -103,6 +103,9 @@ jobs:
           done
           curl -fsS http://127.0.0.1:3328/tools/document-translate > "$RUNNER_TEMP/translation.html"
           grep -q 'document-translate' "$RUNNER_TEMP/translation.html"
+          curl -fsS http://127.0.0.1:3328/api/wechat/mini/release > "$RUNNER_TEMP/mini-release.json"
+          node -e 'const release = require(process.argv[1]); const project = require(process.argv[2]); if (project.projectname !== `lingxifield-miniapp-${release.version}`) process.exit(1)' \
+            "$RUNNER_TEMP/mini-release.json" "$GITHUB_WORKSPACE/miniapp/project.config.json"
           code=$(curl -sS -X POST -o "$RUNNER_TEMP/retired.json" -w '%{http_code}' http://127.0.0.1:3328/api/tools/document-translate)
           test "$code" = 410
           grep -q LOCAL_PROCESSING_REQUIRED "$RUNNER_TEMP/retired.json"
