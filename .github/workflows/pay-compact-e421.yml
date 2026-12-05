@@ -1,0 +1,54 @@
+name: Compact dual-site payment release
+on:
+  push:
+    branches: [ops/pay-compact-e421]
+    paths: [.github/workflows/pay-compact-e421.yml]
+permissions:
+  contents: write
+jobs:
+  delta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - site: cn
+            package: translation-local
+            baseline_checksum: d96a33107f65d37e8cc6a5ec739297e5a297912fb94108d4ccbbe51711c3a2cb
+            current_checksum: a0673362c7d9c814a4ae7223c02d64803ed93ace67a82b6ba9fe4f63449aee99
+          - site: com
+            package: tools-com
+            baseline_checksum: a45d5600dccc26db0e62fd26409c684ae83c94ad4ce1962bfaed5d878d905853
+            current_checksum: 0026d189388a99b27aef9e08a8457105d242ac2546321c851316451096041555
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: e4214b95ffb076e31baf86b22cb6c96804aa019b
+      - name: Compare verified packages and publish compact delta
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PACKAGE: ${{ matrix.package }}
+          SITE: ${{ matrix.site }}
+          BASELINE_CHECKSUM: ${{ matrix.baseline_checksum }}
+          CURRENT_CHECKSUM: ${{ matrix.current_checksum }}
+        run: |
+          set -Eeuo pipefail
+          old=b2c19b4f873f1288a0d78db316d4250a66302627
+          sha=e4214b95ffb076e31baf86b22cb6c96804aa019b
+          root=https://github.com/3078024889/lingxi-quantum/releases/download
+          get() {
+            curl -fsSL --retry 3 --connect-timeout 12 --max-time 240               "$root/quota-$PACKAGE-${1:0:12}/local-translation-standalone.tar.gz" -o "$2"
+            printf '%s  %s\n' "$3" "$2" | sha256sum -c -
+          }
+          get "$old" baseline.tar.gz "$BASELINE_CHECKSUM" & first=$!
+          get "$sha" current.tar.gz "$CURRENT_CHECKSUM" & second=$!
+          wait "$first"
+          wait "$second"
+          mkdir current
+          tar -xzf current.tar.gz -C current --no-same-owner
+          test "$(cat current/RELEASE_SOURCE_SHA)" = "$sha"
+          test "$(cat current/RELEASE_FREE_ACCEPTANCE)" = false
+          python3 scripts/ops/build-release-delta.py baseline.tar.gz current compact.tar.gz "$old" "$sha"
+          sha256sum compact.tar.gz > compact.sha256
+          gh release create "compact-pay-$SITE-${sha:0:12}" compact.tar.gz compact.sha256             --target "$sha" --prerelease --title "Compact payment release for $SITE"             --notes "Exact release delta from b2c19b4f, checked against both pinned standalone artifacts."
