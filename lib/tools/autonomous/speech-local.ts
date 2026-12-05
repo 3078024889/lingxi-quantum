@@ -5,6 +5,13 @@ const SPEECH_REVISION='1723781b8ce2d02f0400c8337be04ae8ee3d6d56';
 const SPEAKER_URL='https://huggingface.co/datasets/Xenova/transformers.js-docs/resolve/542437c29cc5273cfd29e25c77696f2b349badd7/speaker_embeddings.bin';
 let synthesizer:ReturnType<typeof loadLocalVoice>|undefined;
 
+async function loadVoiceEmbedding(){
+ const local=await fetch(`/models/${SPEECH_MODEL}/speaker_embeddings.bin`);
+ const response=local.status===404?await fetch(SPEAKER_URL):local;
+ if(!response.ok)throw Error('LOCAL_VOICE_SPEAKER_UNAVAILABLE');
+ return response.arrayBuffer();
+}
+
 async function loadLocalVoice(){
  const {env,AutoTokenizer,SpeechT5ForTextToSpeech,AutoModel,Tensor}=await import('@huggingface/transformers');
  if(env.backends?.onnx?.wasm)env.backends.onnx.wasm.numThreads=1;
@@ -15,10 +22,7 @@ async function loadLocalVoice(){
   AutoTokenizer.from_pretrained(SPEECH_MODEL,{revision:SPEECH_REVISION}),
   SpeechT5ForTextToSpeech.from_pretrained(SPEECH_MODEL,{device:'wasm',dtype:'q8',revision:SPEECH_REVISION}),
   AutoModel.from_pretrained('Xenova/speecht5_hifigan',{device:'wasm',dtype:'fp32',revision:'cf980c3610d7b7f20919960031066ef7905737bd'}),
-  fetch(SPEAKER_URL).then(response=>{
-   if(!response.ok)throw Error('LOCAL_VOICE_SPEAKER_UNAVAILABLE');
-   return response.arrayBuffer();
-  }),
+  loadVoiceEmbedding(),
  ]);
  const speaker=new Float32Array(speakerBytes);
  if(speaker.length!==512||!speaker.every(Number.isFinite))throw Error('LOCAL_VOICE_SPEAKER_INVALID');

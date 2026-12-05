@@ -58,7 +58,7 @@ test('local SpeechT5 uses the spectrogram model with speaker and vocoder inputs'
    awaitLocalOperation:operation=>operation,splitTranslationText:text=>[text],
   },
   fetch:async url=>{
-   assert.match(url,/^https:\/\/huggingface\.co\/datasets\/.+\/speaker_embeddings\.bin$/);
+   assert.equal(url,'/models/Xenova/speecht5_tts/speaker_embeddings.bin');
    downloads++;
    return{ok:true,arrayBuffer:async()=>new Float32Array(512).buffer};
   },

@@ -83,6 +83,7 @@ jobs:
           test -s .next/standalone/server.js
           cp -a .next/static .next/standalone/.next/static
           cp -a public .next/standalone/public
+          python3 scripts/ops/prepare-media-model-release.py .next/standalone/public
           cp .next/BUILD_ID .next/standalone/.next/BUILD_ID
           printf '%s\n' "$GITHUB_SHA" > .next/standalone/RELEASE_SOURCE_SHA
           printf '%s\n' "$NEXT_PUBLIC_TOOL_FREE_ACCEPTANCE" > .next/standalone/RELEASE_FREE_ACCEPTANCE
@@ -116,6 +117,14 @@ jobs:
           done
           for path in / /tools /ai-wallet /tools/pass; do
             curl -fsS "http://127.0.0.1:3328$path" >/dev/null
+          done
+          for path in \
+            Xenova/speecht5_tts/onnx/encoder_model_quantized.onnx \
+            Xenova/speecht5_tts/onnx/decoder_model_merged_quantized.onnx \
+            Xenova/speecht5_tts/speaker_embeddings.bin \
+            Xenova/speecht5_hifigan/onnx/model.onnx \
+            onnx-community/opus-mt-zh-en/onnx/decoder_model_merged_quantized.onnx; do
+            curl -fsSI "http://127.0.0.1:3328/models/$path" >/dev/null
           done
       - name: Package and publish immutable staging artifact
         env:
