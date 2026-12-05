@@ -2,20 +2,15 @@ import {NextRequest,NextResponse} from "next/server";
 import {createAdminClient} from "@/lib/supabase/admin";
 import {boundedRequestJson} from "@/lib/security/bounded-request-json";
 import {enforceAbuseGuard} from "@/lib/security/abuse-guard";
-import {isSameOriginMutation} from "@/lib/sasi/request-security";
+import {analyticsRequestSite} from "@/lib/analytics/request-site";
 import {createHash} from "node:crypto";
 export const runtime="nodejs";
 const ALLOWED=new Set(["tool_open","file_selected","process_started","process_completed","process_failed","export_clicked"]);
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const cleanLabel=(v:unknown)=>typeof v==="string"&&/^[a-z0-9][a-z0-9_-]{0,47}$/i.test(v)?v.toLowerCase():null;
 export async function POST(req:NextRequest){
- const receivingHost=req.nextUrl.hostname.toLowerCase();
- const marker=req.headers.get("x-lingxi-public-host");
- const proxied=receivingHost==="lingxifield.com"&&marker==="lingxifield.cn"&&req.headers.get("sec-fetch-site")==="same-origin";
- const host=proxied?"lingxifield.cn":receivingHost;
- const origin=req.headers.get("origin");let originHost="";
- try{if(origin){const parsed=new URL(origin);if(parsed.protocol==="https:"&&parsed.port==="")originHost=parsed.hostname.toLowerCase()}}catch{}
- if(!["lingxifield.com","lingxifield.cn"].includes(host)||originHost!==host||!isSameOriginMutation(req))return NextResponse.json({ok:false},{status:403});
+ const host=analyticsRequestSite(req.headers,req.nextUrl.hostname);
+ if(!host)return NextResponse.json({ok:false},{status:403});
  if(req.headers.get("dnt")==="1"||req.headers.get("sec-gpc")==="1"||/bot|crawler|spider|headless/i.test(req.headers.get("user-agent")||""))return new NextResponse(null,{status:204});
  try{
   const body=await boundedRequestJson(req,2048) as Record<string,unknown>;

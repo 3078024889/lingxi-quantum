@@ -14,6 +14,25 @@ function loadPureTs(path){
  return module.exports;
 }
 const {summarizeGrowthVisits,summarizeGrowthToolFunnel}=loadPureTs("lib/analytics/growth-attribution.ts");
+const {analyticsRequestSite}=loadPureTs("lib/analytics/request-site.ts");
+
+test("analytics accepts the public proxy host without accepting cross-site attribution",()=>{
+ for(const host of ["lingxifield.cn","lingxifield.com"]){
+  const headers=new Headers({host,origin:"https://"+host,"sec-fetch-site":"same-origin"});
+  assert.equal(analyticsRequestSite(headers,"127.0.0.1"),host);
+  headers.set("x-forwarded-host",host);
+  headers.set("host","127.0.0.1:3198");
+  assert.equal(analyticsRequestSite(headers,"localhost"),host);
+  headers.set("origin","https://other.example");
+  assert.equal(analyticsRequestSite(headers,"localhost"),null);
+  headers.set("origin","https://"+host);
+  headers.set("sec-fetch-site","cross-site");
+  assert.equal(analyticsRequestSite(headers,"localhost"),null);
+ }
+ const legacy=new Headers({host:"lingxifield.com",origin:"https://lingxifield.cn","sec-fetch-site":"same-origin","x-lingxi-public-host":"lingxifield.cn"});
+ assert.equal(analyticsRequestSite(legacy,"localhost"),"lingxifield.cn");
+ assert.equal(analyticsRequestSite(new Headers({origin:"https://lingxifield.com"}),"localhost"),null);
+});
 const row=(i,minute="2026-11-05T02:00",source=null)=>({
  occurred_at:minute+":00Z",path:"/tools/"+i,session_hash:"hash-"+i,
  utm_source:source,utm_campaign:source?"qr_widget":null,
