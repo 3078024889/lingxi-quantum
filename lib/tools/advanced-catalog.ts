@@ -22,7 +22,7 @@ export const ADVANCED_TOOLS: AdvancedToolCard[] = [
 
   { href:"/tools/image-watermark-remover", title:"图片去文字 / 去物体", description:"框选需要移除的区域，AI 重建背景。", keywords:["图片","水印","去水印","去文字","去物体","移除路人"], category:"image", badge:"AI", popular:true, localOnly:true },
   { href:"/tools/batch-image-watermark-remover", title:"批量图片去文字 / 去物体", description:"第一张框一次，同区域批量处理多张图片。", keywords:["批量","图片","水印","商品图","去文字"], category:"image", badge:"AI", localOnly:true },
-  { href:"/tools/batch-image", title:"批量图片处理", description:"批量统一尺寸、把商品图等比补白成方图、转 JPG/PNG/WebP，打包 ZIP 下载。", keywords:["批量压缩","批量改尺寸","商品方图","批量转换","ZIP","图片批处理"], category:"image", popular:true, localOnly:true },
+  { href:"/tools/batch-image", title:"批量图片处理", description:"批量自定义宽高，支持等比补白、居中裁切、转 JPG/PNG/WebP 和 ZIP 下载。", keywords:["批量压缩","批量改尺寸","商品方图","批量转换","ZIP","图片批处理"], category:"image", popular:true, localOnly:true },
   { href:"/tools/heic-local", title:"HEIC 转 JPG", description:"iPhone HEIC 照片直接在浏览器转 JPG。", keywords:["HEIC","JPG","iPhone照片","苹果照片"], category:"image", localOnly:true },
 
   { href:"/tools/video-dubbing", title:"视频翻译配音", description:"给视频或音频生成英语配音。可下载 MP4 或 WAV，也可单独保存翻译字幕。", keywords:["视频翻译","英文视频中文","配音","多语言","字幕翻译"], category:"video", badge:"AI", popular:true },

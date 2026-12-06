@@ -134,16 +134,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           PACKAGE_TAG_PREFIX: ${{ matrix.site == 'com' && 'tools-com' || 'translation-local' }}
+          BASELINE_SHA: e4214b95ffb076e31baf86b22cb6c96804aa019b
+          BASELINE_DIGEST: ${{ matrix.site == 'com' && '0026d189388a99b27aef9e08a8457105d242ac2546321c851316451096041555' || 'a0673362c7d9c814a4ae7223c02d64803ed93ace67a82b6ba9fe4f63449aee99' }}
         run: |
           set -Eeuo pipefail
           tar -C .next/standalone -czf local-translation-standalone.tar.gz .
           sha256sum local-translation-standalone.tar.gz > local-translation-standalone.sha256
           sha256sum -c local-translation-standalone.sha256
           curl -fsSL --retry 2 --max-time 300 \
-            https://github.com/3078024889/lingxi-quantum/releases/download/translation-local-8113409d961c/local-translation-standalone.tar.gz -o "$RUNNER_TEMP/baseline.tar.gz"
-          echo "5a23a65bb904c7f7793627dd9ea05ed8acaede004e190602e4a458317898a625  $RUNNER_TEMP/baseline.tar.gz" | sha256sum -c -
+            "https://github.com/$GH_REPO/releases/download/quota-$PACKAGE_TAG_PREFIX-${BASELINE_SHA:0:12}/local-translation-standalone.tar.gz" -o "$RUNNER_TEMP/baseline.tar.gz"
+          echo "$BASELINE_DIGEST  $RUNNER_TEMP/baseline.tar.gz" | sha256sum -c -
           python3 scripts/ops/build-release-delta.py "$RUNNER_TEMP/baseline.tar.gz" .next/standalone local-tools-delta.tar.gz \
-            8113409d961c247e1c1d7d506043545db2d0eef6 "$GITHUB_SHA"
+            "$BASELINE_SHA" "$GITHUB_SHA"
           sha256sum local-tools-delta.tar.gz > local-tools-delta.sha256
           tag="${PACKAGE_TAG_PREFIX}-${GITHUB_SHA:0:12}"
           mode="$(cat .next/standalone/RELEASE_FREE_ACCEPTANCE)"

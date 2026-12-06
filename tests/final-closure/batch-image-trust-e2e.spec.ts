@@ -256,3 +256,37 @@ test("Batch usage records partial completion and export attempts without file co
  expect(JSON.stringify(events)).not.toContain("private-");
  expect(events.some(e=>e.eventType==="export_paid")).toBe(false);
 });
+
+test("Custom rectangular exports validate dimensions and support padding or center crop",async({page})=>{
+ test.setTimeout(90000);
+ const input=await ready(page);
+ const red=await sharp({create:{width:240,height:120,channels:3,background:"#cc2040"}}).png().toBuffer();
+ await input.setInputFiles([
+  {name:"one.png",mimeType:"image/png",buffer:red},
+  {name:"two.png",mimeType:"image/png",buffer:red}
+ ]);
+ await page.getByRole("combobox",{name:"Output dimensions"}).selectOption("custom");
+ await page.getByRole("combobox",{name:"Output format",exact:true}).selectOption("image/png");
+ const width=page.getByRole("spinbutton",{name:"Width (px)",exact:true});
+ const height=page.getByRole("spinbutton",{name:"Height (px)",exact:true});
+ const run=page.getByRole("button",{name:"Process batch",exact:true});
+ await width.fill("");
+ await expect(run).toBeDisabled();
+ await width.fill("7000");
+ await height.fill("7000");
+ await expect(run).toBeDisabled();
+ await width.fill("153");
+ await height.fill("241");
+ for(const fit of ["contain","cover"]){
+  await page.getByRole("combobox",{name:"Fit",exact:true}).selectOption(fit);
+  await run.click();
+  const zip=await JSZip.loadAsync(await download(page,/\.zip$/));
+  for(const name of ["one.png","two.png"]){
+   const {data,info}=await sharp(await zip.file(name)!.async("nodebuffer")).removeAlpha().raw().toBuffer({resolveWithObject:true});
+   expect([info.width,info.height]).toEqual([153,241]);
+   expect(Array.from(data.subarray(0,3))).toEqual(fit==="contain"?[255,255,255]:[204,32,64]);
+   const center=(120*153+76)*3;
+   expect(Array.from(data.subarray(center,center+3))).toEqual([204,32,64]);
+  }
+ }
+});

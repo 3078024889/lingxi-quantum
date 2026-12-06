@@ -96,29 +96,33 @@ export async function validateStaticBatchImage(file:File){
  return found;
 }
 
-export async function convertBatchImage(file:File,maxWidth:number,quality:number,mime:BatchImageMime,squareSize?:number):Promise<Blob>{
+export type BatchImageDimensions={width:number;height:number;fit:"contain"|"cover"};
+export function validateBatchImageDimensions({width,height}:BatchImageDimensions){
+ if(![width,height].every(side=>Number.isSafeInteger(side)&&side>=1&&side<=MAX_SIDE))throw Error("IMAGE_WIDTH_INVALID");
+ if(width*height>MAX_PIXELS)throw Error("IMAGE_DIMENSIONS_TOO_LARGE");
+}
+
+export async function convertBatchImage(file:File,maxWidth:number,quality:number,mime:BatchImageMime,dimensions?:BatchImageDimensions):Promise<Blob>{
  await validateStaticBatchImage(file);
  if(!Number.isSafeInteger(maxWidth)||maxWidth<0||maxWidth>MAX_SIDE)throw Error("IMAGE_WIDTH_INVALID");
- if(squareSize!==undefined&&(!Number.isSafeInteger(squareSize)||squareSize<1||squareSize>MAX_SIDE))throw Error("IMAGE_WIDTH_INVALID");
+ if(dimensions)validateBatchImageDimensions(dimensions);
  const image=await createImageBitmap(file);
  let canvas:HTMLCanvasElement|null=null;
  try{
   const sourceW=image.width,sourceH=image.height;
   if(!sourceW||!sourceH||sourceW>MAX_SIDE||sourceH>MAX_SIDE||sourceW*sourceH>MAX_PIXELS)throw Error("IMAGE_DIMENSIONS_TOO_LARGE");
-  const longest=Math.max(sourceW,sourceH);
-  const drawWidth=squareSize===undefined
-   ? (maxWidth>0?Math.min(sourceW,maxWidth):sourceW)
-   : Math.max(1,Math.round(sourceW*squareSize/longest));
-  const drawHeight=Math.max(1,Math.round(squareSize===undefined
-   ? sourceH*drawWidth/sourceW
-   : sourceH*squareSize/longest));
-  const width=squareSize??drawWidth;
-  const height=squareSize??drawHeight;
+  const scale=dimensions
+   ? (dimensions.fit==="cover"?Math.max:Math.min)(dimensions.width/sourceW,dimensions.height/sourceH)
+   : maxWidth>0?Math.min(1,maxWidth/sourceW):1;
+  const drawWidth=Math.max(1,Math.round(sourceW*scale));
+  const drawHeight=Math.max(1,Math.round(sourceH*scale));
+  const width=dimensions?.width??drawWidth;
+  const height=dimensions?.height??drawHeight;
   if(width*height>MAX_PIXELS)throw Error("IMAGE_DIMENSIONS_TOO_LARGE");
   canvas=document.createElement("canvas");canvas.width=width;canvas.height=height;
   const context=canvas.getContext("2d",{alpha:mime!=="image/jpeg"});
   if(!context)throw Error("IMAGE_CANVAS_UNAVAILABLE");
-  if(mime==="image/jpeg"||squareSize!==undefined){context.fillStyle="#fff";context.fillRect(0,0,width,height)}
+  if(mime==="image/jpeg"||dimensions?.fit==="contain"){context.fillStyle="#fff";context.fillRect(0,0,width,height)}
   context.imageSmoothingEnabled=true;context.imageSmoothingQuality="high";
   context.drawImage(image,Math.floor((width-drawWidth)/2),Math.floor((height-drawHeight)/2),drawWidth,drawHeight);
   return await new Promise<Blob>((resolve,reject)=>canvas!.toBlob(blob=>blob?resolve(blob):reject(Error("IMAGE_EXPORT_FAILED")),mime,mime==="image/png"?undefined:Math.max(.4,Math.min(.95,quality))));
