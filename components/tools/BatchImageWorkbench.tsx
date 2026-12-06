@@ -41,10 +41,22 @@ function failureReason(lang:LingxiLang,error:unknown){
 }
 
 type FailedImage={name:string;reason:string};
+const squareCopy:Record<LingxiLang,readonly [string,string,string]>={
+ zh:["输出尺寸","按比例缩放","方图，白色留边"],
+ en:["Output dimensions","Scale proportionally","Square with white padding"],
+ ja:["出力サイズ","縦横比を維持","正方形・白い余白"],
+ ko:["출력 크기","비율 유지","정사각형, 흰색 여백"],
+ fr:["Dimensions de sortie","Mise à l’échelle proportionnelle","Carré avec marges blanches"],
+ de:["Ausgabegröße","Proportional skalieren","Quadrat mit weißen Rändern"],
+ es:["Dimensiones de salida","Escala proporcional","Cuadrado con márgenes blancos"],
+ pt:["Dimensões de saída","Escala proporcional","Quadrado com margens brancas"],
+ ar:["أبعاد الإخراج","تغيير الحجم مع الحفاظ على النسبة","مربع بهوامش بيضاء"],
+};
 const extensions:Record<BatchImageMime,"jpg"|"png"|"webp">={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"};
 export default function BatchImageWorkbench(){
  const {lang}=useLingxiLang(),c=D[lang]??D.en;
  const[files,setFiles]=useState<File[]>([]),[maxW,setMaxW]=useState(1920),[quality,setQuality]=useState(.82),[type,setType]=useState<BatchImageMime>("image/jpeg");
+ const[squareSize,setSquareSize]=useState<number|undefined>();
  const[busy,setBusy]=useState(false),[stage,setStage]=useState(""),[error,setError]=useState("");
  const[results,setResults]=useState<ToolResultFile[]>([]),[failed,setFailed]=useState<FailedImage[]>([]),[sourceBytes,setSourceBytes]=useState(0);
  const version=useRef(0),opened=useRef(false);
@@ -52,7 +64,7 @@ export default function BatchImageWorkbench(){
  function invalidate(){version.current++;setResults([]);setFailed([]);setSourceBytes(0);setError("");}
  async function run(){
   if(!files.length||busy)return;
-  const token=++version.current,inputs=[...files],opts={maxW,quality,type};
+  const token=++version.current,inputs=[...files],opts={maxW,quality,type,squareSize};
   const started=performance.now();trackToolEvent("process_started","batch-image",{file_count:inputs.length});
   setBusy(true);setStage(c.busy);setError("");setResults([]);setFailed([]);setSourceBytes(0);
   const out:ToolResultFile[]=[],failedItems:FailedImage[]=[],used=new Set<string>();let originalBytes=0;
@@ -61,7 +73,7 @@ export default function BatchImageWorkbench(){
     const file=inputs[i];
     setStage(c.busy+" "+(i+1)+"/"+inputs.length+" · "+file.name);
     try{
-     const blob=await convertBatchImage(file,opts.maxW,opts.quality,opts.type);
+     const blob=await convertBatchImage(file,opts.maxW,opts.quality,opts.type,opts.squareSize);
      out.push({name:makeUniqueBatchName(file.name,extensions[opts.type],used),blob,mime:opts.type,size:blob.size});
      originalBytes+=file.size;
     }catch(e){
@@ -80,15 +92,22 @@ export default function BatchImageWorkbench(){
   <FileDropzone accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" multiple append maxFiles={50} maxSizeMB={50}
    files={files} onChange={f=>{invalidate();setFiles(f);if(f.length)trackToolEvent("file_selected","batch-image",{file_count:f.length})}} disabled={busy} kind="image"/>
   <p className="text-sm leading-6 text-[var(--lx-muted)]">{c.privacy}</p>
-  <div className="flex flex-wrap gap-2" aria-label={c.maxW}>
+  <label className="block text-sm text-[var(--lx-muted)]">{squareCopy[lang][0]}
+   <select value={squareSize??""} disabled={busy} onChange={e=>{invalidate();setSquareSize(e.target.value?Number(e.target.value):undefined)}}
+    className="mt-1 block min-h-[44px] w-full max-w-sm rounded-xl border border-[var(--lx-line)] bg-[var(--lx-panel)] px-3 py-2 text-[var(--lx-ink)]">
+    <option value="">{squareCopy[lang][1]}</option>
+    {[800,1200,1600].map(size=><option key={size} value={size}>{squareCopy[lang][2]} · {size} × {size} px</option>)}
+   </select>
+  </label>
+  {squareSize===undefined&&<div className="flex flex-wrap gap-2" aria-label={c.maxW}>
    {([[0,c.original],[1080,"1080 px"],[1920,"1920 px"],[2560,"2560 px"]] as const).map(([value,label])=>
     <button type="button" key={value} disabled={busy} aria-pressed={maxW===value} onClick={()=>{invalidate();setMaxW(value)}}
      className={"min-h-[44px] rounded-xl border px-4 py-2 text-sm "+(maxW===value?"border-[var(--lx-ink)] bg-[var(--lx-soft)] text-[var(--lx-ink)]":"border-[var(--lx-line)] text-[var(--lx-muted)]")}>{label}</button>
    )}
-  </div>
+  </div>}
   <div className="grid gap-3 sm:grid-cols-3">
-   <label className="text-sm text-[var(--lx-muted)]">{c.maxW}<EditableNumberInput type="number" min={0} max={16384} value={maxW} disabled={busy}
-    onChange={e=>{invalidate();setMaxW(Math.min(16384,Math.max(0,Math.round(Number(e.target.value)))))}} className="mt-1 min-h-[44px] w-full rounded-xl border border-[var(--lx-line)] bg-[var(--lx-panel)] px-3 py-2 text-[var(--lx-ink)]"/></label>
+   {squareSize===undefined&&<label className="text-sm text-[var(--lx-muted)]">{c.maxW}<EditableNumberInput type="number" min={0} max={16384} value={maxW} disabled={busy}
+    onChange={e=>{invalidate();setMaxW(Math.min(16384,Math.max(0,Math.round(Number(e.target.value)))))}} className="mt-1 min-h-[44px] w-full rounded-xl border border-[var(--lx-line)] bg-[var(--lx-panel)] px-3 py-2 text-[var(--lx-ink)]"/></label>}
    <label className="text-sm text-[var(--lx-muted)]">{c.format}<select disabled={busy} value={type}
     onChange={e=>{invalidate();setType(e.target.value as BatchImageMime)}} className="mt-1 min-h-[44px] w-full rounded-xl border border-[var(--lx-line)] bg-[var(--lx-panel)] px-3 py-2 text-[var(--lx-ink)]">
     <option value="image/jpeg">JPG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option></select></label>

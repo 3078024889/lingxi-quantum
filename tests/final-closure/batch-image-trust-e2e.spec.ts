@@ -74,6 +74,31 @@ test("PNG batch keeps transparent pixels and hides irrelevant quality selector",
  await expect(page.getByRole("button",{name:"Save file",exact:true})).toHaveCount(0);
 });
 
+test("Square batches keep portrait and landscape products uncropped with white padding",async({page})=>{
+ test.setTimeout(90000);
+ const input=await ready(page);
+ const fixtures=[{name:"landscape",width:240,height:120},{name:"portrait",width:120,height:240}];
+ await input.setInputFiles(await Promise.all(fixtures.map(async ({name,width,height})=>({
+  name:name+".png",
+  mimeType:"image/png",
+  buffer:await sharp({create:{width,height,channels:3,background:"#cc2040"}}).png().toBuffer(),
+ }))));
+ await page.getByRole("combobox",{name:"Output dimensions"}).selectOption("800");
+ await expect(page.getByRole("spinbutton",{name:"Max width px"})).toHaveCount(0);
+ await page.getByRole("combobox",{name:"Output format",exact:true}).selectOption("image/png");
+ await page.getByRole("button",{name:"Process batch",exact:true}).click();
+ const zip=await JSZip.loadAsync(await download(page,/\.zip$/));
+ for(const {name} of fixtures){
+  const {data,info}=await sharp(await zip.file(name+".png")!.async("nodebuffer")).removeAlpha().raw().toBuffer({resolveWithObject:true});
+  expect([info.width,info.height]).toEqual([800,800]);
+  const pixel=(x:number,y:number)=>Array.from(data.subarray((y*800+x)*3,(y*800+x)*3+3));
+  expect(pixel(400,400)).toEqual([204,32,64]);
+  expect(pixel(20,20)).toEqual([255,255,255]);
+  expect(pixel(20,400)).toEqual(name==="landscape"?[204,32,64]:[255,255,255]);
+  expect(pixel(400,20)).toEqual(name==="portrait"?[204,32,64]:[255,255,255]);
+ }
+});
+
 test("Animated GIF rejected at upload and spoofed GIF bytes refused even when renamed .png",async({page})=>{
  const input=await ready(page);
  const gif=await sharp({create:{width:12,height:12,channels:3,background:"#a20000"}}).gif().toBuffer();
