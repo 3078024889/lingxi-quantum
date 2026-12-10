@@ -95,3 +95,26 @@ test('pending seller can save a private product draft before seller approval',as
  await expect(page.getByText('当前草稿：待审核卖家测试 EA')).toBeVisible({timeout:15000});
  await expect(page.getByTestId('seller-upload-grid').locator('input[type=file]').first()).toBeEnabled();
 });
+test("seller can reopen a draft with a verified ZIP and submit without uploading it again",async({page})=>{
+ test.setTimeout(60000);
+ const sellerId="11111111-1111-4111-8111-111111111111",id="22222222-2222-4222-8222-222222222222";
+ let submitted=false;
+ const draft={id,seller_id:sellerId,title:"Resume package",description:"A private draft",category:"software",price_cny_minor:9900,price_usd_minor:9900,scan_status:"unscanned",created_at:"2026-12-10T00:00:00Z"};
+ await page.route("**/api/sasi/marketplace/seller",route=>route.fulfill({json:{profile:{user_id:sellerId,status:"approved",display_name:"Demo",kyc_status:"approved"}}}));
+ await page.route("**/api/sasi/marketplace/listings**",route=>route.fulfill({json:{items:new URL(route.request().url()).searchParams.get("mode")==="mine"?[{...draft,status:submitted?"submitted":"draft"}]:[]}}));
+ await page.route("**/api/sasi/marketplace/my-media**",route=>route.fulfill({json:{
+  counts:{[id]:{cover:1,detail:0}},
+  items:{[id]:[{id:"cover",kind:"cover",status:"awaiting_review"}]},
+  packageReady:new URL(route.request().url()).searchParams.get("activeDraft")===id
+ }}));
+ await page.route("**/api/sasi/marketplace/submit",route=>{
+  expect(route.request().postDataJSON()).toEqual({listingId:id});
+  submitted=true;
+  return route.fulfill({json:{item:{id,status:"submitted"},scanDispatched:true,published:false}});
+ });
+ await page.goto("/sasi/seller?lang=zh");
+ await page.getByRole("button",{name:"从草稿继续"}).click();
+ await page.getByRole("button",{name:"提交商品审核",exact:true}).first().click();
+ await expect(page.getByText("已提交审核，软件包正在安全检查。")).toBeVisible();
+ expect(submitted).toBe(true);
+});

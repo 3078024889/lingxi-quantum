@@ -1,6 +1,7 @@
 import {NextRequest,NextResponse} from "next/server";
 import {createClient} from "@/lib/supabase/server";
 import {createAdminClient} from "@/lib/supabase/admin";
+import {marketplaceObjectHead,marketplaceOwnedKey,marketplaceUploadLimit} from "@/lib/sasi-marketplace/r2";
 import {isSameOriginMutation} from "@/lib/sasi/request-security";
 import {enforceAbuseGuard} from "@/lib/security/abuse-guard";
 export const dynamic="force-dynamic";export const runtime="nodejs";
@@ -32,7 +33,22 @@ export async function GET(req:NextRequest){
    if(photo.kind==="detail")count.detail++;
    bucket.push({id:photo.id,kind:photo.kind,status:photo.status});
   }
-  return NextResponse.json({counts,items},{headers});
+  const active=req.nextUrl.searchParams.get("activeDraft")||"";
+  let packageReady=false;
+  if(ids.includes(active)){
+   const {data:listing}=await admin.from("sasi_market_listings").select("id,quarantine_path")
+    .eq("id",active).eq("seller_id",user.id).eq("status","draft").maybeSingle();
+   if(listing?.quarantine_path){
+    try{
+     const key=marketplaceOwnedKey(user.id,active,listing.quarantine_path);
+     if(key.includes("/quarantine/")&&key.endsWith(".zip")){
+      const object=await marketplaceObjectHead(key);
+      packageReady=!!object&&object.size<=marketplaceUploadLimit("software");
+     }
+    }catch{/* Keep media visible if storage verification is unavailable. */}
+   }
+  }
+  return NextResponse.json({counts,items,packageReady},{headers});
  }catch{return NextResponse.json({error:"SELLER_MEDIA_UNAVAILABLE"},{status:503,headers});}
 }
 export async function POST(req:NextRequest){

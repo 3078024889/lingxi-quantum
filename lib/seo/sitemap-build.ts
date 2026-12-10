@@ -34,7 +34,7 @@ export function buildSiteSitemap(site:string,siaiIndexable:boolean):MetadataRout
   }
   // Only pages responding with their own public content belong in the XML sitemap.
   // Retired SASI creation routes and the old marketplace root redirect; only canonical public pages are listed.
-  for(const path of ["/sasi","/sasi/delivery","/about","/privacy","/terms","/refunds","/legal/sasi","/release","/partners"])
+  for(const path of ["/tools/pass","/sasi","/sasi/delivery","/about","/privacy","/terms","/refunds","/legal/sasi","/release","/partners"])
     rows.push({url:PRIMARY_SITE+path});
   return rows;
 }

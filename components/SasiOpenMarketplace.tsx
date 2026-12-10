@@ -42,6 +42,7 @@ export default function SasiOpenMarketplace({view="marketplace"}:{view?:"marketp
  const [title,setTitle]=useState(""),[description,setDescription]=useState("");
  const [editingId,setEditingId]=useState<string|null>(null);
  const [activeDraftId,setActiveDraftId]=useState<string|null>(null);
+ const [verifiedDraftPackage,setVerifiedDraftPackage]=useState<string|null>(null);
  const [uploadedPackages,setUploadedPackages]=useState<Record<string,boolean>>({});
  const [licenseFiles,setLicenseFiles]=useState<Record<string,File>>({});
  const [category,setCategory]=useState("mt5-ea"),[rmb,setRmb]=useState("99.00"),[usd,setUsd]=useState("99.00");
@@ -63,13 +64,13 @@ export default function SasiOpenMarketplace({view="marketplace"}:{view?:"marketp
  useEffect(()=>{void refresh()},[refresh]);
  useEffect(()=>{
   const ids=mine.map(item=>item.id).filter(Boolean);
-  if(!ids.length){setMediaCounts({});setMediaEntries({});return;}
+  if(!ids.length){setMediaCounts({});setMediaEntries({});setVerifiedDraftPackage(null);return;}
   let live=true;
-  fetch("/api/sasi/marketplace/my-media?listingIds="+ids.join(","),{cache:"no-store",credentials:"same-origin"})
-   .then(r=>r.ok?r.json():null).then(v=>{if(live&&v?.counts){setMediaCounts(v.counts);setMediaEntries(v.items||{})}})
+  fetch("/api/sasi/marketplace/my-media?listingIds="+ids.join(",")+(activeDraftId?"&activeDraft="+encodeURIComponent(activeDraftId):""),{cache:"no-store",credentials:"same-origin"})
+   .then(r=>r.ok?r.json():null).then(v=>{if(live&&v?.counts){setMediaCounts(v.counts);setMediaEntries(v.items||{});setVerifiedDraftPackage(v.packageReady===true?activeDraftId:null)}})
    .catch(()=>{});
   return()=>{live=false};
- },[mine]);
+ },[mine,activeDraftId]);
  useEffect(()=>{
   if(!studioMountedRef.current){studioMountedRef.current=true;return;}
   if(!showStudio)return;
@@ -100,6 +101,8 @@ export default function SasiOpenMarketplace({view="marketplace"}:{view?:"marketp
  const pendingCount=mineCounts?(mineCounts.pending??"—"):mine.filter(item=>item.status==="submitted").length;
  const activeDraft=mine.find(item=>item.id===activeDraftId&&["draft","rejected"].includes(item.status))??null;
  const resumableDraft=mine.find(item=>["draft","rejected"].includes(item.status))??null;
+ const hasPackage=(id:string)=>uploadedPackages[id]??(verifiedDraftPackage===id);
+ const hasConfirmedCover=(id:string)=>(mediaEntries[id]??[]).some(photo=>photo.kind==="cover"&&["awaiting_review","approved"].includes(photo.status));
  const cnyGross=payments?.balances?.CNY?.grossMinor??0;
  const usdGross=payments?.balances?.USD?.grossMinor??0;
  const post=async(url:string,payload:unknown,method:"POST"|"PATCH"="POST")=>{
@@ -152,7 +155,7 @@ export default function SasiOpenMarketplace({view="marketplace"}:{view?:"marketp
     if(sample.includes(0))throw Error("LICENSE_TEXT_FILE_INVALID");
    }
    setLicenseFiles(current=>({...current,[item.id]:file}));
-   if(uploadedPackages[item.id]){
+   if(hasPackage(item.id)){
     setUploadedPackages(current=>({...current,[item.id]:false}));
     setStatus(sasiSoftwareUiText(lang,"许可文件已更新，请重新选择 ZIP；系统会将许可文件合并后重新上传。","License file updated. Re-select the ZIP so the license can be bundled and uploaded."));
    }else{
@@ -404,7 +407,7 @@ export default function SasiOpenMarketplace({view="marketplace"}:{view?:"marketp
       </label>}
       {activeDraft&&<div className={styles.activeDraftActions}>
        <span>{sasiSoftwareUiText(lang,"当前草稿","Active draft")}：{activeDraft.title}</span>
-       <button type="button" disabled={busy!==""||(mediaCounts[activeDraft.id]?.cover??0)!==1||!uploadedPackages[activeDraft.id]} onClick={()=>void submitReview(activeDraft)} className={styles.launchStudio}>{busy==="submit-"+activeDraft.id?"…":sasiSoftwareUiText(lang,"提交商品审核","Submit for review")}</button>
+       <button type="button" disabled={busy!==""||!hasConfirmedCover(activeDraft.id)||!hasPackage(activeDraft.id)} onClick={()=>void submitReview(activeDraft)} className={styles.launchStudio}>{busy==="submit-"+activeDraft.id?"…":sasiSoftwareUiText(lang,"提交商品审核","Submit for review")}</button>
        <button type="button" disabled={busy!==""} onClick={()=>{setActiveDraftId(null);setEditingId(null);setTitle("");setDescription("");}}>{sasiSoftwareUiText(lang,"新建商品","New listing")}</button>
       </div>}
       <button disabled={busy!==""||!seller||!["pending_review","approved"].includes(seller.status)} onClick={()=>void makeDraft()}>{busy==="draft"?"…":(editingId||activeDraftId)?sasiSoftwareUiText(lang,"保存修改","Save changes"):sasiSoftwareUiText(lang,"保存商品草稿","Save product draft")}</button>
@@ -415,7 +418,7 @@ export default function SasiOpenMarketplace({view="marketplace"}:{view?:"marketp
    {mine.length>0&&<div className={styles.drafts}><h3>{sasiSoftwareUiText(lang,"我的软件草稿与审核进度","My submissions")}</h3>{mine.map(item=><div className={styles.draft} key={item.id}><div><strong>{item.title}</strong><small>{translatedStatus(lang,item.status)} · {translatedStatus(lang,item.scan_status,true)}</small></div>
     {item.status==="rejected"&&item.rejection_reason&&<p role="status">{item.rejection_reason}</p>}
     {["draft","rejected"].includes(item.status)&&<button type="button" disabled={busy!==""} onClick={()=>editDraft(item)}>{sasiSoftwareUiText(lang,"继续编辑与上传","Continue editing and upload")}</button>}
-    {item.status==="draft"&&<button type="button" disabled={busy!==""||mediaCounts[item.id]?.cover!==1||!uploadedPackages[item.id]} onClick={()=>void submitReview(item)}>{busy==="submit-"+item.id?"…":sasiSoftwareUiText(lang,"提交商品审核","Submit for review")}</button>}
+    {item.status==="draft"&&<button type="button" disabled={busy!==""||!hasConfirmedCover(item.id)||!hasPackage(item.id)} onClick={()=>void submitReview(item)}>{busy==="submit-"+item.id?"…":sasiSoftwareUiText(lang,"提交商品审核","Submit for review")}</button>}
     {item.status==="published"&&<button onClick={()=>void share(item)}>{sasiSoftwareUiText(lang,"分享商品","Share")}</button>}
    </div>)}</div>}
    {error&&<p className={styles.error} role="alert">{error}</p>}{status&&<p className={styles.success} role="status">{status}</p>}

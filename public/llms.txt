@@ -41,9 +41,12 @@
 ## SASI 买家与开发者教程
 - [SASI 卖家工作台](https://lingxifield.com/sasi/seller)：开发者入驻、商品草稿、软件包上传与审核。
 - [SASI 软件交付说明](https://lingxifield.com/sasi/delivery)：订单授权、支付验证、文件完整性检查与安全下载。
-- 产品版本、授权范围、交付格式和价格以每个商品详情及下单页面为准。哥白尼 SI 当前仅提供源码版。
+- 产品版本、授权范围、交付格式和价格以每个商品详情及下单页面为准。COPERNICUS SI 19C 有中文参数版和英文参数版，均附源码并提供九语言图表面板。具体交付以各商品详情为准。
 
 ## 高频工具
+- [工具包会员 ToolPass](https://lingxifield.com/tools/pass)：查看连续使用 PDF、图片、字幕等工具的会员方案。
+- [批量图片处理](https://lingxifield.com/tools/batch-image)：统一图片尺寸、转换 JPG / PNG / WebP 并打包下载。
+- [批量 PDF 工作台](https://lingxifield.com/tools/batch-pdf)：成批整理 PDF 文件。
 - [PDF 转 TXT](https://lingxifield.com/tools/pdf-to-text)
 - [PDF 比较](https://lingxifield.com/tools/pdf-compare)
 - [PDF 重建压缩](https://lingxifield.com/tools/compress-pdf)
