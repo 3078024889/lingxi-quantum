@@ -230,7 +230,7 @@ def scan_listing(listing_id: str) -> bool:
     })
     if not isinstance(result, dict) or result.get("ok") is not True:
         raise RuntimeError("SCAN_ATTESTATION_REJECTED")
-    print("SASI_SCAN_RECORDED status=" + status + " listing=" + listing_id)
+    print("SASI_SCAN_RECORDED status=" + status)
     if status == "clean":
         print("SASI_PRIVATE_APPROVED_OBJECT_READY_FOR_HUMAN_REVIEW")
     return status == "clean"
