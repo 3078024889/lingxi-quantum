@@ -6,7 +6,7 @@ import{alipayEnabled,alipayKeyMaterialReady,alipayMissingVars}from"@/lib/alipay"
 import{toolPassBackendReady,toolPassCommerceReady}from"@/lib/tools/commerce/tool-server-receipt";
 import{SASI_SOFTWARE_CATALOG}from"@/lib/sasi-software/catalog";
 import{softwareCheckoutReady}from"@/lib/sasi-software/readiness";
-import{marketplaceR2Ready,marketplaceUploadReady}from"@/lib/sasi-marketplace/r2";
+import{marketplaceR2Ready,marketplaceScheduledScanEnabled,marketplaceUploadReady}from"@/lib/sasi-marketplace/r2";
 import{marketplaceCommerceReady}from"@/lib/sasi-marketplace/checkout";
 import{trustedSiteOrigin}from"@/lib/platform/site-origin";
 import{wechatOauthConfigured}from"@/lib/wechat-oauth";
@@ -87,7 +87,7 @@ export async function GET(req:Request){
    },
    softwareCommerceFlag:process.env.SOFTWARE_COMMERCE_READY==="true",
    softwarePackages:software,
-   marketplace:{r2Ready:marketplaceR2Ready(),scanDispatchConfigured:Boolean(process.env.GITHUB_MARKET_SCAN_DISPATCH_TOKEN?.trim()),uploadsEnabled:process.env.SASI_MARKET_UPLOADS_ENABLED==="true",uploadsReady:marketplaceUploadReady(),salesEnabled:process.env.SASI_MARKET_SALES_ENABLED==="true",commerceEnabled:process.env.SASI_MARKETPLACE_COMMERCE_READY==="true",salesReady:marketplaceCommerceReady(),payoutsEnabled:process.env.SASI_MARKET_PAYOUTS_ENABLED==="true"}
+   marketplace:{r2Ready:marketplaceR2Ready(),scheduledScanEnabled:marketplaceScheduledScanEnabled(),scanDispatchConfigured:Boolean(process.env.GITHUB_MARKET_SCAN_DISPATCH_TOKEN?.trim()),uploadsEnabled:process.env.SASI_MARKET_UPLOADS_ENABLED==="true",uploadsReady:marketplaceUploadReady(),salesEnabled:process.env.SASI_MARKET_SALES_ENABLED==="true",commerceEnabled:process.env.SASI_MARKETPLACE_COMMERCE_READY==="true",salesReady:marketplaceCommerceReady(),payoutsEnabled:process.env.SASI_MARKET_PAYOUTS_ENABLED==="true"}
   }
  },{headers:{"Cache-Control":"private,no-store","X-Content-Type-Options":"nosniff"}});
 }

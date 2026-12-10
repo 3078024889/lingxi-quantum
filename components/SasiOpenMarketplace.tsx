@@ -199,7 +199,9 @@ export default function SasiOpenMarketplace({view="marketplace",initialListings=
    const result=await post("/api/sasi/marketplace/submit",{listingId:item.id});
    setStatus(result?.scanDispatched?
     (sasiSoftwareUiText(lang,"已提交审核，软件包正在安全检查。","Submitted for review; security scanning is in progress.")):
-    (sasiSoftwareUiText(lang,"已提交审核，等待平台启动安全检查。","Submitted for review; security scanning is pending.")));
+    result?.scanQueued
+     ? sasiSoftwareUiText(lang,"已提交审核，已排队等待自动安全检查。","Submitted for review and queued for an automatic security scan.")
+     : sasiSoftwareUiText(lang,"已提交审核，等待平台启动安全检查。","Submitted for review; security scanning is pending."));
    setActiveDraftId(null);setEditingId(null);await refresh();
   }catch(e){setError(friendlyError(e,lang))}finally{setBusy("")}
  };

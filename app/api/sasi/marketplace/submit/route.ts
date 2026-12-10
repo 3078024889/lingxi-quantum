@@ -1,7 +1,7 @@
 import {NextRequest,NextResponse} from "next/server";
 import {createClient} from "@/lib/supabase/server";
 import {createAdminClient} from "@/lib/supabase/admin";
-import {marketplaceUploadReady,marketplaceObjectHead,marketplaceOwnedKey,marketplaceUploadLimit} from "@/lib/sasi-marketplace/r2";
+import {marketplaceScheduledScanEnabled,marketplaceUploadReady,marketplaceObjectHead,marketplaceOwnedKey,marketplaceUploadLimit} from "@/lib/sasi-marketplace/r2";
 import {isSameOriginMutation} from "@/lib/sasi/request-security";
 import {enforceAbuseGuard} from "@/lib/security/abuse-guard";
 import {dispatchMarketplaceScan} from "@/lib/sasi-marketplace/dispatch-scan";
@@ -43,7 +43,8 @@ export async function POST(req:NextRequest){
   }).eq("id",listing.id).eq("seller_id",user.id).eq("status","draft")
     .select("id,status").maybeSingle();
   if(savedError||!saved)throw Error("SUBMISSION_CONFLICT");
-  const scanDispatched=await dispatchMarketplaceScan(saved.id);
-  return NextResponse.json({item:saved,scanQueued:scanDispatched,scanDispatched,published:false},{headers:h});
+  const scheduled=marketplaceScheduledScanEnabled();
+  const scanDispatched=!scheduled&&await dispatchMarketplaceScan(saved.id);
+  return NextResponse.json({item:saved,scanQueued:scheduled||scanDispatched,scanDispatched,published:false},{headers:h});
  }catch{return NextResponse.json({error:"SUBMISSION_REQUIRES_MANUAL_REVIEW"},{status:503,headers:h});}
 }

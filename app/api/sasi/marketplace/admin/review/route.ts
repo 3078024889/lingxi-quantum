@@ -5,6 +5,7 @@ import {createAdminClient} from "@/lib/supabase/admin";
 import {isSameOriginMutation} from "@/lib/sasi/request-security";
 import {enforceAbuseGuard} from "@/lib/security/abuse-guard";
 import {marketplaceObjectHead,marketplaceOwnedKey,signedMarketplaceDownload} from "@/lib/sasi-marketplace/r2";
+import {marketplaceScheduledScanEnabled} from "@/lib/sasi-marketplace/r2";
 import {dispatchMarketplaceScan} from "@/lib/sasi-marketplace/dispatch-scan";
 
 export const dynamic="force-dynamic";
@@ -73,7 +74,7 @@ export async function POST(req:NextRequest){
     .select("id,status,scan_status").eq("id",targetId).single();
    if(!listing||listing.status!=="submitted"||listing.scan_status!=="unscanned")
     return respond({error:"SCAN_NOT_PENDING"},409);
-   const dispatched=await dispatchMarketplaceScan(targetId);
+   const dispatched=marketplaceScheduledScanEnabled()||await dispatchMarketplaceScan(targetId);
    return dispatched?respond({ok:true,status:"queued"}):respond({error:"SCANNER_DISPATCH_NOT_CONFIGURED"},503);
   }
   if(action==="media.approve"){
