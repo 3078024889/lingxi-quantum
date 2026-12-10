@@ -91,8 +91,9 @@ export async function discoverPublishers({fetchImpl=fetch,known=new Set(),date=n
  const pool=candidateNamespaces(feeds,known),candidates=[],errors=[];let misses=0;
  for(const p of pool){
   if(candidates.length>=max)break;
+  const overviewPath='/api/organizations/'+encodeURIComponent(p.namespace)+'/overview';
   let org;
-  try{org=await hubJson('/api/organizations/'+encodeURIComponent(p.namespace),{fetchImpl,authToken,retries:1})}
+  try{org=await hubJson(overviewPath,{fetchImpl,authToken,retries:1})}
   catch(e){errors.push({namespace:p.namespace,status:'lookup_failed',reason:String(e).slice(0,80)});continue}
   if(!org||typeof org!=='object'||Array.isArray(org)){misses++;continue}
   if(known.has(slug(p.namespace)))continue;
@@ -101,7 +102,7 @@ export async function discoverPublishers({fetchImpl=fetch,known=new Set(),date=n
    entityClassification:'huggingface_organization_not_verified_company',
    discoveryDate:date,provider:'huggingface_hub',
    organizationProfileUrl:API+'/'+encodeURIComponent(p.namespace),
-   organizationApiEvidenceUrl:API+'/api/organizations/'+encodeURIComponent(p.namespace),
+   organizationApiEvidenceUrl:API+overviewPath,
    exampleModelUrls:p.models,exampleSpaceUrls:p.spaces,sourceFeeds:p.sourceFeeds,
    discoveredFacts:{huggingfaceOrganizationObserved:true},
    unverifiedFields:Object.fromEntries(FIELDS.map(f=>[f,null])),

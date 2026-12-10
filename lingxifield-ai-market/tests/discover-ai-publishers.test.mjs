@@ -14,7 +14,8 @@ test('source dedup, existing organization exclusion and model grouping',()=>{
 });
 test('organization evidence is NOT legal company verification or permission to publish',async()=>{
  const fetchImpl=async url=>{
-  const ns=new URL(url).pathname.split('/').at(-1);
+  const [ns,endpoint]=new URL(url).pathname.split('/').slice(-2);
+  assert.equal(endpoint,'overview');
   return ns==='person'?response({},404):response({name:ns});
  };
  const out=await discoverPublishers({feedOverride:fixtures,known:new Set(['qwen']),fetchImpl,date:'2026-11-02'});
@@ -22,12 +23,13 @@ test('organization evidence is NOT legal company verification or permission to p
  assert.equal(out.stats.profileMisses,1);assert.equal(out.productionPublishAllowed,false);
  assert.equal(out.candidates[0].entityClassification,'huggingface_organization_not_verified_company');
  assert.equal(out.candidates[0].unverifiedFields.officialWebsite,null);
+ assert.equal(out.candidates[0].organizationApiEvidenceUrl,'https://huggingface.co/api/organizations/AcmeAI/overview');
  assert.deepEqual(out.reviewGroups.map(x=>x.candidates.length),[2,0]);
  assert.ok(out.candidates.every(x=>!x.publishApproved&&!x.visibleToPublic));
 });
 test('20 maximum per run and review groups capped at ten each',async()=>{
  const many=[{name:'latest_models',kind:'model',rows:Array.from({length:36},(_,i)=>({id:'org'+i+'/demo'}))}];
- const out=await discoverPublishers({feedOverride:many,fetchImpl:async url=>response({name:new URL(url).pathname.split('/').at(-1)}),date:'2026-11-02'});
+ const out=await discoverPublishers({feedOverride:many,fetchImpl:async url=>response({name:new URL(url).pathname.split('/').at(-2)}),date:'2026-11-02'});
  assert.equal(out.candidates.length,20);assert.deepEqual(out.reviewGroups.map(x=>x.candidates.length),[10,10]);
  await assert.rejects(()=>discoverPublishers({feedOverride:many,max:21}),/BATCH_LIMIT/);
 });
