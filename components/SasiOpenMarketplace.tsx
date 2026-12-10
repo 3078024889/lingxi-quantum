@@ -25,9 +25,9 @@ function translatedStatus(lang:string,key:string,scan=false){const pair=(scan?SC
 function categoryLabel(lang:string,key:string){const c=CATEGORIES.find(([id])=>id===key);return c?sasiSoftwareUiText(lang,c[1],c[2]):sasiSoftwareUiText(lang,"其他软件","Other software")}
 function friendlyError(error:unknown,lang:string){const raw=error instanceof Error?error.message:String(error);if(/UPLOAD_SCANNING_NOT_READY/i.test(raw))return sasiSoftwareUiText(lang,"软件安全检查暂不可用。你的商品草稿已保留，请稍后继续上传或提交审核。","Software security scanning is temporarily unavailable. Your draft is saved; return later to upload or submit for review.");if(/SELLER_APPLICATION_REQUIRED/i.test(raw))return sasiSoftwareUiText(lang,"先提交卖家申请并保存商品草稿，再上传 ZIP 和图片。","Submit a seller application and save a product draft before uploading ZIP and images.");return /login|account|VERIFIED_ACCOUNT_REQUIRED|SELLER_NOT_APPROVED|SELLER_APPROVAL_REQUIRED|401|403/i.test(raw)?sasiSoftwareUiText(lang,"请先完成登录、邮箱验证或对应的卖家审核。","Please sign in, verify your email, or complete the required seller review."):sasiSoftwareUiText(lang,"操作暂未完成，请稍后重试或联系平台支持。","The action could not be completed. Please try again or contact support.")}
 function format(value:number){return (value/100).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})}
-export default function SasiOpenMarketplace({view="marketplace"}:{view?:"marketplace"|"seller"}){
+export default function SasiOpenMarketplace({view="marketplace",initialListings=[]}:{view?:"marketplace"|"seller";initialListings?:Listing[]}){
  const {lang}=useLingxiLang();const zh=lang==="zh";const sellerOnly=view==="seller";
- const [listings,setListings]=useState<Listing[]>([]);
+ const [listings,setListings]=useState<Listing[]>(initialListings);
  const [images,setImages]=useState<Record<string,Array<{id:string;kind:string;url:string}>>>({});
  const [mine,setMine]=useState<Listing[]>([]);
  const [mineCounts,setMineCounts]=useState<{published:number|null;pending:number|null}|null>(null);

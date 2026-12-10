@@ -1,6 +1,7 @@
 import type {Metadata} from "next";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
+import {publicMarketplaceListings} from "@/lib/sasi-marketplace/public-pages";
 import SasiOpenMarketplace from "@/components/SasiOpenMarketplace";
 
 export const metadata:Metadata={
@@ -9,4 +10,7 @@ export const metadata:Metadata={
  keywords:["SASI 智能软件市场","MT5 EA","MT5 EA源码","量化交易源码","软件安装教程","成品软件","软件源码授权","自动交付","开发者软件发布","灵犀场"],
  alternates:{canonical:"/sasi"}
 };
-export default function Page(){return <><Nav/><SasiOpenMarketplace/><Footer compact/></>;}
+export default async function Page(){
+ const listings=await publicMarketplaceListings().catch(()=>[]);
+ return <><Nav/><SasiOpenMarketplace initialListings={listings}/><Footer compact/></>;
+}

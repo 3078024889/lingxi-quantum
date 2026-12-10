@@ -21,13 +21,15 @@ assert.match(sql,/browser-to-R2 presigned PUT/);
 assert.match(sql,/CREATE TABLE IF NOT EXISTS public\.sasi_market_media/);
 assert.doesNotMatch(sql,/GRANT (?:INSERT|UPDATE|DELETE) ON public\.sasi_market_sales TO authenticated/);
 const listings=read("app/api/sasi/marketplace/listings/route.ts");
+const publicListings=read("lib/sasi-marketplace/public-pages.ts");
 assert.match(listings,/isSameOriginMutation/);
 assert.match(listings,/enforceAbuseGuard/);
 assert.match(listings,/\.eq\("seller_id",user\.id\)/);
 // Public listing reads use only explicitly granted columns; private rejection reasons remain seller-only.
-assert.match(listings,/const PUBLIC_LISTING_COLUMNS="id,seller_id,title,description,category,price_cny_minor,price_usd_minor,status,scan_status,published_at,created_at"/);
-assert.match(listings,/\.select\(PUBLIC_LISTING_COLUMNS\)/);
-assert.doesNotMatch(listings,/const PUBLIC_LISTING_COLUMNS=[^;]*rejection_reason/);
+assert.match(publicListings,/const PUBLIC_LISTING_COLUMNS="id,seller_id,title,description,category,price_cny_minor,price_usd_minor,status,scan_status,published_at,created_at"/);
+assert.match(publicListings,/publishedListings\(PUBLIC_LISTING_COLUMNS\)/);
+assert.match(publicListings,/\.eq\("status","published"\)\.eq\("scan_status","clean"\)/);
+assert.doesNotMatch(publicListings,/const PUBLIC_LISTING_COLUMNS=[^;]*rejection_reason/);
 assert.match(listings,/const SELLER_LISTING_COLUMNS=PUBLIC_LISTING_COLUMNS\+",rejection_reason"/);
 assert.match(listings,/\.select\(SELLER_LISTING_COLUMNS\)/);
 assert.match(listings,/const sessionDb=createClient\(\)/);
@@ -35,7 +37,8 @@ assert.ok(listings.indexOf('if(!user)')<listings.indexOf('const admin=createAdmi
 assert.match(listings,/admin\.from\("sasi_market_listings"\)/);
 assert.match(listings,/count:"exact",head:true/);
 assert.match(listings,/\.eq\("seller_id",user\.id\)/);
-assert.match(listings,/mode==="public"\?data\.map/);
+assert.match(listings,/data=await publicMarketplaceListings\(\)/);
+assert.match(publicListings,/description:item\.description\.slice\(0,800\)/);
 const uploader=read("app/api/sasi/marketplace/upload-ticket/route.ts");
 assert.match(uploader,/!marketplaceUploadReady\(\)/);
 assert.match(uploader,/if\(!profile\|\|!\["pending_review","approved"\]\.includes\(profile\.status\)\)/);
