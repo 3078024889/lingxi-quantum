@@ -5,13 +5,19 @@ on:
       listing_id:
         description: Submitted marketplace listing UUID
         type: string
-        required: true
+        required: false
+      verify_only:
+        description: Verify production connections and scan a local inert ZIP
+        type: boolean
+        default: false
+  schedule:
+    - cron: '7,22,37,52 * * * *'
   repository_dispatch:
     types: [sasi-market-scan]
 permissions:
   contents: read
 concurrency:
-  group: sasi-market-scan-${{ inputs.listing_id || github.event.client_payload.listing_id || github.run_id }}
+  group: sasi-market-scan
   cancel-in-progress: false
 jobs:
   verify-private-package:
@@ -19,6 +25,7 @@ jobs:
     timeout-minutes: 45
     environment: sasi-market-scanner
     env:
+      SASI_SCAN_VERIFY_ONLY: ${{ inputs.verify_only || false }}
       SASI_SCAN_LISTING_ID: ${{ inputs.listing_id || github.event.client_payload.listing_id }}
       SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
       SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
@@ -40,11 +47,23 @@ jobs:
         shell: bash
         run: |
           set -Eeuo pipefail
-          [[ "$SASI_SCAN_LISTING_ID" =~ ^[0-9a-fA-F-]{36}$ ]]
+          [[ -z "$SASI_SCAN_LISTING_ID" || "$SASI_SCAN_LISTING_ID" =~ ^[0-9a-fA-F-]{36}$ ]]
           test -n "$SUPABASE_URL" && test -n "$SUPABASE_SECRET_KEY"
           test -n "$R2_ENDPOINT" && test -n "$R2_ACCESS_KEY_ID"
           test -n "$R2_SECRET_ACCESS_KEY" && test -n "$R2_BUCKET_SASI_ARTIFACTS"
+      - name: Check for queued listings
+        id: queue
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          if [[ "$SASI_SCAN_VERIFY_ONLY" == true || -n "$SASI_SCAN_LISTING_ID" ]]; then
+            echo 'run=true' >> "$GITHUB_OUTPUT"
+          else
+            count=$(python3 scripts/marketplace/scan-private-zip.py --queue-count)
+            if (( count > 0 )); then echo 'run=true' >> "$GITHUB_OUTPUT"; fi
+          fi
       - name: Install current antivirus signatures on isolated runner
+        if: steps.queue.outputs.run == 'true'
         shell: bash
         run: |
           set -Eeuo pipefail
@@ -55,8 +74,14 @@ jobs:
           clamscan --version
           python3 -m pip install --disable-pip-version-check --no-cache-dir boto3==1.40.59
       - name: Scan private package and attest approved copy
+        if: steps.queue.outputs.run == 'true'
         shell: bash
         run: |
           set -Eeuo pipefail
-          python3 scripts/marketplace/scan-private-zip.py
-          echo SASI_MARKET_SCAN_DONE_PENDING_HUMAN_REVIEW
+          if [[ "$SASI_SCAN_VERIFY_ONLY" == true ]]; then
+            python3 scripts/marketplace/scan-private-zip.py --preflight
+          elif [[ -n "$SASI_SCAN_LISTING_ID" ]]; then
+            python3 scripts/marketplace/scan-private-zip.py
+          else
+            python3 scripts/marketplace/scan-private-zip.py --queue
+          fi
