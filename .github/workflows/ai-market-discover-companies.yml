@@ -23,9 +23,10 @@ jobs:
         with:
           persist-credentials: true
           fetch-depth: 1
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: '22'
+          package-manager-cache: false
       - name: Test intake dedup, limits, fail-closed publication
         run: node --test lingxifield-ai-market/tests/discover-ai-publishers.test.mjs
       - name: Import historical leads from bot branch (read-only)
