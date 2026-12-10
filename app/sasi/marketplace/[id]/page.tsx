@@ -11,7 +11,7 @@ type Props={params:Promise<{id:string}>};
 export async function generateMetadata({params}:Props):Promise<Metadata>{
  const id=marketProductUuid("sasi-market:"+(await params).id);
  const product=id?await publishedMarketplacePage(id).catch(()=>null):null;
- if(!product)return {title:"SASI 软件商品详情｜灵犀场",robots:{index:false,follow:true}};
+ if(!product)return {title:"SASI 软件商品详情｜灵犀场",robots:{index:false,follow:true},alternates:null};
  const title=product.title+"｜SASI 软件市场";
  const description=product.description.replace(/\s+/g," ").trim().slice(0,160)||"查看软件版本、授权范围和安全交付说明。";
  const url=absolutePrimary("/sasi/marketplace/"+product.id);
