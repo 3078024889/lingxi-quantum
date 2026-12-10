@@ -11,7 +11,14 @@ on:
         type: boolean
         default: false
   schedule:
-    - cron: '7,22,37,52 * * * *'
+    - cron: '11 * * * *'
+    - cron: '26 * * * *'
+    - cron: '41 * * * *'
+    - cron: '56 * * * *'
+  workflow_run:
+    workflows: [LINGXIFIELD Daily Live Search Visibility]
+    types: [completed]
+    branches: [main]
   repository_dispatch:
     types: [sasi-market-scan]
 permissions:
@@ -21,6 +28,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   verify-private-package:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.event == 'schedule' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     environment: sasi-market-scanner
