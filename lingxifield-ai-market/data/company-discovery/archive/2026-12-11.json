@@ -1,0 +1,962 @@
+{
+  "schema": "sia_global_company_leads_v1",
+  "date": "2026-12-11",
+  "source": "huggingface_hub_api",
+  "scope": "unverified_organization_leads_not_legal_companies",
+  "maxCandidates": 20,
+  "candidates": [
+    {
+      "namespace": "quantum-suite",
+      "displayName": "quantum-suite",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-11",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/quantum-suite",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/quantum-suite/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/quantum-suite/Wan-2.2-TI2V-5B-Quantum-MLX",
+        "https://huggingface.co/quantum-suite/Wan-2.2-I2V-A14B-Quantum-MLX"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "robotcpp",
+      "displayName": "robotcpp",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-11",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/robotcpp",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/robotcpp/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/robotcpp/starvla-qwen3-oft-bridge-f16"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "Lunarster",
+      "displayName": "Lunarster",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-11",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/Lunarster",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/Lunarster/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/Lunarster/Pixel-Hydrogen-1"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "aia-k5-t005-grasp-transfer",
+      "displayName": "aia-k5-t005-grasp-transfer",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-11",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/aia-k5-t005-grasp-transfer",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/aia-k5-t005-grasp-transfer/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/aia-k5-t005-grasp-transfer/checkpoint-smolvla_franka_shelf_20k",
+        "https://huggingface.co/aia-k5-t005-grasp-transfer/checkpoint-act_so101_20k"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "Xylolabs",
+      "displayName": "Xylolabs",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-11",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/Xylolabs",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/Xylolabs/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/Xylolabs/MiniCPM5-15B-A2.5B-Tenstorrent-Tensix",
+        "https://huggingface.co/Xylolabs/Ling-3.0-tiny-NVFP4"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "unl-reset",
+      "displayName": "unl-reset",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-11",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/unl-reset",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/unl-reset/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/unl-reset/tofu-ihl-20ep-llama2-7b-forget10-reglu-lr0.0001_beta0.5_rol0.5-s42"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "HeOCR",
+      "displayName": "HeOCR",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-11",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/HeOCR",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/HeOCR/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/HeOCR/heocr-vlm-documents"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "google-t5",
+      "displayName": "google-t5",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-11",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/google-t5",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/google-t5/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/google-t5/t5-small"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "popular_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "deepseek-ai",
+      "displayName": "deepseek-ai",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-11",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/deepseek-ai",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/deepseek-ai/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/deepseek-ai/DeepSeek-V3.2"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "popular_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "ai-coustics",
+      "displayName": "ai-coustics",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-11",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/ai-coustics",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/ai-coustics/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/ai-coustics/quail-voice-focus"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "popular_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "Alibaba-NLP",
+      "displayName": "Alibaba-NLP",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-11",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/Alibaba-NLP",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/Alibaba-NLP/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/Alibaba-NLP/gte-multilingual-base"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "popular_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "nomic-ai",
+      "displayName": "nomic-ai",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-11",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/nomic-ai",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/nomic-ai/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/nomic-ai/nomic-embed-text-v1.5"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "popular_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "ibm-granite",
+      "displayName": "ibm-granite",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-11",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/ibm-granite",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/ibm-granite/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/ibm-granite/granite-embedding-small-english-r2"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "popular_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "facebook",
+      "displayName": "facebook",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-11",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/facebook",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/facebook/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/facebook/contriever",
+        "https://huggingface.co/facebook/opt-125m",
+        "https://huggingface.co/facebook/dinov2-base"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "popular_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "ISTA-DASLab",
+      "displayName": "ISTA-DASLab",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-11",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/ISTA-DASLab",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/ISTA-DASLab/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "popular_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "FacebookAI",
+      "displayName": "FacebookAI",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-11",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/FacebookAI",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/FacebookAI/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/FacebookAI/xlm-roberta-base",
+        "https://huggingface.co/FacebookAI/roberta-base",
+        "https://huggingface.co/FacebookAI/xlm-roberta-large"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "popular_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "AtomicChat",
+      "displayName": "AtomicChat",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-11",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/AtomicChat",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/AtomicChat/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF",
+        "https://huggingface.co/AtomicChat/Inkling-2-Mini-Uncensored-GGUF"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "popular_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "laion",
+      "displayName": "laion",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-11",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/laion",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/laion/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/laion/clap-htsat-fused",
+        "https://huggingface.co/laion/CLIP-ViT-B-32-laion2B-s34B-b79K"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "popular_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "pyannote",
+      "displayName": "pyannote",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-11",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/pyannote",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/pyannote/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/pyannote/speaker-diarization-3.1",
+        "https://huggingface.co/pyannote/speaker-diarization-community-1",
+        "https://huggingface.co/pyannote/wespeaker-voxceleb-resnet34-LM",
+        "https://huggingface.co/pyannote/segmentation-3.0"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "popular_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "MiniMaxAI",
+      "displayName": "MiniMaxAI",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-11",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/MiniMaxAI",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/MiniMaxAI/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/MiniMaxAI/MiniMax-H3"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "popular_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    }
+  ],
+  "reviewGroups": [
+    {
+      "name": "group_a",
+      "candidates": [
+        "quantum-suite",
+        "robotcpp",
+        "Lunarster",
+        "aia-k5-t005-grasp-transfer",
+        "Xylolabs",
+        "unl-reset",
+        "HeOCR",
+        "google-t5",
+        "deepseek-ai",
+        "ai-coustics"
+      ]
+    },
+    {
+      "name": "group_b",
+      "candidates": [
+        "Alibaba-NLP",
+        "nomic-ai",
+        "ibm-granite",
+        "facebook",
+        "ISTA-DASLab",
+        "FacebookAI",
+        "AtomicChat",
+        "laion",
+        "pyannote",
+        "MiniMaxAI"
+      ]
+    }
+  ],
+  "stats": {
+    "discovered": 20,
+    "probed": 90,
+    "profileMisses": 70,
+    "lookupErrors": 0,
+    "excludedKnown": 191
+  },
+  "errors": [],
+  "productionPublishAllowed": false
+}
