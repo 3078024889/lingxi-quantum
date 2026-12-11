@@ -15,7 +15,7 @@ export type FacetRow={
  id:string;name:string;company:string;legal:string|null;kind:'company'|'open_source_project'|'software_library';
  listing:'listed_parent'|'listed_company'|'unconfirmed'|'not_applicable';year:string|null;category:string;
  about:string;strength:string;features:string[];searchTerms?:readonly string[];models:string;region:string;payment:string;
- paymentSource:string|null;verifiedPaymentRails?:readonly PaymentFacet[];free:string;freeSource:string|null;price:string;commercial:string;
+ paymentSource:string|null;verifiedPaymentRails?:readonly PaymentFacet[];free:string;freeSource:string|null;verifiedFreeOffer?:boolean;price:string;commercial:string;
  localizedSummary?:string;localizedCategory?:string;
 };
 export const TASK_FACETS:readonly TaskFacet[]=['all','video','image','code','research','audio','agent','local'];
@@ -55,6 +55,7 @@ export function hasSourcedFreeOffer(row:FacetRow){
  // The niji mobile trial does not make Midjourney's web/Discord product free.
  if(row.id==='midjourney')return false;
  if(!knownSource(row.freeSource))return false;
+ if(row.verifiedFreeOffer!==undefined)return row.verifiedFreeOffer;
  const text=norm(row.free);
  if(!text||text==='—'||/^(?:无免费|不提供免费|没有免费|no free|not free|paid only)/i.test(text))return false;
  return /免费|免费额度|赠送|free|gratuit|kostenlos|gr[aá]tis/i.test(text);

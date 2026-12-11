@@ -1,5 +1,7 @@
 import type {SiaiHomeRow} from "@/components/SiaiRankingHome";
 
+import {PRODUCT_FACTS,PUBLISHER_FACTS,type PublishedFact} from "./top-100-public-facts";
+
 type Selection = readonly [id:string, name:string, publisher:string, category:string, use:string, official:string, pricing:string|null];
 
 // Editorial directory entries, backed by vendor product or documentation pages.
@@ -18,7 +20,7 @@ export const TOP_100_ADDITIONS: readonly Selection[] = [
  ["cohere-model-api","Cohere API","Cohere","模型API","文本生成、向量检索和重排序","https://cohere.com/","https://cohere.com/pricing"],
  ["stability-ai-developer-platform","Stability AI API","Stability AI","图片","图像生成与编辑 API","https://platform.stability.ai/","https://platform.stability.ai/pricing"],
  ["baidu-qianfan","百度智能云千帆","百度","模型API","模型接入、应用构建及企业部署","https://cloud.baidu.com/product/wenxinworkshop","https://cloud.baidu.com/"],
- ["tencent-hunyuan","腾讯混元","腾讯","模型API","接入混元文本和多模态模型","https://cloud.tencent.com/product/hunyuan","https://cloud.tencent.com/document/product/1729"],
+ ["tencent-hunyuan","腾讯混元","腾讯","模型API","接入混元文本和多模态模型","https://cloud.tencent.com/product/tokenhub","https://cloud.tencent.com/document/product/1823/140865"],
  ["moonshot-kimi-api","Kimi 开放平台","Moonshot AI","模型API","长文档问答、推理和工具调用","https://platform.moonshot.cn/","https://platform.moonshot.cn/docs/pricing/chat"],
  ["zhipu-bigmodel","智谱开放平台","智谱 AI","模型API","接入 GLM 系列和多模态服务","https://open.bigmodel.cn/","https://open.bigmodel.cn/pricing"],
  ["minimax-api","MiniMax API","MiniMax","模型API","接入文本、语音与多媒体模型","https://platform.minimax.io/docs/guides/quickstart","https://www.minimax.io/"],
@@ -44,15 +46,46 @@ export const TOP_100_ADDITIONS: readonly Selection[] = [
  ["captions","Captions","Captions","视频剪辑","短视频字幕、配音与后期","https://www.captions.ai/","https://www.captions.ai/pricing"]
 ];
 
-export function getSiaiTop100Additions(): SiaiHomeRow[] {
- return TOP_100_ADDITIONS.map(([id,name,company,category,use,website,pricing])=>({
-  id,name,company,category,website,about:use,strength:use,features:[use],searchTerms:[company,name,category,use],
-  legal:null,legalScope:null,creator:null,kind:"company",listing:"unconfirmed",ipoFiling:false,year:null,
-  companySource:website,legalSource:null,listingSource:null,yearSource:null,
-  checkedAt:"2026-12-11",recordStatus:"source_preview",
-  free:"尚无可靠资料",freeSource:null,
-  price:pricing?"查看官方定价及适用条件":"尚无可靠资料",priceSource:pricing,
-  models:use,modelsSource:website,region:"尚无可靠资料",regionSource:null,
-  payment:"尚无可靠资料",paymentSource:null,commercial:"尚无可靠资料",commercialSource:null,
- }));
+type PublisherFact={
+ legal:string;scope:"service_operator"|"group_parent";year?:string;
+ listing?:"listed_company"|"listed_parent";source:string;legalSource?:string;listingSource?:string;
+ creator?:{zh:string;en:string;source:string};
+};
+const publishers:Readonly<Partial<Record<string,PublisherFact>>>=PUBLISHER_FACTS;
+const paymentRails:Readonly<Partial<Record<string,readonly ("card"|"paypal")[]>>>={
+ grammarly:["card","paypal"],"huggingface-inference-endpoints":["card"],"zilliz-cloud":["card"],photoroom:["card","paypal"],deepl:["card"],
+};
+const confirmedFreeOffers=new Set([
+ "ibm-watsonx-ai","nvidia-nim","salesforce-agentforce","sap-joule","meta-ai","baidu-qianfan",
+ "tencent-hunyuan","cohere-model-api","cerebras-inference","voyage-ai","pinecone","weaviate","qdrant",
+ "zilliz-cloud","vercel-ai-gateway","grammarly","writer","photoroom","deepl","veed","captions",
+]);
+
+export function getSiaiTop100Additions():SiaiHomeRow[] {
+ return TOP_100_ADDITIONS.map(([id,name,company,category,use,website,pricing])=>{
+  const facts=PRODUCT_FACTS[id];
+  if(!facts)throw Error("SIAI_MISSING_PRODUCT_RESEARCH:"+id);
+  const [free,price,region,payment,models,commercial]=facts;
+  const publisher=publishers[id];
+  const source=(fact:PublishedFact|null|undefined,fallback:string|null=pricing)=>fact?fact[2]??fallback:null;
+  return {
+   id,name,company,category,website,about:use,strength:use,features:[use],
+   searchTerms:[company,name,category,use,...facts.flatMap(fact=>fact?[fact[1]]:[])],
+   legal:publisher?.legal??null,legalScope:publisher?.scope??null,creator:publisher?.creator?{...publisher.creator,role:"founder"}:null,kind:"company",
+   listing:publisher?.listing??"unconfirmed",ipoFiling:false,year:publisher?.year??null,
+   companySource:publisher?.source??website,legalSource:publisher?.legalSource??publisher?.source??null,
+   listingSource:publisher?.listing?(publisher.listingSource??publisher.source):null,
+   yearSource:publisher?.year?publisher.source:null,
+   checkedAt:"2026-12-11",recordStatus:"source_preview",
+   verifiedPaymentRails:paymentRails[id]??[],verifiedFreeOffer:confirmedFreeOffers.has(id),
+   free:free?.[0]??"",freeSource:source(free),
+   price:price?.[0]??"",priceSource:source(price),
+   region:region?.[0]??"",regionSource:source(region),
+   payment:payment?.[0]??"",paymentSource:source(payment),
+   models:models?.[0]??"",modelsSource:source(models),
+   commercial:commercial?.[0]??"",commercialSource:source(commercial),
+   previewEnglish:{free:free?.[1],price:price?.[1],region:region?.[1],payment:payment?.[1],
+    models:models?.[1],commercial:commercial?.[1]},
+  };
+ });
 }

@@ -21,6 +21,7 @@ import {readSiaiShareState,siaiSharePath,SIAI_SHARE_COPY} from "../lib/siai-shar
 import {filterMarketRows,marketFacetCounts,toggleMarketComparison,MAX_COMPARISONS,TASK_FACETS,PAYMENT_FACETS,EVIDENCE_FACETS,SORT_OPTIONS,
  type TaskFacet,type PaymentFacet,type EvidenceFacet,type MarketOrder} from "../lib/siai-home-facets";
 
+type PreviewField="free"|"price"|"models"|"region"|"commercial"|"payment";
 export type SiaiHomeRow={
  id:string;name:string;company:string;legal:string|null;legalScope:"service_operator"|"group_parent"|null;
  creator:{en:string;zh:string;role:'founder'|'project_creator'|'lead_author';source:string}|null;
@@ -28,7 +29,7 @@ export type SiaiHomeRow={
  ipoFiling:boolean;year:string|null;companySource:string|null;legalSource:string|null;listingSource:string|null;yearSource:string|null;
  category:string;about:string;strength:string;features:string[];searchTerms:string[];free:string;freeSource:string|null;
  price:string;priceSource:string|null;region:string;regionSource:string|null;payment:string;paymentSource:string|null;
- models:string;modelsSource:string|null;commercial:string;commercialSource:string|null;website:string;checkedAt:string|null;brandSource?:string|null;recordStatus?:"source_preview";verifiedPaymentRails?:readonly PaymentFacet[];
+ models:string;modelsSource:string|null;commercial:string;commercialSource:string|null;website:string;checkedAt:string|null;brandSource?:string|null;recordStatus?:"source_preview";verifiedPaymentRails?:readonly PaymentFacet[];verifiedFreeOffer?:boolean;previewEnglish?:Partial<Record<PreviewField,string>>;
 };
 
 const labels:Record<LingxiLang,{title:string,subtitle:string,search:string,all:string,tool:string,company:string,legal:string,parent:string,listed:string,founded:string,founder:string,projectCreator:string,leadAuthor:string,
@@ -72,7 +73,7 @@ const PREVIEW_DATE:Record<LingxiLang,string>={zh:"资料更新日期",en:"Update
 const PREVIEW_RAW_LABEL:Record<LingxiLang,string>={zh:"",en:"Source summary (Chinese): ",ja:"資料要約（中国語）：",ko:"출처 요약(중국어): ",fr:"Résumé de source (chinois) : ",de:"Quellenzusammenfassung (Chinesisch): ",es:"Resumen de fuente (chino): ",pt:"Resumo da fonte (chinês): ",ar:"ملخص المصدر (بالصينية): "};
 /** Blank source observations are unknown, not proof of worldwide availability. */
 const NO_SOURCE_COPY:Record<LingxiLang,string>={
- zh:"未公开",en:"Not disclosed",ja:"未公表",ko:"공개되지 않음",fr:"Non publié",de:"Nicht veröffentlicht",es:"No publicado",pt:"Não divulgado",ar:"غير معلن"
+ zh:"待核实",en:"Pending verification",ja:"確認中",ko:"확인 중",fr:"À vérifier",de:"Noch zu prüfen",es:"Por verificar",pt:"A verificar",ar:"قيد التحقق"
 };
 const REVIEWED_COPY:Record<LingxiLang,string>={zh:"资料更新日期",en:"Updated",ja:"更新日",ko:"업데이트 날짜",fr:"Mis à jour le",de:"Aktualisiert",es:"Actualizado",pt:"Atualizado em",ar:"تاريخ التحديث"};
 const VIEW_COPY:Record<LingxiLang,{expand:string;exit:string}>={
@@ -246,14 +247,15 @@ export default function SiaiRankingHome({rows}:{rows:SiaiHomeRow[]}){
  };
  useEffect(()=>{if(!expanded)return;dialogRef.current?.focus();const esc=(e:KeyboardEvent)=>{if(e.key==="Escape")setExpanded(null)};window.addEventListener("keydown",esc);return()=>window.removeEventListener("keydown",esc);},[expanded]);
  const toggleCompare=(id:string)=>setCompareIds(current=>toggleMarketComparison(current,id,rows.map(p=>p.id)));
- const hasFact=(value:string|null|undefined)=>Boolean(value?.trim()&&!/(?:官网资料|内容|资料).{0,8}补充中/.test(value)&&value?.trim()!=="尚无可靠资料");
+ const hasFact=(value:string|null|undefined)=>Boolean(value?.trim()&&value.trim()!=="—"&&!/(?:官网资料|内容|资料).{0,8}补充中/.test(value)&&value?.trim()!=="尚无可靠资料");
  const previewValue=(value:string)=>!hasFact(value)?"":lang==="zh"?value:PREVIEW_RAW_LABEL[lang]+value;
- const displayFact=(p:SiaiHomeRow,scope:"price"|"free"|"models")=>p.recordStatus==="source_preview"?previewValue(p[scope]):localizedCatalogFact(p.id,lang,scope,p[scope]);
+ const previewField=(p:SiaiHomeRow,scope:PreviewField)=>(lang==="en"?p.previewEnglish?.[scope]:undefined)??previewValue(p[scope]);
+ const displayFact=(p:SiaiHomeRow,scope:"price"|"free"|"models")=>p.recordStatus==="source_preview"?previewField(p,scope):localizedCatalogFact(p.id,lang,scope,p[scope]);
  const displayStrength=(p:SiaiHomeRow)=>p.recordStatus==="source_preview"?previewValue(p.strength):localizedProductSummary(p.id,lang)||p.strength||p.about;
- const displayRegion=(p:SiaiHomeRow)=>p.recordStatus==="source_preview"?(supplementalRegionFor(p.id,lang)||previewValue(p.region)):lang==="zh"?p.region:globalRegionSummary(p.id,lang);
- const displayCommercial=(p:SiaiHomeRow)=>p.recordStatus==="source_preview"?previewValue(p.commercial):lang==="zh"?p.commercial:commercialEvidence(p.id,lang)?.condition||p.commercial;
- const displayPayment=(p:SiaiHomeRow)=>p.recordStatus==="source_preview"?previewValue(p.payment):lang==="zh"?p.payment:p.payment.split(" · ").map(s=>localizedPaymentName(s,lang)).join(" · ");
- const factOrUnknown=(value:string)=>value.trim()||NO_SOURCE_COPY[lang];
+ const displayRegion=(p:SiaiHomeRow)=>p.recordStatus==="source_preview"?(supplementalRegionFor(p.id,lang)||previewField(p,"region")):lang==="zh"?p.region:globalRegionSummary(p.id,lang);
+ const displayCommercial=(p:SiaiHomeRow)=>p.recordStatus==="source_preview"?previewField(p,"commercial"):lang==="zh"?p.commercial:commercialEvidence(p.id,lang)?.condition||p.commercial;
+ const displayPayment=(p:SiaiHomeRow)=>p.recordStatus==="source_preview"?previewField(p,"payment"):lang==="zh"?p.payment:p.payment.split(" · ").map(s=>localizedPaymentName(s,lang)).join(" · ");
+ const factOrUnknown=(value:string)=>hasFact(value)?value:NO_SOURCE_COPY[lang];
  const displayAbout=(p:SiaiHomeRow)=>p.recordStatus==="source_preview"?previewValue(p.about):lang==="zh"?p.about:localizedProductSummary(p.id,lang)||p.name;
  const detailPanel=(p:SiaiHomeRow)=><section id={"siai-detail-"+p.id} className="siai-home-detail" aria-live="polite"><div><h2>{p.name}</h2><button type="button" onClick={()=>setExpanded(null)} aria-label={t.close}>×</button></div>
     {displayAbout(p)&&<p>{displayAbout(p)}</p>}{p.checkedAt&&<p className="siai-checked-date">{p.recordStatus==="source_preview"?PREVIEW_DATE[lang]:REVIEWED_COPY[lang]}: <time dateTime={p.checkedAt}>{p.checkedAt}</time></p>}{lang==="zh"&&capabilityProfile(p.id)&&<div className="siai-quick-answer">
@@ -322,10 +324,10 @@ export default function SiaiRankingHome({rows}:{rows:SiaiHomeRow[]}){
      [t.payment,(p:SiaiHomeRow)=>displayPayment(p),(p:SiaiHomeRow)=>p.paymentSource],
      [t.models,(p:SiaiHomeRow)=>displayFact(p,"models"),(p:SiaiHomeRow)=>p.modelsSource],
      [t.license,(p:SiaiHomeRow)=>displayCommercial(p),(p:SiaiHomeRow)=>p.commercialSource],
-     [t.founder,(p:SiaiHomeRow)=>p.creator?(lang==="zh"?p.creator.zh:p.creator.en):"—",(p:SiaiHomeRow)=>p.creator?.source||null],
-     [t.founded,(p:SiaiHomeRow)=>p.year||"—",(p:SiaiHomeRow)=>p.yearSource]
+     [t.founder,(p:SiaiHomeRow)=>p.creator?(lang==="zh"?p.creator.zh:p.creator.en):NO_SOURCE_COPY[lang],(p:SiaiHomeRow)=>p.creator?.source||null],
+     [t.founded,(p:SiaiHomeRow)=>p.year||NO_SOURCE_COPY[lang],(p:SiaiHomeRow)=>p.yearSource]
     ] as const).map(([label,value,source])=><tr key={label}><th scope="row">{label}</th>
-     {compared.map(p=><td key={p.id}>{value(p)}<Source href={source(p)} label={t.source}/></td>)}</tr>)}
+     {compared.map(p=><td key={p.id}>{factOrUnknown(value(p))}<Source href={source(p)} label={t.source}/></td>)}</tr>)}
    </tbody></table></div>
   </section>}
   <section className="siai-ranking-data" ref={rankingRef} aria-label={t.title}>
@@ -363,7 +365,7 @@ export default function SiaiRankingHome({rows}:{rows:SiaiHomeRow[]}){
         <td><span className="siai-cell-preview" title={displayFact(p,"price")}>{short(factOrUnknown(displayFact(p,"price")),110)}</span><Source href={p.priceSource} label={t.source}/></td>
         <td><span className="siai-cell-preview" title={displayRegion(p)}>{short(factOrUnknown(displayRegion(p)),100)}</span><Source href={p.regionSource} label={t.source}/></td>
         <td><span className="siai-cell-preview" title={displayPayment(p)}>{short(factOrUnknown(displayPayment(p)),88)}</span><Source href={p.paymentSource} label={t.source}/></td>
-        <td><span className="siai-cell-preview" title={displayFact(p,"models")}>{short(factOrUnknown(displayFact(p,"models")),95)}</span></td>
+        <td><span className="siai-cell-preview" title={displayFact(p,"models")}>{short(factOrUnknown(displayFact(p,"models")),95)}</span><Source href={p.modelsSource} label={t.source}/></td>
         <td><span className="siai-cell-preview" title={displayCommercial(p)}>{short(factOrUnknown(displayCommercial(p)),100)}</span><Source href={p.commercialSource} label={t.source}/></td>
         <td className="siai-home-actions"><a className="siai-open" href={p.website} target="_blank" rel="noopener noreferrer">{t.official} ↗</a><button type="button" onClick={()=>setExpanded(expanded===p.id?null:p.id)} aria-expanded={expanded===p.id} aria-controls={"siai-detail-"+p.id}>{expanded===p.id?t.close:t.details}</button>
         <button type="button" className={compareIds.includes(p.id)?"siai-compare-selected":""} onClick={()=>toggleCompare(p.id)}
