@@ -1,5 +1,6 @@
 import type {SiaiHomeRow} from "@/components/SiaiRankingHome";
 import {getSiaiSourcePreviewRows} from "./candidate-public";
+import {getSiaiTop100Additions} from "./top-100-additions";
 import {MARKET_API_PRODUCTS} from "../../lingxifield-ai-market/lib/market-api-service-catalog";
 import {findPlatform} from "../../lingxifield-ai-market/lib/platform-repository";
 import {researchedFact,marketProductReviewedAt} from "../../lingxifield-ai-market/lib/market-researched-facts";
@@ -51,12 +52,12 @@ export function getSiaiDirectoryRows():{curated:SiaiHomeRow[];rows:SiaiHomeRow[]
  const curatedIds=new Set(curated.map(r=>r.id));
  // When a reviewed preview is promoted, retain the approved row and drop its old preview duplicate.
  const preview=getSiaiSourcePreviewRows().filter(r=>!curatedIds.has(r.id));
- const rows=[...curated,...preview];
- // The approved catalogue may grow daily; ensure no missing IDs or duplicates.
+ const rows=[...curated,...preview,...getSiaiTop100Additions()].slice(0,100);
+ // The public shortlist has 100 seats; the approved service catalogue is independent.
  // Research-only previews must never silently become approved catalogue entries.
  if(!curated.length||curated.length!==MARKET_API_PRODUCTS.length||
     curatedIds.size!==curated.length||
-    rows.length!==curated.length+preview.length||
+    rows.length!==100||
     new Set(rows.map(r=>r.id)).size!==rows.length)
   throw Error("SIAI_DIRECTORY_MISSING_OR_DUPLICATE_ROWS");
  return {curated,rows};
