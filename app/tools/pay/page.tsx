@@ -50,7 +50,26 @@ function Inner({balanceOnly=false}:{balanceOnly?:boolean}){
   if(q.currency==="CNY"&&provider==="paypal")return;
   setBusy(true);setErr("");
   try{
-   if(provider==="wechat"&&isWechat&&!code){const u=new URL(window.location.href);u.protocol="https:";u.hostname="lingxifield.cn";u.port="";const r=await fetch(`/api/pay/wechat/oauth-url?redirectUri=${encodeURIComponent(u.toString())}`),d=await r.json().catch(()=>({})) as{url?:string;error?:string};if(!r.ok||!d.url)throw new Error(d.error||"WECHAT_OAUTH_FAILED");window.location.href=d.url;return}
+   if(provider==="wechat"&&isWechat){
+    const callback=new URL(window.location.href);
+    callback.hash="";
+    if(callback.origin!=="https://lingxifield.cn"){
+     callback.protocol="https:";
+     callback.hostname="lingxifield.cn";
+     callback.port="";
+     callback.searchParams.delete("code");
+     callback.searchParams.delete("state");
+     window.location.replace(callback.toString());
+     return;
+    }
+    if(!code){
+     const response=await fetch(`/api/pay/wechat/oauth-url?redirectUri=${encodeURIComponent(callback.toString())}`,{cache:"no-store"});
+     const authorization=await response.json().catch(()=>({})) as {url?:string;error?:string};
+     if(!response.ok||!authorization.url)throw new Error(authorization.error||"WECHAT_OAUTH_FAILED");
+     window.location.href=authorization.url;
+     return;
+    }
+   }
    const r=await fetch("/api/tools/pay/create",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({quoteId,provider,code,state})});
    const d=await r.json().catch(()=>({})) as CreatePaymentResponse;
    if(r.status===401)setNeedsLogin(true);

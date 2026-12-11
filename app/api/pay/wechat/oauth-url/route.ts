@@ -25,7 +25,7 @@ export async function GET(req:Request){
  if(!wechatOauthConfigured())return NextResponse.json({error:"微信网页授权暂不可用，请稍后再试。"},{status:503});
  const redirect=allowedRedirect(redirectUri,requestUrl);if(!redirect)return NextResponse.json({error:"不允许的授权回跳地址。"},{status:400});
  const state=crypto.randomBytes(32).toString("base64url");
- const response=NextResponse.json({url:getWechatOAuthUrl(redirect.toString(),state)});
+ const response=NextResponse.json({url:getWechatOAuthUrl(redirect.toString(),state)},{headers:{"Cache-Control":"private, no-store"}});
  response.cookies.set(OAUTH_STATE_COOKIE,state,{httpOnly:true,secure:process.env.NODE_ENV==="production",sameSite:"lax",path:"/",maxAge:600});
  return response;
 }
