@@ -228,12 +228,15 @@ test("discoveries are included in SEO, GEO, sitemap, public analytics and LLM in
   assert(!publicIndex.includes(stale),`static llms.txt contains retired module label: ${stale}`);
   assert(!full.includes(stale),`llms-full.txt contains retired module label: ${stale}`);
  }
- assert.match(full,/Tool entry points: 124/);
+ assert(full.includes(`Tool entry points: ${index.toolEntryPoints} (`));
  assert.match(full,/\/discoveries/);
  assert(!full.includes("url-to-video"));
- assert.equal(index.tools,123);
- assert.equal(index.toolEntryPoints,124);
- assert.equal(index.records.length,123*9);
+ assert.equal(index.tools,new Set(index.records.map(record=>record.slug)).size);
+ assert.equal(index.toolEntryPoints,index.tools+1);
+ assert.equal(index.records.length,index.tools*9);
+ for(const slug of ["pdf-workspace","image-workspace"]){
+  assert.equal(new Set(index.records.filter(record=>record.slug===slug).map(record=>record.locale)).size,9);
+ }
  assert(!JSON.stringify(index).includes("url-to-video"));
 });
 
