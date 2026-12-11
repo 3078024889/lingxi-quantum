@@ -3,9 +3,9 @@
 ## 核心搜索主题
 全球SIAI排行榜；全球AI行情平台；全球AI排行榜；全球SI排行榜；全球SI行情平台；全球SIAI行情平台
 
-Generated: 2026-11-13T12:03:35.968Z
-Tools: 123
-Tool entry points: 124 (the /tools directory plus unique tool detail entries)
+Generated: 2026-12-11T06:47:20.788Z
+Tools: 125
+Tool entry points: 126 (the /tools directory plus unique tool detail entries)
 Locales: 9
 
 This machine-readable index maps public tool pages to languages, processing modes and common task-intent questions.
@@ -96,6 +96,26 @@ It does not claim access to private Google/Bing/Search Console query-volume data
 - ToolPass supports recurring use, multiple files and sustained workflows across the practical-tool catalog.
 - The platform does not subsidize unpredictable third-party model-token costs; paid processing and applicable API costs must be disclosed before execution.
 ## Tool index
+- pdf-workspace | PDF 页面整理 | Organize PDF pages | local
+  - zh: https://lingxifield.com/tools/pdf-workspace
+  - en: https://lingxifield.com/en/tools/pdf-workspace
+  - ja: https://lingxifield.com/ja/tools/pdf-workspace
+  - ko: https://lingxifield.com/ko/tools/pdf-workspace
+  - fr: https://lingxifield.com/fr/tools/pdf-workspace
+  - de: https://lingxifield.com/de/tools/pdf-workspace
+  - es: https://lingxifield.com/es/tools/pdf-workspace
+  - pt: https://lingxifield.com/pt/tools/pdf-workspace
+  - ar: https://lingxifield.com/ar/tools/pdf-workspace
+- image-workspace | 图片编辑工作区 | Image workspace | local
+  - zh: https://lingxifield.com/tools/image-workspace
+  - en: https://lingxifield.com/en/tools/image-workspace
+  - ja: https://lingxifield.com/ja/tools/image-workspace
+  - ko: https://lingxifield.com/ko/tools/image-workspace
+  - fr: https://lingxifield.com/fr/tools/image-workspace
+  - de: https://lingxifield.com/de/tools/image-workspace
+  - es: https://lingxifield.com/es/tools/image-workspace
+  - pt: https://lingxifield.com/pt/tools/image-workspace
+  - ar: https://lingxifield.com/ar/tools/image-workspace
 - password-generator | 密码生成器 | Password Generator | local
   - zh: https://lingxifield.com/tools/password-generator
   - en: https://lingxifield.com/en/tools/password-generator
@@ -106,7 +126,7 @@ It does not claim access to private Google/Bing/Search Console query-volume data
   - es: https://lingxifield.com/es/tools/password-generator
   - pt: https://lingxifield.com/pt/tools/password-generator
   - ar: https://lingxifield.com/ar/tools/password-generator
-- document-translate | PDF / 文档翻译 | PDF / Document Translation | online
+- document-translate | PDF / 文档翻译 | PDF / Document Translation | local
   - zh: https://lingxifield.com/tools/document-translate
   - en: https://lingxifield.com/en/tools/document-translate
   - ja: https://lingxifield.com/ja/tools/document-translate

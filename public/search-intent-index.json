@@ -1,11 +1,317 @@
 {
-  "generatedAt": "2026-11-13T12:03:35.968Z",
+  "generatedAt": "2026-12-11T06:47:20.788Z",
   "source": "LINGXIFIELD SEO search-intent catalog",
   "note": "Generic questions describe common task intent. Curated FAQ pages are manually authored; this file does not claim private search-volume data.",
-  "tools": 123,
-  "toolEntryPoints": 124,
+  "tools": 125,
+  "toolEntryPoints": 126,
   "locales": 9,
   "records": [
+    {
+      "slug": "pdf-workspace",
+      "locale": "zh",
+      "language": "中文",
+      "mode": "local",
+      "name": "PDF 页面整理",
+      "url": "https://lingxifield.com/tools/pdf-workspace",
+      "canonical": "https://lingxifield.com/tools/pdf-workspace",
+      "searchIntentQuestions": [
+        "PDF 页面整理怎么用？",
+        "PDF 页面整理手机可以用吗？",
+        "PDF 页面整理免费吗？",
+        "PDF 页面整理处理安全吗？"
+      ],
+      "curatedFaq": false,
+      "hreflang": "zh-CN"
+    },
+    {
+      "slug": "pdf-workspace",
+      "locale": "en",
+      "language": "English",
+      "mode": "local",
+      "name": "Organize PDF pages",
+      "url": "https://lingxifield.com/en/tools/pdf-workspace",
+      "canonical": "https://lingxifield.com/en/tools/pdf-workspace",
+      "searchIntentQuestions": [
+        "How do I use Organize PDF pages?",
+        "Can I use Organize PDF pages on my phone?",
+        "Is Organize PDF pages free?",
+        "Is Organize PDF pages safe to use?"
+      ],
+      "curatedFaq": false,
+      "hreflang": "en"
+    },
+    {
+      "slug": "pdf-workspace",
+      "locale": "ja",
+      "language": "日本語",
+      "mode": "local",
+      "name": "Organize PDF pages",
+      "url": "https://lingxifield.com/ja/tools/pdf-workspace",
+      "canonical": "https://lingxifield.com/ja/tools/pdf-workspace",
+      "searchIntentQuestions": [
+        "Organize PDF pagesの使い方は？",
+        "Organize PDF pagesはスマホで使えますか？",
+        "Organize PDF pagesは無料ですか？",
+        "Organize PDF pagesは安全ですか？"
+      ],
+      "curatedFaq": false,
+      "hreflang": "ja"
+    },
+    {
+      "slug": "pdf-workspace",
+      "locale": "ko",
+      "language": "한국어",
+      "mode": "local",
+      "name": "Organize PDF pages",
+      "url": "https://lingxifield.com/ko/tools/pdf-workspace",
+      "canonical": "https://lingxifield.com/ko/tools/pdf-workspace",
+      "searchIntentQuestions": [
+        "Organize PDF pages 사용 방법은?",
+        "휴대폰에서 Organize PDF pages을 사용할 수 있나요?",
+        "Organize PDF pages은 무료인가요?",
+        "Organize PDF pages은 안전한가요?"
+      ],
+      "curatedFaq": false,
+      "hreflang": "ko"
+    },
+    {
+      "slug": "pdf-workspace",
+      "locale": "fr",
+      "language": "Français",
+      "mode": "local",
+      "name": "Organize PDF pages",
+      "url": "https://lingxifield.com/fr/tools/pdf-workspace",
+      "canonical": "https://lingxifield.com/fr/tools/pdf-workspace",
+      "searchIntentQuestions": [
+        "Comment utiliser Organize PDF pages ?",
+        "Puis-je utiliser Organize PDF pages sur mobile ?",
+        "Organize PDF pages est-il gratuit ?",
+        "Organize PDF pages est-il sûr ?"
+      ],
+      "curatedFaq": false,
+      "hreflang": "fr"
+    },
+    {
+      "slug": "pdf-workspace",
+      "locale": "de",
+      "language": "Deutsch",
+      "mode": "local",
+      "name": "Organize PDF pages",
+      "url": "https://lingxifield.com/de/tools/pdf-workspace",
+      "canonical": "https://lingxifield.com/de/tools/pdf-workspace",
+      "searchIntentQuestions": [
+        "Wie benutzt man Organize PDF pages?",
+        "Kann ich Organize PDF pages auf dem Handy nutzen?",
+        "Ist Organize PDF pages kostenlos?",
+        "Ist Organize PDF pages sicher?"
+      ],
+      "curatedFaq": false,
+      "hreflang": "de"
+    },
+    {
+      "slug": "pdf-workspace",
+      "locale": "es",
+      "language": "Español",
+      "mode": "local",
+      "name": "Organize PDF pages",
+      "url": "https://lingxifield.com/es/tools/pdf-workspace",
+      "canonical": "https://lingxifield.com/es/tools/pdf-workspace",
+      "searchIntentQuestions": [
+        "¿Cómo se usa Organize PDF pages?",
+        "¿Puedo usar Organize PDF pages en el móvil?",
+        "¿Organize PDF pages es gratis?",
+        "¿Es seguro usar Organize PDF pages?"
+      ],
+      "curatedFaq": false,
+      "hreflang": "es"
+    },
+    {
+      "slug": "pdf-workspace",
+      "locale": "pt",
+      "language": "Português",
+      "mode": "local",
+      "name": "Organize PDF pages",
+      "url": "https://lingxifield.com/pt/tools/pdf-workspace",
+      "canonical": "https://lingxifield.com/pt/tools/pdf-workspace",
+      "searchIntentQuestions": [
+        "Como usar Organize PDF pages?",
+        "Posso usar Organize PDF pages no celular?",
+        "Organize PDF pages é gratuito?",
+        "Organize PDF pages é seguro?"
+      ],
+      "curatedFaq": false,
+      "hreflang": "pt"
+    },
+    {
+      "slug": "pdf-workspace",
+      "locale": "ar",
+      "language": "العربية",
+      "mode": "local",
+      "name": "Organize PDF pages",
+      "url": "https://lingxifield.com/ar/tools/pdf-workspace",
+      "canonical": "https://lingxifield.com/ar/tools/pdf-workspace",
+      "searchIntentQuestions": [
+        "كيف أستخدم Organize PDF pages؟",
+        "هل يمكن استخدام Organize PDF pages على الهاتف؟",
+        "هل Organize PDF pages مجاني؟",
+        "هل استخدام Organize PDF pages آمن؟"
+      ],
+      "curatedFaq": false,
+      "hreflang": "ar"
+    },
+    {
+      "slug": "image-workspace",
+      "locale": "zh",
+      "language": "中文",
+      "mode": "local",
+      "name": "图片编辑工作区",
+      "url": "https://lingxifield.com/tools/image-workspace",
+      "canonical": "https://lingxifield.com/tools/image-workspace",
+      "searchIntentQuestions": [
+        "图片编辑工作区怎么用？",
+        "图片编辑工作区手机可以用吗？",
+        "图片编辑工作区免费吗？",
+        "图片编辑工作区处理安全吗？"
+      ],
+      "curatedFaq": false,
+      "hreflang": "zh-CN"
+    },
+    {
+      "slug": "image-workspace",
+      "locale": "en",
+      "language": "English",
+      "mode": "local",
+      "name": "Image workspace",
+      "url": "https://lingxifield.com/en/tools/image-workspace",
+      "canonical": "https://lingxifield.com/en/tools/image-workspace",
+      "searchIntentQuestions": [
+        "How do I use Image workspace?",
+        "Can I use Image workspace on my phone?",
+        "Is Image workspace free?",
+        "Is Image workspace safe to use?"
+      ],
+      "curatedFaq": false,
+      "hreflang": "en"
+    },
+    {
+      "slug": "image-workspace",
+      "locale": "ja",
+      "language": "日本語",
+      "mode": "local",
+      "name": "Image workspace",
+      "url": "https://lingxifield.com/ja/tools/image-workspace",
+      "canonical": "https://lingxifield.com/ja/tools/image-workspace",
+      "searchIntentQuestions": [
+        "Image workspaceの使い方は？",
+        "Image workspaceはスマホで使えますか？",
+        "Image workspaceは無料ですか？",
+        "Image workspaceは安全ですか？"
+      ],
+      "curatedFaq": false,
+      "hreflang": "ja"
+    },
+    {
+      "slug": "image-workspace",
+      "locale": "ko",
+      "language": "한국어",
+      "mode": "local",
+      "name": "Image workspace",
+      "url": "https://lingxifield.com/ko/tools/image-workspace",
+      "canonical": "https://lingxifield.com/ko/tools/image-workspace",
+      "searchIntentQuestions": [
+        "Image workspace 사용 방법은?",
+        "휴대폰에서 Image workspace을 사용할 수 있나요?",
+        "Image workspace은 무료인가요?",
+        "Image workspace은 안전한가요?"
+      ],
+      "curatedFaq": false,
+      "hreflang": "ko"
+    },
+    {
+      "slug": "image-workspace",
+      "locale": "fr",
+      "language": "Français",
+      "mode": "local",
+      "name": "Image workspace",
+      "url": "https://lingxifield.com/fr/tools/image-workspace",
+      "canonical": "https://lingxifield.com/fr/tools/image-workspace",
+      "searchIntentQuestions": [
+        "Comment utiliser Image workspace ?",
+        "Puis-je utiliser Image workspace sur mobile ?",
+        "Image workspace est-il gratuit ?",
+        "Image workspace est-il sûr ?"
+      ],
+      "curatedFaq": false,
+      "hreflang": "fr"
+    },
+    {
+      "slug": "image-workspace",
+      "locale": "de",
+      "language": "Deutsch",
+      "mode": "local",
+      "name": "Image workspace",
+      "url": "https://lingxifield.com/de/tools/image-workspace",
+      "canonical": "https://lingxifield.com/de/tools/image-workspace",
+      "searchIntentQuestions": [
+        "Wie benutzt man Image workspace?",
+        "Kann ich Image workspace auf dem Handy nutzen?",
+        "Ist Image workspace kostenlos?",
+        "Ist Image workspace sicher?"
+      ],
+      "curatedFaq": false,
+      "hreflang": "de"
+    },
+    {
+      "slug": "image-workspace",
+      "locale": "es",
+      "language": "Español",
+      "mode": "local",
+      "name": "Image workspace",
+      "url": "https://lingxifield.com/es/tools/image-workspace",
+      "canonical": "https://lingxifield.com/es/tools/image-workspace",
+      "searchIntentQuestions": [
+        "¿Cómo se usa Image workspace?",
+        "¿Puedo usar Image workspace en el móvil?",
+        "¿Image workspace es gratis?",
+        "¿Es seguro usar Image workspace?"
+      ],
+      "curatedFaq": false,
+      "hreflang": "es"
+    },
+    {
+      "slug": "image-workspace",
+      "locale": "pt",
+      "language": "Português",
+      "mode": "local",
+      "name": "Image workspace",
+      "url": "https://lingxifield.com/pt/tools/image-workspace",
+      "canonical": "https://lingxifield.com/pt/tools/image-workspace",
+      "searchIntentQuestions": [
+        "Como usar Image workspace?",
+        "Posso usar Image workspace no celular?",
+        "Image workspace é gratuito?",
+        "Image workspace é seguro?"
+      ],
+      "curatedFaq": false,
+      "hreflang": "pt"
+    },
+    {
+      "slug": "image-workspace",
+      "locale": "ar",
+      "language": "العربية",
+      "mode": "local",
+      "name": "Image workspace",
+      "url": "https://lingxifield.com/ar/tools/image-workspace",
+      "canonical": "https://lingxifield.com/ar/tools/image-workspace",
+      "searchIntentQuestions": [
+        "كيف أستخدم Image workspace؟",
+        "هل يمكن استخدام Image workspace على الهاتف؟",
+        "هل Image workspace مجاني؟",
+        "هل استخدام Image workspace آمن؟"
+      ],
+      "curatedFaq": false,
+      "hreflang": "ar"
+    },
     {
       "slug": "password-generator",
       "locale": "zh",
@@ -163,7 +469,7 @@
       "slug": "document-translate",
       "locale": "zh",
       "language": "中文",
-      "mode": "online",
+      "mode": "local",
       "name": "PDF / 文档翻译",
       "url": "https://lingxifield.com/tools/document-translate",
       "canonical": "https://lingxifield.com/tools/document-translate",
@@ -173,14 +479,14 @@
         "PDF / 文档翻译免费吗？",
         "PDF / 文档翻译处理安全吗？"
       ],
-      "curatedFaq": false,
+      "curatedFaq": true,
       "hreflang": "zh-CN"
     },
     {
       "slug": "document-translate",
       "locale": "en",
       "language": "English",
-      "mode": "online",
+      "mode": "local",
       "name": "PDF / Document Translation",
       "url": "https://lingxifield.com/en/tools/document-translate",
       "canonical": "https://lingxifield.com/en/tools/document-translate",
@@ -190,14 +496,14 @@
         "Is PDF / Document Translation free?",
         "Is PDF / Document Translation safe to use?"
       ],
-      "curatedFaq": false,
+      "curatedFaq": true,
       "hreflang": "en"
     },
     {
       "slug": "document-translate",
       "locale": "ja",
       "language": "日本語",
-      "mode": "online",
+      "mode": "local",
       "name": "PDF / Document Translation",
       "url": "https://lingxifield.com/ja/tools/document-translate",
       "canonical": "https://lingxifield.com/ja/tools/document-translate",
@@ -207,14 +513,14 @@
         "PDF / Document Translationは無料ですか？",
         "PDF / Document Translationは安全ですか？"
       ],
-      "curatedFaq": false,
+      "curatedFaq": true,
       "hreflang": "ja"
     },
     {
       "slug": "document-translate",
       "locale": "ko",
       "language": "한국어",
-      "mode": "online",
+      "mode": "local",
       "name": "PDF / Document Translation",
       "url": "https://lingxifield.com/ko/tools/document-translate",
       "canonical": "https://lingxifield.com/ko/tools/document-translate",
@@ -224,14 +530,14 @@
         "PDF / Document Translation은 무료인가요?",
         "PDF / Document Translation은 안전한가요?"
       ],
-      "curatedFaq": false,
+      "curatedFaq": true,
       "hreflang": "ko"
     },
     {
       "slug": "document-translate",
       "locale": "fr",
       "language": "Français",
-      "mode": "online",
+      "mode": "local",
       "name": "PDF / Document Translation",
       "url": "https://lingxifield.com/fr/tools/document-translate",
       "canonical": "https://lingxifield.com/fr/tools/document-translate",
@@ -241,14 +547,14 @@
         "PDF / Document Translation est-il gratuit ?",
         "PDF / Document Translation est-il sûr ?"
       ],
-      "curatedFaq": false,
+      "curatedFaq": true,
       "hreflang": "fr"
     },
     {
       "slug": "document-translate",
       "locale": "de",
       "language": "Deutsch",
-      "mode": "online",
+      "mode": "local",
       "name": "PDF / Document Translation",
       "url": "https://lingxifield.com/de/tools/document-translate",
       "canonical": "https://lingxifield.com/de/tools/document-translate",
@@ -258,14 +564,14 @@
         "Ist PDF / Document Translation kostenlos?",
         "Ist PDF / Document Translation sicher?"
       ],
-      "curatedFaq": false,
+      "curatedFaq": true,
       "hreflang": "de"
     },
     {
       "slug": "document-translate",
       "locale": "es",
       "language": "Español",
-      "mode": "online",
+      "mode": "local",
       "name": "PDF / Document Translation",
       "url": "https://lingxifield.com/es/tools/document-translate",
       "canonical": "https://lingxifield.com/es/tools/document-translate",
@@ -275,14 +581,14 @@
         "¿PDF / Document Translation es gratis?",
         "¿Es seguro usar PDF / Document Translation?"
       ],
-      "curatedFaq": false,
+      "curatedFaq": true,
       "hreflang": "es"
     },
     {
       "slug": "document-translate",
       "locale": "pt",
       "language": "Português",
-      "mode": "online",
+      "mode": "local",
       "name": "PDF / Document Translation",
       "url": "https://lingxifield.com/pt/tools/document-translate",
       "canonical": "https://lingxifield.com/pt/tools/document-translate",
@@ -292,14 +598,14 @@
         "PDF / Document Translation é gratuito?",
         "PDF / Document Translation é seguro?"
       ],
-      "curatedFaq": false,
+      "curatedFaq": true,
       "hreflang": "pt"
     },
     {
       "slug": "document-translate",
       "locale": "ar",
       "language": "العربية",
-      "mode": "online",
+      "mode": "local",
       "name": "PDF / Document Translation",
       "url": "https://lingxifield.com/ar/tools/document-translate",
       "canonical": "https://lingxifield.com/ar/tools/document-translate",
@@ -309,7 +615,7 @@
         "هل PDF / Document Translation مجاني؟",
         "هل استخدام PDF / Document Translation آمن؟"
       ],
-      "curatedFaq": false,
+      "curatedFaq": true,
       "hreflang": "ar"
     },
     {
@@ -15779,7 +16085,7 @@
         "视频翻译免费吗？",
         "视频翻译处理安全吗？"
       ],
-      "curatedFaq": false,
+      "curatedFaq": true,
       "hreflang": "zh-CN"
     },
     {
@@ -15796,7 +16102,7 @@
         "Is Video Translator free?",
         "Is Video Translator safe to use?"
       ],
-      "curatedFaq": false,
+      "curatedFaq": true,
       "hreflang": "en"
     },
     {
@@ -15813,7 +16119,7 @@
         "Video Translatorは無料ですか？",
         "Video Translatorは安全ですか？"
       ],
-      "curatedFaq": false,
+      "curatedFaq": true,
       "hreflang": "ja"
     },
     {
@@ -15830,7 +16136,7 @@
         "Video Translator은 무료인가요?",
         "Video Translator은 안전한가요?"
       ],
-      "curatedFaq": false,
+      "curatedFaq": true,
       "hreflang": "ko"
     },
     {
@@ -15847,7 +16153,7 @@
         "Video Translator est-il gratuit ?",
         "Video Translator est-il sûr ?"
       ],
-      "curatedFaq": false,
+      "curatedFaq": true,
       "hreflang": "fr"
     },
     {
@@ -15864,7 +16170,7 @@
         "Ist Video Translator kostenlos?",
         "Ist Video Translator sicher?"
       ],
-      "curatedFaq": false,
+      "curatedFaq": true,
       "hreflang": "de"
     },
     {
@@ -15881,7 +16187,7 @@
         "¿Video Translator es gratis?",
         "¿Es seguro usar Video Translator?"
       ],
-      "curatedFaq": false,
+      "curatedFaq": true,
       "hreflang": "es"
     },
     {
@@ -15898,7 +16204,7 @@
         "Video Translator é gratuito?",
         "Video Translator é seguro?"
       ],
-      "curatedFaq": false,
+      "curatedFaq": true,
       "hreflang": "pt"
     },
     {
@@ -15915,7 +16221,7 @@
         "هل Video Translator مجاني؟",
         "هل استخدام Video Translator آمن؟"
       ],
-      "curatedFaq": false,
+      "curatedFaq": true,
       "hreflang": "ar"
     },
     {
@@ -17156,7 +17462,7 @@
         "删除 PDF 批注免费吗？",
         "删除 PDF 批注处理安全吗？"
       ],
-      "curatedFaq": false,
+      "curatedFaq": true,
       "hreflang": "zh-CN"
     },
     {
@@ -17173,7 +17479,7 @@
         "Is Remove PDF Annotations free?",
         "Is Remove PDF Annotations safe to use?"
       ],
-      "curatedFaq": false,
+      "curatedFaq": true,
       "hreflang": "en"
     },
     {
@@ -17190,7 +17496,7 @@
         "Remove PDF Annotationsは無料ですか？",
         "Remove PDF Annotationsは安全ですか？"
       ],
-      "curatedFaq": false,
+      "curatedFaq": true,
       "hreflang": "ja"
     },
     {
@@ -17207,7 +17513,7 @@
         "Remove PDF Annotations은 무료인가요?",
         "Remove PDF Annotations은 안전한가요?"
       ],
-      "curatedFaq": false,
+      "curatedFaq": true,
       "hreflang": "ko"
     },
     {
@@ -17224,7 +17530,7 @@
         "Remove PDF Annotations est-il gratuit ?",
         "Remove PDF Annotations est-il sûr ?"
       ],
-      "curatedFaq": false,
+      "curatedFaq": true,
       "hreflang": "fr"
     },
     {
@@ -17241,7 +17547,7 @@
         "Ist Remove PDF Annotations kostenlos?",
         "Ist Remove PDF Annotations sicher?"
       ],
-      "curatedFaq": false,
+      "curatedFaq": true,
       "hreflang": "de"
     },
     {
@@ -17258,7 +17564,7 @@
         "¿Remove PDF Annotations es gratis?",
         "¿Es seguro usar Remove PDF Annotations?"
       ],
-      "curatedFaq": false,
+      "curatedFaq": true,
       "hreflang": "es"
     },
     {
@@ -17275,7 +17581,7 @@
         "Remove PDF Annotations é gratuito?",
         "Remove PDF Annotations é seguro?"
       ],
-      "curatedFaq": false,
+      "curatedFaq": true,
       "hreflang": "pt"
     },
     {
@@ -17292,7 +17598,7 @@
         "هل Remove PDF Annotations مجاني؟",
         "هل استخدام Remove PDF Annotations آمن؟"
       ],
-      "curatedFaq": false,
+      "curatedFaq": true,
       "hreflang": "ar"
     },
     {

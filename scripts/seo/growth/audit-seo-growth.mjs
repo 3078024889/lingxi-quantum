@@ -41,7 +41,7 @@ const catalogSlice = catalogStart >= 0 && catalogEnd > catalogStart
   ? globalSeo.slice(catalogStart, catalogEnd)
   : "";
 const slugs = [...catalogSlice.matchAll(/\{slug:"([^"]+)"/g)].map(m => m[1]);
-const uniqueSlugs = [...new Set(slugs)];
+const uniqueSlugs = [...new Set(slugs)].filter(slug => slug !== "image-to-pdf-pro");
 if (uniqueSlugs.length >= 90) pass(`SEO catalog tools=${uniqueSlugs.length}`);
 else fail(`SEO catalog unexpectedly small=${uniqueSlugs.length}`);
 
@@ -66,8 +66,17 @@ if (exists("public/llms-full.txt")) {
 if (exists("public/search-intent-index.json")) {
   try {
     const data = JSON.parse(fs.readFileSync(index, "utf8"));
-    if (data.tools >= 90 && data.locales === 9) pass(`search-intent index tools=${data.tools} locales=${data.locales}`);
-    else fail("search-intent index counts");
+    const expected = new Set(uniqueSlugs.flatMap(slug => locales.map(locale => `${locale}:${slug}`)));
+    const keys = data.records.map(({locale, slug}) => `${locale}:${slug}`);
+    const actual = new Set(keys);
+    const missing = [...expected].filter(key => !actual.has(key));
+    const unexpected = [...actual].filter(key => !expected.has(key));
+    if (data.tools === uniqueSlugs.length && data.locales === locales.length &&
+        keys.length === actual.size && missing.length === 0 && unexpected.length === 0) {
+      pass(`search-intent index tools=${data.tools} locales=${data.locales}`);
+    } else {
+      fail(`search-intent index mismatch: missing=${missing.join(",")} unexpected=${unexpected.join(",")} duplicates=${keys.length - actual.size}`);
+    }
   } catch { fail("search-intent-index.json invalid JSON"); }
 }
 

@@ -9,7 +9,9 @@ must(!t.includes('/vendor/transformers/'),"OLD_TRANSFORMERS_VENDOR_REFERENCE");
 must(!t.includes('/onnxruntime/'),"OLD_ONNX_RUNTIME_REFERENCE");
 must(t.includes('"webgpu","wasm"'),"ASR_BACKEND_FALLBACK_MISSING");
 const dub=fs.readFileSync("components/tools/VideoDubbingWorkbench.tsx","utf8");
-must(dub.includes("muxDubbedVideo"),"DUBBED_VIDEO_EXPORT_MISSING");
+const mux=fs.readFileSync("lib/tools/media/video-translate-client.ts","utf8");
+must(/await muxTranslatedVideo\(/.test(dub)&&dub.includes("-dubbed.mp4")&&
+  mux.includes("export async function muxTranslatedVideo"),"DUBBED_VIDEO_EXPORT_MISSING");
 must(dub.includes('multiple maxFiles={5}'),"DUBBING_BATCH_MISSING");
 const img=fs.readFileSync("components/tools/ImageTranslatorWorkbench.tsx","utf8");
 must(img.includes("blocks:true"),"IMAGE_TRANSLATION_LAYOUT_OCR_MISSING");
