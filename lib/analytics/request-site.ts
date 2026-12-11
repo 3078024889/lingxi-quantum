@@ -12,10 +12,12 @@ export function analyticsRequestSite(headers: Headers, requestHostname: string) 
   ?? publicHost(requestHostname);
  const site = headers.get("sec-fetch-site");
  if (!receivingHost || (site && site !== "same-origin")) return null;
- const host = receivingHost === "lingxifield.com"
-  && site === "same-origin"
-  && headers.get("x-lingxi-public-host") === "lingxifield.cn"
-  ? "lingxifield.cn"
-  : receivingHost;
- return headers.get("origin") === "https://" + host ? host : null;
+ const origin = headers.get("origin");
+ if (origin === "https://" + receivingHost) return receivingHost;
+ if (site !== "same-origin" || headers.get("x-lingxi-public-host") !== "lingxifield.cn") return null;
+
+ // The analytics proxy may send either public site's same-origin request to the CN service.
+ if (receivingHost === "lingxifield.cn" && origin === "https://lingxifield.com") return "lingxifield.com";
+ if (receivingHost === "lingxifield.com" && origin === "https://lingxifield.cn") return "lingxifield.cn";
+ return null;
 }

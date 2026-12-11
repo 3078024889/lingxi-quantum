@@ -31,6 +31,16 @@ test("analytics accepts the public proxy host without accepting cross-site attri
  }
  const legacy=new Headers({host:"lingxifield.com",origin:"https://lingxifield.cn","sec-fetch-site":"same-origin","x-lingxi-public-host":"lingxifield.cn"});
  assert.equal(analyticsRequestSite(legacy,"localhost"),"lingxifield.cn");
+ const cnProxy=new Headers({host:"lingxifield.cn",origin:"https://lingxifield.com","sec-fetch-site":"same-origin","x-lingxi-public-host":"lingxifield.cn"});
+ assert.equal(analyticsRequestSite(cnProxy,"localhost"),"lingxifield.com");
+ cnProxy.delete("x-lingxi-public-host");
+ assert.equal(analyticsRequestSite(cnProxy,"localhost"),null);
+ cnProxy.set("x-lingxi-public-host","lingxifield.cn");
+ cnProxy.set("sec-fetch-site","cross-site");
+ assert.equal(analyticsRequestSite(cnProxy,"localhost"),null);
+ cnProxy.set("sec-fetch-site","same-origin");
+ cnProxy.set("origin","https://untrusted.example");
+ assert.equal(analyticsRequestSite(cnProxy,"localhost"),null);
  assert.equal(analyticsRequestSite(new Headers({origin:"https://lingxifield.com"}),"localhost"),null);
 });
 const row=(i,minute="2026-11-05T02:00",source=null)=>({
