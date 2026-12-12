@@ -1,0 +1,491 @@
+{
+  "schema": "sia_global_company_leads_v1",
+  "date": "2026-12-12",
+  "source": "huggingface_hub_api",
+  "scope": "unverified_organization_leads_not_legal_companies",
+  "maxCandidates": 20,
+  "candidates": [
+    {
+      "namespace": "forkjoin-ai",
+      "displayName": "forkjoin-ai",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-12",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/forkjoin-ai",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/forkjoin-ai/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/forkjoin-ai/lfm2.5-24b-a2b-moe-nf4"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "medalion-tech",
+      "displayName": "medalion-tech",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-12",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/medalion-tech",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/medalion-tech/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/medalion-tech/pl-med-assertion"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "zAxislabsAI",
+      "displayName": "zAxislabsAI",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-12",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/zAxislabsAI",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/zAxislabsAI/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/zAxislabsAI/zaxis-3dgs"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "lambdaz2404",
+      "displayName": "lambdaz2404",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-12",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/lambdaz2404",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/lambdaz2404/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/lambdaz2404/aerial-tree-detection-and-counting-deepforest"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "moeinference",
+      "displayName": "moeinference",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-12",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/moeinference",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/moeinference/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/moeinference/Qwen3.6-35B-A3B-zmoe",
+        "https://huggingface.co/moeinference/OLMoE-1B-7B-zmoe"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "ornith-ai",
+      "displayName": "ornith-ai",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-12",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/ornith-ai",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/ornith-ai/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/ornith-ai/Ornith-1.5-9B-GGUF",
+        "https://huggingface.co/ornith-ai/Ornith-1.5-35B-A3B-GGUF"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "popular_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "zai-org",
+      "displayName": "zai-org",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-12",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/zai-org",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/zai-org/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/zai-org/GLM-5.3-Flash"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "popular_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "dphn",
+      "displayName": "dphn",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-12",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/dphn",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/dphn/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/dphn/dolphin-2.9.1-yi-1.5-34b"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "popular_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "coqui",
+      "displayName": "coqui",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-12",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/coqui",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/coqui/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/coqui/XTTS-v2"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "popular_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "timm",
+      "displayName": "timm",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-12",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/timm",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/timm/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/timm/tf_efficientnetv2_s.in21k_ft_in1k"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "popular_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    }
+  ],
+  "reviewGroups": [
+    {
+      "name": "group_a",
+      "candidates": [
+        "forkjoin-ai",
+        "medalion-tech",
+        "zAxislabsAI",
+        "lambdaz2404",
+        "moeinference",
+        "ornith-ai",
+        "zai-org",
+        "dphn",
+        "coqui",
+        "timm"
+      ]
+    },
+    {
+      "name": "group_b",
+      "candidates": []
+    }
+  ],
+  "stats": {
+    "discovered": 10,
+    "probed": 90,
+    "profileMisses": 80,
+    "lookupErrors": 0,
+    "excludedKnown": 211
+  },
+  "errors": [],
+  "productionPublishAllowed": false
+}
