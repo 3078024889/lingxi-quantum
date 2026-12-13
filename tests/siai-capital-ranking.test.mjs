@@ -6,16 +6,18 @@ import {PRODUCT_FACTS,PUBLISHER_FACTS} from "../app/siai/top-100-public-facts.ts
 
 test("listed issuers precede registered capital, with currency normalization and shared issuer ranks",()=>{
  const ids=["unverified","deepseek","minimax-api","claude","apple-intelligence","photoroom","qwen",
-  "tencent-hunyuan","github-copilot","microsoft-copilot","veed"];
+  "tencent-hunyuan","github-copilot","microsoft-copilot","veed","anthropic-sdk-python"];
  const rows=ids.map(id=>({id,kind:"company",listing:"unconfirmed",name:id,category:"*",features:[],about:"",strength:"",models:"",region:"",payment:""}));
  const ranked=rankSiaiDirectoryRows(rows);
  assert.deepEqual(ranked.map(row=>row.id),[
-  "apple-intelligence","github-copilot","microsoft-copilot","claude","tencent-hunyuan","qwen",
+  "apple-intelligence","github-copilot","microsoft-copilot","claude","anthropic-sdk-python","tencent-hunyuan","qwen",
   "minimax-api","photoroom","deepseek","veed","unverified",
  ]);
  assert.equal(ranked[1].capitalRank,ranked[2].capitalRank);
  assert.equal(ranked.at(-1).capitalRank,null);
  assert.equal(ranked[3].listing,"listed_company");
+ assert.equal(ranked[4].listing,"listed_company");
+ assert.equal(ranked[3].capitalRank,ranked[4].capitalRank);
  const selected=filterMarketRows(ranked,{query:"deepseek",category:"*",task:"all",payment:"any",evidence:"all",sort:DEFAULT_MARKET_ORDER});
  assert.deepEqual(selected.map(row=>row.capitalRank),[ranked.find(row=>row.id==="deepseek").capitalRank]);
 });
