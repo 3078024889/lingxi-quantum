@@ -829,3 +829,5 @@ html[data-theme="dark"] .lx-footer-v3 .lx-footer-v3-showcase,html[data-theme="da
  .siai-home-fullscreen .siai-ranking-data{--siai-dock-top:57px}
 }
 .siai-ranking-data .siai-home-top-scroll{height:24px;scrollbar-width:auto}
+
+@media(max-width:959px){.siai-floating-header .siai-floating-pinned{display:none}}

@@ -232,7 +232,7 @@ export default function SiaiRankingHome({rows}:{rows:SiaiHomeRow[]}){
   rtl={lang==="ar"} mirror={mirror} onResize={width=>resizeColumn(index,width)}/>;
  const columnHeader=(mirror=false)=><thead><tr>{columnNames.map((name,index)=><th key={index}
   scope="col" style={{width:columnWidths[index]}}>
-  {name}{index>0&&(!mirror||index>1)&&resizeHandle(index,mirror)}
+  {name}{index>0&&resizeHandle(index,mirror)}
  </th>)}</tr></thead>;
  const compared=rows.filter(p=>compareIds.includes(p.id));
  const selectedRow=expanded?rows.find(p=>p.id===expanded):null;
