@@ -1,10 +1,13 @@
 "use client";
-import {useRef,useState} from "react";
+import {useEffect,useRef,useState} from "react";
 import {PDFDocument,degrees} from "pdf-lib";
 import FileDropzone from "@/components/tools/FileDropzone";
 import ResultPanel from "@/components/tools/ResultPanel";
 import {useLingxiLang,type LingxiLang} from "@/lib/lingxi-i18n";
 import type {ToolResultFile} from "@/lib/tools/types";
+import {trackToolEvent} from "@/lib/tools/analytics-client";
+
+const toolId="pdf-merge-split";
 
 function pdfBlob(bytes:Uint8Array){const c=new Uint8Array(bytes.length);c.set(bytes);return new Blob([c.buffer],{type:"application/pdf"});}
 function parsePages(value:string,max:number){
@@ -37,11 +40,18 @@ export default function PdfBasicWorkbench(){
  const[files,setFiles]=useState<File[]>([]),[pages,setPages]=useState(0),[range,setRange]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState(""),[results,setResults]=useState<ToolResultFile[]>([]);
  const first=files[0]||null;
  const fileVersion=useRef(0);
+ const opened=useRef(false);
+ useEffect(()=>{
+  if(opened.current)return;
+  opened.current=true;
+  trackToolEvent("tool_open",toolId);
+ },[]);
 
  async function syncFiles(next:File[]){
    const revision=++fileVersion.current;
    setFiles(next);setResults([]);setError("");setPages(0);setRange("");
    if(next[0]){
+     trackToolEvent("file_selected",toolId,{file_count:next.length});
      try{
        const d=await PDFDocument.load(await next[0].arrayBuffer());
        if(fileVersion.current===revision)setPages(d.getPageCount());
@@ -52,8 +62,16 @@ export default function PdfBasicWorkbench(){
  }
  async function wrap(name:string,fn:()=>Promise<Blob>){
    setBusy(true);setError("");setResults([]);
-   try{const b=await fn();setResults([{name,blob:b,mime:"application/pdf",size:b.size}])}
-   catch(e){setError(e instanceof Error?e.message:String(e))}
+   const started=performance.now();
+   trackToolEvent("process_started",toolId,{file_count:files.length});
+   try{
+    const b=await fn();
+    setResults([{name,blob:b,mime:"application/pdf",size:b.size}]);
+    trackToolEvent("process_completed",toolId,{file_count:1,duration_ms:performance.now()-started});
+   }catch(e){
+    setError(e instanceof Error?e.message:String(e));
+    trackToolEvent("process_failed",toolId,{duration_ms:performance.now()-started});
+   }
    finally{setBusy(false)}
  }
  async function merge(){if(files.length<2)return;await wrap("lingxifield-merged.pdf",async()=>{const out=await PDFDocument.create();for(const f of files){const s=await PDFDocument.load(await f.arrayBuffer());for(const p of await out.copyPages(s,s.getPageIndices()))out.addPage(p)}return pdfBlob(await out.save())})}
@@ -73,7 +91,7 @@ export default function PdfBasicWorkbench(){
    <button disabled={!first||busy} onClick={extract} className="rounded-xl border border-[var(--lx-line)] bg-[var(--lx-panel)] px-5 py-2.5 text-sm text-[var(--lx-ink)] disabled:opacity-40">{c.extract}</button>
    <button disabled={!first||busy} onClick={rotate} className="rounded-xl border border-[var(--lx-line)] bg-[var(--lx-panel)] px-5 py-2.5 text-sm text-[var(--lx-ink)] disabled:opacity-40">{c.rotate}</button>
   </div>
-  {!!results.length&&<ResultPanel files={results} messageZh={c.ready} messageEn={c.ready}/>}
+  {!!results.length&&<ResultPanel files={results} messageZh={c.ready} messageEn={c.ready} sourceSlug={toolId}/>}
   {error&&<p role="alert" className="rounded-xl border border-[var(--lx-danger)] bg-[var(--lx-panel)] p-4 text-sm text-[var(--lx-danger)]">{c.error} · {error}</p>}
  </div>
 }

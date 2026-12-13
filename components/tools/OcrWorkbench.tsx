@@ -10,6 +10,9 @@ import FileDropzone from "@/components/tools/FileDropzone";
 import ResultPanel from "@/components/tools/ResultPanel";
 import {useLingxiLang,type LingxiLang} from "@/lib/lingxi-i18n";
 import type {ToolResultFile} from "@/lib/tools/types";
+import {trackToolEvent} from "@/lib/tools/analytics-client";
+
+const toolId="ocr";
 
 type Copy={language:string;run:string;batch:string;working:string;done:string;copy:string;copied:string;result:string;download:string;error:string};
 const C:Record<LingxiLang,Copy>={
@@ -27,6 +30,12 @@ const C:Record<LingxiLang,Copy>={
 export default function OcrWorkbench(){
  const{lang}=useLingxiLang();const c=C[lang]??C.en;
  const runtimeCopy=ocrCopy(lang),controller=useRef<AbortController|null>(null);
+ const opened=useRef(false);
+ useEffect(()=>{
+  if(opened.current)return;
+  opened.current=true;
+  trackToolEvent("tool_open",toolId);
+ },[]);
  useEffect(()=>()=>controller.current?.abort(),[]);
  const[files,setFiles]=useState<File[]>([]),[ocrLang,setOcrLang]=useState("chi_sim+eng"),[results,setResults]=useState<Array<{name:string;text:string}>>([]),[busy,setBusy]=useState(false),[stage,setStage]=useState(""),[error,setError]=useState(""),[copied,setCopied]=useState("");
  const exports=useMemo<ToolResultFile[]>(()=>results.map(r=>{
@@ -38,6 +47,8 @@ export default function OcrWorkbench(){
   if(!files.length)return;
   if(controller.current)return;
   const abort=new AbortController();controller.current=abort;
+  const started=performance.now();
+  trackToolEvent("process_started",toolId,{file_count:files.length});
   setBusy(true);setResults([]);setError("");setCopied("");setStage(runtimeCopy.loading);let worker:any=null;
   try{
    worker=await createOcrWorker(ocrLang,{signal:abort.signal,logger:m=>{if(m.status)setStage(`${m.status==='recognizing text'?runtimeCopy.recognizing:runtimeCopy.loading}${typeof m.progress==="number"?` · ${Math.round(m.progress*100)}%`:""}`)}});
@@ -49,7 +60,12 @@ export default function OcrWorkbench(){
      out.push({name:files[i].name,text:r.data.text});setResults([...out]);
    }
    setResults(out);setStage(c.done);
-  }catch(e){setError(abort.signal.aborted?runtimeCopy.cancelled:e instanceof Error&&e.message==='OCR_EMPTY'?runtimeCopy.empty:runtimeCopy.error);setStage("")}
+   trackToolEvent("process_completed",toolId,{file_count:out.length,duration_ms:performance.now()-started});
+  }catch(e){
+   setError(abort.signal.aborted?runtimeCopy.cancelled:e instanceof Error&&e.message==='OCR_EMPTY'?runtimeCopy.empty:runtimeCopy.error);
+   setStage("");
+   if(!abort.signal.aborted)trackToolEvent("process_failed",toolId,{duration_ms:performance.now()-started});
+  }
   finally{try{await worker?.terminate()}catch{}controller.current=null;setBusy(false)}
  }
 
@@ -58,7 +74,7 @@ export default function OcrWorkbench(){
  }
 
  return <div className="space-y-4">
-  <FileDropzone accept="image/*" multiple maxFiles={30} maxSizeMB={30} files={files} onChange={rows=>{setFiles(rows);setResults([]);setStage('');setError('')}} disabled={busy} kind="image"/>
+  <FileDropzone accept="image/*" multiple maxFiles={30} maxSizeMB={30} files={files} onChange={rows=>{setFiles(rows);setResults([]);setStage('');setError('');if(rows.length)trackToolEvent("file_selected",toolId,{file_count:rows.length})}} disabled={busy} kind="image"/>
   <label className="block text-sm text-[var(--lx-muted)]">{c.language}
    <select disabled={busy} value={ocrLang} onChange={e=>setOcrLang(e.target.value)} className="mt-1 w-full rounded-xl border border-[var(--lx-line)] bg-[var(--lx-panel)] px-3 py-2.5 text-[var(--lx-ink)] outline-none focus:border-[var(--lx-line-strong)]">
     <option value="chi_sim+eng"><ToolUiText text="简体中文 + English" /></option><option value="chi_tra+eng"><ToolUiText text="繁體中文 + English" /></option><option value="eng">English</option><option value="jpn+eng"><ToolUiText text="日本語 + English" /></option><option value="kor+eng">한국어 + English</option><option value="fra+eng">Français + English</option><option value="deu+eng">Deutsch + English</option><option value="spa+eng">Español + English</option>
@@ -79,7 +95,7 @@ export default function OcrWorkbench(){
    <textarea value={r.text} readOnly rows={10} className="mt-3 w-full rounded-xl border border-[var(--lx-line)] bg-[var(--lx-soft)] p-3 font-mono text-sm text-[var(--lx-ink)]"/>
   </section>)}
 
-  {!!exports.length&&<ResultPanel files={exports} messageZh={c.done} messageEn={c.done}/>}
+  {!!exports.length&&<ResultPanel files={exports} messageZh={c.done} messageEn={c.done} sourceSlug={toolId}/>}
   {error&&<p role="alert" className="rounded-xl border border-[var(--lx-danger)] bg-[var(--lx-panel)] p-4 text-sm text-[var(--lx-danger)]">{plainMessage(lang,error)}</p>}
  </div>;
 }
