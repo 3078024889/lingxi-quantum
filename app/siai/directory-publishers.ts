@@ -5,6 +5,8 @@ type PublisherEvidence=Partial<Pick<SiaiHomeRow,
 >>;
 
 export const DIRECTORY_PUBLISHERS:Readonly<Partial<Record<string,PublisherEvidence>>> = {
+ "jina-embeddings":{legal:"Jina AI GmbH",legalScope:"service_operator",legalSource:"https://jina.ai/legal/"},
+ "minimax-api":{legal:"MiniMax Group Inc.",legalScope:"group_parent",legalSource:"https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0826/2026082601955.pdf"},
  "github-copilot":{legal:"GitHub, Inc.",legalScope:"service_operator",legalSource:"https://docs.github.com/en/site-policy/github-terms/github-terms-of-service"},
  "microsoft-copilot":{legal:"Microsoft Corporation",legalScope:"service_operator",legalSource:"https://www.microsoft.com/en-us/servicesagreement"},
  "adobe-firefly":{legal:"Adobe Inc. / Adobe Systems Software Ireland Limited",legalScope:"service_operator",legalSource:"https://www.adobe.com/legal/terms.html"},

@@ -35,7 +35,7 @@ export type SiaiHomeRow={
  models:string;modelsSource:string|null;commercial:string;commercialSource:string|null;website:string;checkedAt:string|null;brandSource?:string|null;recordStatus?:"source_preview";verifiedPaymentRails?:readonly PaymentFacet[];verifiedFreeOffer?:boolean;previewEnglish?:Partial<Record<PreviewField,string>>;
 };
 
-const DEFAULT_COLUMN_WIDTHS=[48,184,166,138,140,136,132,134,146,149];
+const DEFAULT_COLUMN_WIDTHS=[48,212,166,138,140,136,132,134,146,149];
 
 const labels:Record<LingxiLang,{title:string,subtitle:string,search:string,all:string,tool:string,company:string,legal:string,parent:string,listed:string,founded:string,founder:string,projectCreator:string,leadAuthor:string,
  strength:string,free:string,price:string,region:string,payment:string,models:string,license:string,action:string,official:string,details:string,close:string,
@@ -208,6 +208,7 @@ export default function SiaiRankingHome({rows}:{rows:SiaiHomeRow[]}){
  const stopDrag=(e:ReactPointerEvent<HTMLDivElement>)=>{dragRef.current=null;if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);};
  const listingFor=(p:SiaiHomeRow)=>p.kind!=="company"?t.na:p.ipoFiling?t.ipoFiled:p.listing==="listed_parent"?t.listedParent:p.listing==="listed_company"?LISTED_COMPANY[lang]:t.notConfirmed;
  const positionTitle=lang==="zh"?"序号":"No.";
+ const publisherSourceLabel=lang==="zh"?"资料来源":"Source";
  const capitalLabel=(fact:SiaiCapitalFact)=>fact.metric==="registeredCapital"
   ? (lang==="zh"?"注册资本":"Registered capital")
   : fact.scope==="parent"?(lang==="zh"?"母公司市值":"Parent market cap"):(lang==="zh"?"市值":"Market cap");
@@ -398,8 +399,13 @@ export default function SiaiRankingHome({rows}:{rows:SiaiHomeRow[]}){
          <div className="siai-brand-line"><BrandMark id={p.id} name={p.name}/><div className="siai-brand-title"><strong>{p.name}</strong><span className="siai-badge-si">SI</span></div></div>
          <dl className="siai-compact-facts">
           <div><dt>{p.kind==="company"?t.company:t.project}</dt><dd>{p.company}<Source href={p.companySource} label={t.source} compact/></dd></div>
+          {p.legal&&<div className="siai-publisher-legal"><dt>{p.legalScope==="group_parent"?t.parent:t.legal}</dt><dd>{p.legal}<Source href={p.legalSource} label={t.source} compact/></dd></div>}
+          {p.creator&&<div className="siai-publisher-founder"><dt>{p.creator.role==="founder"?t.founder:p.creator.role==="project_creator"?t.projectCreator:t.leadAuthor}</dt><dd>{lang==="zh"?p.creator.zh:p.creator.en}<Source href={p.creator.source||null} label={publisherSourceLabel} compact/></dd></div>}
+          {(p.listing!=="unconfirmed"&&p.listing!=="not_applicable"||p.ipoFiling)&&<div className="siai-publisher-listing"><dt>{t.listed}</dt><dd>{listingFor(p)}<Source href={p.listingSource} label={t.source} compact/></dd></div>}
+          {p.year&&<div className="siai-publisher-founded"><dt>{t.founded}</dt><dd>{p.year}<Source href={p.yearSource} label={publisherSourceLabel} compact/></dd></div>}
           {p.capital&&capitalFacts(p.capital,true)}
           {p.capitalRank!=null&&<div className="siai-capital-rank"><dt>{lang==="zh"?"资本排名":"Capital rank"}</dt><dd>{p.capitalRank}</dd></div>}
+          {p.checkedAt&&<div className="siai-publisher-reviewed"><dt>{p.recordStatus==="source_preview"?PREVIEW_DATE[lang]:REVIEWED_COPY[lang]}</dt><dd><time dateTime={p.checkedAt}>{p.checkedAt}</time></dd></div>}
          </dl></td>
         <td><strong className="siai-cell-preview" title={displayStrength(p)}>{factOrUnknown(displayStrength(p))}</strong></td>
         <td><span className="siai-cell-preview" title={displayFact(p,"free")}>{factOrUnknown(displayFact(p,"free"))}</span><Source href={p.freeSource} label={t.source}/></td>

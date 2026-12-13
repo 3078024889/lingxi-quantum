@@ -836,6 +836,10 @@ html[data-theme="dark"] .lx-footer-v3 .lx-footer-v3-showcase,html[data-theme="da
 /* Wrap previews at the selected column width; the detail dialog keeps the full text. */
 .siai-home-table tbody td .siai-cell-preview{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;line-clamp:6;min-height:0;max-height:6lh;white-space:normal;overflow:hidden;overflow-wrap:anywhere}
 .siai-home-table tbody td{padding-block:7px!important}
+.siai-home-identity .siai-compact-facts{display:block!important}
+.siai-home-identity .siai-compact-facts>div{display:block!important}
+.siai-home-identity .siai-compact-facts dt,.siai-home-identity .siai-compact-facts dd{display:inline;font-size:12.5px!important}
+.siai-home-identity .siai-compact-facts dt{margin-inline-end:4px;white-space:normal}
 .siai-home-identity .siai-compact-facts dd{white-space:normal;overflow-wrap:anywhere}
 .siai-home-table .siai-home-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
 .siai-home-table .siai-home-actions>a{grid-column:1/-1}
