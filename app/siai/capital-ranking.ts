@@ -33,11 +33,14 @@ const listings:readonly Listing[] = [
  ["1024","Kuaishou Technology",92.33e9,"HKD","quote/hkg/1024",[],["kling"]],
  ["0100","MiniMax Group Inc.",80.22e9,"HKD","quote/hkg/0100",["minimax-api"],[]],
  ["FIG","Figma, Inc.",8.35e9,"USD","stocks/fig",["figma-make"],[]],
+ ["ESTC","Elastic N.V.",8.14e9,"USD","stocks/estc",[],["jina-embeddings"],"https://ir.elastic.co/News--Events/news/news-details/2025/Elastic-Completes-Acquisition-of-Jina-AI-a-Leader-in-Frontier-Models-for-Multimodal-and-Multilingual-Search/default.aspx"],
  ["RSSS","Research Solutions, Inc.",105.14e6,"USD","stocks/rsss",[],["scite"],"https://www.sec.gov/Archives/edgar/data/1386301/000110465926107044/rsss-20260630x10k.htm"],
 ];
 const registeredCapital:Readonly<Partial<Record<string,SiaiCapitalFact>>> = {
  deepl:{metric:"registeredCapital",entity:"DeepL SE",amount:162_739,currency:"EUR",date:"2026-12-13",source:"https://www.online-handelsregister.de/handelsregisterauszug/nw/Koeln/HRB/104617/DeepL-SE"},
  qdrant:{metric:"registeredCapital",entity:"Qdrant Solutions GmbH",amount:56_001,currency:"EUR",date:"2026-12-13",source:"https://www.registercheck.de/companies/qdrant-solutions-gmbh"},
+ n8n:{metric:"registeredCapital",entity:"n8n GmbH",amount:51_084,currency:"EUR",date:"2025-10-02",source:"https://find-and-update.company-information.service.gov.uk/company/FC043684/filing-history/MzU1MjQwMDk3NGFkaXF6a2N4/document#page=17"},
+ "freepik-ai":{metric:"registeredCapital",entity:"Magnific AI, S.L.",amount:3_158,currency:"EUR",date:"2017-03-31",source:"https://www.boe.es/borme/dias/2017/03/31/pdfs/BORME-A-2017-63-29.pdf#page=1",relationshipSource:"https://boe.es/diario_borme/txt.php?id=BORME-A-2026-185-29"},
  veed:{metric:"registeredCapital",entity:"Veed Limited",amount:123.697865,currency:"GBP",date:"2026-06-30",source:"https://find-and-update.company-information.service.gov.uk/company/11264311/filing-history"},
  deepseek:{metric:"registeredCapital",entity:"杭州深度求索人工智能基础技术研究有限公司",amount:16_447_496,currency:"CNY",date:"2026-07-16",source:"https://disc.static.szse.cn/download/disc/disk03/finalpage/2026-07-16/73b1770f-f2ff-4c49-929b-3cbe740e1ca2.PDF#page=3"},
  "moonshot-kimi-api":{metric:"registeredCapital",entity:"北京月之暗面科技股份有限公司",amount:2_238_500,currency:"CNY",date:"2026-08-12",source:"https://finance.eastmoney.com/a/202608123839041235.html"},
@@ -75,7 +78,10 @@ export function rankSiaiDirectoryRows(rows:readonly SiaiHomeRow[]):SiaiHomeRow[]
   const listing=capital.metric==="marketCap"
    ? capital.scope==="parent"?"listed_parent":"listed_company"
    : "unconfirmed";
-  return {...row,capital,capitalRank:rank,listing,ipoFiling:false,
+  const updatedLegal=capital.metric==="registeredCapital"&&capital.relationshipSource
+   ? {legal:capital.entity,legalScope:"service_operator" as const,legalSource:capital.relationshipSource}
+   : {};
+  return {...row,...updatedLegal,capital,capitalRank:rank,listing,ipoFiling:capital.metric==="marketCap"?false:row.ipoFiling,
    listingSource:capital.metric==="marketCap"?(capital.relationshipSource??row.listingSource??capital.source):row.listingSource};
  });
 }

@@ -35,7 +35,7 @@ export type SiaiHomeRow={
  models:string;modelsSource:string|null;commercial:string;commercialSource:string|null;website:string;checkedAt:string|null;brandSource?:string|null;recordStatus?:"source_preview";verifiedPaymentRails?:readonly PaymentFacet[];verifiedFreeOffer?:boolean;previewEnglish?:Partial<Record<PreviewField,string>>;
 };
 
-const DEFAULT_COLUMN_WIDTHS=[46,300,230,180,190,180,165,160,180,145];
+const DEFAULT_COLUMN_WIDTHS=[66,238,204,180,190,180,165,160,180,166];
 
 const labels:Record<LingxiLang,{title:string,subtitle:string,search:string,all:string,tool:string,company:string,legal:string,parent:string,listed:string,founded:string,founder:string,projectCreator:string,leadAuthor:string,
  strength:string,free:string,price:string,region:string,payment:string,models:string,license:string,action:string,official:string,details:string,close:string,
@@ -99,7 +99,6 @@ const PAGE_COPY:Record<LingxiLang,{size:string;page:string;of:string;prev:string
  pt:{size:"Linhas por página",page:"Página",of:"de",prev:"Anterior",next:"Seguinte",first:"Primeira",last:"Última",showing:"Exibindo",units:"registros",panel:"Altura ajustável",pageFlow:"Página inteira",resize:"Arraste para ajustar"},
  ar:{size:"صفوف لكل صفحة",page:"الصفحة",of:"من",prev:"السابق",next:"التالي",first:"الأولى",last:"الأخيرة",showing:"عرض",units:"سجلات",panel:"ارتفاع قابل للتعديل",pageFlow:"صفحة كاملة",resize:"اسحب لتغيير ارتفاع القائمة"}
 };
-function short(s:string,max=150){return s.length>max?s.slice(0,max-1).trimEnd()+"…":s;}
 function Source({href,label,compact=false}:{href:string|null;label:string;compact?:boolean}){
  return href&&/^https:\/\//.test(href)?<a href={href} target="_blank" rel="nofollow noopener noreferrer" className={compact?"siai-source siai-source-compact":"siai-source"} aria-label={label} title={label}>{compact?"↗":label+" ↗"}</a>:null;
 }
@@ -309,7 +308,7 @@ export default function SiaiRankingHome({rows}:{rows:SiaiHomeRow[]}){
  return <main ref={mainRef} style={fullscreen?({"--siai-wide-offset":wideOffset+"px"} as CSSProperties):undefined} className={fullscreen?"siai-home siai-home-fullscreen":"siai-home"} lang={lang==="zh"?"zh-CN":lang} dir={lang==="ar"?"rtl":"ltr"} id="siai-market">
   <header className="siai-home-head"><p className="siai-kicker">LINGXIFIELD · GLOBAL SI AI</p><h1>{t.title}</h1><p>{t.subtitle}</p>
    <p className="siai-ranking-method">{lang==="zh"
-    ?"上市主体按市值、非上市主体按已核实的注册资本降序排列。同一上市主体旗下产品并列。资料不足或不适用的项目暂未定序。"
+    ?"上市主体按市值、非上市主体按已核实的注册资本降序排列。同一上市主体旗下产品并列。企业缺少可比较的公开金额时暂未定序，独立开源项目不参与资本排名。"
     :"Listed entities rank by market cap, then private entities by verified registered capital. Products sharing a listed entity tie. Entries without comparable data are unranked."}
     {" "}<a href={SIAI_RANK_EXCHANGE_SOURCE} target="_blank" rel="noopener noreferrer">{lang==="zh"?"汇率基准":"FX reference"}</a>
    </p></header>
@@ -379,7 +378,7 @@ export default function SiaiRankingHome({rows}:{rows:SiaiHomeRow[]}){
      {columnHeader(true)}
     </table>
     <div className="siai-floating-pinned siai-floating-number">{rankTitle}</div>
-    <div className="siai-floating-pinned siai-floating-company" style={{width:columnWidths[1]}}>{t.tool}{resizeHandle(1,true)}</div>
+    <div className="siai-floating-pinned siai-floating-company" style={{width:columnWidths[1],insetInlineStart:columnWidths[0]}}>{t.tool}{resizeHandle(1,true)}</div>
    </div>
   </div>
   <div className="siai-track-anchor" ref={trackAnchorRef} style={headerDocked?{height:dockedBox.trackHeight}:undefined}>
@@ -394,29 +393,31 @@ export default function SiaiRankingHome({rows}:{rows:SiaiHomeRow[]}){
     <tbody>
      {visibleRows.map(p=>{
        return <Fragment key={p.id}><tr className="siai-home-tr">
-        <td>{p.capitalRank??<span title={lang==="zh"?"暂无可比排名":"No comparable rank"}>—</span>}</td>
+        <td>{p.capitalRank??<span className="siai-unranked">{p.kind==="company"
+         ?(lang==="zh"?"未定序":"Unranked")
+         :(lang==="zh"?"不适用":"N/A")}</span>}</td>
         <td className="siai-home-identity">
          <div className="siai-brand-line"><BrandMark id={p.id} name={p.name}/><div className="siai-brand-title"><strong>{p.name}</strong><span className="siai-badge-si">SI</span></div></div>
          <dl className="siai-compact-facts">
           {p.capital&&capitalFacts(p.capital,true)}
           <div><dt>{p.kind==="company"?t.company:t.project}</dt><dd>{p.company}<Source href={p.companySource} label={t.source} compact/></dd></div>
-          {p.legal&&<div><dt>{t.legal}</dt><dd>{p.legal}<Source href={p.legalSource} label={t.source} compact/></dd></div>}
+          {p.legal&&<div><dt>{p.legalScope==="group_parent"?t.parent:t.legal}</dt><dd>{p.legal}<Source href={p.legalSource} label={t.source} compact/></dd></div>}
           {p.creator&&<div><dt>{p.creator.role==="founder"?t.founder:p.creator.role==="project_creator"?t.projectCreator:t.leadAuthor}</dt><dd>{lang==="zh"?p.creator.zh:p.creator.en}<Source href={p.creator.source||null} label={t.source} compact/></dd></div>}
           {(p.listing!=="unconfirmed"&&p.listing!=="not_applicable"||p.ipoFiling)&&<div><dt>{t.listed}</dt><dd>{listingFor(p)}<Source href={p.listingSource} label={t.source} compact/></dd></div>}
           {p.year&&<div><dt>{t.founded}</dt><dd>{p.year}<Source href={p.yearSource} label={t.source} compact/></dd></div>}
           {p.checkedAt&&<div><dt>{p.recordStatus==="source_preview"?PREVIEW_DATE[lang]:REVIEWED_COPY[lang]}</dt><dd><time dateTime={p.checkedAt}>{p.checkedAt}</time></dd></div>}
          </dl></td>
-        <td><strong className="siai-cell-preview" title={displayStrength(p)}>{short(factOrUnknown(displayStrength(p)),100)}</strong></td>
-        <td><span className="siai-cell-preview" title={displayFact(p,"free")}>{short(factOrUnknown(displayFact(p,"free")),100)}</span><Source href={p.freeSource} label={t.source}/></td>
-        <td><span className="siai-cell-preview" title={displayFact(p,"price")}>{short(factOrUnknown(displayFact(p,"price")),110)}</span><Source href={p.priceSource} label={t.source}/></td>
-        <td><span className="siai-cell-preview" title={displayRegion(p)}>{short(factOrUnknown(displayRegion(p)),100)}</span><Source href={p.regionSource} label={t.source}/></td>
-        <td><span className="siai-cell-preview" title={displayPayment(p)}>{short(factOrUnknown(displayPayment(p)),88)}</span><Source href={p.paymentSource} label={t.source}/></td>
-        <td><span className="siai-cell-preview" title={displayFact(p,"models")}>{short(factOrUnknown(displayFact(p,"models")),95)}</span><Source href={p.modelsSource} label={t.source}/></td>
-        <td><span className="siai-cell-preview" title={displayCommercial(p)}>{short(factOrUnknown(displayCommercial(p)),100)}</span><Source href={p.commercialSource} label={t.source}/></td>
-        <td className="siai-home-actions"><a className="siai-open" href={p.website} target="_blank" rel="noopener noreferrer">{t.official} ↗</a><button type="button" onClick={()=>setExpanded(expanded===p.id?null:p.id)} aria-expanded={expanded===p.id} aria-controls={"siai-detail-"+p.id}>{expanded===p.id?t.close:t.details}</button>
+        <td><strong className="siai-cell-preview" title={displayStrength(p)}>{factOrUnknown(displayStrength(p))}</strong></td>
+        <td><span className="siai-cell-preview" title={displayFact(p,"free")}>{factOrUnknown(displayFact(p,"free"))}</span><Source href={p.freeSource} label={t.source}/></td>
+        <td><span className="siai-cell-preview" title={displayFact(p,"price")}>{factOrUnknown(displayFact(p,"price"))}</span><Source href={p.priceSource} label={t.source}/></td>
+        <td><span className="siai-cell-preview" title={displayRegion(p)}>{factOrUnknown(displayRegion(p))}</span><Source href={p.regionSource} label={t.source}/></td>
+        <td><span className="siai-cell-preview" title={displayPayment(p)}>{factOrUnknown(displayPayment(p))}</span><Source href={p.paymentSource} label={t.source}/></td>
+        <td><span className="siai-cell-preview" title={displayFact(p,"models")}>{factOrUnknown(displayFact(p,"models"))}</span><Source href={p.modelsSource} label={t.source}/></td>
+        <td><span className="siai-cell-preview" title={displayCommercial(p)}>{factOrUnknown(displayCommercial(p))}</span><Source href={p.commercialSource} label={t.source}/></td>
+        <td><div className="siai-home-actions"><a className="siai-open" href={p.website} target="_blank" rel="noopener noreferrer">{t.official} ↗</a><button type="button" onClick={()=>setExpanded(expanded===p.id?null:p.id)} aria-expanded={expanded===p.id} aria-controls={"siai-detail-"+p.id}>{expanded===p.id?t.close:t.details}</button>
         <button type="button" className={compareIds.includes(p.id)?"siai-compare-selected":""} onClick={()=>toggleCompare(p.id)}
          disabled={!compareIds.includes(p.id)&&compareIds.length>=MAX_COMPARISONS}
-         aria-pressed={compareIds.includes(p.id)}>{compareIds.includes(p.id)?ui.remove:ui.compare}</button></td>
+         aria-pressed={compareIds.includes(p.id)}>{compareIds.includes(p.id)?ui.remove:ui.compare}</button></div></td>
        </tr>
         
        </Fragment>;

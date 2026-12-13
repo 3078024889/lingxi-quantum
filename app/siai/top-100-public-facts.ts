@@ -58,7 +58,7 @@ export const PRODUCT_FACTS: Readonly<Record<string,readonly [
   ["Meta 已公开在欧洲推出 Meta AI 应用功能；视频等能力因市场和使用入口而异。","Meta has rolled out Meta AI app features in Europe. Features such as video vary by market and entry point.","https://about.fb.com/news/2025/11/bringing-vibes-to-europe-a-new-way-to-create-share-and-play-in-the-meta-ai-app/"],
   ["消费版助手无需付费。","The consumer assistant requires no payment.","https://ai.meta.com/meta-ai/assistant/"],
   ["官网列出 Muse Spark，支持文本、图片和语音理解。","Meta identifies Muse Spark as the model for text, image and voice understanding.","https://ai.meta.com/meta-ai/assistant/"],
-  null,
+  ["Meta AI 助手适用 Meta AI 条款。生成内容按现状提供，消费端条款未明确授予通用商用许可。广告创意和开发者 API 应分别查其专项条款。","The consumer assistant follows Meta AI terms. Output is provided as is and the consumer terms do not expressly grant a general commercial license. Ad creatives and the developer API have separate terms.","https://www.facebook.com/legal/ai-terms"]
  ],
  "apple-intelligence": [
   ["内置于符合条件的 Apple 设备，部分云端功能有每日用量限制。","Built into eligible Apple devices; some cloud-assisted features have daily usage limits.","https://support.apple.com/zh-cn/121115"],
@@ -103,7 +103,7 @@ export const PRODUCT_FACTS: Readonly<Record<string,readonly [
  "stability-ai-developer-platform": [
   ["官方 API 首页显示新账户获赠 25 积分，注册无须信用卡。","The API homepage advertises 25 credits for new accounts, with no card required to register.","https://platform.stability.ai/"],
   ["不同生成、编辑或放大端点消耗不同数量的 Credits，官网逐项列出。","Generation, editing and upscaling endpoints consume different numbers of credits, as listed officially."],
-  null,
+  ["独立 API 的地区支持应向 Stability 确认。通过 AWS Bedrock 调用 Stability 模型时，可按 AWS 官方区域和模型表核对。","Confirm supported markets for the direct API with Stability. For Stability models accessed through AWS Bedrock, use AWS's model and region matrix.","https://docs.aws.amazon.com/bedrock/latest/userguide/models-supported.html"],
   ["开发者平台使用独立 API Credits，其他 Stability 产品的点数不能通用。","The developer platform uses separate API credits; credits from other Stability products do not transfer.","https://kb.stability.ai/knowledge-base/credit-usage-across-our-products"],
   ["Stable Image Ultra、Core 与 Stable Diffusion 系列按端点提供。","Stable Image Ultra, Core and Stable Diffusion models are available through specific endpoints."],
   ["官方说明 Stable Audio API 生成的音频可依服务条款商用；图像服务应核对对应产品条款。","Stability states that API-generated Stable Audio is commercially licensed under its terms. Image products have their own applicable terms.","https://platform.stability.ai/"]
@@ -130,7 +130,7 @@ export const PRODUCT_FACTS: Readonly<Record<string,readonly [
   ["此条目针对国内开放平台。开发者须按个人或企业流程完成认证；企业认证使用对公打款核验。","This entry covers the China platform. Developers complete individual or corporate verification; businesses verify a company-account transfer.","https://www.kimi.com/help/kimi-api/api-account-and-auth"],
   ["国内平台支持微信支付和支付宝扫码充值。试用券用完后从账户充值余额扣费。","The China platform accepts WeChat Pay and Alipay QR top-ups. API use draws down the prepaid balance after trial credits are exhausted.","https://www.kimi.com/help/kimi-api/api-billing-and-finance"],
   ["Kimi 模型的版本及能力以开放平台价目与模型文档为准。","The API pricing and model documentation list available Kimi models."],
-  null,
+  ["国内平台发布用户服务协议，涵盖知识产权及使用规范。特定模块和付费服务适用相应专项协议，商用接入时应一并核对。","The China platform publishes terms covering intellectual property and acceptable use. Feature-specific and paid-service terms also apply where relevant.","https://platform.kimi.com/docs/agreement/userservice"]
  ],
  "zhipu-bigmodel": [
   ["可在价目表识别标为免费的模型；活动赠额、有效期和限速以控制台权益为准。","Models labeled free appear on the price page; promotional credits, expiry and rate limits are account-specific."],
@@ -175,7 +175,7 @@ export const PRODUCT_FACTS: Readonly<Record<string,readonly [
  "jina-embeddings": [
   ["官方商业授权文档列有 100 万 Token 的模型评估额度。","Jina's commercial license documentation lists one million tokens for model evaluation.","https://jina.ai/COMMERCIAL-LICENSE-TERMS.pdf"],
   ["官方 API 文档提供 Token 余额及调用方式，按端点使用相应的 Token 额度。","The API documentation explains token balances and endpoint usage.","https://api.jina.ai/docs"],
-  null,
+  ["Jina 自助结算币种按账单地区确定，可能为美元、欧元或当地币种。此规则适用于付款，直接 API 服务范围须另行向厂商确认。","Self-serve billing currency depends on billing location, including USD, EUR or other currencies. Confirm direct API availability separately with Jina.","https://jina.ai/reranker/"],
   ["自助计费通过 API Key & Billing 管理，可启用信用卡自动充值；企业采购可联系销售询问发票及采购单。","Self-serve billing and card auto top-ups are managed under API Key & Billing. Contact sales for invoicing and purchase orders.","https://jina.ai/reader/"],
   ["Reader、Embeddings 和 Reranker 分别处理网页读取、向量编码及结果重排序。","Reader, Embeddings and Reranker handle web extraction, embedding and reranking respectively.","https://jina.ai/"],
   ["Jina Embeddings v3 的模型卡列出专门许可。商业部署可向 Jina 询价，托管 API 的条款单独核对。","Consult the Jina Embeddings v3 model card and contact Jina for commercial deployment; hosted API terms are separate.","https://huggingface.co/jinaai/jina-embeddings-v3"]
@@ -263,7 +263,7 @@ export const PRODUCT_FACTS: Readonly<Record<string,readonly [
  "jasper": [
   ["官方提供限期试用，是否需要付款资料及试用结束时间以注册页为准。","A limited trial is available; signup confirms payment details and trial duration.","https://help.jasper.ai/hc/en-us/articles/18618674196891-Free-Trial"],
   ["Pro 订阅公开标价，Business 按团队需求报价。","Pro is publicly priced; Business is quoted to team requirements."],
-  null,
+  ["Jasper 条款要求遵守当地法律和美国出口管制，禁止提供给依法受限的地区。条款另列欧盟及英国用户的数据权利。","Jasper's terms apply local law and U.S. export controls and prohibit access from legally restricted jurisdictions. Separate data rights apply to EU and UK users.","https://www.jasper.ai/legal/terms"],
   ["付费服务条款列有信用卡及借记卡，订阅和用量费用按对应套餐结算。","Paid terms list credit and debit cards; subscription and usage charges follow the applicable plan.","https://www.jasper.ai/legal/terms"],
   ["Jasper AI Engine 调用多种模型并按任务编排，官方开发者文档说明模型路由机制。","Jasper AI Engine orchestrates multiple models by task; its developer documentation describes the routing approach.","https://developers.jasper.ai/docs/the-jasper-ai-engine"],
   ["企业营销用途受订阅条款、内容权利及使用限制约束。","Commercial marketing use is governed by subscription terms, content rights and usage limits.","https://www.jasper.ai/legal/terms"]
@@ -311,6 +311,28 @@ export const PRODUCT_FACTS: Readonly<Record<string,readonly [
 };
 
 export const PUBLISHER_FACTS = {
+ "voyage-ai":{legal:"Voyage AI Innovations, Inc.",scope:"service_operator",source:"https://investors.mongodb.com/static-files/7c29e663-c32a-424e-847f-15806da8bce8#page=177"},
+ "amazon-bedrock":{legal:"Amazon.com, Inc.",scope:"group_parent",source:"https://ir.aboutamazon.com/"},
+ "snowflake-cortex-ai":{legal:"Snowflake Inc.",scope:"group_parent",source:"https://www.snowflake.com/en/legal/"},
+ "databricks-foundation-model-apis":{legal:"Databricks, Inc.",scope:"service_operator",source:"https://www.databricks.com/company/about-us",year:"2013",legalSource:"https://www.databricks.com/legal/terms-of-use"},
+ "cohere-model-api":{legal:"Cohere Inc.",scope:"service_operator",source:"https://cohere.com/about",year:"2019",legalSource:"https://cohere.com/terms-of-use"},
+ "stability-ai-developer-platform":{legal:"Stability AI Ltd.",scope:"service_operator",source:"https://find-and-update.company-information.service.gov.uk/company/12295325",legalSource:"https://stability.ai/"},
+ "cerebras-inference":{legal:"Cerebras Systems Inc.",scope:"service_operator",source:"https://investors.cerebras.ai/"},
+ "sambanova-cloud":{legal:"SambaNova Systems, Inc.",scope:"service_operator",source:"https://sambanova.ai/hubfs/23950262/SambaNova-Dataflow-as-a-Service_ProductSheet_07.14.22_EN.pdf",year:"2017",legalSource:"https://sambanova.ai/cloud-end-user-license-agreement"},
+ "ai21-studio":{legal:"AI21 Labs Ltd.",scope:"service_operator",source:"https://www.ai21.com/blog/announcing-ai21-studio-and-jurassic-1/",year:"2017",legalSource:"https://lei.bloomberg.com/leis/view/98450004B4667DCBF847",creator:{zh:"奥里·戈申 · 约阿夫·肖哈姆 · 阿姆农·沙舒阿",en:"Ori Goshen · Yoav Shoham · Amnon Shashua",source:"https://www.ai21.com/about/"}},
+ "jina-embeddings":{legal:"Elastic N.V.",scope:"group_parent",year:"2020",source:"https://jina.ai/en-US/about-us/",legalSource:"https://ir.elastic.co/News--Events/news/news-details/2025/Elastic-Completes-Acquisition-of-Jina-AI-a-Leader-in-Frontier-Models-for-Multimodal-and-Multilingual-Search/default.aspx",creator:{zh:"肖涵",en:"Han Xiao",source:"https://jina.ai/en-US/about-us/"}},
+ "pinecone":{legal:"Pinecone Systems, Inc.",scope:"service_operator",source:"https://www.pinecone.io/company/",year:"2019",legalSource:"https://www.pinecone.io/legal/master-subscription-agreement/",creator:{zh:"埃多·利伯蒂",en:"Edo Liberty",source:"https://www.pinecone.io/company/"}},
+ "weaviate":{legal:"Weaviate B.V.",scope:"service_operator",source:"https://weaviate.io/company/about-us",legalSource:"https://weaviate.io/privacy"},
+ "qdrant":{legal:"Qdrant Solutions GmbH",scope:"service_operator",source:"https://www.registercheck.de/companies/qdrant-solutions-gmbh",year:"2021",legalSource:"https://qdrant.tech/legal/impressum/"},
+ "zilliz-cloud":{legal:"Zilliz Inc.",scope:"service_operator",source:"https://resource.zilliz.com/hubfs/Webinars/Vector%20Databases%20101%20-%20slides.pdf#page=3",year:"2017",legalSource:"https://zilliz.com/de/terms-and-conditions"},
+ "vercel-ai-gateway":{legal:"Vercel Inc.",scope:"service_operator",source:"https://vercel.com/blog/series-f",year:"2015",legalSource:"https://vercel.com/legal/terms"},
+ "kagi-assistant":{legal:"Kagi Inc.",scope:"service_operator",source:"https://help.kagi.com/common/company/history.html",year:"2018",creator:{zh:"弗拉基米尔·普雷洛瓦茨",en:"Vladimir Prelovac",source:"https://help.kagi.com/common/company/history.html"}},
+ "you-com":{legal:"SuSea, Inc.",scope:"service_operator",source:"https://you.com/terms"},
+ "jasper":{legal:"Jasper AI, Inc.",scope:"service_operator",source:"https://www.jasper.ai/press",year:"2021",legalSource:"https://www.jasper.ai/legal/terms"},
+ "writer":{legal:"Writer, Inc.",scope:"service_operator",source:"https://writer.com/company/about/",year:"2020",legalSource:"https://writer.com/legal/platform-services/",creator:{zh:"梅·哈比卜 · 瓦西姆·阿尔谢赫",en:"May Habib · Waseem AlShikh",source:"https://writer.com/company/about/"}},
+ "veed":{legal:"Veed Limited",scope:"service_operator",source:"https://find-and-update.company-information.service.gov.uk/company/11264311",legalSource:"https://www.veed.io/terms-of-sale"},
+ "moonshot-kimi-api":{legal:"北京月之暗面科技股份有限公司",scope:"service_operator",source:"https://platform.kimi.com/docs/agreement/userservice"},
+ "minimax-api":{legal:"MiniMax Group Inc.",scope:"group_parent",source:"https://stockanalysis.com/quote/hkg/0100/"},
  "ibm-watsonx-ai": {legal:"International Business Machines Corporation",scope:"group_parent",year:"1911",listing:"listed_parent",source:"https://www.ibm.com/investor/help/general-faqs"},
  "nvidia-nim": {legal:"NVIDIA Corporation",scope:"group_parent",year:"1993",listing:"listed_parent",source:"https://www.nvidia.com/en-in/about-nvidia/corporate-timeline/",listingSource:"https://investor.nvidia.com/investor-resources/faqs/default.aspx"},
  "oracle-oci-generative-ai": {legal:"Oracle Corporation",scope:"group_parent",year:"1977",listing:"listed_parent",source:"https://www.oracle.com/corporate/",listingSource:"https://investor.oracle.com/faq/default.aspx"},

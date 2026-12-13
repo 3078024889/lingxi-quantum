@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {rankSiaiDirectoryRows} from "../app/siai/capital-ranking.ts";
 import {filterMarketRows,DEFAULT_MARKET_ORDER} from "../lib/siai-home-facets.ts";
-import {PRODUCT_FACTS} from "../app/siai/top-100-public-facts.ts";
+import {PRODUCT_FACTS,PUBLISHER_FACTS} from "../app/siai/top-100-public-facts.ts";
 
 test("listed issuers precede registered capital, with currency normalization and shared issuer ranks",()=>{
  const ids=["unverified","deepseek","minimax-api","claude","apple-intelligence","photoroom","qwen",
@@ -26,4 +26,21 @@ test("verified entries in the reported rows carry bilingual facts and sources",(
   assert.ok(facts.filter(Boolean).length>=5,id);
   assert.ok(facts.filter(Boolean).filter(fact=>fact[2]?.startsWith("https://")).length>=3,id);
  }
+});
+
+test("all six product facts are sourced for the Top 100 additions, including the follow-up rows",()=>{
+ for(const [id,facts] of Object.entries(PRODUCT_FACTS)){
+  assert.equal(facts.filter(Boolean).length,6,id);
+ }
+ for(const id of ["pinecone","weaviate","zilliz-cloud","vercel-ai-gateway","kagi-assistant","jasper","databricks-foundation-model-apis","cohere-model-api","stability-ai-developer-platform","sambanova-cloud","ai21-studio","jina-embeddings"]){
+  assert.ok(PUBLISHER_FACTS[id]?.legal,id);
+  assert.match(PUBLISHER_FACTS[id].source,/^https:/);
+ }
+ const [jina,n8n]=rankSiaiDirectoryRows([
+  {id:"n8n",kind:"company",listing:"unconfirmed"},
+  {id:"jina-embeddings",kind:"company",listing:"unconfirmed"},
+ ]);
+ assert.equal(jina.capital.entity,"Elastic N.V.");
+ assert.equal(jina.listing,"listed_parent");
+ assert.equal(n8n.capital.amount,51084);
 });

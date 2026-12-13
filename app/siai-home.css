@@ -812,7 +812,7 @@ html[data-theme="dark"] .lx-footer-v3 .lx-footer-v3-showcase,html[data-theme="da
 /* Keep the table, fixed header mirror and scroll tracks on the same pixel widths. */
 .siai-floating-header .siai-home-table{min-width:0!important}
 .siai-home-table thead tr>th:nth-child(2),
-.siai-home-table tbody tr.siai-home-tr>td:nth-child(2){inset-inline-start:46px!important}
+.siai-home-table tbody tr.siai-home-tr>td:nth-child(2){inset-inline-start:66px!important}
 .siai-home-table th{padding-inline-end:20px!important;overflow-wrap:anywhere}
 .siai-column-resize{position:absolute;inset-block:0;inset-inline-end:0;width:20px;z-index:2;touch-action:none;cursor:col-resize;pointer-events:auto;user-select:none}
 .siai-column-resize::after{content:"";position:absolute;inset-block:28%;inset-inline-end:6px;width:3px;border-inline:1px solid currentColor;opacity:.42}
@@ -831,3 +831,12 @@ html[data-theme="dark"] .lx-footer-v3 .lx-footer-v3-showcase,html[data-theme="da
 .siai-ranking-data .siai-home-top-scroll{height:24px;scrollbar-width:auto}
 
 @media(max-width:959px){.siai-floating-header .siai-floating-pinned{display:none}}
+
+/* Reflow source text with column width and keep action buttons from setting row height. */
+.siai-home-table tbody td .siai-cell-preview{display:block;min-height:0;max-height:none;white-space:normal;overflow:visible;overflow-wrap:anywhere}
+.siai-home-table tbody td{padding-block:7px!important}
+.siai-home-identity .siai-compact-facts dd{white-space:normal;overflow-wrap:anywhere}
+.siai-home-table .siai-home-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.siai-home-table .siai-home-actions>a{grid-column:1/-1}
+.siai-home-table .siai-home-actions>button{min-width:0;overflow-wrap:anywhere;padding-inline:3px!important}
+.siai-unranked{font-size:.82em;font-weight:550;overflow-wrap:normal}
