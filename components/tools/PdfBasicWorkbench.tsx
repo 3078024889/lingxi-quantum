@@ -3,6 +3,7 @@ import {useEffect,useRef,useState} from "react";
 import {PDFDocument,degrees} from "pdf-lib";
 import FileDropzone from "@/components/tools/FileDropzone";
 import ResultPanel from "@/components/tools/ResultPanel";
+import ToolPassUpgradeLink from "@/components/tools/ToolPassUpgradeLink";
 import {useLingxiLang,type LingxiLang} from "@/lib/lingxi-i18n";
 import type {ToolResultFile} from "@/lib/tools/types";
 import {trackToolEvent} from "@/lib/tools/analytics-client";
@@ -91,7 +92,7 @@ export default function PdfBasicWorkbench(){
    <button disabled={!first||busy} onClick={extract} className="rounded-xl border border-[var(--lx-line)] bg-[var(--lx-panel)] px-5 py-2.5 text-sm text-[var(--lx-ink)] disabled:opacity-40">{c.extract}</button>
    <button disabled={!first||busy} onClick={rotate} className="rounded-xl border border-[var(--lx-line)] bg-[var(--lx-panel)] px-5 py-2.5 text-sm text-[var(--lx-ink)] disabled:opacity-40">{c.rotate}</button>
   </div>
-  {!!results.length&&<ResultPanel files={results} messageZh={c.ready} messageEn={c.ready} sourceSlug={toolId}/>}
+  {!!results.length&&<><ResultPanel files={results} messageZh={c.ready} messageEn={c.ready} sourceSlug={toolId}/><ToolPassUpgradeLink afterResult/></>}
   {error&&<p role="alert" className="rounded-xl border border-[var(--lx-danger)] bg-[var(--lx-panel)] p-4 text-sm text-[var(--lx-danger)]">{c.error} · {error}</p>}
  </div>
 }

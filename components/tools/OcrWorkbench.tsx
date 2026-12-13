@@ -8,6 +8,7 @@ import {createOcrWorker} from '@/lib/tools/shared/ocr-runtime';
 import {ocrCopy} from '@/lib/tools/shared/ocr-copy';
 import FileDropzone from "@/components/tools/FileDropzone";
 import ResultPanel from "@/components/tools/ResultPanel";
+import ToolPassUpgradeLink from "@/components/tools/ToolPassUpgradeLink";
 import {useLingxiLang,type LingxiLang} from "@/lib/lingxi-i18n";
 import type {ToolResultFile} from "@/lib/tools/types";
 import {trackToolEvent} from "@/lib/tools/analytics-client";
@@ -96,6 +97,7 @@ export default function OcrWorkbench(){
   </section>)}
 
   {!!exports.length&&<ResultPanel files={exports} messageZh={c.done} messageEn={c.done} sourceSlug={toolId}/>}
+  {stage===c.done&&exports.length>0&&<ToolPassUpgradeLink afterResult/>}
   {error&&<p role="alert" className="rounded-xl border border-[var(--lx-danger)] bg-[var(--lx-panel)] p-4 text-sm text-[var(--lx-danger)]">{plainMessage(lang,error)}</p>}
  </div>;
 }

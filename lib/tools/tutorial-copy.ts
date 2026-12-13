@@ -303,8 +303,20 @@ const AI_DETECT_GUIDES:Record<SeoLocale,{image:readonly [string,string,string];m
     ]
   }
 };
+const SUBMISSION_GUIDES:Partial<Record<SeoLocale,Record<string,readonly [string,string,string]>>>={
+ zh:{
+  "pdf-merge-split":["按提交顺序选取 PDF，例如先选申请表，再选证明材料。需要合成一个文件时，至少选择两份。","点「合并 PDF」。只交指定页面时，用首份文件提取所需页码，例如 1-3,5。","下载后核对页数、页面顺序和方向。上传前，再对照提交方的文件大小限制。"],
+  ocr:["选择需要提取文字的图片，例如扫描件或截图。扫描 PDF 请使用 PDF OCR。","按原文选择识别语言。中文夹英文时选择「简体中文 + English」，再提取文字。","逐项核对姓名、日期和金额等容易识别错的内容，然后复制文字或下载 TXT。"]
+ },
+ en:{
+  "pdf-merge-split":["Select your PDFs in submission order, such as the application form first and supporting files next. Select at least two to merge.","Choose Merge PDFs. To submit only certain pages, extract a range such as 1-3,5 from the first file.","After downloading, check the page count, order and orientation. Confirm the recipient’s file-size limit before submitting."],
+  ocr:["Select an image such as a scan or screenshot. For a scanned PDF, use PDF OCR.","Choose the language printed in the image, then run recognition.","Check names, dates and amounts against the original before copying the text or saving it as TXT."]
+ }
+};
 export function toolTutorialSteps(locale:SeoLocale,slug:string):readonly [string,string,string]{
  if(slug==="ai-image-check"||slug==="ai-video-audio-check")return AI_DETECT_GUIDES[locale][slug==="ai-image-check"?"image":"media"];
+ const steps=SUBMISSION_GUIDES[locale]?.[slug];
+ if(steps)return steps;
  const group=GUIDE_GROUP_BY_SLUG[slug]||"file";
  return TASK_GUIDES[locale]?.[group]||TASK_GUIDES.en[group];
 }
