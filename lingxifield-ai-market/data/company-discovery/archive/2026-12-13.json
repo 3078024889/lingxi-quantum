@@ -1,0 +1,536 @@
+{
+  "schema": "sia_global_company_leads_v1",
+  "date": "2026-12-13",
+  "source": "huggingface_hub_api",
+  "scope": "unverified_organization_leads_not_legal_companies",
+  "maxCandidates": 20,
+  "candidates": [
+    {
+      "namespace": "shima-ai",
+      "displayName": "shima-ai",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-13",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/shima-ai",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/shima-ai/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/shima-ai/Qwen4-35B-A3B-MLE"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "IVY-Hackathon",
+      "displayName": "IVY-Hackathon",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-13",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/IVY-Hackathon",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/IVY-Hackathon/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/IVY-Hackathon/act-cable-insertion-kuka"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "CIVE5699",
+      "displayName": "CIVE5699",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-13",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/CIVE5699",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/CIVE5699/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/CIVE5699/course-models"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "ishan-cloud-ai-team",
+      "displayName": "ishan-cloud-ai-team",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-13",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/ishan-cloud-ai-team",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/ishan-cloud-ai-team/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/ishan-cloud-ai-team/slm-model-research"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "RhizomeResearch",
+      "displayName": "RhizomeResearch",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-13",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/RhizomeResearch",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/RhizomeResearch/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/RhizomeResearch/embeddinggemma-2"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "hyu-nlp-eva-team-21",
+      "displayName": "hyu-nlp-eva-team-21",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-13",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/hyu-nlp-eva-team-21",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/hyu-nlp-eva-team-21/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/hyu-nlp-eva-team-21/20261210_static-grpo-no-EOS-filtering_lr3e-6-warmup10_healthbench4500_qwen3-4b_s42_0to560"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "altslate",
+      "displayName": "altslate",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-13",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/altslate",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/altslate/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/altslate/indian-address-parser-small"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "loshssss",
+      "displayName": "loshssss",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-13",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/loshssss",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/loshssss/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/loshssss/SeoraAI-ABLE-7.1"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "ResembleAI",
+      "displayName": "ResembleAI",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-13",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/ResembleAI",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/ResembleAI/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/ResembleAI/chatterbox"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "popular_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "handy-computer",
+      "displayName": "handy-computer",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-13",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/handy-computer",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/handy-computer/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/handy-computer/Qwen3-ASR-1.7B-gguf"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "popular_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "k2-fsa",
+      "displayName": "k2-fsa",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-13",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/k2-fsa",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/k2-fsa/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/k2-fsa/OmniVoice"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "popular_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    }
+  ],
+  "reviewGroups": [
+    {
+      "name": "group_a",
+      "candidates": [
+        "shima-ai",
+        "IVY-Hackathon",
+        "CIVE5699",
+        "ishan-cloud-ai-team",
+        "RhizomeResearch",
+        "hyu-nlp-eva-team-21",
+        "altslate",
+        "loshssss",
+        "ResembleAI",
+        "handy-computer"
+      ]
+    },
+    {
+      "name": "group_b",
+      "candidates": [
+        "k2-fsa"
+      ]
+    }
+  ],
+  "stats": {
+    "discovered": 11,
+    "probed": 90,
+    "profileMisses": 79,
+    "lookupErrors": 0,
+    "excludedKnown": 221
+  },
+  "errors": [],
+  "productionPublishAllowed": false
+}
