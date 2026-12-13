@@ -49,11 +49,11 @@ test('facet counts describe rows not brand marketing strings, and do not sum to 
  assert.equal(narrowed.payment.wechat,1);
  assert.equal(narrowed.payment.card,0);
 });
-test('UI never edits 62-row source facts, table pinning or both synchronized scrollers',()=>{
+test('the Top 100 keeps table pinning and both synchronized scrollers',()=>{
  const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
  const component=read('components/SiaiRankingHome.tsx'),css=read('app/siai-home.css');
  const catalog=read('app/siai/catalog-data.ts');
- assert.match(catalog,/curated\.length!==32\|\|rows\.length!==62/);
+ assert.match(catalog,/rows\.length!==100/);
  assert.match(component,/marketFacetCounts\(/);
  assert.match(component,/className="siai-home-four-filters siai-filter-compact"/);
  assert.doesNotMatch(component,/<strong>\{ui\.category\}<\/strong>/);

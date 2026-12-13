@@ -1,6 +1,6 @@
 "use client";
 
-import {Fragment,useMemo,useRef,useEffect,useState,type PointerEvent as ReactPointerEvent,type CSSProperties} from "react";
+import {useMemo,useRef,useEffect,useState,type PointerEvent as ReactPointerEvent,type CSSProperties} from "react";
 import {SiaiSearchDiscovery} from "@/components/SiaiSearchDiscovery";
 import SpendDiagnosticEntry from "@/components/siai/SpendDiagnosticEntry";
 import {SIAI_ICON_BY_ID} from "@/lib/siai-brand-icon-ids";
@@ -35,7 +35,7 @@ export type SiaiHomeRow={
  models:string;modelsSource:string|null;commercial:string;commercialSource:string|null;website:string;checkedAt:string|null;brandSource?:string|null;recordStatus?:"source_preview";verifiedPaymentRails?:readonly PaymentFacet[];verifiedFreeOffer?:boolean;previewEnglish?:Partial<Record<PreviewField,string>>;
 };
 
-const DEFAULT_COLUMN_WIDTHS=[66,238,204,180,190,180,165,160,180,166];
+const DEFAULT_COLUMN_WIDTHS=[48,184,166,138,140,136,132,134,146,149];
 
 const labels:Record<LingxiLang,{title:string,subtitle:string,search:string,all:string,tool:string,company:string,legal:string,parent:string,listed:string,founded:string,founder:string,projectCreator:string,leadAuthor:string,
  strength:string,free:string,price:string,region:string,payment:string,models:string,license:string,action:string,official:string,details:string,close:string,
@@ -152,7 +152,7 @@ export default function SiaiRankingHome({rows}:{rows:SiaiHomeRow[]}){
   try{await navigator.clipboard.writeText(url);setShareStatus('copied');}
   catch{setShareStatus('fallback');}
  }
- const localizedRows=useMemo(()=>rows.map(p=>({...p,localizedSummary:localizedProductSummary(p.id,lang)||"",
+ const localizedRows=useMemo(()=>rows.map((p,index)=>({...p,directoryPosition:index+1,localizedSummary:localizedProductSummary(p.id,lang)||"",
   localizedCategory:categoryName(p.category)})),[rows,lang]);
  const facetCounts=useMemo(()=>marketFacetCounts(localizedRows,{query,category,task,payment,evidence,sort},lang),
   [localizedRows,query,category,task,payment,evidence,sort,lang]);
@@ -207,7 +207,7 @@ export default function SiaiRankingHome({rows}:{rows:SiaiHomeRow[]}){
  const moveDrag=(e:ReactPointerEvent<HTMLDivElement>)=>{if(!dragRef.current)return;setPanelHeight(Math.min(1400,Math.max(280,dragRef.current.startHeight+e.clientY-dragRef.current.startY)));};
  const stopDrag=(e:ReactPointerEvent<HTMLDivElement>)=>{dragRef.current=null;if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);};
  const listingFor=(p:SiaiHomeRow)=>p.kind!=="company"?t.na:p.ipoFiling?t.ipoFiled:p.listing==="listed_parent"?t.listedParent:p.listing==="listed_company"?LISTED_COMPANY[lang]:t.notConfirmed;
- const rankTitle=lang==="zh"?"排名":"Rank";
+ const positionTitle=lang==="zh"?"序号":"No.";
  const capitalLabel=(fact:SiaiCapitalFact)=>fact.metric==="registeredCapital"
   ? (lang==="zh"?"注册资本":"Registered capital")
   : fact.scope==="parent"?(lang==="zh"?"母公司市值":"Parent market cap"):(lang==="zh"?"市值":"Market cap");
@@ -219,7 +219,7 @@ export default function SiaiRankingHome({rows}:{rows:SiaiHomeRow[]}){
    <Source href={fact.source} label={lang==="zh"?"金额来源":"Amount source"} compact={compact}/>
   </dd>
  </div>;
- const columnNames=[rankTitle,t.tool,t.strength,t.free,t.price,t.region,t.payment,t.models,t.license,t.action];
+ const columnNames=[positionTitle,t.tool,t.strength,t.free,t.price,t.region,t.payment,t.models,t.license,t.action];
  const columnStyle={width:tableWidth,minWidth:0};
  const resizeColumn=(index:number,next:number)=>setColumnWidths(current=>{
   if(current[index]===next)return current;
@@ -294,6 +294,7 @@ export default function SiaiRankingHome({rows}:{rows:SiaiHomeRow[]}){
  const factOrUnknown=(value:string)=>hasFact(value)?value:NO_SOURCE_COPY[lang];
  const displayAbout=(p:SiaiHomeRow)=>p.recordStatus==="source_preview"?previewValue(p.about):lang==="zh"?p.about:localizedProductSummary(p.id,lang)||p.name;
  const detailPanel=(p:SiaiHomeRow)=><section id={"siai-detail-"+p.id} className="siai-home-detail" aria-live="polite"><div><h2>{p.name}</h2><button type="button" onClick={()=>setExpanded(null)} aria-label={t.close}>×</button></div>
+    {displayStrength(p)&&displayStrength(p)!==displayAbout(p)&&<p>{displayStrength(p)}</p>}
     {displayAbout(p)&&<p>{displayAbout(p)}</p>}{p.checkedAt&&<p className="siai-checked-date">{p.recordStatus==="source_preview"?PREVIEW_DATE[lang]:REVIEWED_COPY[lang]}: <time dateTime={p.checkedAt}>{p.checkedAt}</time></p>}{lang==="zh"&&capabilityProfile(p.id)&&<div className="siai-quick-answer">
      <strong>{productAnswerHeadline(p.id)||capabilityProfile(p.id)?.headline}</strong>
      <p>{capabilityProfile(p.id)?.differentiator}</p>
@@ -308,8 +309,8 @@ export default function SiaiRankingHome({rows}:{rows:SiaiHomeRow[]}){
  return <main ref={mainRef} style={fullscreen?({"--siai-wide-offset":wideOffset+"px"} as CSSProperties):undefined} className={fullscreen?"siai-home siai-home-fullscreen":"siai-home"} lang={lang==="zh"?"zh-CN":lang} dir={lang==="ar"?"rtl":"ltr"} id="siai-market">
   <header className="siai-home-head"><p className="siai-kicker">LINGXIFIELD · GLOBAL SI AI</p><h1>{t.title}</h1><p>{t.subtitle}</p>
    <p className="siai-ranking-method">{lang==="zh"
-    ?"上市主体按市值、非上市主体按已核实的注册资本降序排列。同一上市主体旗下产品并列。企业缺少可比较的公开金额时暂未定序，独立开源项目不参与资本排名。"
-    :"Listed entities rank by market cap, then private entities by verified registered capital. Products sharing a listed entity tie. Entries without comparable data are unranked."}
+    ?"序号对应默认榜单顺序。上市主体按市值降序优先排列，其次按已核实的注册资本降序排列。共用上市主体的产品资本名次并列，其余条目依目录顺序列于后。"
+    :"Numbers show the default directory order. Listed entities come first by market cap, followed by entities with verified registered capital. Products sharing a listed entity share its capital rank. Other entries follow in directory order."}
     {" "}<a href={SIAI_RANK_EXCHANGE_SOURCE} target="_blank" rel="noopener noreferrer">{lang==="zh"?"汇率基准":"FX reference"}</a>
    </p></header>
   <div className="siai-home-controls siai-controls-compact">
@@ -377,7 +378,7 @@ export default function SiaiRankingHome({rows}:{rows:SiaiHomeRow[]}){
     <table className="siai-home-table" ref={floatingTableRef} style={columnStyle}>
      {columnHeader(true)}
     </table>
-    <div className="siai-floating-pinned siai-floating-number">{rankTitle}</div>
+    <div className="siai-floating-pinned siai-floating-number" style={{width:columnWidths[0]}}>{positionTitle}</div>
     <div className="siai-floating-pinned siai-floating-company" style={{width:columnWidths[1],insetInlineStart:columnWidths[0]}}>{t.tool}{resizeHandle(1,true)}</div>
    </div>
   </div>
@@ -391,21 +392,14 @@ export default function SiaiRankingHome({rows}:{rows:SiaiHomeRow[]}){
    <table className="siai-home-table" style={columnStyle}>
     {columnHeader()}
     <tbody>
-     {visibleRows.map(p=>{
-       return <Fragment key={p.id}><tr className="siai-home-tr">
-        <td>{p.capitalRank??<span className="siai-unranked">{p.kind==="company"
-         ?(lang==="zh"?"未定序":"Unranked")
-         :(lang==="zh"?"不适用":"N/A")}</span>}</td>
+     {visibleRows.map(p=><tr key={p.id} className="siai-home-tr">
+        <td><span className="siai-directory-position">{p.directoryPosition}</span></td>
         <td className="siai-home-identity">
          <div className="siai-brand-line"><BrandMark id={p.id} name={p.name}/><div className="siai-brand-title"><strong>{p.name}</strong><span className="siai-badge-si">SI</span></div></div>
          <dl className="siai-compact-facts">
-          {p.capital&&capitalFacts(p.capital,true)}
           <div><dt>{p.kind==="company"?t.company:t.project}</dt><dd>{p.company}<Source href={p.companySource} label={t.source} compact/></dd></div>
-          {p.legal&&<div><dt>{p.legalScope==="group_parent"?t.parent:t.legal}</dt><dd>{p.legal}<Source href={p.legalSource} label={t.source} compact/></dd></div>}
-          {p.creator&&<div><dt>{p.creator.role==="founder"?t.founder:p.creator.role==="project_creator"?t.projectCreator:t.leadAuthor}</dt><dd>{lang==="zh"?p.creator.zh:p.creator.en}<Source href={p.creator.source||null} label={t.source} compact/></dd></div>}
-          {(p.listing!=="unconfirmed"&&p.listing!=="not_applicable"||p.ipoFiling)&&<div><dt>{t.listed}</dt><dd>{listingFor(p)}<Source href={p.listingSource} label={t.source} compact/></dd></div>}
-          {p.year&&<div><dt>{t.founded}</dt><dd>{p.year}<Source href={p.yearSource} label={t.source} compact/></dd></div>}
-          {p.checkedAt&&<div><dt>{p.recordStatus==="source_preview"?PREVIEW_DATE[lang]:REVIEWED_COPY[lang]}</dt><dd><time dateTime={p.checkedAt}>{p.checkedAt}</time></dd></div>}
+          {p.capital&&capitalFacts(p.capital,true)}
+          {p.capitalRank!=null&&<div className="siai-capital-rank"><dt>{lang==="zh"?"资本排名":"Capital rank"}</dt><dd>{p.capitalRank}</dd></div>}
          </dl></td>
         <td><strong className="siai-cell-preview" title={displayStrength(p)}>{factOrUnknown(displayStrength(p))}</strong></td>
         <td><span className="siai-cell-preview" title={displayFact(p,"free")}>{factOrUnknown(displayFact(p,"free"))}</span><Source href={p.freeSource} label={t.source}/></td>
@@ -418,10 +412,7 @@ export default function SiaiRankingHome({rows}:{rows:SiaiHomeRow[]}){
         <button type="button" className={compareIds.includes(p.id)?"siai-compare-selected":""} onClick={()=>toggleCompare(p.id)}
          disabled={!compareIds.includes(p.id)&&compareIds.length>=MAX_COMPARISONS}
          aria-pressed={compareIds.includes(p.id)}>{compareIds.includes(p.id)?ui.remove:ui.compare}</button></div></td>
-       </tr>
-        
-       </Fragment>;
-     })}
+       </tr>)}
     </tbody>
    </table>
   </div>
