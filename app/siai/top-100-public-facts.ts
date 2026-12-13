@@ -103,7 +103,7 @@ export const PRODUCT_FACTS: Readonly<Record<string,readonly [
  "stability-ai-developer-platform": [
   ["官方 API 首页显示新账户获赠 25 积分，注册无须信用卡。","The API homepage advertises 25 credits for new accounts, with no card required to register.","https://platform.stability.ai/"],
   ["不同生成、编辑或放大端点消耗不同数量的 Credits，官网逐项列出。","Generation, editing and upscaling endpoints consume different numbers of credits, as listed officially."],
-  ["独立 API 的地区支持应向 Stability 确认。通过 AWS Bedrock 调用 Stability 模型时，可按 AWS 官方区域和模型表核对。","Confirm supported markets for the direct API with Stability. For Stability models accessed through AWS Bedrock, use AWS's model and region matrix.","https://docs.aws.amazon.com/bedrock/latest/userguide/models-supported.html"],
+  ["英国、欧盟和瑞士用户与 Stability AI Ltd 签约；其他地区与 Stability AI US Services Corporation 签约。API 账号仍须满足当地条件。","UK, EU and Swiss users contract with Stability AI Ltd; users elsewhere contract with Stability AI US Services Corporation. API eligibility remains subject to local rules.","https://stability.ai/terms-of-service"],
   ["开发者平台使用独立 API Credits，其他 Stability 产品的点数不能通用。","The developer platform uses separate API credits; credits from other Stability products do not transfer.","https://kb.stability.ai/knowledge-base/credit-usage-across-our-products"],
   ["Stable Image Ultra、Core 与 Stable Diffusion 系列按端点提供。","Stable Image Ultra, Core and Stable Diffusion models are available through specific endpoints."],
   ["API 条款明确，法律允许时，用户与 Stability 之间的生成内容权利归用户。使用输出仍受可接受使用政策、第三方素材及模型条款约束。","Under the API terms, as between Stability and the user, the user owns the output to the extent permitted by law. Acceptable-use and third-party rights still apply.","https://stability.ai/terms-of-service"]
