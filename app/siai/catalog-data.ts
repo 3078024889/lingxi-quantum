@@ -1,5 +1,6 @@
 import type {SiaiHomeRow} from "@/components/SiaiRankingHome";
 import {getSiaiSourcePreviewRows} from "./candidate-public";
+import {DIRECTORY_PUBLISHERS} from "./directory-publishers";
 import {rankSiaiDirectoryRows} from "./capital-ranking";
 import {getSiaiTop100Additions} from "./top-100-additions";
 import {MARKET_API_PRODUCTS} from "../../lingxifield-ai-market/lib/market-api-service-catalog";
@@ -61,5 +62,9 @@ export function getSiaiDirectoryRows():{curated:SiaiHomeRow[];rows:SiaiHomeRow[]
     rows.length!==100||
     new Set(rows.map(r=>r.id)).size!==rows.length)
   throw Error("SIAI_DIRECTORY_MISSING_OR_DUPLICATE_ROWS");
- return {curated,rows:rankSiaiDirectoryRows(rows)};
+ const enriched=rows.map(row=>{
+  const evidence=DIRECTORY_PUBLISHERS[row.id];
+  return evidence?{...row,...evidence}:row;
+ });
+ return {curated,rows:rankSiaiDirectoryRows(enriched)};
 }

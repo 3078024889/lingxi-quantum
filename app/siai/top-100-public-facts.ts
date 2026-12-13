@@ -106,7 +106,7 @@ export const PRODUCT_FACTS: Readonly<Record<string,readonly [
   ["独立 API 的地区支持应向 Stability 确认。通过 AWS Bedrock 调用 Stability 模型时，可按 AWS 官方区域和模型表核对。","Confirm supported markets for the direct API with Stability. For Stability models accessed through AWS Bedrock, use AWS's model and region matrix.","https://docs.aws.amazon.com/bedrock/latest/userguide/models-supported.html"],
   ["开发者平台使用独立 API Credits，其他 Stability 产品的点数不能通用。","The developer platform uses separate API credits; credits from other Stability products do not transfer.","https://kb.stability.ai/knowledge-base/credit-usage-across-our-products"],
   ["Stable Image Ultra、Core 与 Stable Diffusion 系列按端点提供。","Stable Image Ultra, Core and Stable Diffusion models are available through specific endpoints."],
-  ["官方说明 Stable Audio API 生成的音频可依服务条款商用；图像服务应核对对应产品条款。","Stability states that API-generated Stable Audio is commercially licensed under its terms. Image products have their own applicable terms.","https://platform.stability.ai/"]
+  ["API 条款明确，法律允许时，用户与 Stability 之间的生成内容权利归用户。使用输出仍受可接受使用政策、第三方素材及模型条款约束。","Under the API terms, as between Stability and the user, the user owns the output to the extent permitted by law. Acceptable-use and third-party rights still apply.","https://stability.ai/terms-of-service"]
  ],
  "baidu-qianfan": [
   ["千帆对部分在线预置服务提供免费额度或活动体验，控制台显示可用余额和有效期。","Some hosted online inference services include free allowance or trial credits; the console shows balance and expiry.","https://cloud.baidu.com/doc/qianfan-docs/s/Jm8r1826a"],
@@ -316,7 +316,7 @@ export const PUBLISHER_FACTS = {
  "snowflake-cortex-ai":{legal:"Snowflake Inc.",scope:"group_parent",source:"https://www.snowflake.com/en/legal/"},
  "databricks-foundation-model-apis":{legal:"Databricks, Inc.",scope:"service_operator",source:"https://www.databricks.com/company/about-us",year:"2013",legalSource:"https://www.databricks.com/legal/terms-of-use"},
  "cohere-model-api":{legal:"Cohere Inc.",scope:"service_operator",source:"https://cohere.com/about",year:"2019",legalSource:"https://cohere.com/terms-of-use"},
- "stability-ai-developer-platform":{legal:"Stability AI Ltd.",scope:"service_operator",source:"https://find-and-update.company-information.service.gov.uk/company/12295325",legalSource:"https://stability.ai/"},
+ "stability-ai-developer-platform":{legal:"Stability AI Ltd / Stability AI US Services Corporation",scope:"service_operator",source:"https://stability.ai/terms-of-service"},
  "cerebras-inference":{legal:"Cerebras Systems Inc.",scope:"service_operator",source:"https://investors.cerebras.ai/"},
  "sambanova-cloud":{legal:"SambaNova Systems, Inc.",scope:"service_operator",source:"https://sambanova.ai/hubfs/23950262/SambaNova-Dataflow-as-a-Service_ProductSheet_07.14.22_EN.pdf",year:"2017",legalSource:"https://sambanova.ai/cloud-end-user-license-agreement"},
  "ai21-studio":{legal:"AI21 Labs Ltd.",scope:"service_operator",source:"https://www.ai21.com/blog/announcing-ai21-studio-and-jurassic-1/",year:"2017",legalSource:"https://lei.bloomberg.com/leis/view/98450004B4667DCBF847",creator:{zh:"奥里·戈申 · 约阿夫·肖哈姆 · 阿姆农·沙舒阿",en:"Ori Goshen · Yoav Shoham · Amnon Shashua",source:"https://www.ai21.com/about/"}},
