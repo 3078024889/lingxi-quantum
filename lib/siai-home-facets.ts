@@ -1,7 +1,7 @@
 /**
  * Global SIAI homepage selectors.
  * Pure, deterministic and readable without production DB/checkout dependencies.
- * Order is editorial catalog order, NOT a measured popularity ranking.
+ * The server supplies the default financial ranking order.
  */
 export type TaskFacet='all'|'video'|'image'|'code'|'research'|'audio'|'agent'|'local';
 export type PaymentFacet='any'|'card'|'alipay'|'wechat'|'paypal'|'appstore';
@@ -21,6 +21,7 @@ export type FacetRow={
 export const TASK_FACETS:readonly TaskFacet[]=['all','video','image','code','research','audio','agent','local'];
 export const PAYMENT_FACETS:readonly PaymentFacet[]=['any','card','alipay','wechat','paypal','appstore'];
 export const EVIDENCE_FACETS:readonly EvidenceFacet[]=['all','verified_free','listed_parent','company','open_source'];
+export const DEFAULT_MARKET_ORDER:MarketOrder='catalog';
 export const SORT_OPTIONS:readonly MarketOrder[]=['catalog','name','oldest','newest'];
 /** Capability labels are evidence-backed feature tags, never keywords in pricing or company names.
  * In particular: image-to-video is NOT proof of text-to-image, and video editing

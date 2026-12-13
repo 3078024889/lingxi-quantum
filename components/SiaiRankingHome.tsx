@@ -16,13 +16,16 @@ import {globalRegionSummary} from "../lingxifield-ai-market/lib/region-presentat
 import {supplementalRegionFor} from "@/app/siai/official-region-supplements";
 import {commercialEvidence} from "../lingxifield-ai-market/lib/market-commercial-evidence";
 import {localizedPaymentName} from "../lingxifield-ai-market/lib/market-localized-payment";
+import {SiaiColumnResize} from "./SiaiColumnResize";
+import {SIAI_RANK_EXCHANGE_SOURCE,type SiaiCapitalFact} from "@/lib/siai-capital";
 import {SIAI_FACET_WORDS} from "../lib/siai-home-facet-labels";
 import {readSiaiShareState,siaiSharePath,SIAI_SHARE_COPY} from "../lib/siai-share-state";
-import {filterMarketRows,marketFacetCounts,toggleMarketComparison,MAX_COMPARISONS,TASK_FACETS,PAYMENT_FACETS,EVIDENCE_FACETS,SORT_OPTIONS,
+import {filterMarketRows,marketFacetCounts,toggleMarketComparison,MAX_COMPARISONS,TASK_FACETS,PAYMENT_FACETS,EVIDENCE_FACETS,SORT_OPTIONS,DEFAULT_MARKET_ORDER,
  type TaskFacet,type PaymentFacet,type EvidenceFacet,type MarketOrder} from "../lib/siai-home-facets";
 
 type PreviewField="free"|"price"|"models"|"region"|"commercial"|"payment";
 export type SiaiHomeRow={
+ capital?:SiaiCapitalFact;capitalRank?:number|null;
  id:string;name:string;company:string;legal:string|null;legalScope:"service_operator"|"group_parent"|null;
  creator:{en:string;zh:string;role:'founder'|'project_creator'|'lead_author';source:string}|null;
  kind:"company"|"open_source_project"|"software_library";listing:"listed_parent"|"listed_company"|"unconfirmed"|"not_applicable";
@@ -31,6 +34,8 @@ export type SiaiHomeRow={
  price:string;priceSource:string|null;region:string;regionSource:string|null;payment:string;paymentSource:string|null;
  models:string;modelsSource:string|null;commercial:string;commercialSource:string|null;website:string;checkedAt:string|null;brandSource?:string|null;recordStatus?:"source_preview";verifiedPaymentRails?:readonly PaymentFacet[];verifiedFreeOffer?:boolean;previewEnglish?:Partial<Record<PreviewField,string>>;
 };
+
+const DEFAULT_COLUMN_WIDTHS=[46,300,230,180,190,180,165,160,180,145];
 
 const labels:Record<LingxiLang,{title:string,subtitle:string,search:string,all:string,tool:string,company:string,legal:string,parent:string,listed:string,founded:string,founder:string,projectCreator:string,leadAuthor:string,
  strength:string,free:string,price:string,region:string,payment:string,models:string,license:string,action:string,official:string,details:string,close:string,
@@ -111,8 +116,9 @@ export default function SiaiRankingHome({rows}:{rows:SiaiHomeRow[]}){
  const topRef=useRef<HTMLDivElement>(null),gridRef=useRef<HTMLDivElement>(null),dialogRef=useRef<HTMLDivElement>(null);
  const bottomRef=useRef<HTMLDivElement>(null),floatingTableRef=useRef<HTMLTableElement>(null);
  const [headerDocked,setHeaderDocked]=useState(false);
- const [dockedBox,setDockedBox]=useState({left:0,width:0});
- const [tableWidth,setTableWidth]=useState(1860);
+ const [dockedBox,setDockedBox]=useState({left:0,width:0,top:0});
+ const [columnWidths,setColumnWidths]=useState(DEFAULT_COLUMN_WIDTHS);
+ const tableWidth=columnWidths.reduce((total,width)=>total+width,0);
  const [fullscreen,setFullscreen]=useState(false);
  const [wideOffset,setWideOffset]=useState(0);
  const mainRef=useRef<HTMLElement>(null);
@@ -121,9 +127,10 @@ export default function SiaiRankingHome({rows}:{rows:SiaiHomeRow[]}){
  const [bounded,setBounded]=useState(false),[panelHeight,setPanelHeight]=useState(620);
  const dragRef=useRef<{startY:number;startHeight:number}|null>(null);
  const rankingRef=useRef<HTMLElement>(null);
+ const topTrackRef=useRef<HTMLDivElement>(null);
  const [query,setQuery]=useState(""),[category,setCategory]=useState("*"),[expanded,setExpanded]=useState<string|null>(null);
  const [task,setTask]=useState<TaskFacet>("all"),[payment,setPayment]=useState<PaymentFacet>("any");
- const [evidence,setEvidence]=useState<EvidenceFacet>("all"),[sort,setSort]=useState<MarketOrder>("oldest");
+ const [evidence,setEvidence]=useState<EvidenceFacet>("all"),[sort,setSort]=useState<MarketOrder>(DEFAULT_MARKET_ORDER);
  const [compareIds,setCompareIds]=useState<string[]>([]),[comparisonOpen,setComparisonOpen]=useState(false);
  const [shareStatus,setShareStatus]=useState<'copied'|'fallback'|null>(null),[shareLink,setShareLink]=useState('');
  const sharedInitialized=useRef(false);
@@ -200,6 +207,32 @@ export default function SiaiRankingHome({rows}:{rows:SiaiHomeRow[]}){
  const moveDrag=(e:ReactPointerEvent<HTMLDivElement>)=>{if(!dragRef.current)return;setPanelHeight(Math.min(1400,Math.max(280,dragRef.current.startHeight+e.clientY-dragRef.current.startY)));};
  const stopDrag=(e:ReactPointerEvent<HTMLDivElement>)=>{dragRef.current=null;if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);};
  const listingFor=(p:SiaiHomeRow)=>p.kind!=="company"?t.na:p.ipoFiling?t.ipoFiled:p.listing==="listed_parent"?t.listedParent:p.listing==="listed_company"?LISTED_COMPANY[lang]:t.notConfirmed;
+ const rankTitle=lang==="zh"?"排名":"Rank";
+ const capitalLabel=(fact:SiaiCapitalFact)=>fact.metric==="registeredCapital"
+  ? (lang==="zh"?"注册资本":"Registered capital")
+  : fact.scope==="parent"?(lang==="zh"?"母公司市值":"Parent market cap"):(lang==="zh"?"市值":"Market cap");
+ const capitalFacts=(fact:SiaiCapitalFact,compact=false)=><div className="siai-capital-fact">
+  <dt>{capitalLabel(fact)}</dt><dd>
+   <span title={new Intl.NumberFormat(lang,{style:"currency",currency:fact.currency}).format(fact.amount)}>
+    {fact.currency} {new Intl.NumberFormat(lang,{notation:"compact",maximumSignificantDigits:5}).format(fact.amount)}
+   </span>{!compact&&<> · {fact.entity}{fact.ticker&&' ('+fact.ticker+')'} · <time dateTime={fact.date}>{fact.date}</time></>}
+   <Source href={fact.source} label={lang==="zh"?"金额来源":"Amount source"} compact={compact}/>
+  </dd>
+ </div>;
+ const columnNames=[rankTitle,t.tool,t.strength,t.free,t.price,t.region,t.payment,t.models,t.license,t.action];
+ const columnStyle={width:tableWidth,minWidth:0};
+ const resizeColumn=(index:number,next:number)=>setColumnWidths(current=>{
+  if(current[index]===next)return current;
+  return current.map((width,i)=>i===index?next:width);
+ });
+ const resizeHandle=(index:number,mirror=false)=><SiaiColumnResize
+  label={lang==="zh"?"调整列宽 · "+columnNames[index]:"Resize column · "+columnNames[index]}
+  width={columnWidths[index]} min={index===1?152:116} max={index===1?520:460}
+  rtl={lang==="ar"} mirror={mirror} onResize={width=>resizeColumn(index,width)}/>;
+ const columnHeader=(mirror=false)=><thead><tr>{columnNames.map((name,index)=><th key={index}
+  scope="col" style={{width:columnWidths[index]}}>
+  {name}{index>0&&(!mirror||index>1)&&resizeHandle(index,mirror)}
+ </th>)}</tr></thead>;
  const compared=rows.filter(p=>compareIds.includes(p.id));
  const selectedRow=expanded?rows.find(p=>p.id===expanded):null;
  const claimUrl=(p?:SiaiHomeRow)=>"/siai/claim?lang="+lang+(p?"&product="+encodeURIComponent(p.id)+"&name="+encodeURIComponent(p.name):"");
@@ -212,25 +245,25 @@ export default function SiaiRankingHome({rows}:{rows:SiaiHomeRow[]}){
   }
   if(floatingTableRef.current)floatingTableRef.current.style.transform="translate3d("+(-source.scrollLeft)+"px,0,0)";
  };
- useEffect(()=>{const v=gridRef.current;if(!v)return;const measure=()=>setTableWidth(v.scrollWidth);measure();const ro=typeof ResizeObserver==="undefined"?null:new ResizeObserver(measure);ro?.observe(v);if(v.firstElementChild)ro?.observe(v.firstElementChild);window.addEventListener("resize",measure);return()=>{ro?.disconnect();window.removeEventListener("resize",measure);};},[shown.length,lang]);
- // The table's overflow container prevents native position:sticky from following page scroll.
- // Mirror only its public column labels in a non-interactive, window-sticky header.
+ useEffect(()=>{sync("table");},[tableWidth,lang]);
+ // Mirror the header while the main table continues to scroll with the page.
  useEffect(()=>{
   const update=()=>{
    const area=rankingRef.current,grid=gridRef.current,head=grid?.querySelector("thead");
-   if(!area||!grid||!head)return;
-   const end=area.getBoundingClientRect().bottom;
-   const top=head.getBoundingClientRect().bottom;
+   const track=topTrackRef.current;
+   if(!area||!grid||!head||!track)return;
+   const headerTop=head.getBoundingClientRect().top;
+   const trackBottom=track.getBoundingClientRect().bottom;
    const box=grid.getBoundingClientRect();
-   setHeaderDocked(!bounded&&top<106&&end>166);
-   const left=Math.round(box.left),width=Math.round(box.width);
-   setDockedBox(previous=>previous.left===left&&previous.width===width?previous:{left,width});
+   setHeaderDocked(!bounded&&headerTop<trackBottom-1&&box.bottom>trackBottom+head.getBoundingClientRect().height);
+   const left=Math.round(box.left),width=Math.round(box.width),top=Math.round(trackBottom);
+   setDockedBox(previous=>previous.left===left&&previous.width===width&&previous.top===top?previous:{left,width,top});
   };
   update();
   window.addEventListener("scroll",update,{passive:true});
   window.addEventListener("resize",update);
   return()=>{window.removeEventListener("scroll",update);window.removeEventListener("resize",update);};
- },[bounded,shown.length,pageSize,page,lang]);
+ },[bounded,shown.length,pageSize,page,lang,tableWidth]);
 
  useEffect(()=>{
   if(!fullscreen)return;
@@ -265,12 +298,17 @@ export default function SiaiRankingHome({rows}:{rows:SiaiHomeRow[]}){
      {capabilityProfile(p.id)?.capabilities.slice(0,3).map((cap,i)=><p key={i}><b>{cap.name}：</b>{cap.outcome}</p>)}
      <a href={capabilityProfile(p.id)?.capabilities[0].source} target="_blank" rel="noopener noreferrer">查看官方功能说明 ↗</a>
     </div>}
-    <dl><div><dt>{p.kind==="company"?t.company:t.project}</dt><dd>{p.company}<Source href={p.companySource} label={t.source}/></dd></div>{p.creator&&<div><dt>{p.creator.role==="founder"?t.founder:p.creator.role==="project_creator"?t.projectCreator:t.leadAuthor}</dt><dd>{lang==="zh"?p.creator.zh:p.creator.en}<Source href={p.creator.source||null} label={t.source}/></dd></div>}{(p.listing!=="unconfirmed"&&p.listing!=="not_applicable"||p.ipoFiling)&&<div><dt>{t.listed}</dt><dd>{listingFor(p)}<Source href={p.listingSource} label={t.source}/></dd></div>}{p.year&&<div><dt>{t.founded}</dt><dd>{p.year}<Source href={p.yearSource} label={t.source}/></dd></div>}{p.legal&&<div><dt>{p.legalScope==="group_parent"?t.parent:t.legal}</dt><dd>{p.legal}</dd></div>}{displayFact(p,"free")&&<div><dt>{t.free}</dt><dd>{displayFact(p,"free")}</dd></div>}{displayFact(p,"price")&&<div><dt>{t.price}</dt><dd>{displayFact(p,"price")}</dd></div>}{displayRegion(p)&&<div><dt>{t.region}</dt><dd>{displayRegion(p)}</dd></div>}{displayPayment(p)&&<div><dt>{t.payment}</dt><dd>{displayPayment(p)}</dd></div>}{displayFact(p,"models")&&<div><dt>{t.models}</dt><dd>{displayFact(p,"models")}</dd></div>}{displayCommercial(p)&&<div><dt>{t.license}</dt><dd>{displayCommercial(p)}</dd></div>}</dl>
+    <dl><div><dt>{p.kind==="company"?t.company:t.project}</dt><dd>{p.company}<Source href={p.companySource} label={t.source}/></dd></div>{p.capital&&capitalFacts(p.capital)}{p.creator&&<div><dt>{p.creator.role==="founder"?t.founder:p.creator.role==="project_creator"?t.projectCreator:t.leadAuthor}</dt><dd>{lang==="zh"?p.creator.zh:p.creator.en}<Source href={p.creator.source||null} label={t.source}/></dd></div>}{(p.listing!=="unconfirmed"&&p.listing!=="not_applicable"||p.ipoFiling)&&<div><dt>{t.listed}</dt><dd>{listingFor(p)}<Source href={p.listingSource} label={t.source}/></dd></div>}{p.year&&<div><dt>{t.founded}</dt><dd>{p.year}<Source href={p.yearSource} label={t.source}/></dd></div>}{p.legal&&<div><dt>{p.legalScope==="group_parent"?t.parent:t.legal}</dt><dd>{p.legal}</dd></div>}{displayFact(p,"free")&&<div><dt>{t.free}</dt><dd>{displayFact(p,"free")}</dd></div>}{displayFact(p,"price")&&<div><dt>{t.price}</dt><dd>{displayFact(p,"price")}</dd></div>}{displayRegion(p)&&<div><dt>{t.region}</dt><dd>{displayRegion(p)}</dd></div>}{displayPayment(p)&&<div><dt>{t.payment}</dt><dd>{displayPayment(p)}</dd></div>}{displayFact(p,"models")&&<div><dt>{t.models}</dt><dd>{displayFact(p,"models")}</dd></div>}{displayCommercial(p)&&<div><dt>{t.license}</dt><dd>{displayCommercial(p)}</dd></div>}</dl>
     <h3>{t.sourceHeading}</h3><div className="siai-home-sources">{[[p.brandSource,t.official],[p.companySource,t.company],[p.creator?.source,t.founder],[p.legalSource,t.legal],[p.listingSource,t.listed],[p.yearSource,t.founded],[p.freeSource,t.free],[p.priceSource,t.price],[p.regionSource,t.region],[p.paymentSource,t.payment],[p.modelsSource,t.models],[p.commercialSource,t.license]].filter((x):x is [string,string]=>typeof x[0]==="string"&&/^https:\/\//.test(x[0])).map(([href,label])=><a key={label+href} href={href} target="_blank" rel="noopener noreferrer">{label} ↗</a>)}</div>
     <div className="siai-detail-actions"><a className="siai-detail-primary-link" href={p.website} target="_blank" rel="noopener noreferrer">{t.official} ↗</a><a className="siai-detail-primary-link" href={claimUrl(p)}>{label("厂商认领","Claim product")} ↗</a></div>
    </section>;
  return <main ref={mainRef} style={fullscreen?({"--siai-wide-offset":wideOffset+"px"} as CSSProperties):undefined} className={fullscreen?"siai-home siai-home-fullscreen":"siai-home"} lang={lang==="zh"?"zh-CN":lang} dir={lang==="ar"?"rtl":"ltr"} id="siai-market">
-  <header className="siai-home-head"><p className="siai-kicker">LINGXIFIELD · GLOBAL SI AI</p><h1>{t.title}</h1><p>{t.subtitle}</p></header>
+  <header className="siai-home-head"><p className="siai-kicker">LINGXIFIELD · GLOBAL SI AI</p><h1>{t.title}</h1><p>{t.subtitle}</p>
+   <p className="siai-ranking-method">{lang==="zh"
+    ?"上市主体按市值、非上市主体按已核实的注册资本降序排列。同一上市主体旗下产品并列。资料不足或不适用的项目暂未定序。"
+    :"Listed entities rank by market cap, then private entities by verified registered capital. Products sharing a listed entity tie. Entries without comparable data are unranked."}
+    {" "}<a href={SIAI_RANK_EXCHANGE_SOURCE} target="_blank" rel="noopener noreferrer">{lang==="zh"?"汇率基准":"FX reference"}</a>
+   </p></header>
   <div className="siai-home-controls siai-controls-compact">
    <div className="siai-discovery-line">
     <label className="siai-home-search"><span aria-hidden="true">⌕</span><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={t.search} aria-label={t.search}/></label>
@@ -331,28 +369,29 @@ export default function SiaiRankingHome({rows}:{rows:SiaiHomeRow[]}){
    </tbody></table></div>
   </section>}
   <section className="siai-ranking-data" ref={rankingRef} aria-label={t.title}>
-  <div className={"siai-floating-header"+(headerDocked?" is-visible":"")} style={{left:dockedBox.left,width:dockedBox.width}} aria-hidden="true" data-sticky-active={headerDocked?"true":"false"}>
+  <div className={"siai-floating-header"+(headerDocked?" is-visible":"")} style={dockedBox} aria-hidden="true" data-sticky-active={headerDocked?"true":"false"}>
    <div className="siai-floating-viewport">
-    <table className="siai-home-table" ref={floatingTableRef} style={{width:tableWidth}}>
-     <thead><tr><th scope="col">{lang==="zh"?"序号":"#"}</th><th scope="col">{t.tool}</th><th scope="col">{t.strength}</th><th scope="col">{t.free}</th><th scope="col">{t.price}</th><th scope="col">{t.region}</th><th scope="col">{t.payment}</th><th scope="col">{t.models}</th><th scope="col">{t.license}</th><th scope="col">{t.action}</th></tr></thead>
+    <table className="siai-home-table" ref={floatingTableRef} style={columnStyle}>
+     {columnHeader(true)}
     </table>
-    <div className="siai-floating-pinned siai-floating-number">{lang==="zh"?"序号":"#"}</div>
-    <div className="siai-floating-pinned siai-floating-company">{t.tool}</div>
+    <div className="siai-floating-pinned siai-floating-number">{rankTitle}</div>
+    <div className="siai-floating-pinned siai-floating-company" style={{width:columnWidths[1]}}>{t.tool}{resizeHandle(1,true)}</div>
    </div>
   </div>
-  <div className="siai-home-top-track">
+  <div className="siai-home-top-track" ref={topTrackRef}>
    <button type="button" className="siai-height-toggle" aria-pressed={bounded} onClick={()=>setBounded(v=>!v)}>{bounded?pageCopy.pageFlow:pageCopy.panel}</button>
    <span aria-hidden="true">↔</span><span className="siai-scroll-hint">{label("横向查看全部栏目","Scroll horizontally to see all columns")}</span><div className="siai-home-top-scroll" ref={topRef} onScroll={()=>sync("top")} tabIndex={0} aria-label={label("顶部横向滚动条","Top horizontal scrollbar")}><div style={{width:tableWidth,height:1}}/></div>{fullscreen&&<button type="button" className="siai-expand-view" onClick={()=>setFullscreen(false)}>{VIEW_COPY[lang].exit}</button>}</div>
   <div className={bounded?"siai-home-table-scroll siai-home-table-bounded":"siai-home-table-scroll siai-home-table-flow"} ref={gridRef} style={bounded?{height:panelHeight}:undefined} onScroll={()=>sync("table")} tabIndex={0} aria-label={t.title}>
-   <table className="siai-home-table">
-    <thead><tr><th scope="col">{lang==="zh"?"序号":"#"}</th><th scope="col">{t.tool}</th><th scope="col">{t.strength}</th><th scope="col">{t.free}</th><th scope="col">{t.price}</th><th scope="col">{t.region}</th><th scope="col">{t.payment}</th><th scope="col">{t.models}</th><th scope="col">{t.license}</th><th scope="col">{t.action}</th></tr></thead>
+   <table className="siai-home-table" style={columnStyle}>
+    {columnHeader()}
     <tbody>
-     {visibleRows.map((p,i)=>{
+     {visibleRows.map(p=>{
        return <Fragment key={p.id}><tr className="siai-home-tr">
-        <td>{pageStart+i+1}</td>
+        <td>{p.capitalRank??<span title={lang==="zh"?"暂无可比排名":"No comparable rank"}>—</span>}</td>
         <td className="siai-home-identity">
          <div className="siai-brand-line"><BrandMark id={p.id} name={p.name}/><div className="siai-brand-title"><strong>{p.name}</strong><span className="siai-badge-si">SI</span></div></div>
          <dl className="siai-compact-facts">
+          {p.capital&&capitalFacts(p.capital,true)}
           <div><dt>{p.kind==="company"?t.company:t.project}</dt><dd>{p.company}<Source href={p.companySource} label={t.source} compact/></dd></div>
           {p.legal&&<div><dt>{t.legal}</dt><dd>{p.legal}<Source href={p.legalSource} label={t.source} compact/></dd></div>}
           {p.creator&&<div><dt>{p.creator.role==="founder"?t.founder:p.creator.role==="project_creator"?t.projectCreator:t.leadAuthor}</dt><dd>{lang==="zh"?p.creator.zh:p.creator.en}<Source href={p.creator.source||null} label={t.source} compact/></dd></div>}

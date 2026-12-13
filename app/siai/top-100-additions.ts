@@ -52,13 +52,21 @@ type PublisherFact={
  creator?:{zh:string;en:string;source:string};
 };
 const publishers:Readonly<Partial<Record<string,PublisherFact>>>=PUBLISHER_FACTS;
-const paymentRails:Readonly<Partial<Record<string,readonly ("card"|"paypal")[]>>>={
- grammarly:["card","paypal"],"huggingface-inference-endpoints":["card"],"zilliz-cloud":["card"],photoroom:["card","paypal"],deepl:["card"],
+const paymentRails:Readonly<Partial<Record<string,readonly ("card"|"paypal"|"appstore")[]>>>={
+ "cerebras-inference":["card"],"oracle-oci-generative-ai":["card"],captions:["appstore"],writer:["card"],"ibm-watsonx-ai":["card"],jasper:["card"],grammarly:["card","paypal"],"huggingface-inference-endpoints":["card"],"zilliz-cloud":["card"],photoroom:["card","paypal"],deepl:["card"],
 };
+const updatedFacts=new Set([
+ "ai21-studio","amazon-bedrock","apple-intelligence","captions","cerebras-inference",
+ "cohere-model-api","databricks-foundation-model-apis","deepl","ibm-watsonx-ai","jasper",
+ "jina-embeddings","minimax-api","nvidia-nim","oracle-oci-generative-ai","photoroom",
+ "pinecone","qdrant","salesforce-agentforce","sambanova-cloud","sap-joule",
+ "stability-ai-developer-platform","veed","vercel-ai-gateway","voyage-ai","weaviate",
+ "writer","you-com","zhipu-bigmodel","zilliz-cloud"
+]);
 const confirmedFreeOffers=new Set([
  "ibm-watsonx-ai","nvidia-nim","salesforce-agentforce","sap-joule","meta-ai","baidu-qianfan",
  "tencent-hunyuan","cohere-model-api","cerebras-inference","voyage-ai","pinecone","weaviate","qdrant",
- "zilliz-cloud","vercel-ai-gateway","grammarly","writer","photoroom","deepl","veed","captions",
+ "zilliz-cloud","vercel-ai-gateway","grammarly","writer","you-com","jina-embeddings","photoroom","deepl","veed","captions",
 ]);
 
 export function getSiaiTop100Additions():SiaiHomeRow[] {
@@ -76,7 +84,7 @@ export function getSiaiTop100Additions():SiaiHomeRow[] {
    companySource:publisher?.source??website,legalSource:publisher?.legalSource??publisher?.source??null,
    listingSource:publisher?.listing?(publisher.listingSource??publisher.source):null,
    yearSource:publisher?.year?publisher.source:null,
-   checkedAt:"2026-12-11",recordStatus:"source_preview",
+   checkedAt:updatedFacts.has(id)?"2026-12-13":"2026-12-11",recordStatus:"source_preview",
    verifiedPaymentRails:paymentRails[id]??[],verifiedFreeOffer:confirmedFreeOffers.has(id),
    free:free?.[0]??"",freeSource:source(free),
    price:price?.[0]??"",priceSource:source(price),

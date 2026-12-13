@@ -1,7 +1,7 @@
-import {TASK_FACETS,PAYMENT_FACETS,EVIDENCE_FACETS,SORT_OPTIONS,MAX_COMPARISONS,type MarketCriteria} from './siai-home-facets';
+import {TASK_FACETS,PAYMENT_FACETS,EVIDENCE_FACETS,SORT_OPTIONS,DEFAULT_MARKET_ORDER,MAX_COMPARISONS,type MarketCriteria} from './siai-home-facets';
 
 export type SiaiShareState=MarketCriteria&{compareIds:string[]};
-const DEFAULTS:MarketCriteria={query:'',category:'*',task:'all',payment:'any',evidence:'all',sort:'oldest'};
+const DEFAULTS:MarketCriteria={query:'',category:'*',task:'all',payment:'any',evidence:'all',sort:DEFAULT_MARKET_ORDER};
 function choice<T extends string>(value:string|null,allowed:readonly T[],fallback:T):T{
  return value&&allowed.includes(value as T)?value as T:fallback;
 }
@@ -11,7 +11,7 @@ export function readSiaiShareState(search:string,knownIds:readonly string[],cate
   query:(p.get('q')||'').replace(/[\u0000-\u001f\u007f]/g,'').slice(0,160),
   category:choice(p.get('category'),categories,'*'),
   task:choice(p.get('task'),TASK_FACETS,'all'),payment:choice(p.get('payment'),PAYMENT_FACETS,'any'),
-  evidence:choice(p.get('evidence'),EVIDENCE_FACETS,'all'),sort:choice(p.get('sort'),SORT_OPTIONS,'oldest'),
+  evidence:choice(p.get('evidence'),EVIDENCE_FACETS,'all'),sort:choice(p.get('sort'),SORT_OPTIONS,DEFAULT_MARKET_ORDER),
   compareIds:[...new Set((p.get('compare')||'').split(','))].filter(id=>knownIds.includes(id)).slice(0,MAX_COMPARISONS),
  };
 }

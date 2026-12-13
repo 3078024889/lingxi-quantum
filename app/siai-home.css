@@ -808,3 +808,18 @@ html[data-theme="dark"] .lx-footer-v4 .lx-footer-v4-telegram{
 .lx-footer-v3 .lx-footer-tool-chips a:hover{background:transparent!important}
 html[data-theme="dark"] .lx11-footer.lx-branded-footer.lx-footer-v3,html[data-theme="dark"] .lx11-footer.lx-footer-v4{background:transparent!important;background-image:none!important}
 html[data-theme="dark"] .lx-footer-v3 .lx-footer-v3-showcase,html[data-theme="dark"] .lx-footer-v3 .lx-footer-v3-sasi,html[data-theme="dark"] .lx-footer-v3 .lx-footer-tool-chips a,html[data-theme="dark"] .lx-footer-v3 .lx-footer-v3-toolstrip,html[data-theme="dark"] .lx-footer-v4 .lx-footer-v4-qr-card,html[data-theme="dark"] .lx-footer-v4 .lx-footer-v4-groups,html[data-theme="dark"] .lx-footer-v4 .lx-footer-v4-qq-groups{background:transparent!important;box-shadow:none!important}
+
+/* Keep the table, fixed header mirror and scroll tracks on the same pixel widths. */
+.siai-floating-header .siai-home-table{min-width:0!important}
+.siai-home-table thead tr>th:nth-child(2),
+.siai-home-table tbody tr.siai-home-tr>td:nth-child(2){inset-inline-start:46px!important}
+.siai-home-table th{padding-inline-end:20px!important;overflow-wrap:anywhere}
+.siai-column-resize{position:absolute;inset-block:0;inset-inline-end:0;width:20px;z-index:2;touch-action:none;cursor:col-resize;pointer-events:auto;user-select:none}
+.siai-column-resize::after{content:"";position:absolute;inset-block:28%;inset-inline-end:6px;width:3px;border-inline:1px solid currentColor;opacity:.42}
+.siai-column-resize:hover,.siai-column-resize:focus-visible,.siai-column-resize:active{background:color-mix(in srgb,currentColor 12%,transparent)}
+.siai-column-resize:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+.siai-capital-fact dd{overflow-wrap:anywhere}
+.siai-ranking-method a{color:inherit;text-decoration:underline}
+.siai-ranking-data .siai-home-top-track{position:sticky;top:101px;z-index:26}
+@media(max-width:900px){.siai-ranking-data .siai-home-top-track{top:89px}}
+.siai-ranking-data .siai-home-top-scroll{height:24px;scrollbar-width:auto}
