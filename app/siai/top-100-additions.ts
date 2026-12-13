@@ -1,3 +1,4 @@
+import type {PaymentFacet} from "@/lib/siai-home-facets";
 import type {SiaiHomeRow} from "@/components/SiaiRankingHome";
 
 import {PRODUCT_FACTS,PUBLISHER_FACTS,type PublishedFact} from "./top-100-public-facts";
@@ -52,19 +53,20 @@ type PublisherFact={
  creator?:{zh:string;en:string;source:string};
 };
 const publishers:Readonly<Partial<Record<string,PublisherFact>>>=PUBLISHER_FACTS;
-const paymentRails:Readonly<Partial<Record<string,readonly ("card"|"paypal"|"appstore")[]>>>={
- "cerebras-inference":["card"],"oracle-oci-generative-ai":["card"],captions:["appstore"],writer:["card"],"ibm-watsonx-ai":["card"],jasper:["card"],grammarly:["card","paypal"],"huggingface-inference-endpoints":["card"],"zilliz-cloud":["card"],photoroom:["card","paypal"],deepl:["card"],
+const paymentRails:Readonly<Partial<Record<string,readonly PaymentFacet[]>>>={
+ "moonshot-kimi-api":["wechat","alipay"],"jina-embeddings":["card"],"cerebras-inference":["card"],"oracle-oci-generative-ai":["card"],captions:["appstore"],writer:["card"],"ibm-watsonx-ai":["card"],jasper:["card"],grammarly:["card","paypal"],"huggingface-inference-endpoints":["card"],"zilliz-cloud":["card"],photoroom:["card","paypal"],deepl:["card"],
 };
 const updatedFacts=new Set([
  "ai21-studio","amazon-bedrock","apple-intelligence","captions","cerebras-inference",
  "cohere-model-api","databricks-foundation-model-apis","deepl","ibm-watsonx-ai","jasper",
- "jina-embeddings","minimax-api","nvidia-nim","oracle-oci-generative-ai","photoroom",
- "pinecone","qdrant","salesforce-agentforce","sambanova-cloud","sap-joule",
- "stability-ai-developer-platform","veed","vercel-ai-gateway","voyage-ai","weaviate",
- "writer","you-com","zhipu-bigmodel","zilliz-cloud"
+ "jina-embeddings","kagi-assistant","meta-ai","minimax-api","moonshot-kimi-api",
+ "nvidia-nim","oracle-oci-generative-ai","photoroom","pinecone","qdrant",
+ "salesforce-agentforce","sambanova-cloud","sap-joule","snowflake-cortex-ai","stability-ai-developer-platform",
+ "veed","vercel-ai-gateway","voyage-ai","weaviate","writer",
+ "you-com","zhipu-bigmodel","zilliz-cloud"
 ]);
 const confirmedFreeOffers=new Set([
- "ibm-watsonx-ai","nvidia-nim","salesforce-agentforce","sap-joule","meta-ai","baidu-qianfan",
+ "ibm-watsonx-ai","databricks-foundation-model-apis","moonshot-kimi-api","minimax-api","stability-ai-developer-platform","nvidia-nim","salesforce-agentforce","sap-joule","meta-ai","baidu-qianfan",
  "tencent-hunyuan","cohere-model-api","cerebras-inference","voyage-ai","pinecone","weaviate","qdrant",
  "zilliz-cloud","vercel-ai-gateway","grammarly","writer","you-com","jina-embeddings","photoroom","deepl","veed","captions",
 ]);

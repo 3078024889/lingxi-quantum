@@ -18,7 +18,7 @@ export const PRODUCT_FACTS: Readonly<Record<string,readonly [
   ["IBM Cloud 按区域提供，达拉斯、法兰克福等数据中心可用功能以官方区域表为准。","See the IBM Cloud regional matrix for Dallas, Frankfurt and other locations; features vary by region.","https://www.ibm.com/docs/en/watsonx/saas?topic=services-regional-availability-features"],
   ["即用即付 IBM Cloud 账户开通需要信用卡。组织管理员可以在账户的计费页升级套餐。","A pay-as-you-go IBM Cloud account requires a credit card; organization admins can upgrade from billing settings.","https://www.ibm.com/docs/en/watsonx/saas?topic=cloud-setting-up-account"],
   ["支持 IBM Granite 及其他模型，具体型号依部署区域和套餐。","Supported models include IBM Granite and others; exact availability depends on region and plan.","https://www.ibm.com/docs/en/watsonx/saas?topic=solutions-supported-foundation-models"],
-  null,
+  ["IBM、第三方和开源基础模型适用不同条款，部署前应查 IBM 的逐模型许可说明。","IBM, third-party and open models have different terms. Consult IBM's model-by-model license guidance before deployment.","https://www.ibm.com/docs/en/watsonx/saas?topic=solutions-terms-use"]
  ],
  "nvidia-nim": [
   ["NVIDIA Developer 提供开发和测试入口。正式生产部署适用单独授权。","NVIDIA Developer provides access for development and testing; production deployment has separate licensing.","https://docs.api.nvidia.com/nim/docs/product"],
@@ -34,7 +34,7 @@ export const PRODUCT_FACTS: Readonly<Record<string,readonly [
   ["Oracle 公布各模型的服务端点和可用区域。","Oracle lists model endpoints and supported regions.","https://docs.oracle.com/en-us/iaas/Content/generative-ai/model-endpoint-regions.htm"],
   ["OCI 支持在账户管理中以信用卡升级按用量付费，也提供企业 Universal Credits 合同。","OCI supports upgrading to pay-as-you-go with a credit card; enterprise Universal Credits contracts are also available.","https://docs.oracle.com/en/cloud/get-started/subscriptions-cloud/ocpib/infrastructure-and-platform-services-iaas-paas-billing-guide.pdf"],
   ["OCI 分别列出受支持的 Meta Llama、Cohere 等预训练模型及其规格。","OCI documents supported pretrained models such as Meta Llama and Cohere, with specifications.","https://docs.oracle.com/en-us/iaas/Content/generative-ai/pretrained-models.htm"],
-  null,
+  ["Oracle 服务说明规定生成式 AI 的使用条件，不允许导出基础模型或微调模型的权重。","Oracle's service description governs usage and bars exporting weights for foundational or fine-tuned models.","https://www.oracle.com/contracts/docs/paas_iaas_universal_credits_3940775.pdf#page=258"]
  ],
  "salesforce-agentforce": [
   ["符合条件的 Salesforce 客户可启用 Foundations，内含起步额度。具体额度以订单为准。","Eligible Salesforce customers can activate Foundations with starter credits; check the applicable order form."],
@@ -42,22 +42,23 @@ export const PRODUCT_FACTS: Readonly<Record<string,readonly [
   ["Agentforce 和 Einstein 由 AWS 数据中心提供服务，具体部署位置可查 Salesforce 的实例地区表。","Salesforce lists the AWS regions hosting the Einstein Platform and Agentforce instances.","https://help.salesforce.com/s/articleView?id=000396615&language=en_US&type=1"],
   ["企业可通过 Salesforce 订单采购，发票问题由 Salesforce 账单团队处理。","Enterprise orders are handled by Salesforce; invoice questions go to its billing team.","https://help.salesforce.com/s/articleView?id=005036397&language=en_US&type=1"],
   ["代理经 Einstein Trust Layer 调用模型；部署应核对官方模型目录及适用 Salesforce 功能。","Agents use models through the Einstein Trust Layer; consult Salesforce's model catalog for the features you need.","https://help.salesforce.com/s/articleView?id=sf.copilot_trust.htm&language=en_US&type=5"],
-  null,
+  ["企业部署受 Salesforce AI 可接受使用政策约束。政策列有限制用途，以及部分代理场景的人工介入要求。","Enterprise deployment follows Salesforce's AI Acceptable Use Policy, including restricted uses and human oversight in some agent scenarios.","https://www.salesforce.com/en-us/wp-content/uploads/sites/4/documents/legal/Agreements/policies/ai-acceptable-use-policy.pdf#page=3"]
  ],
  "sap-joule": [
   ["符合条件的 SAP 云订阅包含 Joule Base，无额外费用。","Joule Base is included at no extra charge with eligible SAP cloud subscriptions.","https://www.sap.com/products/artificial-intelligence/pricing.html"],
   ["Joule Premium 按 AI Units 和适用套餐计费，可通过估算工具询价。","Joule Premium uses AI Units by package; SAP provides an estimator and quotes.","https://www.sap.com/products/artificial-intelligence/pricing.html"],
   ["可用区域随 Joule 产品和 SAP 云服务而变，Joule Work 的地区和功能范围以版本文档为准。","Availability varies by Joule product and SAP cloud service; the Joule Work feature scope document lists its regions.","https://help.sap.com/doc/a5633aa2de7d40e595546ecc1efb13e0/CLOUD/en-US/Joule_Work_FSD.pdf"],
   ["可在 SAP Store 或通过 SAP 客户经理启用权益、采购 AI Units。","Obtain entitlements and AI Units through SAP Store or your SAP account executive.","https://www.sap.com/products/artificial-intelligence/pricing.html"],
-  null,
+  ["SAP AI Core 的 Generative AI Hub 提供模型目录及编排。Joule 产品中的具体选项按产品文档和租户配置确认。","SAP AI Core's Generative AI Hub provides a model catalog and orchestration. Confirm which options apply to your Joule product and tenant.","https://help.sap.com/docs/ai-launchpad/sap-ai-launchpad/generative-ai-hub?locale=en-US"],
   ["Joule Work 的使用权益按 SAP 订单、云软件通用条款及功能范围文件执行。","Joule Work entitlements are governed by the SAP order, general cloud software terms and feature scope documentation.","https://help.sap.com/doc/a5633aa2de7d40e595546ecc1efb13e0/CLOUD/en-US/Joule_Work_FSD.pdf"]
  ],
  "meta-ai": [
   ["Meta 将消费版 Meta AI 列为免费使用。功能因应用和地区而异。","Meta lists its consumer assistant as free to use; features vary by app and region.","https://ai.meta.com/meta-ai/assistant/"],
   ["消费版助手免费。企业产品与开发者产品按各自条款。","The consumer assistant is free; business and developer products have their own terms.","https://ai.meta.com/meta-ai/assistant/"],
-  null,
+  ["Meta 已公开在欧洲推出 Meta AI 应用功能；视频等能力因市场和使用入口而异。","Meta has rolled out Meta AI app features in Europe. Features such as video vary by market and entry point.","https://about.fb.com/news/2025/11/bringing-vibes-to-europe-a-new-way-to-create-share-and-play-in-the-meta-ai-app/"],
   ["消费版助手无需付费。","The consumer assistant requires no payment.","https://ai.meta.com/meta-ai/assistant/"],
-  ["官网列出 Muse Spark，支持文本、图片和语音理解。","Meta identifies Muse Spark as the model for text, image and voice understanding.","https://ai.meta.com/meta-ai/assistant/"]
+  ["官网列出 Muse Spark，支持文本、图片和语音理解。","Meta identifies Muse Spark as the model for text, image and voice understanding.","https://ai.meta.com/meta-ai/assistant/"],
+  null,
  ],
  "apple-intelligence": [
   ["内置于符合条件的 Apple 设备，部分云端功能有每日用量限制。","Built into eligible Apple devices; some cloud-assisted features have daily usage limits.","https://support.apple.com/zh-cn/121115"],
@@ -76,7 +77,7 @@ export const PRODUCT_FACTS: Readonly<Record<string,readonly [
   ["可创建专属生产端点，模型商用权利应逐项查 Hub 模型卡许可证。","Dedicated endpoints support production workloads; check each model card for its license.","https://huggingface.co/docs/huggingface_hub/main/guides/inference_endpoints"]
  ],
  "databricks-foundation-model-apis": [
-  null,
+  ["Databricks Free Edition 可在配额内试用支持的模型服务端点，官方明确限定非商业用途。","Databricks Free Edition includes supported model serving endpoints subject to quotas and is limited to non-commercial use.","https://docs.databricks.com/gcp/en/getting-started/free-edition-limitations"],
   ["支持按 Token 即用即付与按容量预置吞吐量。","Pay-per-token and provisioned throughput are available.","https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/"],
   ["工作区云区域和模型共同决定可用范围。","Availability depends on workspace cloud region and model.","https://docs.databricks.com/aws/en/unity-gateway/model-region-availability"],
   ["按量调用进入工作区的 Databricks 账单；预置吞吐量作为另一计费方式。","Pay-per-token calls are billed through Databricks; provisioned throughput has a separate billing model.","https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/"],
@@ -88,7 +89,8 @@ export const PRODUCT_FACTS: Readonly<Record<string,readonly [
   ["按功能适用的计算额度与 Token、页数或其他用量指标计费。","Charges use Snowflake credits and the applicable usage metric, such as tokens or pages.","https://docs.snowflake.com/en/user-guide/snowflake-cortex/llm-functions"],
   ["官方按函数与模型列出区域，并说明跨区域推理。","Snowflake lists availability by function and model and documents cross-region inference.","https://docs.snowflake.com/en/user-guide/snowflake-cortex/llm-functions"],
   ["Snowflake 账户账单按购买方式结算，帮助中心可查付款记录。","Snowflake payment depends on how the account was purchased; billing history is available to account admins.","https://docs.snowflake.com/en/user-guide/billing-payment-history"],
-  ["Cortex 文档按模型列地区、上下文和能力，包含 Claude、Llama 等系列。","Cortex lists model regions, context lengths and capabilities, including Claude and Llama models.","https://docs.snowflake.com/en/user-guide/snowflake-cortex/llm-functions"]
+  ["Cortex 文档按模型列地区、上下文和能力，包含 Claude、Llama 等系列。","Cortex lists model regions, context lengths and capabilities, including Claude and Llama models.","https://docs.snowflake.com/en/user-guide/snowflake-cortex/llm-functions"],
+  ["Cortex AI 受 Snowflake AI 条款约束，接入第三方开源模型时还需查看对应许可和可接受使用政策。","Cortex AI follows Snowflake's AI terms; third-party open models may also carry model-specific license and acceptable-use terms.","https://docs.snowflake.com/en/en/guides-overview-ai-features"]
  ],
  "cohere-model-api": [
   ["提供限速的评估 API Key，适用于试用。","Rate-limited trial API keys are available for evaluation.","https://docs.cohere.com/docs/rate-limits"],
@@ -99,7 +101,7 @@ export const PRODUCT_FACTS: Readonly<Record<string,readonly [
   ["试用 Key 用于评估；正式应用需使用生产 Key 并遵守条款。","Trial keys are for evaluation; production applications require a production key and applicable terms.","https://docs.cohere.com/docs/going-live"]
  ],
  "stability-ai-developer-platform": [
-  null,
+  ["官方 API 首页显示新账户获赠 25 积分，注册无须信用卡。","The API homepage advertises 25 credits for new accounts, with no card required to register.","https://platform.stability.ai/"],
   ["不同生成、编辑或放大端点消耗不同数量的 Credits，官网逐项列出。","Generation, editing and upscaling endpoints consume different numbers of credits, as listed officially."],
   null,
   ["开发者平台使用独立 API Credits，其他 Stability 产品的点数不能通用。","The developer platform uses separate API credits; credits from other Stability products do not transfer.","https://kb.stability.ai/knowledge-base/credit-usage-across-our-products"],
@@ -123,11 +125,12 @@ export const PRODUCT_FACTS: Readonly<Record<string,readonly [
   ["云服务使用受腾讯云服务协议和模型适用条款约束。","Cloud use is governed by the Tencent Cloud service agreement and applicable model terms.","https://cloud.tencent.com/document/product/301/1967"]
  ],
  "moonshot-kimi-api": [
-  null,
+  ["国内注册并通过认证的新用户可获 ¥15 试用券。官方说明该券不能用于 Kimi K3。","New China-platform accounts that finish verification receive a CNY 15 trial voucher. The voucher excludes Kimi K3.","https://www.kimi.com/help/kimi-api/api-free-trial"],
   ["按模型、输入输出和缓存命中分别标价，采用 API 用量计费。","API rates are itemized by model, input/output and cache usage where applicable."],
+  ["此条目针对国内开放平台。开发者须按个人或企业流程完成认证；企业认证使用对公打款核验。","This entry covers the China platform. Developers complete individual or corporate verification; businesses verify a company-account transfer.","https://www.kimi.com/help/kimi-api/api-account-and-auth"],
+  ["国内平台支持微信支付和支付宝扫码充值。试用券用完后从账户充值余额扣费。","The China platform accepts WeChat Pay and Alipay QR top-ups. API use draws down the prepaid balance after trial credits are exhausted.","https://www.kimi.com/help/kimi-api/api-billing-and-finance"],
+  ["Kimi 模型的版本及能力以开放平台价目与模型文档为准。","The API pricing and model documentation list available Kimi models."],
   null,
-  null,
-  ["Kimi 模型的版本及能力以开放平台价目与模型文档为准。","The API pricing and model documentation list available Kimi models."]
  ],
  "zhipu-bigmodel": [
   ["可在价目表识别标为免费的模型；活动赠额、有效期和限速以控制台权益为准。","Models labeled free appear on the price page; promotional credits, expiry and rate limits are account-specific."],
@@ -135,10 +138,10 @@ export const PRODUCT_FACTS: Readonly<Record<string,readonly [
   ["国内入口为 BigModel 平台。地区、认证及资格以相应账号入口为准。","BigModel is the mainland platform; account, identity and region requirements are shown at signup.","https://open.bigmodel.cn/"],
   ["公开计费说明列出账户现金余额和第三方支付购买。具体渠道以订单结算页为准。","Billing documentation lists account cash balances and third-party checkout. Check the order page for the available payment method.","https://docs.bigmodel.cn/cn/guide/platform/equity-explain"],
   ["智谱平台提供 GLM 文本、视觉和语音等模型，按模型品类单独列价。","The platform offers GLM text, vision and voice models with separate pricing."],
-  null
+  ["阿里云市场上的智谱 API 企业采购受云市场服务商协议、专用条款及订购单约束。","The Alibaba Cloud Marketplace listing for Zhipu's enterprise API follows the vendor agreement, service terms and order.","https://market.aliyun.com/product/protocol.htm?code=cmgjllm00073507"]
  ],
  "minimax-api": [
-  null,
+  ["国际价表列出 MiniMax H3 的前 5 张图免费；文本和语音按各自价表计费。","The international price table includes the first five H3 images at no charge; text and speech have separate rates.","https://platform.minimax.io/subscribe/token-plan?tab=api-enterprise"],
   ["提供按量调用和 Token Plan，文本、语音与视频使用各自的计费方式。","Usage-based billing and Token Plans are available; text, speech and video have separate rates.","https://platform.minimax.io/subscribe/token-plan?tab=api-enterprise"],
   ["该条目指 MiniMax 国际开放平台；其付费协议适用于通过国际平台采购的服务。","This entry covers the international MiniMax platform; its paid-services terms apply to purchases on that platform.","https://platform.minimax.io/protocol/paid-agreement"],
   ["API 支持账户充值按量扣费、购买资源包；Token Plan 可按订阅结算。","API customers can fund a prepaid balance or buy resource packages; Token Plans are available by subscription.","https://platform.minimax.io/protocol/paid-agreement"],
@@ -173,7 +176,7 @@ export const PRODUCT_FACTS: Readonly<Record<string,readonly [
   ["官方商业授权文档列有 100 万 Token 的模型评估额度。","Jina's commercial license documentation lists one million tokens for model evaluation.","https://jina.ai/COMMERCIAL-LICENSE-TERMS.pdf"],
   ["官方 API 文档提供 Token 余额及调用方式，按端点使用相应的 Token 额度。","The API documentation explains token balances and endpoint usage.","https://api.jina.ai/docs"],
   null,
-  null,
+  ["自助计费通过 API Key & Billing 管理，可启用信用卡自动充值；企业采购可联系销售询问发票及采购单。","Self-serve billing and card auto top-ups are managed under API Key & Billing. Contact sales for invoicing and purchase orders.","https://jina.ai/reader/"],
   ["Reader、Embeddings 和 Reranker 分别处理网页读取、向量编码及结果重排序。","Reader, Embeddings and Reranker handle web extraction, embedding and reranking respectively.","https://jina.ai/"],
   ["Jina Embeddings v3 的模型卡列出专门许可。商业部署可向 Jina 询价，托管 API 的条款单独核对。","Consult the Jina Embeddings v3 model card and contact Jina for commercial deployment; hosted API terms are separate.","https://huggingface.co/jinaai/jina-embeddings-v3"]
  ],
@@ -189,9 +192,9 @@ export const PRODUCT_FACTS: Readonly<Record<string,readonly [
   ["Starter 方案免费，规模与流量等各有上限。","Starter is free with capacity and usage limits."],
   ["公开列有免费与按用量或企业合同结算的计划。","Public pricing covers free, usage-based and enterprise plans."],
   ["索引在创建时选择云提供商和地区；既有索引不能直接切换所在地区。","Choose a cloud and region when creating an index; existing indexes cannot be moved in place.","https://docs.pinecone.io/reference/api/2025-10/control-plane/configure_index"],
-  null,
+  ["Standard 和 Enterprise 可从 AWS Marketplace 采购并合并到 AWS 账单。","Standard and Enterprise plans can be purchased through AWS Marketplace and consolidated into the AWS bill.","https://www.pinecone.io/blog/pinecone-aws-marketplace/"],
   ["Pinecone Inference 另提供嵌入与重排序，数据库可使用自己的向量。","Pinecone Inference offers embedding and reranking; the database also accepts externally generated vectors.","https://www.pinecone.io/blog/pinecone-inference/"],
-  null,
+  ["企业云服务受订阅主协议约束。推理等 AI 功能另有附加条款，要求独立评估模型输出。","Enterprise cloud use follows the subscription agreement. AI services have additional terms, including independent evaluation of model output.","https://www.pinecone.io/legal/Pinecone_AI_Services_Addendum.pdf#page=1"]
  ],
  "weaviate": [
   ["托管数据库及 Query Agent 有免费层。数据库免费档无需信用卡、无固定到期时间。","The managed database and Query Agent have free tiers. The free database tier needs no card and has no fixed expiry.","https://weaviate.io/blog/weaviate-free-tier"],
@@ -228,9 +231,10 @@ export const PRODUCT_FACTS: Readonly<Record<string,readonly [
  "kagi-assistant": [
   ["Kagi 试用可能包含有限 Assistant 交互，资格和数量见计划页。","Kagi trials may include limited Assistant interactions; see the current plan details.","https://help.kagi.com/kagi/plans/plan-types.html"],
   ["Assistant 权益随会员档位而定，支持的型号和用量各不相同。","Assistant access, models and limits depend on the subscription tier.","https://help.kagi.com/kagi/plans/plan-types.html"],
-  null,
+  ["官方助手适用于 Kagi 会员，入口包含网页及浏览器工具。账号能否订阅需核对所在市场的结算条件。","Kagi makes the Assistant available to members through its website and browser shortcuts. Check local subscription eligibility at checkout.","https://help.kagi.com/kagi/ai/assistant.html"],
   ["官方支付页按银行卡及其他渠道列出购买方式，各账户可用选项以结账页为准。","Kagi lists cards and other methods; available options depend on the account checkout.","https://help.kagi.com/kagi/plans/payment-methods.html"],
-  ["可用模型随套餐和 Assistant 配置而定。帮助中心列出切换方式。","Models vary by plan and Assistant configuration; the help center explains how to switch.","https://help.kagi.com/kagi/ai/assistant.html"]
+  ["可用模型随套餐和 Assistant 配置而定。帮助中心列出切换方式。","Models vary by plan and Assistant configuration; the help center explains how to switch.","https://help.kagi.com/kagi/ai/assistant.html"],
+  ["助手随 Kagi 会员提供，AI 使用量和相关使用规则适用官方公平使用政策。商业系统可单独核对 API 许可。","The Assistant is offered to Kagi members and follows its AI fair-use policy. Review the API terms separately for commercial integrations.","https://help.kagi.com/kagi/ai/assistant.html"]
  ],
  "glean": [
   ["官网提供产品演示和企业咨询，试点额度由销售协商。","Glean offers a demo and enterprise consultation; pilot entitlements are arranged with sales.","https://www.glean.com/"],
@@ -275,7 +279,7 @@ export const PRODUCT_FACTS: Readonly<Record<string,readonly [
  "photoroom": [
   ["Free Space 可用基础功能，生成和导出有限。","Free Spaces offer basic features with limited generation and exports.","https://help.photoroom.com/en/articles/6976012-what-are-photoroom-s-plans"],
   ["公开 Free、Pro、Max、Ultra 和企业方案，AI 与导出量随计划变化。","Free, Pro, Max, Ultra and enterprise are available, with plan-specific AI and export quotas."],
-  null,
+  ["可通过浏览器使用 Web App，也可从当地 iOS 或 Android 商店核对应用可用性和套餐。","Use the Web App in a browser, or check availability and local plans in the iOS or Android store.","https://help.photoroom.com/en/articles/8123226-download-the-photoroom-app"],
   ["网页支持信用卡、借记卡和部分账号／币种的 PayPal；API 计划须信用卡。","Web plans accept cards and eligible PayPal accounts/currencies; API plans require a credit card.","https://help.photoroom.com/en/articles/4163340-what-payment-methods-can-i-use"],
   ["AI Backgrounds 提供可切换的背景生成模型，官方帮助列出按方案可用的模型选项。","AI Backgrounds offers selectable generation models; the help center lists plan-dependent options.","https://help.photoroom.com/en/articles/11685301-ai-models-for-ai-backgrounds"],
   ["官方帮助说明 Free Space 不可商用；商用先核对付费空间和素材条件。","Photoroom states that Free Spaces prohibit commercial use; check paid-plan and asset terms.","https://help.photoroom.com/en/articles/6976012-what-are-photoroom-s-plans"]

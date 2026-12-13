@@ -116,7 +116,7 @@ export default function SiaiRankingHome({rows}:{rows:SiaiHomeRow[]}){
  const topRef=useRef<HTMLDivElement>(null),gridRef=useRef<HTMLDivElement>(null),dialogRef=useRef<HTMLDivElement>(null);
  const bottomRef=useRef<HTMLDivElement>(null),floatingTableRef=useRef<HTMLTableElement>(null);
  const [headerDocked,setHeaderDocked]=useState(false);
- const [dockedBox,setDockedBox]=useState({left:0,width:0,top:0});
+ const [dockedBox,setDockedBox]=useState({left:0,width:0,top:0,trackTop:0,trackHeight:0});
  const [columnWidths,setColumnWidths]=useState(DEFAULT_COLUMN_WIDTHS);
  const tableWidth=columnWidths.reduce((total,width)=>total+width,0);
  const [fullscreen,setFullscreen]=useState(false);
@@ -128,6 +128,7 @@ export default function SiaiRankingHome({rows}:{rows:SiaiHomeRow[]}){
  const dragRef=useRef<{startY:number;startHeight:number}|null>(null);
  const rankingRef=useRef<HTMLElement>(null);
  const topTrackRef=useRef<HTMLDivElement>(null);
+ const trackAnchorRef=useRef<HTMLDivElement>(null);
  const [query,setQuery]=useState(""),[category,setCategory]=useState("*"),[expanded,setExpanded]=useState<string|null>(null);
  const [task,setTask]=useState<TaskFacet>("all"),[payment,setPayment]=useState<PaymentFacet>("any");
  const [evidence,setEvidence]=useState<EvidenceFacet>("all"),[sort,setSort]=useState<MarketOrder>(DEFAULT_MARKET_ORDER);
@@ -250,20 +251,23 @@ export default function SiaiRankingHome({rows}:{rows:SiaiHomeRow[]}){
  useEffect(()=>{
   const update=()=>{
    const area=rankingRef.current,grid=gridRef.current,head=grid?.querySelector("thead");
-   const track=topTrackRef.current;
-   if(!area||!grid||!head||!track)return;
-   const headerTop=head.getBoundingClientRect().top;
-   const trackBottom=track.getBoundingClientRect().bottom;
+   const track=topTrackRef.current,anchor=trackAnchorRef.current;
+   if(!area||!grid||!head||!track||!anchor)return;
+   const trackTop=Number.parseFloat(getComputedStyle(area).getPropertyValue("--siai-dock-top"));
+   const trackHeight=track.getBoundingClientRect().height;
    const box=grid.getBoundingClientRect();
-   setHeaderDocked(!bounded&&headerTop<trackBottom-1&&box.bottom>trackBottom+head.getBoundingClientRect().height);
-   const left=Math.round(box.left),width=Math.round(box.width),top=Math.round(trackBottom);
-   setDockedBox(previous=>previous.left===left&&previous.width===width&&previous.top===top?previous:{left,width,top});
+   const left=Math.round(box.left),width=Math.round(box.width),top=trackTop+trackHeight;
+   setHeaderDocked(anchor.getBoundingClientRect().top<trackTop&&box.bottom>top+head.getBoundingClientRect().height);
+   setDockedBox(previous=>previous.left===left&&previous.width===width&&previous.top===top
+    ?previous:{left,width,top,trackTop,trackHeight});
   };
   update();
-  window.addEventListener("scroll",update,{passive:true});
+  window.addEventListener("scroll",update,{passive:true,capture:true});
   window.addEventListener("resize",update);
-  return()=>{window.removeEventListener("scroll",update);window.removeEventListener("resize",update);};
- },[bounded,shown.length,pageSize,page,lang,tableWidth]);
+  const observer=typeof ResizeObserver==="undefined"?null:new ResizeObserver(update);
+  if(topTrackRef.current)observer?.observe(topTrackRef.current);
+  return()=>{window.removeEventListener("scroll",update,true);window.removeEventListener("resize",update);observer?.disconnect();};
+ },[bounded,fullscreen,shown.length,pageSize,page,lang,tableWidth]);
 
  useEffect(()=>{
   if(!fullscreen)return;
@@ -369,7 +373,7 @@ export default function SiaiRankingHome({rows}:{rows:SiaiHomeRow[]}){
    </tbody></table></div>
   </section>}
   <section className="siai-ranking-data" ref={rankingRef} aria-label={t.title}>
-  <div className={"siai-floating-header"+(headerDocked?" is-visible":"")} style={dockedBox} aria-hidden="true" data-sticky-active={headerDocked?"true":"false"}>
+  <div className={"siai-floating-header"+(headerDocked?" is-visible":"")} style={{left:dockedBox.left,width:dockedBox.width,top:dockedBox.top}} aria-hidden="true" data-sticky-active={headerDocked?"true":"false"}>
    <div className="siai-floating-viewport">
     <table className="siai-home-table" ref={floatingTableRef} style={columnStyle}>
      {columnHeader(true)}
@@ -378,9 +382,12 @@ export default function SiaiRankingHome({rows}:{rows:SiaiHomeRow[]}){
     <div className="siai-floating-pinned siai-floating-company" style={{width:columnWidths[1]}}>{t.tool}{resizeHandle(1,true)}</div>
    </div>
   </div>
-  <div className="siai-home-top-track" ref={topTrackRef}>
+  <div className="siai-track-anchor" ref={trackAnchorRef} style={headerDocked?{height:dockedBox.trackHeight}:undefined}>
+  <div className={"siai-home-top-track"+(headerDocked?" is-docked":"")} ref={topTrackRef}
+   style={headerDocked?{left:dockedBox.left,width:dockedBox.width,top:dockedBox.trackTop}:undefined}>
    <button type="button" className="siai-height-toggle" aria-pressed={bounded} onClick={()=>setBounded(v=>!v)}>{bounded?pageCopy.pageFlow:pageCopy.panel}</button>
    <span aria-hidden="true">↔</span><span className="siai-scroll-hint">{label("横向查看全部栏目","Scroll horizontally to see all columns")}</span><div className="siai-home-top-scroll" ref={topRef} onScroll={()=>sync("top")} tabIndex={0} aria-label={label("顶部横向滚动条","Top horizontal scrollbar")}><div style={{width:tableWidth,height:1}}/></div>{fullscreen&&<button type="button" className="siai-expand-view" onClick={()=>setFullscreen(false)}>{VIEW_COPY[lang].exit}</button>}</div>
+  </div>
   <div className={bounded?"siai-home-table-scroll siai-home-table-bounded":"siai-home-table-scroll siai-home-table-flow"} ref={gridRef} style={bounded?{height:panelHeight}:undefined} onScroll={()=>sync("table")} tabIndex={0} aria-label={t.title}>
    <table className="siai-home-table" style={columnStyle}>
     {columnHeader()}

@@ -820,6 +820,12 @@ html[data-theme="dark"] .lx-footer-v3 .lx-footer-v3-showcase,html[data-theme="da
 .siai-column-resize:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
 .siai-capital-fact dd{overflow-wrap:anywhere}
 .siai-ranking-method a{color:inherit;text-decoration:underline}
-.siai-ranking-data .siai-home-top-track{position:sticky;top:101px;z-index:26}
-@media(max-width:900px){.siai-ranking-data .siai-home-top-track{top:89px}}
+.siai-ranking-data{--siai-dock-top:101px}
+.siai-home-fullscreen .siai-ranking-data{--siai-dock-top:62px}
+.siai-ranking-data .siai-home-top-track{position:relative;top:auto!important}
+.siai-ranking-data .siai-home-top-track.is-docked{position:fixed;top:var(--siai-dock-top)!important;z-index:26}
+@media(max-width:900px){
+ .siai-ranking-data{--siai-dock-top:89px}
+ .siai-home-fullscreen .siai-ranking-data{--siai-dock-top:57px}
+}
 .siai-ranking-data .siai-home-top-scroll{height:24px;scrollbar-width:auto}
