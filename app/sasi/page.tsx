@@ -3,6 +3,10 @@ import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import {publicMarketplaceListings} from "@/lib/sasi-marketplace/public-pages";
 import SasiOpenMarketplace from "@/components/SasiOpenMarketplace";
+import {SASI_SOFTWARE_CATALOG} from "@/lib/sasi-software/catalog";
+import {softwareCheckoutReady} from "@/lib/sasi-software/readiness";
+
+export const dynamic="force-dynamic";
 
 export const metadata:Metadata={
  title:"SASI 智能软件市场｜MT5 EA、成品软件与源码授权｜灵犀场 LINGXIFIELD",
@@ -11,6 +15,9 @@ export const metadata:Metadata={
  alternates:{canonical:"/sasi"}
 };
 export default async function Page(){
- const listings=await publicMarketplaceListings().catch(()=>[]);
- return <><Nav/><SasiOpenMarketplace initialListings={listings}/><Footer compact/></>;
+ const [listings,firstPartyReady]=await Promise.all([
+  publicMarketplaceListings().catch(()=>[]),
+  softwareCheckoutReady(SASI_SOFTWARE_CATALOG[0].id)
+ ]);
+ return <><Nav/><SasiOpenMarketplace initialListings={listings} firstPartyReady={firstPartyReady}/><Footer compact/></>;
 }

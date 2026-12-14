@@ -7,6 +7,7 @@ import {useLingxiLang} from "@/lib/lingxi-i18n";
 import {sasiSoftwareUiText} from "@/lib/sasi-software/ui-copy";
 import {parseMarketplacePayoutMinorUnits} from "@/lib/sasi-marketplace/fees";
 import {selectFeaturedListings} from "@/lib/sasi-marketplace/featured-listings";
+import {SASI_SOFTWARE_CATALOG} from "@/lib/sasi-software/catalog";
 import styles from "./SasiOpenMarketplace.module.css";
 type Listing={id:string;seller_id:string;title:string;description:string;category:string;price_cny_minor:number;price_usd_minor:number;status:string;scan_status:string;created_at:string;published_at?:string|null;rejection_reason?:string|null;};
 type Seller={user_id:string;display_name:string;status:string;kyc_status:string;payout_provider:string|null};
@@ -25,7 +26,8 @@ function translatedStatus(lang:string,key:string,scan=false){const pair=(scan?SC
 function categoryLabel(lang:string,key:string){const c=CATEGORIES.find(([id])=>id===key);return c?sasiSoftwareUiText(lang,c[1],c[2]):sasiSoftwareUiText(lang,"其他软件","Other software")}
 function friendlyError(error:unknown,lang:string){const raw=error instanceof Error?error.message:String(error);if(/UPLOAD_SCANNING_NOT_READY/i.test(raw))return sasiSoftwareUiText(lang,"软件安全检查暂不可用。你的商品草稿已保留，请稍后继续上传或提交审核。","Software security scanning is temporarily unavailable. Your draft is saved; return later to upload or submit for review.");if(/SELLER_APPLICATION_REQUIRED/i.test(raw))return sasiSoftwareUiText(lang,"先提交卖家申请并保存商品草稿，再上传 ZIP 和图片。","Submit a seller application and save a product draft before uploading ZIP and images.");return /login|account|VERIFIED_ACCOUNT_REQUIRED|SELLER_NOT_APPROVED|SELLER_APPROVAL_REQUIRED|401|403/i.test(raw)?sasiSoftwareUiText(lang,"请先完成登录、邮箱验证或对应的卖家审核。","Please sign in, verify your email, or complete the required seller review."):sasiSoftwareUiText(lang,"操作暂未完成，请稍后重试或联系平台支持。","The action could not be completed. Please try again or contact support.")}
 function format(value:number){return (value/100).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})}
-export default function SasiOpenMarketplace({view="marketplace",initialListings=[]}:{view?:"marketplace"|"seller";initialListings?:Listing[]}){
+export default function SasiOpenMarketplace({view="marketplace",initialListings=[],firstPartyReady=false}:{view?:"marketplace"|"seller";initialListings?:Listing[];firstPartyReady?:boolean}){
+ const firstParty=SASI_SOFTWARE_CATALOG[0];
  const {lang}=useLingxiLang();const zh=lang==="zh";const sellerOnly=view==="seller";
  const [listings,setListings]=useState<Listing[]>(initialListings);
  const [images,setImages]=useState<Record<string,Array<{id:string;kind:string;url:string}>>>({});
@@ -278,10 +280,21 @@ export default function SasiOpenMarketplace({view="marketplace",initialListings=
     <span><strong>{sasiSoftwareUiText(lang,item.zh,item.en)}</strong><small>{sasiSoftwareUiText(lang,item.zhDesc,item.enDesc)}</small></span>
    </div>)}
   </div>
-   {featuredSide.length>0&&<section id="featured" className={styles.featured} data-testid="featured-published-software">
+   {(firstPartyReady||featuredSide.length>0)&&<section id="featured" className={styles.featured} data-testid="featured-published-software">
    <div className={styles.sectionHeading}><div><h2>{sasiSoftwareUiText(lang,"精选软件","Featured software")}</h2></div>
     <a href="#products" className={styles.featuredBrowse}>{sasiSoftwareUiText(lang,"浏览开发者作品","Browse creator software")}</a></div>
    <div className={styles.publishedFeaturedShelf}>
+    {firstPartyReady&&<article id="copernicus" className={styles.featuredMiniCard}>
+     <div className={styles.featuredMiniVisual}><span>MT5 · 19.01</span></div>
+     <div className={styles.featuredMiniInfo}>
+      <small className={styles.featuredMiniCategory}>{sasiSoftwareUiText(lang,"官方源码授权","Official source code license")}</small>
+      <h3>{sasiSoftwareUiText(lang,firstParty.titleZh,firstParty.titleEn)}</h3>
+      <p>{sasiSoftwareUiText(lang,firstParty.featureZh,firstParty.featureEn)}</p>
+      <div className={styles.featuredMiniPrice}><strong>¥{firstParty.priceCny.toLocaleString("en-US")}</strong><small>USD ${firstParty.priceUsd.toLocaleString("en-US")}</small></div>
+      <Link href="/sasi/delivery">{sasiSoftwareUiText(lang,"付款与交付","Payment and delivery")}</Link>
+      <Link className={styles.featuredMiniDetail} href={`/checkout?productId=${firstParty.id}&redirect=%2Faccount%2Fsoftware`}>{sasiSoftwareUiText(lang,"购买源码授权","Buy source code license")} →</Link>
+     </div>
+    </article>}
     {featuredSide.map(item=>{
      const cover=images[item.id]?.find(photo=>photo.kind==="cover")?.url;
      return <article className={styles.featuredMiniCard} key={item.id}>
