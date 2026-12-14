@@ -16,7 +16,7 @@ test('featured shelf links to marketplace details and gates the official offer o
  const ui=readFileSync('components/SasiOpenMarketplace.tsx','utf8');
  assert.ok(ui.includes('selectFeaturedListings(listings)'));
  assert.ok(ui.includes('href={"/sasi/marketplace/"+item.id}'));
- assert.match(ui,/firstPartyReady&&<article id="copernicus"/);
+ assert.match(ui,/firstParty&&<article id="copernicus"/);
  assert.match(ui,/\/checkout\?productId=\$\{firstParty\.id\}/);
  const page=readFileSync('app/sasi/page.tsx','utf8');
  assert.ok(page.includes('softwareCheckoutReady(SASI_SOFTWARE_CATALOG[0].id)'));

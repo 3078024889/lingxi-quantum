@@ -19,5 +19,5 @@ export default async function Page(){
   publicMarketplaceListings().catch(()=>[]),
   softwareCheckoutReady(SASI_SOFTWARE_CATALOG[0].id)
  ]);
- return <><Nav/><SasiOpenMarketplace initialListings={listings} firstPartyReady={firstPartyReady}/><Footer compact/></>;
+ return <><Nav/><SasiOpenMarketplace initialListings={listings} firstParty={firstPartyReady?SASI_SOFTWARE_CATALOG[0]:null}/><Footer compact/></>;
 }
