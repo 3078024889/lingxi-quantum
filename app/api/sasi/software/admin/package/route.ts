@@ -7,6 +7,7 @@ import {createAdminClient} from "@/lib/supabase/admin";
 import {isSameOriginMutation} from "@/lib/sasi/request-security";
 import {enforceAbuseGuard} from "@/lib/security/abuse-guard";
 import {SASI_SOFTWARE_CATALOG} from "@/lib/sasi-software/catalog";
+import {verifyCopernicusRelease} from "@/lib/sasi-software/copernicus-release";
 
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
@@ -37,6 +38,8 @@ async function inspectPackage(bytes:Buffer){
  let zip:JSZip;
  try{zip=await JSZip.loadAsync(bytes,{checkCRC32:true,createFolders:false})}
  catch{return {ok:false as const,error:"ZIP_ARCHIVE_INVALID"}}
+ if(await verifyCopernicusRelease(zip))
+  return {ok:true as const,sourceName:"Copernicus SI 19.01 · ZH + EN",whitepaperName:null,guideName:"README_ZH.txt / README_EN.txt"};
  const entries=Object.entries(zip.files).filter(([,entry])=>!entry.dir);
  if(entries.length<2||entries.length>MAX_ENTRIES)return {ok:false as const,error:"ZIP_ENTRY_COUNT_INVALID"};
  const names=new Set<string>();
