@@ -116,8 +116,27 @@ export default function SiaiRankingHome({rows}:{rows:SiaiHomeRow[]}){
  const bottomRef=useRef<HTMLDivElement>(null),floatingTableRef=useRef<HTMLTableElement>(null);
  const [headerDocked,setHeaderDocked]=useState(false);
  const [dockedBox,setDockedBox]=useState({left:0,width:0,top:0,trackTop:0,trackHeight:0});
- const [columnWidths,setColumnWidths]=useState(DEFAULT_COLUMN_WIDTHS);
+ const [gridWidth,setGridWidth]=useState(0);
+ const [manualWidths,setManualWidths]=useState<Record<number,number>>({});
+ const columnWidths=useMemo(()=>{
+  const widths=DEFAULT_COLUMN_WIDTHS.map((width,index)=>manualWidths[index]??width);
+  const flexible=widths.map((_,index)=>index).filter(index=>index>0&&index<widths.length-1&&manualWidths[index]===undefined);
+  const extra=Math.max(0,gridWidth-widths.reduce((total,width)=>total+width,0));
+  let remaining=extra;
+  let weight=flexible.reduce((total,index)=>total+widths[index],0);
+  for(const index of flexible){
+   const share=Math.round(remaining*widths[index]/weight);
+   weight-=widths[index];
+   remaining-=share;
+   widths[index]+=share;
+  }
+  // Keep explicitly resized data columns intact when all of them are set.
+  widths[widths.length-1]+=remaining;
+  return widths;
+ },[gridWidth,manualWidths]);
  const tableWidth=columnWidths.reduce((total,width)=>total+width,0);
+ const horizontalOverflow=Math.max(0,tableWidth-gridWidth);
+ const canScroll=gridWidth===0||horizontalOverflow>0;
  const [fullscreen,setFullscreen]=useState(false);
  const [wideOffset,setWideOffset]=useState(0);
  const mainRef=useRef<HTMLElement>(null);
@@ -222,13 +241,10 @@ export default function SiaiRankingHome({rows}:{rows:SiaiHomeRow[]}){
  </div>;
  const columnNames=[positionTitle,t.tool,t.strength,t.free,t.price,t.region,t.payment,t.models,t.license,t.action];
  const columnStyle={width:tableWidth,minWidth:0};
- const resizeColumn=(index:number,next:number)=>setColumnWidths(current=>{
-  if(current[index]===next)return current;
-  return current.map((width,i)=>i===index?next:width);
- });
+ const resizeColumn=(index:number,next:number)=>setManualWidths(current=>current[index]===next?current:{...current,[index]:next});
  const resizeHandle=(index:number,mirror=false)=><SiaiColumnResize
   label={lang==="zh"?"调整列宽 · "+columnNames[index]:"Resize column · "+columnNames[index]}
-  width={columnWidths[index]} min={index===1?152:116} max={index===1?520:460}
+  width={columnWidths[index]} min={index===1?152:116} max={Math.max(columnWidths[index],index===1?520:460)}
   rtl={lang==="ar"} mirror={mirror} onResize={width=>resizeColumn(index,width)}/>;
  const columnHeader=(mirror=false)=><thead><tr>{columnNames.map((name,index)=><th key={index}
   scope="col" style={{width:columnWidths[index]}}>
@@ -256,6 +272,7 @@ export default function SiaiRankingHome({rows}:{rows:SiaiHomeRow[]}){
    const trackTop=Number.parseFloat(getComputedStyle(area).getPropertyValue("--siai-dock-top"));
    const trackHeight=track.getBoundingClientRect().height;
    const box=grid.getBoundingClientRect();
+   setGridWidth(grid.clientWidth);
    const left=Math.round(box.left),width=Math.round(box.width),top=trackTop+trackHeight;
    setHeaderDocked(anchor.getBoundingClientRect().top<trackTop&&box.bottom>top+head.getBoundingClientRect().height);
    setDockedBox(previous=>previous.left===left&&previous.width===width&&previous.top===top
@@ -266,6 +283,7 @@ export default function SiaiRankingHome({rows}:{rows:SiaiHomeRow[]}){
   window.addEventListener("resize",update);
   const observer=typeof ResizeObserver==="undefined"?null:new ResizeObserver(update);
   if(topTrackRef.current)observer?.observe(topTrackRef.current);
+  if(gridRef.current)observer?.observe(gridRef.current);
   return()=>{window.removeEventListener("scroll",update,true);window.removeEventListener("resize",update);observer?.disconnect();};
  },[bounded,fullscreen,shown.length,pageSize,page,lang,tableWidth]);
 
@@ -387,7 +405,7 @@ export default function SiaiRankingHome({rows}:{rows:SiaiHomeRow[]}){
   <div className={"siai-home-top-track"+(headerDocked?" is-docked":"")} ref={topTrackRef}
    style={headerDocked?{left:dockedBox.left,width:dockedBox.width,top:dockedBox.trackTop}:undefined}>
    <button type="button" className="siai-height-toggle" aria-pressed={bounded} onClick={()=>setBounded(v=>!v)}>{bounded?pageCopy.pageFlow:pageCopy.panel}</button>
-   <span aria-hidden="true">↔</span><span className="siai-scroll-hint">{label("横向查看全部栏目","Scroll horizontally to see all columns")}</span><div className="siai-home-top-scroll" ref={topRef} onScroll={()=>sync("top")} tabIndex={0} aria-label={label("顶部横向滚动条","Top horizontal scrollbar")}><div style={{width:tableWidth,height:1}}/></div>{fullscreen&&<button type="button" className="siai-expand-view" onClick={()=>setFullscreen(false)}>{VIEW_COPY[lang].exit}</button>}</div>
+   {canScroll&&<><span aria-hidden="true">↔</span><span className="siai-scroll-hint">{label("横向查看全部栏目","Scroll horizontally to see all columns")}</span><div className="siai-home-top-scroll" ref={topRef} onScroll={()=>sync("top")} tabIndex={0} aria-label={label("顶部横向滚动条","Top horizontal scrollbar")}><div style={{width:gridWidth?`calc(100% + ${horizontalOverflow}px)`:tableWidth,height:1}}/></div></>}{fullscreen&&<button type="button" className="siai-expand-view" onClick={()=>setFullscreen(false)}>{VIEW_COPY[lang].exit}</button>}</div>
   </div>
   <div className={bounded?"siai-home-table-scroll siai-home-table-bounded":"siai-home-table-scroll siai-home-table-flow"} ref={gridRef} style={bounded?{height:panelHeight}:undefined} onScroll={()=>sync("table")} tabIndex={0} aria-label={t.title}>
    <table className="siai-home-table" style={columnStyle}>
@@ -422,7 +440,7 @@ export default function SiaiRankingHome({rows}:{rows:SiaiHomeRow[]}){
     </tbody>
    </table>
   </div>
-  <div className="siai-home-bottom-track" aria-label={label("底部横向滚动条","Bottom horizontal scrollbar")} tabIndex={0} ref={bottomRef} onScroll={()=>sync("bottom")}><div style={{width:tableWidth,height:1}}/></div>
+  {canScroll&&<div className="siai-home-bottom-track" aria-label={label("底部横向滚动条","Bottom horizontal scrollbar")} tabIndex={0} ref={bottomRef} onScroll={()=>sync("bottom")}><div style={{width:gridWidth?`calc(100% + ${horizontalOverflow}px)`:tableWidth,height:1}}/></div>}
   {bounded&&<div className="siai-height-grip" role="separator" aria-orientation="horizontal" aria-label={pageCopy.resize} aria-valuemin={280} aria-valuemax={1400} aria-valuenow={panelHeight} tabIndex={0} onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={stopDrag} onPointerCancel={stopDrag} onKeyDown={e=>{if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();setPanelHeight(h=>Math.min(1400,Math.max(280,h+(e.key==="ArrowDown"?60:-60))));}}}>⋮⋮ <span>{pageCopy.resize}</span></div>}
   {shown.length===0&&<p className="siai-home-empty">{t.noResults}</p>}
   <nav className="siai-page-controls" aria-label={pageCopy.page}>

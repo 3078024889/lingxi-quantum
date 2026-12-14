@@ -135,8 +135,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           PACKAGE_TAG_PREFIX: ${{ matrix.site == 'com' && 'tools-com' || 'translation-local' }}
-          BASELINE_SHA: 86e53798ef30b265318dbebcff5a243773a562d0
-          BASELINE_DIGEST: ${{ matrix.site == 'com' && 'de5f2b91d1f04fbbde2cf40b93149ab7c89bcd07e3df30385b711716e68fc246' || 'd5e78966ab1635c6c8061f3e9bc0a7055798636f6208719ad4e91f976d8e7f86' }}
+          BASELINE_SHA: 71fba96e8ef43fe02789e8f827c8b144700710da
+          BASELINE_DIGEST: ${{ matrix.site == 'com' && '0277b157fe5d20f59be40219fda0331174b3799bfb27346adfa95435c9dc300a' || '152db45812b9575b9f5cda61493ecd6a21834a01de6386be2cd35e3a7500cad6' }}
         run: |
           set -Eeuo pipefail
           tar -C .next/standalone -czf local-translation-standalone.tar.gz .
