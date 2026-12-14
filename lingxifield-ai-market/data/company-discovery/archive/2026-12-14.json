@@ -1,0 +1,354 @@
+{
+  "schema": "sia_global_company_leads_v1",
+  "date": "2026-12-14",
+  "source": "huggingface_hub_api",
+  "scope": "unverified_organization_leads_not_legal_companies",
+  "maxCandidates": 20,
+  "candidates": [
+    {
+      "namespace": "loom-fun-staging",
+      "displayName": "loom-fun-staging",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-14",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/loom-fun-staging",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/loom-fun-staging/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/loom-fun-staging/Inkling-2-Mini-Loom-gfx1150"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "panoptes-render",
+      "displayName": "panoptes-render",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-14",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/panoptes-render",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/panoptes-render/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/panoptes-render/latent-energy-nav"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "Trelis",
+      "displayName": "Trelis",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-14",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/Trelis",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/Trelis/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/Trelis/streaming-transcription-1-GGUF"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "oruk",
+      "displayName": "oruk",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-14",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/oruk",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/oruk/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/oruk/oruk-fourier-2b-v2"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "aimlapi",
+      "displayName": "aimlapi",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-14",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/aimlapi",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/aimlapi/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/aimlapi/DeepSeek-V4.1-Flash-1214-Uncensored"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "GUIAgentt",
+      "displayName": "GUIAgentt",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-14",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/GUIAgentt",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/GUIAgentt/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/GUIAgentt/qwen35-122b-a10b-lunaprev-rw3b-s2-len90k-3ep"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "simxrtech",
+      "displayName": "simxrtech",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-14",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/simxrtech",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/simxrtech/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/simxrtech/flux-3-action-droid-molmospaces-pick-place-200"
+      ],
+      "exampleSpaceUrls": [
+        "https://huggingface.co/spaces/simxrtech/physical-ai-competition-2026"
+      ],
+      "sourceFeeds": [
+        "latest_models",
+        "latest_spaces"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    }
+  ],
+  "reviewGroups": [
+    {
+      "name": "group_a",
+      "candidates": [
+        "loom-fun-staging",
+        "panoptes-render",
+        "Trelis",
+        "oruk",
+        "aimlapi",
+        "GUIAgentt",
+        "simxrtech"
+      ]
+    },
+    {
+      "name": "group_b",
+      "candidates": []
+    }
+  ],
+  "stats": {
+    "discovered": 7,
+    "probed": 90,
+    "profileMisses": 83,
+    "lookupErrors": 0,
+    "excludedKnown": 232
+  },
+  "errors": [],
+  "productionPublishAllowed": false
+}
