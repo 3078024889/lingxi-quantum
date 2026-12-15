@@ -1,0 +1,447 @@
+{
+  "schema": "sia_global_company_leads_v1",
+  "date": "2026-12-15",
+  "source": "huggingface_hub_api",
+  "scope": "unverified_organization_leads_not_legal_companies",
+  "maxCandidates": 20,
+  "candidates": [
+    {
+      "namespace": "bisectgroup",
+      "displayName": "bisectgroup",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-15",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/bisectgroup",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/bisectgroup/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/bisectgroup/NovoMolGen_qwen3_5m_safe_atomwise_90127d40",
+        "https://huggingface.co/bisectgroup/NovoMolGen_qwen3_0_5m_smiles_atomwise_f4dc57ff",
+        "https://huggingface.co/bisectgroup/NovoMolGen_qwen3_0_5m_smiles_atomwise_856a7229",
+        "https://huggingface.co/bisectgroup/NovoMolGen_qwen3_0_5m_smiles_atomwise_376ccb73"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "INSAIT-Institute",
+      "displayName": "INSAIT-Institute",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-15",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/INSAIT-Institute",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/INSAIT-Institute/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/INSAIT-Institute/GaussianDiT"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "Tsotchke-Corporation",
+      "displayName": "Tsotchke-Corporation",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-15",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/Tsotchke-Corporation",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/Tsotchke-Corporation/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/Tsotchke-Corporation/Selenite-Qwen4-35B-A3B-Facet"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "mlx-community",
+      "displayName": "mlx-community",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-15",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/mlx-community",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/mlx-community/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/mlx-community/dust-research-v1-2b-bf16"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "strangelab",
+      "displayName": "strangelab",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-15",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/strangelab",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/strangelab/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/strangelab/Voice-Isolator-Realtime-audio.cpp-GGUF-F16"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "vaquero-labs",
+      "displayName": "vaquero-labs",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-15",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/vaquero-labs",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/vaquero-labs/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/vaquero-labs/cabeza-mini-dflash2"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "KMCLabs",
+      "displayName": "KMCLabs",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-15",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/KMCLabs",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/KMCLabs/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/KMCLabs/LMF3-1.7B-Godot-Docs-GGUF",
+        "https://huggingface.co/KMCLabs/LMF3-1.7B-Godot-Docs"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "exochard04",
+      "displayName": "exochard04",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-15",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/exochard04",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/exochard04/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/exochard04/Cadence-Studio-1.0"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "hf-intelligence-index",
+      "displayName": "hf-intelligence-index",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-15",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/hf-intelligence-index",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/hf-intelligence-index/overview",
+      "exampleModelUrls": [],
+      "exampleSpaceUrls": [
+        "https://huggingface.co/spaces/hf-intelligence-index/distilbert-sst2-demo"
+      ],
+      "sourceFeeds": [
+        "latest_spaces"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    }
+  ],
+  "reviewGroups": [
+    {
+      "name": "group_a",
+      "candidates": [
+        "bisectgroup",
+        "INSAIT-Institute",
+        "Tsotchke-Corporation",
+        "mlx-community",
+        "strangelab",
+        "vaquero-labs",
+        "KMCLabs",
+        "exochard04",
+        "hf-intelligence-index"
+      ]
+    },
+    {
+      "name": "group_b",
+      "candidates": []
+    }
+  ],
+  "stats": {
+    "discovered": 9,
+    "probed": 90,
+    "profileMisses": 81,
+    "lookupErrors": 0,
+    "excludedKnown": 239
+  },
+  "errors": [],
+  "productionPublishAllowed": false
+}
