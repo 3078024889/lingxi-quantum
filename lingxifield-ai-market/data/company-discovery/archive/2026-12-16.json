@@ -1,0 +1,259 @@
+{
+  "schema": "sia_global_company_leads_v1",
+  "date": "2026-12-16",
+  "source": "huggingface_hub_api",
+  "scope": "unverified_organization_leads_not_legal_companies",
+  "maxCandidates": 20,
+  "candidates": [
+    {
+      "namespace": "Bitropy",
+      "displayName": "Bitropy",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-16",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/Bitropy",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/Bitropy/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/Bitropy/prompt-difficulty-router-small"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "dendriteholdings",
+      "displayName": "dendriteholdings",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-16",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/dendriteholdings",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/dendriteholdings/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/dendriteholdings/Affine-9B-head-r000303-GGUF"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "Valen-Team",
+      "displayName": "Valen-Team",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-16",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/Valen-Team",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/Valen-Team/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/Valen-Team/Valen-CUA-Preview"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "gpustack",
+      "displayName": "gpustack",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-16",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/gpustack",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/gpustack/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/gpustack/Cyber-Frost-35B-MLX-8bit-dynamic"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "algorithms-learning",
+      "displayName": "algorithms-learning",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-16",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/algorithms-learning",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/algorithms-learning/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/algorithms-learning/Alcyon-1"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    }
+  ],
+  "reviewGroups": [
+    {
+      "name": "group_a",
+      "candidates": [
+        "Bitropy",
+        "dendriteholdings",
+        "Valen-Team",
+        "gpustack",
+        "algorithms-learning"
+      ]
+    },
+    {
+      "name": "group_b",
+      "candidates": []
+    }
+  ],
+  "stats": {
+    "discovered": 5,
+    "probed": 90,
+    "profileMisses": 85,
+    "lookupErrors": 0,
+    "excludedKnown": 248
+  },
+  "errors": [],
+  "productionPublishAllowed": false
+}
