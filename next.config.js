@@ -56,7 +56,7 @@ const nextConfig = {
   },
   async redirects() {
     return [
-      { source: "/siai/:lang/:id", destination: "/siai", permanent: true },
+      { source: "/siai/:lang(zh|en|ja|ko|fr|de|es|pt|ar)/:id", destination: "/siai", permanent: true },
       { source: "/tools/image-to-pdf-pro", destination: "/tools/image-to-pdf", permanent: true },
       { source: "/tools/url-to-video", destination: "/tools", permanent: true },
       { source: "/:lang(en|ja|ko|fr|de|es|pt|ar)/tools/url-to-video", destination: "/:lang/tools", permanent: true },

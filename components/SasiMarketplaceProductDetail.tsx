@@ -111,12 +111,17 @@ export default function SasiMarketplaceProductDetail(){
       {galleryPhotos.length>1&&<div className={styles.thumbs} aria-label={sasiSoftwareUiText(lang,"商品图片缩略图","Product image thumbnails")}>
        {galleryPhotos.map((photo,index)=><button key={photo.id} type="button" className={styles.thumb} aria-pressed={activePhoto?.id===photo.id} onClick={()=>setSelectedPhoto(photo)} aria-label={sasiSoftwareUiText(lang,index===0?"主图":"详情图 "+index,index===0?"Main image":"Detail image "+index)}><img src={photo.url} alt="" loading="lazy" referrerPolicy="no-referrer"/></button>)}
       </div>}
-      <p className={styles.galleryCount}>{sasiSoftwareUiText(lang,"每件软件1张主图，最多4张详情图","1 main image and up to 4 detail images per product")}</p>
+
      </section>
      <section className={styles.purchase}>
       <small>SASI / VERIFIED SOFTWARE</small>
       <h1>{product.name}</h1>
       <p className={styles.headline}>{excerpt.slice(0,145)}</p>
+      <nav className="flex flex-wrap gap-4 text-sm" aria-label={sasiSoftwareUiText(lang,"商品内容","Product information")}>
+       <a className="underline" href="#sasi-product-full-details">{sasiSoftwareUiText(lang,"功能介绍","Features")}</a>
+       <a className="underline" href="#sasi-product-licensing">{sasiSoftwareUiText(lang,"授权与交付","Licensing and delivery")}</a>
+       <Link className="underline" href="/sasi/delivery">{sasiSoftwareUiText(lang,"安装与交付指南","Installation and delivery guide")}</Link>
+      </nav>
       <div className={styles.prices}>
        <strong>{currency==="USD"?"$":"¥"}{(currency==="USD"?product.priceUsd:product.priceRmb).toLocaleString()}</strong>
        <span>{currency==="USD"?"¥"+product.priceRmb.toLocaleString():"USD $"+product.priceUsd.toLocaleString()}</span>
@@ -133,7 +138,7 @@ export default function SasiMarketplaceProductDetail(){
        <Link href={cnyCheckoutHref} className={styles.share}>{sasiSoftwareUiText(lang,"用人民币支付","Pay in CNY")} →</Link>}</>}
       {payError&&<p role="alert" className={styles.error}>{payError}</p>}
       <button type="button" onClick={()=>void share()} className={styles.share}>{shared?(sasiSoftwareUiText(lang,"链接已复制","Link copied")):(sasiSoftwareUiText(lang,"分享此软件","Share software"))} ↗</button>
-      <div className={styles.deliveryInfo}><h3>{sasiSoftwareUiText(lang,"授权与交付","Licensing and delivery")}</h3>
+      <div id="sasi-product-licensing" className={styles.deliveryInfo}><h3>{sasiSoftwareUiText(lang,"授权与交付","Licensing and delivery")}</h3>
        <ul>
         <li>{sasiSoftwareUiText(lang,"仅展示已通过审核的软件","Only reviewed and published software is listed")}</li>
         <li>{sasiSoftwareUiText(lang,"真实付款验证后，按订单授权下载","Downloads require confirmed payment and purchase authorization")}</li>

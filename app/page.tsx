@@ -27,6 +27,9 @@ const HOME_STRUCTURED_DATA=[
    {"@type":"CollectionPage",name:"全球 SIAI 排行榜",url:homeFact.com+"siai"},
    {"@type":"WebPage",name:"SASI 智能软件市场",url:homeFact.com+"sasi"},
    {"@type":"CollectionPage",name:"九语言实用工具目录",url:homeFact.com+"tools"},
+   {"@type":"CollectionPage",name:"工具问题与解决方案",url:homeFact.com+"solutions"},
+   {"@type":"WebPage",name:"AI 成本计算器",url:homeFact.com+"siai/cost-calculator"},
+   {"@type":"WebPage",name:"AI 地区与付款查询",url:homeFact.com+"siai/access"},
    {"@type":"WebPage",name:"开发者与合作伙伴",url:homeFact.com+"partners"},
    {"@type":"CollectionPage",name:"奇闻发现与资料核验",url:homeFact.com+"discoveries"},
    {"@type":"DataFeed",name:"全球 SIAI 更新订阅",url:homeFact.com+"siai/updates.xml"}

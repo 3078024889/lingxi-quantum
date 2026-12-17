@@ -326,7 +326,7 @@ export default function SiaiRankingHome({rows}:{rows:SiaiHomeRow[]}){
     <div className="siai-detail-actions"><a className="siai-detail-primary-link" href={p.website} target="_blank" rel="noopener noreferrer">{t.official} ↗</a><a className="siai-detail-primary-link" href={claimUrl(p)}>{label("厂商认领","Claim product")} ↗</a></div>
    </section>;
  return <main ref={mainRef} style={fullscreen?({"--siai-wide-offset":wideOffset+"px"} as CSSProperties):undefined} className={fullscreen?"siai-home siai-home-fullscreen":"siai-home"} lang={lang==="zh"?"zh-CN":lang} dir={lang==="ar"?"rtl":"ltr"} id="siai-market">
-  <header className="siai-home-head"><p className="siai-kicker">LINGXIFIELD · GLOBAL SI AI</p><h1>{t.title}</h1><p>{t.subtitle}</p>
+  <header className="siai-home-head"><p className="siai-kicker">LINGXIFIELD · GLOBAL SI AI</p><h1>{t.title}</h1><p>{t.subtitle}</p><nav className="flex flex-wrap gap-3 text-sm"><a href="/siai/compare">{label("横向对比","Compare AI")}</a><a href="/siai/cost-calculator">{label("成本计算器","Cost calculator")}</a><a href="/siai/access">{label("地区与付款","Regions and payments")}</a></nav>
    <p className="siai-ranking-method">{lang==="zh"
     ?"序号对应默认榜单顺序。上市主体按市值降序优先排列，其次按已核实的注册资本降序排列。共用上市主体的产品资本名次并列，其余条目依目录顺序列于后。"
     :"Numbers show the default directory order. Listed entities come first by market cap, followed by entities with verified registered capital. Products sharing a listed entity share its capital rank. Other entries follow in directory order."}
@@ -414,7 +414,7 @@ export default function SiaiRankingHome({rows}:{rows:SiaiHomeRow[]}){
      {visibleRows.map(p=><tr key={p.id} className="siai-home-tr">
         <td><span className="siai-directory-position">{p.directoryPosition}</span></td>
         <td className="siai-home-identity">
-         <div className="siai-brand-line"><BrandMark id={p.id} name={p.name}/><div className="siai-brand-title"><strong>{p.name}</strong><span className="siai-badge-si">SI</span></div></div>
+         <div className="siai-brand-line"><BrandMark id={p.id} name={p.name}/><div className="siai-brand-title"><strong><a href={"/siai/product/"+encodeURIComponent(p.id)}>{p.name}</a></strong><span className="siai-badge-si">SI</span></div></div>
          <dl className="siai-compact-facts">
           <div><dt>{p.kind==="company"?t.company:t.project}</dt><dd>{p.company}<Source href={p.companySource} label={t.source} compact/></dd></div>
           {p.legal&&<div className="siai-publisher-legal"><dt>{p.legalScope==="group_parent"?t.parent:t.legal}</dt><dd>{p.legal}<Source href={p.legalSource} label={t.source} compact/></dd></div>}
@@ -456,7 +456,7 @@ export default function SiaiRankingHome({rows}:{rows:SiaiHomeRow[]}){
    </div>
   </nav>
  </section>
-  <details id="siai-cost-estimator" className="siai-home-cost-accordion"><summary>{label("视频／短剧和 API 费用计算器（点击展开）","Video, short-film and API cost estimator")}</summary><div className="siai-home-cost-inner"><MarketCostEstimator language={lang} currency={currency}/></div></details>
+  <details id="siai-cost-estimator" className="siai-home-cost-accordion"><summary>{label("视频／短剧和 API 费用计算器（点击展开）","Video, short-film and API cost estimator")}</summary><div className="siai-home-cost-inner"><MarketCostEstimator language={lang} currency={currency} directory={rows}/></div></details>
   <SiaiSearchDiscovery variant="ranking"/>
    {selectedRow&&<div className="siai-detail-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setExpanded(null);}}><div className="siai-detail-modal" role="dialog" aria-modal="true" aria-label={selectedRow.name+" · "+t.details} tabIndex={-1} ref={dialogRef}>{detailPanel(selectedRow)}</div></div>}
 

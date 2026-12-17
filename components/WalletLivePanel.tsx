@@ -4,6 +4,7 @@ import Link from "next/link";
 import LxText from "@/components/LxText";
 import WalletLedgerPanel from "@/components/WalletLedgerPanel";
 import {BALANCE_TOPUP_AMOUNTS,customTopupAmount,MIN_CUSTOM_TOPUP,MAX_CUSTOM_TOPUP} from "@/lib/balance-topups";
+import {allToolsPassOffer,type AllToolsPassSku} from "@/lib/tools/commerce/all-tools-pass";
 import {detectMiniPaymentContext,openMiniWechatTopup} from "@/lib/mini/payment-client";
 
 type Currency="CNY"|"USD";
@@ -27,6 +28,7 @@ function validSummary(value:unknown):value is Summary{
 }
 export default function WalletLivePanel(){
  const [data,setData]=useState<State>({status:"loading"});
+ const [pass,setPass]=useState<AllToolsPassSku|null>(null);
  const [tab,setTab]=useState<"ledger"|"withdrawals">("ledger");
  const [providers,setProviders]=useState<{wechat:boolean;alipay:boolean;paypal:boolean;cnyBalanceTopupReady:boolean;usdBalanceTopupReady:boolean}|null>(null);
  const [topupCurrency,setTopupCurrency]=useState<Currency>("CNY");
@@ -37,6 +39,7 @@ export default function WalletLivePanel(){
  const [usdWalletCopied,setUsdWalletCopied]=useState(false);
  useEffect(()=>{
   const params = new URLSearchParams(window.location.search);
+  setPass(allToolsPassOffer(params.get("pass")||"")?.sku??null);
   if(params.get("currency")==="USD")setTopupCurrency("USD");
  },[]);
  useEffect(()=>{
@@ -81,12 +84,16 @@ export default function WalletLivePanel(){
   void load();void loadProviders();
   return()=>controller.abort();
  },[]);
+ const walletQuery=new URLSearchParams({currency:topupCurrency});
+ if(pass)walletQuery.set("pass",pass);
+ const walletPath="/ai-wallet?"+walletQuery;
+ const resumePath=pass?"/tools/pass?"+new URLSearchParams({currency:topupCurrency,resume:pass}):walletPath;
  if(data.status==="loading")return <div role="status" aria-live="polite" className="rounded-2xl border border-[var(--lx-line)] bg-[var(--lx-panel)] p-8">
   <LxText zh="正在安全读取账户余额…" en="Loading your secure account balance…"/>
  </div>;
  if(data.status==="login")return <div className="rounded-2xl border border-[var(--lx-line)] bg-[var(--lx-panel)] p-8">
   <p><LxText zh="登录后查看真实余额与账本记录。" en="Sign in to view your real balance and ledger."/></p>
-  <Link href={topupCurrency==="USD"?"/account?next=%2Fai-wallet%3Fcurrency%3DUSD":"/account?next=%2Fai-wallet"} className="mt-5 inline-flex rounded-lg bg-[var(--lx-ink)] px-5 py-3 text-sm text-[var(--lx-bg)]">
+  <Link href={"/account?next="+encodeURIComponent(walletPath)} className="mt-5 inline-flex rounded-lg bg-[var(--lx-ink)] px-5 py-3 text-sm text-[var(--lx-bg)]">
    <LxText zh="登录账户" en="Sign in"/>
   </Link>
  </div>;
@@ -102,7 +109,13 @@ export default function WalletLivePanel(){
  const customValue=customTopupAmount(customAmount.trim());
  const customValueText=customValue===null?"":Number.isInteger(customValue)?String(customValue):customValue.toFixed(2);
  const topupSymbol=topupCurrency==="CNY"?"¥":"$";
- const customHref=topupCurrency==="CNY"?"/checkout?productId=sasi-balance-custom-"+customValueText+"&redirect=%2Fai-wallet":"/checkout-usd?productId=sasi-usd-balance-custom-"+customValueText+"&redirect=%2Fai-wallet%3Fcurrency%3DUSD";
+ const topupHref=(productId:string)=>{
+  const route=topupCurrency==="USD"?"/checkout-usd?":"/checkout?";
+  return route+new URLSearchParams({productId,redirect:resumePath});
+ };
+ const topupSkuPrefix=topupCurrency==="USD"?"sasi-usd-balance-":"sasi-balance-";
+ const customSkuPrefix=topupCurrency==="USD"?"sasi-usd-balance-custom-":"sasi-balance-custom-";
+ const customHref=topupHref(customSkuPrefix+customValueText);
  const openMiniCnyTopup=async(amount:string)=>{
   setMiniTopupError("");
   const opened=await openMiniWechatTopup(amount);
@@ -129,6 +142,7 @@ export default function WalletLivePanel(){
   </section>
   <section className="lx26-wallet-topup">
    <div id="wallet-topup" className="lx26-topup-selector">
+    {pass&&<Link className="underline" href={resumePath}><LxText zh="返回工具包订单" en="Return to ToolPass order"/></Link>}
     <h2 className="lx26-section-title"><span aria-hidden="true">▣</span><LxText zh="余额充值" en="Top up balance" ja="残高チャージ" ko="잔액 충전" fr="Recharger le solde" de="Guthaben aufladen" es="Recargar saldo" pt="Recarregar saldo" ar="شحن الرصيد"/></h2>
     <p><LxText zh="选择币种和充值金额" en="Choose a currency and amount" ja="通貨と金額を選択" ko="통화와 금액 선택" fr="Choisissez une devise et un montant" de="Währung und Betrag wählen" es="Elige moneda e importe" pt="Escolha a moeda e o valor" ar="اختر العملة والمبلغ"/></p>
     <div className="lx26-topup-currency" role="tablist" aria-label="Top-up currency">
@@ -139,7 +153,7 @@ export default function WalletLivePanel(){
      {BALANCE_TOPUP_AMOUNTS.map(amount=>topupPayReady
       ? (miniContext&&topupCurrency==="CNY"
         ? <button key={amount} type="button" onClick={()=>void openMiniCnyTopup(String(amount))} className="lx26-topup-choice lx26-topup-native-choice">{topupSymbol}{amount}</button>
-        : <Link key={amount} href={topupCurrency==="CNY"?"/checkout?productId=sasi-balance-"+amount+"&redirect=%2Fai-wallet":"/checkout-usd?productId=sasi-usd-balance-"+amount+"&redirect=%2Fai-wallet%3Fcurrency%3DUSD"} className="lx26-topup-choice">{topupSymbol}{amount}</Link>)
+        : <Link key={amount} href={topupHref(topupSkuPrefix+amount)} className="lx26-topup-choice">{topupSymbol}{amount}</Link>)
       : <span key={amount} className="lx26-topup-choice is-unavailable" aria-disabled="true">{topupSymbol}{amount}</span>)}
     </div>
     <div className="lx26-topup-custom">

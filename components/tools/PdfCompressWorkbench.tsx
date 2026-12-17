@@ -52,14 +52,17 @@ export default function PdfCompressWorkbench(){
    [c.change]:`${Math.round((1-stats.after/stats.before)*100)}%`
  }:undefined,[stats,c]);
  return <div className="space-y-4">
-  <FileDropzone accept="application/pdf,.pdf" files={files} onChange={f=>{setFiles(f);setResult([]);setStats(null);setError("")}} disabled={busy} kind="pdf" maxSizeMB={200}/>
-  <div className="flex flex-wrap gap-2">{([["light",c.light],["recommended",c.recommended],["strong",c.strong]] as const).map(([v,n])=><button key={v} disabled={busy} onClick={()=>{setMode(v);setResult([]);setStats(null);setError("")}} className={`rounded-full px-4 py-2 text-sm ${mode===v?"bg-[var(--lx-ink)] text-[var(--lx-bg)]":"border border-[var(--lx-line)] bg-[var(--lx-panel)] text-[var(--lx-muted)]"}`}>{n}</button>)}</div>
+  <div id="pdf-compression" className="grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+  <div className="rounded-2xl border border-[var(--lx-line)] bg-[var(--lx-panel)] p-4"><FileDropzone accept="application/pdf,.pdf" files={files} onChange={f=>{setFiles(f);setResult([]);setStats(null);setError("")}} disabled={busy} kind="pdf" maxSizeMB={200}/></div>
+  <fieldset className="space-y-4 rounded-2xl border border-[var(--lx-line)] bg-[var(--lx-panel)] p-4"><legend className="px-2 font-semibold">{lang==="zh"?"压缩设置":"Compression settings"}</legend>
+  <div className="flex flex-wrap gap-2">{([["light",c.light],["recommended",c.recommended],["strong",c.strong]] as const).map(([v,n])=><button key={v} type="button" aria-pressed={mode===v} disabled={busy} onClick={()=>{setMode(v);setResult([]);setStats(null);setError("")}} className={`rounded-full px-4 py-2 text-sm ${mode===v?"bg-[var(--lx-ink)] text-[var(--lx-bg)]":"border border-[var(--lx-line)] bg-[var(--lx-panel)] text-[var(--lx-muted)]"}`}>{n}</button>)}</div>
   <div className="rounded-xl border border-[var(--lx-line)] bg-[var(--lx-soft)] p-3 text-xs leading-5 text-[var(--lx-muted)]">{c.warning}</div>
   <div className="flex gap-3">
    <button disabled={!file||busy} onClick={run} className="rounded-xl bg-[var(--lx-ink)] px-5 py-2.5 text-sm text-[var(--lx-bg)] disabled:opacity-40">{busy?c.busy:c.compress}</button>
    {busy&&<button onClick={()=>abort.current=true} className="rounded-xl border border-[var(--lx-danger)] px-5 py-2.5 text-sm text-[var(--lx-danger)]">{c.cancel}</button>}
   </div>
-  {stage&&<p className="text-sm text-[var(--lx-faint)]">{stage}</p>}
+  </fieldset></div>
+  {stage&&<p role="status" className="text-sm text-[var(--lx-faint)]">{stage}</p>}
   {!!result.length&&<ResultPanel files={result} messageZh={c.done} messageEn={c.done} details={details}/>}
   {error&&<p role="alert" className="rounded-xl border border-[var(--lx-danger)] bg-[var(--lx-panel)] p-4 text-sm text-[var(--lx-danger)]">{c.error} · {error}</p>}
  </div>

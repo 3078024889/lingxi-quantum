@@ -161,3 +161,21 @@ html[data-theme="dark"] .lx-home-fixed-sidebar,html[data-theme="dark"] .lx-home-
 .lx-home-reference .lx-home-faq-copy>a{font-size:13px!important}
 .lx-home-reference .lx-home-faq-copy h3{font-size:16px!important;line-height:1.4!important}
 .lx-home-reference .lx-home-directory{font-size:14px!important;line-height:1.55!important}
+
+.lx-home-reference .lx-home-hero-section > .lx-home-question-search {
+  width: min(100% - 24px, 900px);
+  min-height: 54px;
+  margin: 12px auto 0;
+  border-radius: 999px;
+  padding-inline-start: 16px;
+}
+.lx-home-reference .lx-home-hero-section > .lx-home-question-search button {
+  min-height: 44px;
+  padding-inline: 20px;
+  border-radius: 999px;
+  background: #5046e5;
+}
+.lx-home-reference .lx-home-hero-section > .lx-home-question-search input {font-size: 1rem}
+.lx-home-reference .lx-home-hero-copy h2 {font-size: clamp(1.35rem, 3vw, 2rem); margin: 0}
+.lx-home-reference .lx-home-hero-section:focus-within > .lx-home-question-search:focus-within {outline: 2px solid #655bec;outline-offset: 2px}
+html[data-theme="dark"] .lx-home-reference .lx-home-hero-section > .lx-home-question-search {background: var(--lx-panel);border-color: var(--lx-line)}

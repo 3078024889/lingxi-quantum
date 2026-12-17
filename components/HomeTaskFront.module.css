@@ -1,0 +1,33 @@
+.heading {text-align:center;padding:clamp(18px,4vw,54px) 12px 14px}
+.heading h1 {color:inherit;font-size:clamp(2rem,5.4vw,4.6rem);font-weight:850;line-height:1.13;letter-spacing:-.035em;margin:0;text-wrap:balance}
+.heading p {font-size:clamp(.91rem,1.7vw,1.3rem);margin:14px 0 0;text-wrap:balance}
+.links {max-width:1280px;margin:22px auto 0;padding-inline:clamp(12px,2vw,24px)}
+.links h2 {margin:26px 0 12px;font-size:clamp(1.2rem,2.4vw,1.8rem)}
+.destinations,.tools {display:grid;gap:12px}
+.destinations {grid-template-columns:repeat(3,minmax(0,1fr))}
+.tools {grid-template-columns:repeat(4,minmax(0,1fr))}
+.destination,.tool {display:flex;align-items:center;gap:12px;min-inline-size:0;border:1px solid color-mix(in srgb,currentColor 16%,transparent);border-radius:16px;color:inherit;text-decoration:none;padding:14px;background:color-mix(in srgb,#5449e8 6%,transparent)}
+.destination:hover,.tool:hover {border-color:#655bec;background:color-mix(in srgb,#655bec 15%,transparent)}
+.destination:focus-visible,.tool:focus-visible {outline:2px solid #655bec;outline-offset:2px}
+.destination {justify-content:space-between;min-block-size:106px;font-size:clamp(.86rem,1.7vw,1.25rem)}
+.destination > .destinationArt {width:clamp(40px,6vw,72px);height:clamp(40px,6vw,72px);flex:none}
+.destination:nth-child(1) {background:linear-gradient(130deg,#6058ea21,#80a8ff12)}
+.destination:nth-child(2) {background:linear-gradient(130deg,#9e75fc1f,#635afb12)}
+.destination:nth-child(3) {background:linear-gradient(130deg,#62c8fc25,#7874ed10)}
+.destinationCopy {flex:1;min-width:0;overflow-wrap:anywhere}
+.destinationCopy small {display:block;margin-top:4px;font-size:.78rem;font-weight:500;line-height:1.4}
+.shortcuts {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-block:18px}
+.shortcuts a {display:flex;align-items:center;gap:8px;min-height:48px;border:1px solid color-mix(in srgb,currentColor 15%,transparent);border-radius:14px;color:inherit;padding:8px 12px;text-decoration:none;background:color-mix(in srgb,#655bec 9%,transparent)}
+.shortcuts a > :last-child {margin-inline-start:auto}
+.tool {min-block-size:72px;background:color-mix(in srgb,currentColor 3%,transparent)}
+.tool > :nth-child(2) {flex:1;min-width:0;overflow-wrap:anywhere}
+.tool small {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin-top:3px;font-size:.78rem}
+@media(max-width:760px) {
+ .tools {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .destination {flex-direction:column;justify-content:center;text-align:center;padding:10px 6px}
+ .destination > :last-child {display:none}
+ .destination > .destinationArt {width:39px;height:39px}
+ .destinationCopy {flex:initial}
+ .destinationCopy small {display:none}
+ .tool {padding:10px;gap:7px}
+}

@@ -380,7 +380,8 @@ test('developer API shows model-specific official token rates instead of user-su
  assert.equal(peak.currency,'USD');
  assert.equal(math.estimateApiUsageCost(1000000,250000,peak.inPerMillion,peak.outPerMillion),0.6);
  const ui=read('app/market-cost-estimator.tsx');
- assert.match(ui,/MARKET_API_PRODUCTS\.map/);
+ assert.match(ui,/apiProducts\.map/);
+ assert.match(ui,/directory\.map\(row=>row\.id\),\.\.\.MARKET_API_PRODUCTS/);
  assert.doesNotMatch(ui,/setInputRate|setOutputRate/);
 });
 

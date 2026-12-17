@@ -5,7 +5,7 @@ import PaypalRegionNotice from "@/components/PaypalRegionNotice";
 import {useLingxiLang} from "@/lib/lingxi-i18n";
 import {toolPassUiText} from "@/lib/tools/commerce/toolpass-premium-copy";
 import {usePreferredCurrency} from "@/components/CurrencyPreferenceProvider";
-import {ALL_TOOLS_PASS_CATALOG,type AllToolsPassSku} from "@/lib/tools/commerce/all-tools-pass";
+import {ALL_TOOLS_PASS_CATALOG,allToolsPassOffer,type AllToolsPassSku} from "@/lib/tools/commerce/all-tools-pass";
 import premium from "./ToolPassPremium.module.css";
 
 type Language="zh"|"en"|"ja"|"ko"|"fr"|"de"|"es"|"pt"|"ar";
@@ -34,7 +34,8 @@ export default function AllToolsPassPage(){
  const dateLocale=({zh:"zh-CN",en:"en-US",ja:"ja-JP",ko:"ko-KR",fr:"fr-FR",de:"de-DE",es:"es-ES",pt:"pt-BR",ar:"ar-SA"} as Record<Language,string>)[lang as Language]||"en-US";
  const {currency:preferredCurrency,ready:currencyReady,setCurrency:setPreferredCurrency}=usePreferredCurrency();
  const [currency,setCurrency]=useState<Currency>("CNY");
- useEffect(()=>{if(currencyReady)setCurrency(preferredCurrency)},[currencyReady,preferredCurrency]);
+ const orderCurrency=useRef<Currency|null>(null);
+ useEffect(()=>{if(currencyReady&&!orderCurrency.current)setCurrency(preferredCurrency)},[currencyReady,preferredCurrency]);
  const [expiry,setExpiry]=useState<string|null>(null);
  const [selected,setSelected]=useState<Offer|null>(null);
  const [method,setMethod]=useState<PaymentChoice|null>(null);
@@ -82,6 +83,15 @@ export default function AllToolsPassPage(){
   }catch{if(ticket!==latestRefresh.current)return;setAvailable(false);setProviders({wechat:false,alipay:false,paypal:false});setWalletBalanceMinor(null);setVerifiedCurrency(null);}
   finally{if(ticket===latestRefresh.current)setCheckingPayment(false);}
  }
+ useEffect(()=>{
+  const params=new URLSearchParams(window.location.search);
+  const offer=allToolsPassOffer(params.get("resume")||"");
+  const requested=params.get("currency");
+  if(!offer||(requested!=="CNY"&&requested!=="USD"))return;
+  orderCurrency.current=requested;
+  setCurrency(requested);
+  setSelected(offer);
+ },[]);
  useEffect(()=>{void refresh()},[currency]);
  useEffect(()=>{paymentBusyRef.current=busy},[busy]);
  useEffect(()=>{
@@ -108,6 +118,8 @@ export default function AllToolsPassPage(){
   return()=>{document.removeEventListener("keydown",handleKeys);prior?.focus()};
  },[selected?.sku]);
 
+ const shortage=selected&&verifiedCurrency===currency&&walletBalanceMinor!==null
+  ?Math.max(0,selected.price*100-walletBalanceMinor):0;
  const paymentReady=available&&verifiedCurrency===currency;
  const checkingLabel=toolPassUiText(lang,"正在确认…","Checking…");
  const unavailableLabel=toolPassUiText(lang,"暂未开放","Unavailable");
@@ -269,6 +281,10 @@ export default function AllToolsPassPage(){
      </button>}
     </div>
     {currency==="USD"&&<PaypalRegionNotice/>}
+    {shortage>0&&<p className={premium.modalNote}>
+     {toolPassUiText(lang,"余额还差","Wallet shortfall")} {new Intl.NumberFormat(lang,{style:"currency",currency}).format(shortage/100)}
+     {" · "}<Link className="underline" href={"/ai-wallet?"+new URLSearchParams({currency,pass:selected.sku})+"#wallet-topup"}>{c.wallet}</Link>
+    </p>}
     {message&&<p role="alert" className="mt-3 text-sm text-amber-700">{message}</p>}
     <div className={premium.payFooter}>
      <div><span className="block text-xs text-[var(--lx-muted)]">{toolPassUiText(lang,"应付金额","Total")}</span><strong>{currency==="CNY"?"¥":"$"}{selected.price}</strong></div>
