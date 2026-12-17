@@ -36,7 +36,7 @@ test('source-priced API regions are separate, currencies not converted by calcul
  assert.ok(API_RATES.some(x=>x.platform==='grok'));
  assert.ok(API_RATES.every(x=>x.inPerMillion>=0&&x.outPerMillion>=0));
  const est=read('app/market-cost-estimator.tsx');
- for(const value of ['MARKET_API_PRODUCTS.map','apiServiceOffer(apiProvider)','apiOffer.unitRates.map','apiOffer.videoRates.map'])assert.ok(est.includes(value),value);
+ for(const value of ['...directory.map(row=>row.id),...MARKET_API_PRODUCTS','apiProducts.map','apiServiceOffer(apiProvider)','apiOffer.unitRates.map','apiOffer.videoRates.map'])assert.ok(est.includes(value),value);
 });
 test('company profile hides unverified team, financing and launch dates and pages omit unsupported caveats',()=>{
  const profile=read('app/market-company-snapshot.tsx');

@@ -94,7 +94,7 @@ export const PRODUCT_FACTS: Readonly<Record<string,readonly [
  ],
  "cohere-model-api": [
   ["提供限速的评估 API Key，适用于试用。","Rate-limited trial API keys are available for evaluation.","https://docs.cohere.com/docs/rate-limits"],
-  ["生产 API 按模型及 Token、搜索或重排序用量计费。","Production pricing depends on the model and token, search or reranking usage."],
+  ["Cohere 直连 Parse 5.1 为 US$1／千页。生成、向量嵌入和重排序分别按模型及用量计费。","Direct Cohere Parse 5.1 costs US$1 per 1,000 pages. Generation, embeddings, and reranking have separate rates.","https://docs.cohere.com/v2/changelog#december-16-2026"],
   ["Cohere 为 Model Vault 单列可用区域；直接 API 与云渠道的范围应分别核对。","Cohere publishes Model Vault regions; direct API and cloud-provider availability should be checked separately.","https://docs.cohere.com/v2/docs/model-vault/regions"],
   ["从 Dashboard 的 API Keys 页面升级生产 Key 并管理用量账单；企业部署可询价。","Upgrade to a production key in the dashboard and manage usage billing there; contact sales for enterprise deployment.","https://docs.cohere.com/docs/cohere-faqs"],
   ["Command、Embed 与 Rerank 分别覆盖生成、向量嵌入及重排序。","Command, Embed and Rerank cover generation, embedding and reranking."],
@@ -102,7 +102,7 @@ export const PRODUCT_FACTS: Readonly<Record<string,readonly [
  ],
  "stability-ai-developer-platform": [
   ["官方 API 首页显示新账户获赠 25 积分，注册无须信用卡。","The API homepage advertises 25 credits for new accounts, with no card required to register.","https://platform.stability.ai/"],
-  ["不同生成、编辑或放大端点消耗不同数量的 Credits，官网逐项列出。","Generation, editing and upscaling endpoints consume different numbers of credits, as listed officially."],
+  ["API 每积分 US$0.01。Stable Audio 3.0 每次成功生成使用 8 积分，每启用一个 Signature Model 另加 2 积分。图像请求按具体端点计费。","API credits cost US$0.01 each. Stable Audio 3.0 uses eight per successful generation, plus two for each Signature Model used. Images are billed by endpoint.","https://docs.stability.ai/pricing"],
   ["英国、欧盟和瑞士用户与 Stability AI Ltd 签约；其他地区与 Stability AI US Services Corporation 签约。API 账号仍须满足当地条件。","UK, EU and Swiss users contract with Stability AI Ltd; users elsewhere contract with Stability AI US Services Corporation. API eligibility remains subject to local rules.","https://stability.ai/terms-of-service"],
   ["开发者平台使用独立 API Credits，其他 Stability 产品的点数不能通用。","The developer platform uses separate API credits; credits from other Stability products do not transfer.","https://kb.stability.ai/knowledge-base/credit-usage-across-our-products"],
   ["Stable Image Ultra、Core 与 Stable Diffusion 系列按端点提供。","Stable Image Ultra, Core and Stable Diffusion models are available through specific endpoints."],
@@ -149,7 +149,7 @@ export const PRODUCT_FACTS: Readonly<Record<string,readonly [
   ["调用国际 API 适用 MiniMax 服务条款及所购套餐权益，付费方案另有专项协议。","International API use is subject to MiniMax's terms and the purchased plan; paid services have a separate agreement.","https://platform.minimax.io/protocol/terms-of-service"]
  ],
  "cerebras-inference": [
-  ["官网列有开发者试用入口及免费层，受型号和限速约束。","The developer offering includes a limited free tier subject to models and rate limits.","https://www.cerebras.ai/pricing"],
+  ["开发者添加有效付款方式后可领取一次性 US$5 推广额度，激活后 30 天过期。额度用完后需另购。","Developers can claim a one-time US$5 credit after adding a valid payment method. It expires 30 days after activation; further use requires a separate purchase.","https://www.cerebras.ai/pricing"],
   ["自助付费按 Token 计费，专用企业容量可询价。","Self-service usage is billed per token; dedicated enterprise deployments are quoted.","https://www.cerebras.ai/pricing"],
   ["有共享推理、专用端点及本地部署三种方式；选购时按所选部署确认处理地区。","Cerebras offers shared inference, dedicated endpoints and on-premises deployments; confirm residency for the chosen configuration.","https://www.cerebras.ai/glossary/what-is-cerebras-inference-and-how-does-it-compare-with-gpu-based-inference"],
   ["自助 API 可在计费页用信用卡充值；企业专用容量须联系销售。","Self-serve API usage supports credit-card deposits from Billing; dedicated enterprise capacity is available through sales.","https://www.cerebras.ai/blog/cerebras-inference-now-available-via-pay-per-token"],

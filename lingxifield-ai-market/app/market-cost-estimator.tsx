@@ -18,6 +18,7 @@ const COST_SCENARIOS:Record<Language,{title:string;notes:string[]}>={
  pt:{title:"Usos e cobrança",notes:["Orçamento de vídeos com várias cenas","Curtas por clipes e duração","Tokens de entrada e saída API","Tarifas por modelo e resolução","Impostos, entradas e novas tentativas à parte"]},
  ar:{title:"الاستخدامات وتوضيح التكلفة",notes:["ميزانية الفيديو والمشاهد المتعددة","الأفلام القصيرة حسب المقاطع والمدة","رموز إدخال وإخراج API","تعرفة النموذج والدقة الرسمية","الضرائب والمدخلات وإعادة المحاولة منفصلة"]}
 };
+const usageLabel:Record<Language,string>={zh:"计费用量",en:"Billable usage",ja:"課金使用量",ko:"과금 사용량",fr:"Volume facturable",de:"Abrechnungsmenge",es:"Uso facturable",pt:"Uso faturável",ar:"الاستخدام القابل للفوترة"};
 const fmt=(n:number)=>Number(n.toFixed(6)).toLocaleString('en-US',{maximumFractionDigits:6});
 const positiveInt=(s:string)=>/^\d+$/.test(s)&&Number.isSafeInteger(Number(s))?Number(s):null;
 type DirectoryEntry=FacetRow&{priceSource:string|null;website:string;checkedAt:string|null};
@@ -35,6 +36,7 @@ export default function MarketCostEstimator({language,currency,directory=[]}:{la
  const [klingPlanId,setKlingPlanId]=useState('standard');
  const [seconds,setSeconds]=useState('5'),[clips,setClips]=useState('6'),[inputVideo,setInputVideo]=useState('0');
  const [inputImages,setInputImages]=useState('0');
+ const [unitUsage,setUnitUsage]=useState<Record<string,string>>({});
  const [apiProvider,setApiProvider]=useState('deepseek'),[apiId,setApiId]=useState(API_RATES[0]?.id||''),[inTokens,setInTokens]=useState('1000000'),[outTokens,setOutTokens]=useState('250000');
  const candidates=VIDEO_RATES.filter(r=>r.platform===provider);
  const models=[...new Map(candidates.map(r=>[r.model+'|'+r.region,{model:r.model,region:r.region}])).values()];
@@ -122,7 +124,17 @@ export default function MarketCostEstimator({language,currency,directory=[]}:{la
       <small>{tokenRate.currency} {tokenRate.inPerMillion}/1M {t[22]} · {tokenRate.currency} {tokenRate.outPerMillion}/1M {t[23]}</small>
       <small>{language==='zh'?tokenRate.notes:'Official price for this model/context; caching and tools can differ.'}</small>
       <a href={tokenRate.source} target="_blank" rel="noopener noreferrer">{t[11]} ↗</a></>:null}
-    {apiOffer.unitRates.map(rate=><div className="lxApiUnitRow" key={rate.id}><strong>{rate.name}</strong><span>{rate.currency} {fmt(rate.price)} / {rate.unit}</span><a href={rate.source} target="_blank" rel="noopener noreferrer">{t[11]} ↗</a></div>)}
+    {apiOffer.unitRates.map(rate=>{
+     const input=unitUsage[rate.id]??"";
+     const usage=Number(input);
+     const cost=rate.price*usage;
+     const valid=input.trim()!==""&&usage>=0&&Number.isFinite(cost)&&(rate.unit!=="generation"||Number.isSafeInteger(usage));
+     return <div className="lxApiUnitRow" key={rate.id}><strong>{rate.name}</strong><span>{rate.currency} {fmt(rate.price)} / {rate.unit}</span><a href={rate.source} target="_blank" rel="noopener noreferrer">{t[11]} ↗</a>
+      {numberField(usageLabel[language]+" ("+rate.unit+")",input,value=>setUnitUsage(previous=>({...previous,[rate.id]:value})),rate.unit==="generation"?1:"any")}
+      {valid&&<output>{t[29]}: {rate.currency} {fmt(cost)}</output>}
+      <small>{localLabel("费率核验日期","Rate checked")} <time dateTime={rate.checkedAt}>{rate.checkedAt}</time></small>
+     </div>;
+    })}
     {apiOffer.videoRates.map(rate=><div className="lxApiUnitRow" key={rate.id}><strong>{rate.model} · {rate.resolution}</strong>{rate.billing==="per-second"&&<button type="button" className="underline" onClick={()=>openVideoRate(rate)}>{localLabel("测算这项费率","Estimate this rate")}</button>}<span>{rate.currency} {rate.billing==='per-second'?rate.perSecond+' / sec':rate.apiPerMillionNoVideo+' / 1M video tokens'}</span><a href={rate.source} target="_blank" rel="noopener noreferrer">{t[11]} ↗</a></div>)}
     {apiOffer.subscriptionZh?<div className="lxApiSubscriptionInfo"><strong>{language==='zh'?'网页会员 / 产品套餐（与 API 单独计费）':'Web membership / product plan (not API credits)'}</strong>
       <p>{localizedCatalogFact(apiProvider,language,'price',apiOffer.subscriptionZh)}</p>
