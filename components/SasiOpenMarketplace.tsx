@@ -91,7 +91,7 @@ export default function SasiOpenMarketplace({view="marketplace",initialListings=
   return()=>{current=false};
  },[listings]);
  const visible=useMemo(()=>{
-  const query=search.trim().toLowerCase();
+  const query=search.trim().toLowerCase().replace(/哥白尼/g,"copernicus");
   const matched=listings.filter(x=>(filter==="all"||x.category===filter)&&
    (x.title+" "+x.description).toLowerCase().includes(query));
   return matched.sort((a,b)=>{

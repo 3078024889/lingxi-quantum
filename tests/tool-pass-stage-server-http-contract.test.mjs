@@ -6,10 +6,6 @@ const stageCases=[
  ["document/normalize","await convertDocumentToPdf("],
  ["document/ticket","const gateway=safeGateway("],
  ["media-import","await fetchMediaOrResolveShare("],
- ["media/transcribe","await transcribeAudioRemote("],
- ["media/translate","await translateTextRemote("],
- ["media/tts","await synthesizeRemote("],
- ["media/free-dubbing-preview","await transcribeAudioRemote("],
  ["website-diagnose","dns.resolve4("],
  ["food/analysis","await resolveFoodMeal("]
 ];
@@ -22,14 +18,12 @@ test("remote provider, signed gateway, network probe and food analysis reject un
   assert(c.slice(grant,cost).includes("if(!stage.ok)"),route+" does not fail closed");
  }
 });
-test("document translation verifies the session and applies abuse limits before provider execution",()=>{
+test("the retired document endpoint rejects old clients while the workbench translates on device",()=>{
  const route=read("app/api/tools/document-translate/route.ts");
- const authentication=route.indexOf("await createClient().auth.getUser()");
- const guard=route.indexOf("await enforceAbuseGuard(");
- const provider=route.indexOf("await runExperienceText(");
- assert(authentication>=0 && guard>authentication && provider>guard);
- assert.match(route.slice(authentication,guard),/if\(!user\).*401/);
- assert.match(route.slice(guard,provider),/if\(!abuse.ok\)/);
+ assert.match(route,/LOCAL_PROCESSING_REQUIRED/);
+ assert.match(route,/status:410/);
+ assert.doesNotMatch(route,/fetch\(|runExperienceText\(|resilientText\(/);
+ assert.match(read("components/tools/DocumentTranslateWorkbench.tsx"),/await translateDocumentSegmentsLocal\(/);
 });
 test("all one-time stage receipts authenticate owner and reject duplicate execution",()=>{
  const helper=read("lib/tools/commerce/tool-stage-gate.ts");
@@ -46,16 +40,6 @@ test("all one-time stage receipts authenticate owner and reject duplicate execut
    "OTHER_TASK_BYPASS","FOOD_DOUBLE_ANALYSIS_ALLOWED","STAGE_OTHER_ACCOUNT_BYPASS",
    "PUBLIC_STAGE_RPC_VISIBLE"])
   assert(regression.includes(x),"missing adversarial PG test: "+x);
-});
-test("legacy media receipts are kept for previous purchasers until cutover",()=>{
- for(const route of ["media/transcribe","media/translate","media/tts"]){
-  const c=read("app/api/tools/"+route+"/route.ts");
-  assert(c.includes('stage.mode==="legacy"'),"lost legacy paid delivery: "+route);
-  assert(c.includes("requirePaidMediaQuote("), "legacy quote authorization removed: "+route);
- }
- const preview=read("app/api/tools/media/free-dubbing-preview/route.ts");
- assert(preview.includes('stage.mode==="legacy"'));
- assert(preview.includes('claimFreeEntitlement('));
 });
 test("mobile and burn-file R2 sessions require atomic receipt-bound creation",()=>{
  const mobile=read("app/api/tools/mobile-file/route.ts");

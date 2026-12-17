@@ -32,15 +32,32 @@ const CRITICAL={
 };
 const REMOTE_CALL={
  "food/analysis":"await resolveFoodMeal(",
- "document-translate":"await resilientText(",
  "document/normalize":"await convertDocumentToPdf(",
  "document/ticket":"const gateway=safeGateway(",
  "media-import":"await fetchMediaOrResolveShare(",
- "media/transcribe":"await transcribeAudioRemote(",
- "media/translate":"await translateTextRemote(",
- "media/tts":"await synthesizeRemote(",
- "media/free-dubbing-preview":"await transcribeAudioRemote(",
  "website-diagnose":"dns.resolve4("
+};
+const DEVICE_PROCESSING={
+ "document-translate": [
+  "DocumentTranslateWorkbench",
+  "translateDocumentSegmentsLocal("
+ ],
+ "media/transcribe": [
+  "TranscriptionWorkbench",
+  "transcribeLocal("
+ ],
+ "media/translate": [
+  "VideoTranslateWorkbench",
+  "translateWithGlossary("
+ ],
+ "media/tts": [
+  "VideoDubbingWorkbench",
+  "synthesizeLocal("
+ ],
+ "media/free-dubbing-preview": [
+  "VideoDubbingWorkbench",
+  "transcribeLocal("
+ ]
 };
 const SAFE_BLOCKED={};
 const stageGate=read("lib/tools/commerce/tool-stage-gate.ts");
@@ -160,17 +177,17 @@ const rows=Object.entries(CRITICAL).map(([route,tool])=>{
   return {route,tool,state:owner&&ownershipBeforeR2&&verified?"CONTINUATION":"UNSAFE",
    reason:owner&&ownershipBeforeR2&&verified?"OWNED_AND_PASS_REVOCATION_CHECKED":"UNVERIFIED_PASS_CONTINUATION"};
  }
- if(route==="document-translate"){
-  const auth=code.indexOf("await createClient().auth.getUser()");
-  const guard=code.indexOf("await enforceAbuseGuard(");
-  const provider=code.indexOf("await runExperienceText(");
-  const bounded=code.includes("boundedRequestJson(req,96*1024)") &&
-   code.includes("translationSegments(body.segments)");
-  const protectedExecution=auth>=0&&guard>auth&&provider>guard&&bounded&&
-   code.slice(auth,guard).includes("if(!user)")&&
-   code.slice(guard,provider).includes("if(!abuse.ok)");
-  return {route,tool,state:protectedExecution?"GUARDED":"UNSAFE",
-   reason:protectedExecution?"AUTHENTICATED_BOUNDED_FREE_TRANSLATION":"FREE_TRANSLATION_GUARD_MISSING"};
+ if(route in DEVICE_PROCESSING){
+  const [component,execution]=DEVICE_PROCESSING[route];
+  const client=read("components/tools/"+component+".tsx");
+  const hasOnlyNextResponseImport=/^import \{NextResponse\} from ['"]next\/server['"];/.test(code);
+  const retired=hasOnlyNextResponseImport&&code.includes("LOCAL_PROCESSING_REQUIRED")&&
+   code.includes("status:410")&&code.includes("'Cache-Control':'no-store'")&&
+   code.match(/^import /gm)?.length===1&&
+   !/\brequire\s*\(|\bimport\s*\(|\bfetch\s*\(|createAdminClient|Remote\s*\(/.test(code);
+  const ok=retired&&client.includes(execution);
+  return {route,tool,state:ok?"RETIRED":"UNSAFE",
+   reason:ok?"RETIRED_CLOUD_ENDPOINT_WITH_LOCAL_WORKBENCH":"RETIRED_ENDPOINT_OR_LOCAL_EXECUTION_UNVERIFIED"};
  }
  if(route in REMOTE_CALL){
   const start=code.indexOf("await authorizeToolPassStage(");

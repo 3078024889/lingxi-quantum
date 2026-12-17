@@ -15,20 +15,16 @@ test("legacy paid quote cannot fund unlimited new vendor calls",()=>{
   "TTS_CHAR_BUDGET_BYPASS","PAID_MEDIA_RPC_PUBLICLY_EXPOSED"])
   assert(testSql.includes(signal),"missing quote abuse regression "+signal);
 });
-test("historical media tasks validate paid quote and consume bounded stage before provider calls",()=>{
+test("historical media quote controls still exist and retired cloud routes cannot spend the quote",()=>{
  const guards=read("lib/tools/media/paid-guard.ts");
  assert(guards.includes('.rpc("lingxi_claim_legacy_media_stage"'));
  assert(guards.includes('if(claimed.alreadyStarted)'));
- for(const [route,stage,provider] of [
-  ["transcribe","media-transcribe","await transcribeAudioRemote("],
-  ["translate","media-translate","await translateTextRemote("],
-  ["tts","media-tts","await synthesizeRemote("]
- ]){
+ for(const route of ["transcribe","translate","tts","free-dubbing-preview"]){
   const code=read("app/api/tools/media/"+route+"/route.ts");
-  assert(code.includes('stage.mode==="legacy"'),route+" lost legacy delivery branch");
-  assert(code.includes('stage:"'+stage+'"'),route+" missing source stage");
-  assert(code.includes('operationId:'),route+" missing idempotency ID");
-  assert(code.indexOf("requirePaidMediaQuote(quoteId,allowed,")<code.indexOf(provider),
-   route+" calls paid provider without quote-stage accounting");
+  assert.match(code,/LOCAL_PROCESSING_REQUIRED/);
+  assert.match(code,/status:410/);
+  assert.match(code,/'Cache-Control':'no-store'/);
+  assert.equal(code.match(/^import /gm)?.length,1);
+  assert.doesNotMatch(code,/fetch\(|Remote\(|requirePaidMediaQuote\(/);
  }
 });

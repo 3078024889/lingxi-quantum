@@ -36,12 +36,13 @@ export default function HomeProblemHub(){
  function submit(event:FormEvent<HTMLFormElement>){
   event.preventDefault();const value=query.trim();if(!value)return;
   if(/(?:pdf.*(?:压缩|太大|too large)|compress.*pdf)/i.test(value)){router.push("/tools/pdf-compress?lang="+lang);return}
-  if(/(?:哥白尼|copernicus)/i.test(value)){router.push("/sasi?lang="+lang+"&q="+encodeURIComponent(value)+"#products");return}
-  if(/(?:视频.*(?:多少钱|费用|成本)|video.*(?:cost|price))/i.test(value)){router.push((lang==="zh"?"":"/"+lang)+"/siai/cost-calculator");return}
+  if(/(?:哥白尼|copernicus)/i.test(value)){router.push("/sasi?lang="+lang+"&q="+encodeURIComponent("Copernicus")+"#products");return}
+  if(/(?:视频|video)/i.test(value)&&/(?:多少钱|费用|成本|报价|\b(?:cost|price|pricing)\b|how much)/i.test(value)){router.push((lang==="zh"?"":"/"+lang)+"/siai/cost-calculator");return}
   if(/(?:\bai\b|模型|排行榜|免费额度|价格|商用|siai|chatgpt|claude|gemini)/i.test(value)){const discovery=new URL("/siai",location.origin);discovery.searchParams.set("q",value);discovery.searchParams.set("lang",lang);router.push(discovery.pathname+discovery.search);return}
   if(isLikelyToolQuery(value)){router.push(`/tools?q=${encodeURIComponent(value)}&lang=${lang}`);return}
   const destination=new URL(hit?.score>0?hit.href:'/tools',location.origin);
-  if(hit?.score>0)destination.searchParams.set('intent',value);else destination.searchParams.set('q',value);
+  if(hit?.href==="/sasi")destination.searchParams.set("q",value);
+  else if(hit?.score>0)destination.searchParams.set('intent',value);else destination.searchParams.set('q',value);
   destination.searchParams.set('lang',lang);router.push(destination.pathname+destination.search);
  }
  return <><section className="lx-home-hero-section" aria-labelledby="lx-home-hero-title" data-editorial-topics="伏尼契 · UFO · 神秘事件">

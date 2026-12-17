@@ -25,11 +25,22 @@ const copernicusMarketCopy:Record<LingxiLang,{note:string;link:string}>={
  pt:{note:"O Copernicus SI também está disponível no Mercado MQL5 para MetaTrader 5. O painel do software está disponível em nove idiomas.",link:"Ver Copernicus SI no MQL5"},
  ar:{note:"يتوفر Copernicus SI أيضًا في سوق MQL5 لمنصة MetaTrader 5. تدعم لوحة البرنامج تسع لغات.",link:"عرض Copernicus SI على MQL5"},
 };
-export default function SasiMarketplaceProductDetail(){
+const tradingRisk:Record<LingxiLang,string>={
+ zh:"自动交易可能造成亏损。请先在模拟账户测试，核对品种、参数和风险限制。",
+ en:"Automated trading can incur losses. Test on a demo account and review instruments, settings and risk limits.",
+ ja:"自動売買では損失が発生する可能性があります。デモ口座で試し、銘柄、設定、リスク上限を確認してください。",
+ ko:"자동 거래로 손실이 발생할 수 있습니다. 데모 계정에서 테스트하고 거래 종목, 설정, 위험 한도를 확인하세요.",
+ fr:"Le trading automatisé peut entraîner des pertes. Testez sur un compte de démonstration et vérifiez les instruments, les paramètres et les limites de risque.",
+ de:"Automatisierter Handel kann zu Verlusten führen. Testen Sie mit einem Demokonto und prüfen Sie Instrumente, Einstellungen und Risikolimits.",
+ es:"El trading automatizado puede generar pérdidas. Pruebe en una cuenta de demostración y revise los instrumentos, los ajustes y los límites de riesgo.",
+ pt:"A negociação automatizada pode causar perdas. Teste em uma conta de demonstração e confira instrumentos, configurações e limites de risco.",
+ ar:"قد يؤدي التداول الآلي إلى خسائر. اختبره في حساب تجريبي وراجع الأدوات والإعدادات وحدود المخاطر."
+};
+export default function SasiMarketplaceProductDetail({initialProduct}:{initialProduct:Product|null}){
  const params=useParams(),id=typeof params?.id==="string"?params.id:"";
  const {lang}=useLingxiLang(),zh=lang==="zh";
  const {currency}=usePreferredCurrency();
- const [product,setProduct]=useState<Product|null>(null),[availability,setAvailability]=useState({cny:false,usd:false}),[loading,setLoading]=useState(true);
+ const [product,setProduct]=useState<Product|null>(initialProduct),[availability,setAvailability]=useState({cny:false,usd:false}),[loading,setLoading]=useState(true);
  const [photos,setPhotos]=useState<Photo[]>([]);
  const [selectedPhoto,setSelectedPhoto]=useState<Photo|null>(null);
  const [lightboxOpen,setLightboxOpen]=useState(false);
@@ -37,15 +48,15 @@ export default function SasiMarketplaceProductDetail(){
  const [payBusy,setPayBusy]=useState(false),[payError,setPayError]=useState(""),[shared,setShared]=useState(false);
  useEffect(()=>{
   if(!id){setLoading(false);return}
-  const controller=new AbortController();setLoading(true);setProduct(null);setAvailability({cny:false,usd:false});setPhotos([]);setSelectedPhoto(null);setLightboxOpen(false);setDescriptionOpen(false);
+  const controller=new AbortController();setLoading(true);setProduct(initialProduct);setAvailability({cny:false,usd:false});setPhotos([]);setSelectedPhoto(null);setLightboxOpen(false);setDescriptionOpen(false);
   fetch("/api/sasi/marketplace/product?id="+encodeURIComponent("sasi-market:"+id),
    {cache:"no-store",signal:controller.signal})
    .then(r=>r.ok?r.json():null)
-   .then(data=>{if(controller.signal.aborted)return;setProduct(data?.product||null);setAvailability({cny:data?.availableCny===true,usd:data?.availableUsd===true})})
+   .then(data=>{if(controller.signal.aborted)return;setProduct(data?.product||initialProduct);setAvailability({cny:data?.availableCny===true,usd:data?.availableUsd===true})})
    .catch(()=>{})
    .finally(()=>{if(!controller.signal.aborted)setLoading(false)});
   return()=>controller.abort();
- },[id]);
+ },[id,initialProduct]);
  const ready=product?.id==="sasi-market:"+id&&(currency==="USD"?availability.usd:availability.cny);
  useEffect(()=>{setPayError("")},[currency,id]);
  useEffect(()=>{
@@ -99,7 +110,7 @@ export default function SasiMarketplaceProductDetail(){
  };
  return <main dir={lang==="ar"?"rtl":"ltr"} className={styles.root}><div className={styles.container}>
   <Link className={styles.back} href="/sasi">{sasiSoftwareUiText(lang,"← 返回 SASI 智能软件","← Back to SASI Intelligent Software")}</Link>
-  {loading?<p role="status" className={styles.empty}>{sasiSoftwareUiText(lang,"正在加载软件详情…","Loading software details…")}</p>:!product?
+  {loading&&!product?<p role="status" className={styles.empty}>{sasiSoftwareUiText(lang,"正在加载软件详情…","Loading software details…")}</p>:!product?
    <h1 className={styles.empty}>{sasiSoftwareUiText(lang,"软件尚未公开或正在审核","This software is not published yet")}</h1>:
    <>
     <div className={styles.intro}>
@@ -126,7 +137,7 @@ export default function SasiMarketplaceProductDetail(){
        <strong>{currency==="USD"?"$":"¥"}{(currency==="USD"?product.priceUsd:product.priceRmb).toLocaleString()}</strong>
        <span>{currency==="USD"?"¥"+product.priceRmb.toLocaleString():"USD $"+product.priceUsd.toLocaleString()}</span>
       </div>
-      {ready?(currency==="USD"?
+      {loading?<p role="status" className={styles.disabled}>{sasiSoftwareUiText(lang,"正在确认支付渠道…","Checking payment options…")}</p>:ready?(currency==="USD"?
        <button type="button" onClick={()=>void payPaypal()} disabled={payBusy} className={styles.buy}>
         {payBusy?(sasiSoftwareUiText(lang,"正在连接…","Connecting…")):(sasiSoftwareUiText(lang,"PayPal 安全支付","Pay securely with PayPal"))}
        </button>:
@@ -136,6 +147,7 @@ export default function SasiMarketplaceProductDetail(){
        <p className={styles.disabled}>{sasiSoftwareUiText(lang,"支付渠道尚未完成商户验证，暂未开放购买。","Checkout opens after merchant verification.")}</p>}
       {currency==="USD"&&<><PaypalRegionNotice/>{availability.cny&&product.id==="sasi-market:"+id&&
        <Link href={cnyCheckoutHref} className={styles.share}>{sasiSoftwareUiText(lang,"用人民币支付","Pay in CNY")} →</Link>}</>}
+      {COPERNICUS_LISTINGS.has(id)&&<p className={styles.disabled}>{tradingRisk[lang]}</p>}
       {payError&&<p role="alert" className={styles.error}>{payError}</p>}
       <button type="button" onClick={()=>void share()} className={styles.share}>{shared?(sasiSoftwareUiText(lang,"链接已复制","Link copied")):(sasiSoftwareUiText(lang,"分享此软件","Share software"))} ↗</button>
       <div id="sasi-product-licensing" className={styles.deliveryInfo}><h3>{sasiSoftwareUiText(lang,"授权与交付","Licensing and delivery")}</h3>

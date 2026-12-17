@@ -188,17 +188,26 @@ jobs:
           url="https://${CANDIDATE_NAME}.3078024889.workers.dev"
           test -n "$url"
           echo "COM_CANARY_URL=$url"
-          # Workers.dev deployment propagation may initially return 404.
-          # Wait for a real 200 on the isolated health endpoint, never bypass other probes.
-          propagated=0
+          # Require the health and representative page routes to stabilize on workers.dev
+          # before running the unchanged three-success release checks below.
+          streak=0
           for attempt in $(seq 1 24);do
-            code="$(curl -4sS --connect-timeout 7 --max-time 18 -o /dev/null -w '%{http_code}' "$url/api/health" || true)"
-            echo "COM_CANARY_PROPAGATION attempt=$attempt HTTP_$code"
-            if [[ "$code" = 200 ]];then propagated=1;break;fi
+            healthy=1
+            for warm_path in /api/health / /siai /tools;do
+              code="$(curl -4sS --connect-timeout 7 --max-time 18 -o /dev/null -w '%{http_code}' "$url$warm_path" || true)"
+              echo "COM_CANARY_PROPAGATION attempt=$attempt path=$warm_path HTTP_$code"
+              case "$code" in
+                200) ;;
+                000|404) healthy=0 ;;
+                *) exit 1 ;;
+              esac
+            done
+            if [[ "$healthy" -eq 1 ]];then streak=$((streak+1));else streak=0;fi
+            if [[ "$streak" -eq 3 ]];then break;fi
             sleep 5
           done
-          test "$propagated" -eq 1
-          for path in / /siai /tools /tools/pass /ai-wallet /sasi /sasi/marketplace /about /announcements /api/health /api/pay/providers /api/sasi/marketplace/listings /en/siai /ja/siai /ko/siai /fr/siai /de/siai /es/siai /pt/siai /ar/siai /api/sasi/software/catalog;do
+          test "$streak" -eq 3
+          for path in / /siai /tools /tools/pass /ai-wallet /sasi /sasi/marketplace /about /announcements /api/health /api/pay/providers /api/sasi/marketplace/listings /en/siai /ja/siai /ko/siai /fr/siai /de/siai /es/siai /pt/siai /ar/siai /api/sasi/software/catalog /solutions /en/solutions /siai/compare /siai/access /siai/cost-calculator /siai/product/chatgpt /tools/pdf-compress;do
             count=0
             for i in 1 2 3;do
               h="$(mktemp)"

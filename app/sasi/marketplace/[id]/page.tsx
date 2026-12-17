@@ -1,4 +1,5 @@
 import type {Metadata} from "next";
+import {notFound} from "next/navigation";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import SasiMarketplaceProductDetail from "@/components/SasiMarketplaceProductDetail";
@@ -18,4 +19,17 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
  return {title,description,alternates:{canonical:url},openGraph:{title,description,url}};
 }
 
-export default function Page(){return <><Nav/><SasiMarketplaceProductDetail/><Footer/></>}
+export default async function Page({params}:Props){
+ const id=marketProductUuid("sasi-market:"+(await params).id);
+ if(!id)notFound();
+ // Keep a client retry available when the public catalog is temporarily unreachable.
+ const listing=await publishedMarketplacePage(id).catch(()=>undefined);
+ if(listing===null)notFound();
+ const product=listing?{id:"sasi-market:"+id,name:listing.title,nameEn:listing.title,
+  priceRmb:listing.price_cny_minor/100,priceUsd:listing.price_usd_minor/100,
+  note:listing.description,noteEn:listing.description}:null;
+ const schema=product?{"@context":"https://schema.org","@type":"Product",sku:id,
+  name:product.name,description:product.note,url:absolutePrimary("/sasi/marketplace/"+id)}:null;
+ return <><Nav/>{schema&&<script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema).replace(/</g,"\\u003c")}}/>}
+  <SasiMarketplaceProductDetail key={id} initialProduct={product}/><Footer/></>;
+}
