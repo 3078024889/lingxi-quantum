@@ -1,0 +1,542 @@
+{
+  "schema": "sia_global_company_leads_v1",
+  "date": "2026-12-17",
+  "source": "huggingface_hub_api",
+  "scope": "unverified_organization_leads_not_legal_companies",
+  "maxCandidates": 20,
+  "candidates": [
+    {
+      "namespace": "fastforks",
+      "displayName": "fastforks",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-17",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/fastforks",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/fastforks/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/fastforks/dinov2-vitl14-lc-fp16",
+        "https://huggingface.co/fastforks/dedode-v2-g-fp16",
+        "https://huggingface.co/fastforks/lingbot-depth-dc-fp16",
+        "https://huggingface.co/fastforks/lingbot-depth-fp16"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "hyu-nlp-eva-team-26",
+      "displayName": "hyu-nlp-eva-team-26",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-17",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/hyu-nlp-eva-team-26",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/hyu-nlp-eva-team-26/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/hyu-nlp-eva-team-26/20261216_full-credit-bonus-centered-0.5_lr2e-6-warmup10_rar-med4314-nonneg_qwen3-4b_s42_0to420"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "hyu-nlp-eva-team-25",
+      "displayName": "hyu-nlp-eva-team-25",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-17",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/hyu-nlp-eva-team-25",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/hyu-nlp-eva-team-25/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/hyu-nlp-eva-team-25/20261216_static-grpo_lr2e-6-warmup10_rar-med4314-nonneg_qwen3-4b_s42_0to420"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "hyu-nlp-eva-team-24",
+      "displayName": "hyu-nlp-eva-team-24",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-17",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/hyu-nlp-eva-team-24",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/hyu-nlp-eva-team-24/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/hyu-nlp-eva-team-24/20261216_pow3r_lr2e-6-warmup10_healthbench4500-nonneg_qwen3-4b_s42_0to420"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "sympo-paper",
+      "displayName": "sympo-paper",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-17",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/sympo-paper",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/sympo-paper/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/sympo-paper/Llama-3.2-3B-Instruct-UFB-RDPO-noise0.0"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "hyu-nlp-eva-team-23",
+      "displayName": "hyu-nlp-eva-team-23",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-17",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/hyu-nlp-eva-team-23",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/hyu-nlp-eva-team-23/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/hyu-nlp-eva-team-23/20261216_state-gamma-1.5_lr2e-6-warmup10_healthbench4500-nonneg_qwen3-4b_s42_0to420",
+        "https://huggingface.co/hyu-nlp-eva-team-23/20261216_static-grpo_lr2e-6-warmup10_rar-med4314-nonneg_qwen3-4b_s42_0to420",
+        "https://huggingface.co/hyu-nlp-eva-team-23/20261216_full-credit-bonus-centered-0.5_lr2e-6-warmup10_rar-med4314-nonneg_qwen3-4b_s42_0to420",
+        "https://huggingface.co/hyu-nlp-eva-team-23/20261216_pow3r_lr2e-6-warmup10_healthbench4500-nonneg_qwen3-4b_s42_0to420"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "ZTE-AIM",
+      "displayName": "ZTE-AIM",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-17",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/ZTE-AIM",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/ZTE-AIM/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/ZTE-AIM/NebulaTele-1217"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "IteraCompute",
+      "displayName": "IteraCompute",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-17",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/IteraCompute",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/IteraCompute/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/IteraCompute/Qwen3.5-122B-A10B-MXFP4"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "openEuler",
+      "displayName": "openEuler",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-17",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/openEuler",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/openEuler/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/openEuler/internvl3_1b_houmo"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "velta-labs",
+      "displayName": "velta-labs",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-17",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/velta-labs",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/velta-labs/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/velta-labs/smolvla-base"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "rainbowrobotics",
+      "displayName": "rainbowrobotics",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-17",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/rainbowrobotics",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/rainbowrobotics/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/rainbowrobotics/act_measure_tape_20k"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    }
+  ],
+  "reviewGroups": [
+    {
+      "name": "group_a",
+      "candidates": [
+        "fastforks",
+        "hyu-nlp-eva-team-26",
+        "hyu-nlp-eva-team-25",
+        "hyu-nlp-eva-team-24",
+        "sympo-paper",
+        "hyu-nlp-eva-team-23",
+        "ZTE-AIM",
+        "IteraCompute",
+        "openEuler",
+        "velta-labs"
+      ]
+    },
+    {
+      "name": "group_b",
+      "candidates": [
+        "rainbowrobotics"
+      ]
+    }
+  ],
+  "stats": {
+    "discovered": 11,
+    "probed": 90,
+    "profileMisses": 79,
+    "lookupErrors": 0,
+    "excludedKnown": 253
+  },
+  "errors": [],
+  "productionPublishAllowed": false
+}
