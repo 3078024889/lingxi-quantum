@@ -6,6 +6,10 @@ const sql=read("supabase/migrations/20261105193000_one_free_tool_use_and_all_too
 const catalog=read("lib/tools/commerce/all-tools-pass.ts");
 const client=read("lib/tools/commerce/tool-start-client.ts");
 const access=read("app/api/tools/access/route.ts");
+const guard=read("lib/security/abuse-guard.ts");
+const device=read("lib/tools/commerce/tool-device.ts");
+const deviceQuota=read("supabase/migrations/20261127123808_account_device_tool_quota.sql");
+const quotaPolicy=read("supabase/migrations/20261127130858_admin_daily_ten_tool_uses.sql");
 const purchase=read("app/api/tools/pass/route.ts");
 const page=read("app/tools/pass/page.tsx");
 test("four exact durations and same-number independent prices",()=>{
@@ -18,14 +22,27 @@ test("four exact durations and same-number independent prices",()=>{
  assert.match(sql,/charge_sasi_usage_v49/);
  assert.match(sql,/tool-pass:'\|\|p_request_id/);
 });
-test("free claim atomically protects both account and trusted IP each Shanghai day",()=>{
+test("free claim protects the verified account and signed device each Shanghai day",()=>{
  assert.match(sql,/Asia\/Shanghai/);
  assert.match(sql,/pg_advisory_xact_lock/);
  assert.match(sql,/v_account_count>=1 or v_ip_count>=1/);
  assert.match(sql,/if p_units<>1/);
  assert.match(sql,/request_id uuid primary key/);
- assert.match(access,/trustedClientIp/);
- assert.match(access,/LINGXIFIELD_PRIVACY_HASH_SECRET/);
+ assert.match(access,/auth\.getUser\(\)/);
+ assert.match(access,/enforceAbuseGuard\(req/);
+ assert.match(guard,/trustedClientIp\(request\)/);
+ assert.match(guard,/bucket\(ipKey, ipLimit/);
+ assert.match(device,/LINGXIFIELD_PRIVACY_HASH_SECRET/);
+ assert.match(device,/timingSafeEqual/);
+ assert.match(access,/lingxi_claim_tool_use_device/);
+ assert.match(access,/lingxi_tool_use_status_device/);
+ assert.match(deviceQuota,/lingxi_tool_use_account_device_day/);
+ assert.match(quotaPolicy,/Asia\/Shanghai/);
+ assert.match(quotaPolicy,/pg_advisory_xact_lock/);
+ assert.match(quotaPolicy,/v_existing\.device_hash is distinct from p_device_hash/);
+ assert.match(quotaPolicy,/v_used\+p_units>v_limit/);
+ assert.match(quotaPolicy,/u\.email_confirmed_at is not null/);
+ assert.match(quotaPolicy,/revoke all on function public\.lingxi_tool_use_status_device[^;]+ from public,anon,authenticated/);
  assert.match(access,/getTool/);
 });
 test("payment can't trust user-supplied price and only uses user-approved action",()=>{
