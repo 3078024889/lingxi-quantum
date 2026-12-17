@@ -414,7 +414,7 @@ export default function SiaiRankingHome({rows}:{rows:SiaiHomeRow[]}){
      {visibleRows.map(p=><tr key={p.id} className="siai-home-tr">
         <td><span className="siai-directory-position">{p.directoryPosition}</span></td>
         <td className="siai-home-identity">
-         <div className="siai-brand-line"><BrandMark id={p.id} name={p.name}/><div className="siai-brand-title"><strong><a href={"/siai/product/"+encodeURIComponent(p.id)}>{p.name}</a></strong><span className="siai-badge-si">SI</span></div></div>
+         <div className="siai-brand-line"><BrandMark id={p.id} name={p.name}/><div className="siai-brand-title"><strong><a href={(lang==="zh"?"":"/"+lang)+"/siai/product/"+encodeURIComponent(p.id)}>{p.name}</a></strong><span className="siai-badge-si">SI</span></div></div>
          <dl className="siai-compact-facts">
           <div><dt>{p.kind==="company"?t.company:t.project}</dt><dd>{p.company}<Source href={p.companySource} label={t.source} compact/></dd></div>
           {p.legal&&<div className="siai-publisher-legal"><dt>{p.legalScope==="group_parent"?t.parent:t.legal}</dt><dd>{p.legal}<Source href={p.legalSource} label={t.source} compact/></dd></div>}

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type {ReactNode} from "react";
+import {SEO_LOCALES,localePath,type SeoLocale} from "@/lib/seo/global-seo";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import type {SiaiHomeRow} from "@/components/SiaiRankingHome";
@@ -15,11 +16,11 @@ export function SourceFact({value,source}:{value:string;source?:string|null}){
   {source?.startsWith("https://")&&<a className="ms-2 underline" href={source} target="_blank" rel="noreferrer">官方来源 ↗</a>}
  </>;
 }
-export function DirectoryFrame({title,children}:{title:string;children:ReactNode}){
- return <><Nav/><main className="mx-auto max-w-[1280px] space-y-5 px-4 py-8">
-  <nav aria-label="AI 资料导航" className="flex flex-wrap gap-4 text-sm">
-   {Object.entries({"/siai":"AI 排行榜","/siai/compare":"横向对比","/siai/cost-calculator":"成本计算器","/siai/access":"地区与付款","/solutions":"解决方案"}).map(([href,label])=><Link key={href} className="underline" href={href}>{label}</Link>)}
-  </nav><h1 className="text-3xl font-bold md:text-5xl">{title}</h1>{children}
+export function DirectoryFrame({title,children,icon,locale="zh"}:{title:string;children:ReactNode;icon?:ReactNode;locale?:SeoLocale}){
+ return <><Nav/><main lang={SEO_LOCALES[locale].hreflang} dir={SEO_LOCALES[locale].dir} className="mx-auto max-w-[1280px] space-y-5 px-4 py-8">
+  <nav aria-label={locale==="zh"?"AI 资料导航":"AI directory navigation"} className="flex flex-wrap gap-4 text-sm">
+   {(locale==="zh"?[["/siai","AI 排行榜"],["/siai/compare","横向对比"],["/siai/cost-calculator","成本计算器"],["/siai/access","地区与付款"],["/solutions","解决方案"]]:[[localePath(locale,"/siai"),"AI ranking"],[localePath(locale,"/siai/cost-calculator"),"Cost calculator"],["/siai/compare?lang="+locale,"Comparison"]]).map(([href,label])=><Link key={href} className="underline" href={href}>{label}</Link>)}
+  </nav><header className="flex items-center gap-4">{icon}<h1 className="text-3xl font-bold md:text-5xl">{title}</h1></header>{children}
  </main><Footer compact/></>;
 }
 export function ComparisonTable({rows,onlyDifferences=false}:{rows:SiaiHomeRow[];onlyDifferences?:boolean}){

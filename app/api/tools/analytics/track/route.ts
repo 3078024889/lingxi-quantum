@@ -17,7 +17,7 @@ export async function POST(req:NextRequest){
   if(!body||!ALLOWED.has(String(body.eventType))||typeof body.toolId!=="string"||!/^[a-z][a-z0-9-]{1,80}$/.test(body.toolId)||typeof body.sessionId!=="string"||!UUID.test(body.sessionId))return NextResponse.json({ok:false},{status:400});
   const guard=await enforceAbuseGuard(req,{scope:"tool-usage",ipLimit:600,windowSeconds:3600});
   if(!guard.ok)return NextResponse.json({ok:false},{status:guard.status});
-  const metadata:Record<string,number|string>={};
+  const metadata:Record<string,number|string>={host};
   const src=body.metadata&&typeof body.metadata==="object"?body.metadata as Record<string,unknown>:{};
   for(const key of ["duration_ms","file_count","failed_count","quantity"]){const v=src[key];if(typeof v==="number"&&Number.isFinite(v)&&v>=0&&v<=86400000)metadata[key]=Math.floor(v)}
   const attribution=body.attribution&&typeof body.attribution==="object"?body.attribution as Record<string,unknown>:{};

@@ -2,27 +2,31 @@
 import {useEffect,useState} from "react";
 import type {GrowthSnapshot,GrowthToolFunnel} from "@/lib/analytics/growth-attribution";
 
-type ResponseData=GrowthSnapshot&GrowthToolFunnel&{windowDays:number;generatedAt:string};
+type ResponseData=GrowthSnapshot&GrowthToolFunnel&{
+ windowDays:number;generatedAt:string;unknownEventHosts:number;siteSampleIncomplete:boolean;
+ daily:{date:string;views:number}[];pages:{path:string;views:number;sessions:number}[];
+};
 const card={border:"1px solid var(--lx-line)",borderRadius:13,padding:"14px 16px",background:"transparent",color:"var(--lx-ink)"} as const;
 const tableWrap={overflowX:"auto",border:"1px solid var(--lx-line)",borderRadius:13,background:"transparent"} as const;
 const th={padding:"11px 12px",fontWeight:750,background:"color-mix(in srgb,var(--lx-ink) 5%,transparent)",color:"var(--lx-ink)"} as const;
 const td={padding:"10px 12px",borderTop:"1px solid var(--lx-line)",color:"var(--lx-ink)"} as const;
 const pct=(value:number)=>Number.isFinite(value)?value.toFixed(1)+"%":"—";
 
-export default function GrowthAttributionPanel({days}:{days:number}){
+export default function GrowthAttributionPanel({days,site=null,showPages=false}:{days:number;site?:string|null;showPages?:boolean}){
  const [data,setData]=useState<ResponseData|null>(null);
  const [loading,setLoading]=useState(true);
  const [error,setError]=useState("");
+ const viewScale=Math.max(1,...(data?.daily??[]).map(day=>day.views));
  useEffect(()=>{
   let active=true;const controller=new AbortController();
   setLoading(true);setError("");
-  fetch("/api/account/growth-stats?days="+days,{cache:"no-store",signal:controller.signal})
+  fetch("/api/account/growth-stats?"+new URLSearchParams({days:String(days),...(site?{site}:{})}),{cache:"no-store",signal:controller.signal})
    .then(async r=>{if(!r.ok)throw Error("Request failed");return await r.json() as ResponseData;})
    .then(d=>{if(active)setData(d);})
    .catch(()=>{if(active){setData(null);setError("无法读取渠道归因数据，请刷新后重试。");}})
    .finally(()=>{if(active)setLoading(false);});
   return()=>{active=false;controller.abort();};
- },[days]);
+ },[days,site]);
  return <section aria-label="推广渠道与工具完成漏斗" style={{marginTop:28,color:"var(--lx-ink)"}}>
   <h2 style={{fontSize:23,fontWeight:780,marginBottom:6}}>推广来源与真实工具完成漏斗</h2>
   <p style={{fontSize:13,lineHeight:1.8,color:"var(--lx-muted)",margin:"0 0 15px"}}>
@@ -45,6 +49,28 @@ export default function GrowthAttributionPanel({days}:{days:number}){
      <strong style={{fontSize:25,fontVariantNumeric:"tabular-nums",display:"block",marginTop:5}}>{Number(value).toLocaleString("zh-CN")}</strong>
     </div>)}
    </div>
+   {site&&data.unknownEventHosts>0&&<p role="status" className="mt-3 text-sm">有 {data.unknownEventHosts} 条历史工具事件无法归属站点，已排除出单站统计。</p>}
+   {data.siteSampleIncomplete&&<p role="status" className="mt-3 text-sm">本次查询达到取样上限，单站指标仅覆盖已分析记录。</p>}
+   {showPages&&<section className="mt-5 grid gap-4 xl:grid-cols-2">
+    <div style={card}>
+     <h3 className="mb-2 font-bold">页面浏览趋势</h3>
+     <p className="mb-2 text-sm">北京时间按日汇总 · 数据截至 {new Date(data.generatedAt).toLocaleString("zh-CN",{timeZone:"Asia/Shanghai"})}</p>
+     <div className="overflow-x-auto">
+      <ol className="flex h-32 items-end gap-1 pb-1" aria-label="每日记录浏览量">
+       {data.daily.map(day=><li key={day.date} title={day.date+" · "+day.views+" 次"} className="min-w-2 flex-1 rounded-t bg-indigo-500/85" style={{height:Math.max(2,day.views/viewScale*100)+"%"}}><span className="sr-only">{day.date}，{day.views} 次</span></li>)}
+      </ol>
+     </div>
+    </div>
+    <div style={card}>
+     <h3 className="mb-2 font-bold">浏览量最高的页面</h3>
+     <div style={tableWrap}>
+      <table className="w-full text-start text-sm"><thead><tr><th className="p-2 text-start">路径</th><th>浏览</th><th>记录会话</th></tr></thead>
+       <tbody>{data.pages.map(page=><tr key={page.path}><th scope="row" className="break-all p-2 text-start font-medium">{page.path}</th><td className="p-2 text-center">{page.views}</td><td className="p-2 text-center">{page.sessions}</td></tr>)}</tbody>
+      </table>
+      {!data.pages.length&&<p className="p-2 text-sm">暂无页面记录。</p>}
+     </div>
+    </div>
+   </section>}
    {(data.truncated||data.toolEventsTruncated)&&<p role="status" style={{fontSize:13,color:"var(--lx-warning,#b56b26)",marginTop:12}}>
     当前记录量超过单次分析上限：浏览样本 {data.analyzed.toLocaleString("zh-CN")} 条，工具事件样本 {data.toolEventsAnalyzed.toLocaleString("zh-CN")} 条。渠道结果仅代表已分析样本。
    </p>}
