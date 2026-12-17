@@ -341,7 +341,7 @@ test('V44 searching short video includes known eight products, not only category
 
 test('video resolutions are sourced per model; 2K and 4K are never backfilled from 720p',async()=>{
  const r=await import(pathToFileURL(path.join(ROOT,'lib/market-rate-catalog.ts')).href);
- assert.deepEqual(r.RESOLUTIONS,['360p','480p','720p','1080p','2K','4K']);
+ assert.deepEqual(r.RESOLUTIONS,['360p','480p','720p','768p','1080p','2K','4K']);
  assert.ok(r.VIDEO_RATES.length>=20);
  const wan720=r.VIDEO_RATES.find(v=>v.platform==='qwen'&&v.region==='北京'&&v.resolution==='720p');
  const wan1080=r.VIDEO_RATES.find(v=>v.platform==='qwen'&&v.region==='北京'&&v.resolution==='1080p');
@@ -391,7 +391,7 @@ test('V45 cost picker only renders supported resolutions and real Kling 3.0 subs
  assert.match(ui,/variants\.map\(v=><option/);
  assert.doesNotMatch(ui, /\[\.\.\.RESOLUTIONS,'not-confirmed'/);
  assert.equal(catalog.VIDEO_RATES.filter(r=>r.resolution==='not-confirmed').length,0);
- assert.equal(catalog.VIDEO_RATES.filter(r=>r.resolution==='480p'||r.resolution==='360p').length,0);
+ assert.equal(catalog.VIDEO_RATES.filter(r=>r.platform!=='minimax-api'&&(r.resolution==='480p'||r.resolution==='360p')).length,0);
  assert.equal(catalog.VIDEO_RATES.filter(r=>r.platform==='kling').length,4);
  const silent=catalog.VIDEO_RATES.find(r=>r.id==='kling-video3-silent-720p');
  assert.equal(silent.creditsPerSecond,6);
@@ -531,4 +531,19 @@ test('all 32 product payment methods render without untranslated Chinese across 
  assert.equal(localizedPaymentName('抖音支付（Android/Web/macOS）','en'),'Douyin Pay');
  assert.equal(localizedPaymentName('银联在线支付（阿里云百炼 API 账户）','en'),'UnionPay online');
  assert.equal(localizedPaymentName('网银（阿里云百炼 API 账户）','en'),'Online banking');
+});
+
+test("direct MiniMax API prices include reference seconds and billable images per task",async()=>{
+ const catalog=await import(pathToFileURL(path.join(ROOT,"lib/market-rate-catalog.ts")).href);
+ const rate=catalog.videoRate("minimax-h3-direct-768p");
+ assert.equal(rate.region,"API");
+ assert.equal(rate.currency,"USD");
+ assert.equal(rate.perSecond,0.08);
+ assert.equal(catalog.ratesForVideo("minimax-api").length,6);
+ assert.ok(Math.abs(catalog.estimateKnownVideoRate(rate,5,6,2.5,7).amount-4.08)<1e-9);
+ assert.equal(catalog.estimateKnownVideoRate(rate,3,1),null);
+ assert.equal(catalog.estimateKnownVideoRate(rate,16,1),null);
+ assert.equal(catalog.estimateKnownVideoRate(rate,5,1,0,-1),null);
+ const runway=catalog.videoRate("runway-gen45-developer-api");
+ assert.ok(Math.abs(catalog.estimateKnownVideoRate(runway,5,6).amount-3.60)<1e-9);
 });

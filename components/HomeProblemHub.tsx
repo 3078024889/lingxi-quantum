@@ -37,7 +37,7 @@ export default function HomeProblemHub(){
   event.preventDefault();const value=query.trim();if(!value)return;
   if(/(?:pdf.*(?:压缩|太大|too large)|compress.*pdf)/i.test(value)){router.push("/tools/pdf-compress?lang="+lang);return}
   if(/(?:哥白尼|copernicus)/i.test(value)){router.push("/sasi?lang="+lang+"&q="+encodeURIComponent(value)+"#products");return}
-  if(/(?:视频.*(?:多少钱|费用|成本)|video.*(?:cost|price))/i.test(value)){router.push("/siai/cost-calculator?lang="+lang);return}
+  if(/(?:视频.*(?:多少钱|费用|成本)|video.*(?:cost|price))/i.test(value)){router.push((lang==="zh"?"":"/"+lang)+"/siai/cost-calculator");return}
   if(/(?:\bai\b|模型|排行榜|免费额度|价格|商用|siai|chatgpt|claude|gemini)/i.test(value)){const discovery=new URL("/siai",location.origin);discovery.searchParams.set("q",value);discovery.searchParams.set("lang",lang);router.push(discovery.pathname+discovery.search);return}
   if(isLikelyToolQuery(value)){router.push(`/tools?q=${encodeURIComponent(value)}&lang=${lang}`);return}
   const destination=new URL(hit?.score>0?hit.href:'/tools',location.origin);

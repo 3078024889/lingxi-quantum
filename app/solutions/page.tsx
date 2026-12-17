@@ -1,7 +1,9 @@
 import Link from "next/link";
 import {DirectoryFrame} from "@/components/siai/DirectoryReference";
 
-export const metadata={title:"工具问题与解决方案｜灵犀场",alternates:{canonical:"/solutions"}};
+export async function generateMetadata({searchParams}:{searchParams:Promise<{q?:string}>}){
+ return {title:"工具问题与解决方案｜灵犀场",description:"查找扫描件识别、照片处理、PDF 压缩和电子签名的操作步骤。",alternates:{canonical:"/solutions"},robots:{index:!(await searchParams).q,follow:true}};
+}
 const solutions=[
  {question:"扫描合同怎么变成可编辑文字？",terms:"扫描件 OCR 文字识别 scanned contract",steps:[
   ["用 PDF OCR 识别扫描页","/tools/pdf-ocr"],["检查识别文字后，再编辑或复制需要的内容","/tools/pdf-to-text"]]},

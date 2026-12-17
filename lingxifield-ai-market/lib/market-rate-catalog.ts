@@ -2,10 +2,36 @@
  * Curated vendor billing facts; never infer rates for unknown resolution or a plan-only SKU.
  * Currency denotes publisher's billing unit, not platform-selected display currency.
  */
-export type Resolution='360p'|'480p'|'720p'|'1080p'|'2K'|'4K'|'not-confirmed';
-export type VideoRate={id:string;platform:string;provider:string;model:string;region:string;resolution:Resolution;currency:'USD'|'CNY';billing:'per-second'|'credits'|'plan-only'|'plan-equivalent'|'token-only'|'unverified';perSecond:number|null;creditsPerSecond:number|null;planMonthly:number|null;includedCredits:number|null;minSeconds:number;maxSeconds:number;source:string;notes:string;outputType:'native'|'upscaled'|'not-confirmed';checkedAt:string;approximate?:boolean;chargesInputVideo?:boolean;subscription?:string;durationStep?:number;renewMonthly?:number;planTotal?:number;renewTotal?:number;termMonths?:number;promoEnds?:string;promotional?:boolean;apiPerMillionNoVideo?:number;apiPerMillionWithVideo?:number};
+export type Resolution='360p'|'480p'|'720p'|'768p'|'1080p'|'2K'|'4K'|'not-confirmed';
+export type VideoRate={id:string;platform:string;provider:string;model:string;region:string;resolution:Resolution;currency:'USD'|'CNY';billing:'per-second'|'credits'|'plan-only'|'plan-equivalent'|'token-only'|'unverified';perSecond:number|null;creditsPerSecond:number|null;planMonthly:number|null;includedCredits:number|null;minSeconds:number;maxSeconds:number;source:string;notes:string;outputType:'native'|'upscaled'|'not-confirmed';checkedAt:string;approximate?:boolean;chargesInputVideo?:boolean;maxCombinedVideoSeconds?:number;extraImage?:{free:number;price:number};subscription?:string;durationStep?:number;renewMonthly?:number;planTotal?:number;renewTotal?:number;termMonths?:number;promoEnds?:string;promotional?:boolean;apiPerMillionNoVideo?:number;apiPerMillionWithVideo?:number};
 export type ApiRate={id:string;platform:string;provider:string;model:string;currency:'USD'|'CNY';inPerMillion:number;outPerMillion:number;source:string;notes:string;checkedAt:string};
+const MINIMAX_PRICING="https://platform.minimax.io/docs/pricing/overview#video";
+const VERIFIED_VIDEO_DATE="2026-12-17";
+const miniMaxVideoRates:VideoRate[]=[
+ {model:"MiniMax-H3",resolution:"768p",perSecond:0.08,image:0.04},
+ {model:"MiniMax-H3",resolution:"2K",perSecond:0.13,image:0.04},
+ {model:"MiniMax-H3-Highspeed",resolution:"480p",perSecond:0.04,image:0.03},
+ {model:"MiniMax-H3-Highspeed",resolution:"768p",perSecond:0.06,image:0.03},
+ {model:"MiniMax-H3-Lite",resolution:"480p",perSecond:0.025,image:0.02},
+ {model:"MiniMax-H3-Lite",resolution:"768p",perSecond:0.04,image:0.02},
+].map(({model,resolution,perSecond,image})=>({
+ id:model.toLowerCase()+"-direct-"+resolution.toLowerCase(),platform:"minimax-api",provider:"MiniMax API",
+ model,region:"API",resolution:resolution as Resolution,currency:"USD",billing:"per-second",
+ perSecond,creditsPerSecond:null,planMonthly:null,includedCredits:null,minSeconds:4,maxSeconds:15,
+ source:MINIMAX_PRICING,notes:"MiniMax 官方按量 API。输入视频按所选分辨率的每秒费率计费，每个任务前 5 张输入图片免费。",
+ outputType:"native",checkedAt:VERIFIED_VIDEO_DATE,chargesInputVideo:true,extraImage:{free:5,price:image},
+}));
+
+const runwayDeveloperRate:VideoRate={
+ id:"runway-gen45-developer-api",platform:"runway",provider:"Runway",model:"Gen-4.5 (gen4.5)",region:"API",
+ resolution:"720p",currency:"USD",billing:"per-second",perSecond:0.12,creditsPerSecond:null,
+ planMonthly:null,includedCredits:null,minSeconds:2,maxSeconds:10,
+ source:"https://docs.dev.runwayml.com/guides/pricing/",
+ notes:"Runway Dev API 每秒 12 个开发者积分，每积分 0.01 美元。网页会员积分单独计算。",
+ outputType:"native",checkedAt:VERIFIED_VIDEO_DATE,
+};
 export const VIDEO_RATES:readonly VideoRate[]=[
+ ...miniMaxVideoRates,
   {
     "id": "runway-gen-4-5-web-720p",
     "platform": "runway",
@@ -168,7 +194,8 @@ export const VIDEO_RATES:readonly VideoRate[]=[
     "outputType": "native",
     "checkedAt": "2026-10-31",
     "currency": "CNY",
-    "chargesInputVideo": true
+    "chargesInputVideo": true,
+    "maxCombinedVideoSeconds": 30
   },
   {
     "id": "qwen-wan3-0-video--1080p",
@@ -189,7 +216,8 @@ export const VIDEO_RATES:readonly VideoRate[]=[
     "outputType": "native",
     "checkedAt": "2026-10-31",
     "currency": "CNY",
-    "chargesInputVideo": true
+    "chargesInputVideo": true,
+    "maxCombinedVideoSeconds": 30
   },
   {
     "id": "qwen-wan3-0-video--720p-----regional",
@@ -210,7 +238,8 @@ export const VIDEO_RATES:readonly VideoRate[]=[
     "outputType": "native",
     "checkedAt": "2026-10-31",
     "currency": "CNY",
-    "chargesInputVideo": true
+    "chargesInputVideo": true,
+    "maxCombinedVideoSeconds": 30
   },
   {
     "id": "qwen-wan3-0-video--1080p-----regional",
@@ -231,7 +260,8 @@ export const VIDEO_RATES:readonly VideoRate[]=[
     "outputType": "native",
     "checkedAt": "2026-10-31",
     "currency": "CNY",
-    "chargesInputVideo": true
+    "chargesInputVideo": true,
+    "maxCombinedVideoSeconds": 30
   },
   {
     "id": "gemini-gemini-omni-1-1-flash-api-720p",
@@ -578,7 +608,8 @@ export const VIDEO_RATES:readonly VideoRate[]=[
     "checkedAt": "2026-10-31",
     "apiPerMillionNoVideo": 70,
     "apiPerMillionWithVideo": 42
-  }
+  },
+  runwayDeveloperRate,
 ] as VideoRate[];
 export const API_RATES:readonly ApiRate[]=[
   {
@@ -960,18 +991,22 @@ export const KLING_PLANS:readonly {id:string;name:string;monthlyCredits:number;f
  {id:'premier',name:'Premier',monthlyCredits:8000,firstMonth:64.99,renewMonthly:80.96,currency:'USD',source:'https://kling.ai/blog/kling-video-3-0-credit-cost-guide'},
  {id:'ultra',name:'Ultra',monthlyCredits:26000,firstMonth:127.99,renewMonthly:159.99,currency:'USD',source:'https://kling.ai/blog/kling-video-3-0-credit-cost-guide'}
 ];
-export const RESOLUTIONS:readonly Resolution[]=['360p','480p','720p','1080p','2K','4K'];
+export const RESOLUTIONS:readonly Resolution[]=['360p','480p','720p','768p','1080p','2K','4K'];
 export function ratesForVideo(platform:string){return VIDEO_RATES.filter(p=>p.platform===platform);}
 export function videoRate(id:string){return VIDEO_RATES.find(p=>p.id===id)||null;}
 export function apiRate(id:string){return API_RATES.find(p=>p.id===id)||null;}
-export function estimateKnownVideoRate(r:VideoRate,seconds:number,clips:number,inputSeconds=0){
+export function estimateKnownVideoRate(r:VideoRate,seconds:number,clips:number,inputSeconds=0,inputImages=0){
  if(!Number.isInteger(seconds)||!Number.isInteger(clips)||seconds<r.minSeconds||seconds>r.maxSeconds||clips<1||clips>10000)return null;
  if(r.durationStep&&seconds%r.durationStep!==0)return null;
  if(!Number.isFinite(inputSeconds)||inputSeconds<0)return null;
- if(r.chargesInputVideo&&seconds+inputSeconds>30)return null; // Wan 3.0 combined input/output video length
+ if(!Number.isSafeInteger(inputImages)||inputImages<0||inputImages>10000)return null;
+ if(r.maxCombinedVideoSeconds!==undefined&&seconds+inputSeconds>r.maxCombinedVideoSeconds)return null;
  const outputSeconds=seconds*clips,billableSeconds=outputSeconds+(r.chargesInputVideo?inputSeconds*clips:0);
  if(r.billing==='plan-equivalent'&&r.perSecond!==null)return {kind:'equivalent' as const,amount:outputSeconds*r.perSecond,credits:null,outputSeconds,billableSeconds};
- if(r.billing==='per-second'&&r.perSecond!==null)return {kind:'money' as const,amount:billableSeconds*r.perSecond,credits:null,outputSeconds,billableSeconds};
+ if(r.billing==='per-second'&&r.perSecond!==null){
+  const imageCost=r.extraImage?Math.max(0,inputImages-r.extraImage.free)*r.extraImage.price*clips:0;
+  return {kind:'money' as const,amount:billableSeconds*r.perSecond+imageCost,credits:null,outputSeconds,billableSeconds};
+ }
  if(r.billing==='credits'&&r.creditsPerSecond!==null)return {kind:'credits' as const,amount:null,credits:outputSeconds*r.creditsPerSecond,outputSeconds,billableSeconds};
  return {kind:'unverified' as const,amount:null,credits:null,outputSeconds,billableSeconds};
 }

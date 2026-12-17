@@ -34,6 +34,7 @@ export default function MarketCostEstimator({language,currency,directory=[]}:{la
  const [provider,setProvider]=useState('runway'),[model,setModel]=useState('Gen-4.5 Web'),[region,setRegion]=useState('Web'),[resolution,setResolution]=useState<Resolution>('720p');
  const [klingPlanId,setKlingPlanId]=useState('standard');
  const [seconds,setSeconds]=useState('5'),[clips,setClips]=useState('6'),[inputVideo,setInputVideo]=useState('0');
+ const [inputImages,setInputImages]=useState('0');
  const [apiProvider,setApiProvider]=useState('deepseek'),[apiId,setApiId]=useState(API_RATES[0]?.id||''),[inTokens,setInTokens]=useState('1000000'),[outTokens,setOutTokens]=useState('250000');
  const candidates=VIDEO_RATES.filter(r=>r.platform===provider);
  const models=[...new Map(candidates.map(r=>[r.model+'|'+r.region,{model:r.model,region:r.region}])).values()];
@@ -42,8 +43,9 @@ export default function MarketCostEstimator({language,currency,directory=[]}:{la
  const rate=variant||null;
  const klingPlan=KLING_PLANS.find(p=>p.id===klingPlanId)||KLING_PLANS[0];
  const coveredCredits=provider==='kling'?klingPlan.monthlyCredits:rate?.includedCredits??null;
- const sec=positiveInt(seconds),count=positiveInt(clips),inSeconds=positiveInt(inputVideo);
- const calculated=rate&&sec!==null&&count!==null&&inSeconds!==null?estimateKnownVideoRate(rate,sec,count,inSeconds):null;
+ const sec=positiveInt(seconds),count=positiveInt(clips),inSeconds=rate?.chargesInputVideo&&inputVideo.trim()?Number(inputVideo):rate?.chargesInputVideo?null:0;
+ const inImages=rate?.extraImage?positiveInt(inputImages):0;
+ const calculated=rate&&sec!==null&&count!==null&&inSeconds!==null&&inImages!==null?estimateKnownVideoRate(rate,sec,count,inSeconds,inImages):null;
  const promoExpired=Boolean(rate?.promoEnds)&&Date.now()>new Date(rate!.promoEnds+'T23:59:59+08:00').getTime();
  const apiOffer=apiServiceOffer(apiProvider),apiTokenRates=apiOffer.tokenRates;
  const apiEntry=byId.get(apiProvider);
@@ -51,7 +53,7 @@ export default function MarketCostEstimator({language,currency,directory=[]}:{la
  const localLabel=(zh:string,en:string)=>language==="zh"?zh:en;
  const productLink=(row:DirectoryEntry)=><a href={"/siai/product/"+encodeURIComponent(row.id)}>{localLabel("查看百强资料","View ranking profile")} ↗</a>;
  const sourceLink=(row:DirectoryEntry)=>{
-  const url=row.id==="minimax-api"?"https://platform.minimax.io/subscribe/token-plan":row.priceSource;
+  const url=row.id==="minimax-api"?"https://platform.minimax.io/docs/pricing/overview#video":row.priceSource;
   return url?.startsWith("https://")?<a href={url} target="_blank" rel="noopener noreferrer">{t[11]} ↗</a>:null;
  };
  const tokenRate=apiTokenRates.find(r=>r.id===apiId)||apiTokenRates[0]||null;
@@ -59,8 +61,12 @@ export default function MarketCostEstimator({language,currency,directory=[]}:{la
  const inputCount=positiveInt(inTokens),outputCount=positiveInt(outTokens);
  const apiCost=tokenRate&&inputCount!==null&&outputCount!==null?estimateApiUsageCost(inputCount,outputCount,tokenRate.inPerMillion,tokenRate.outPerMillion):null;
  const chooseProvider=(p:string)=>{const first=VIDEO_RATES.find(r=>r.platform===p);setProvider(p);if(first){setModel(first.model);setRegion(first.region);setResolution(first.resolution);}};
+ const openVideoRate=(quote:(typeof VIDEO_RATES)[number])=>{
+  setProvider(quote.platform);setModel(quote.model);setRegion(quote.region);setResolution(quote.resolution);
+  setMode("video");
+ };
  const chooseModel=(key:string)=>{const next=candidates.find(r=>r.model+'|'+r.region===key);if(next){setModel(next.model);setRegion(next.region);setResolution(next.resolution);}};
- const numberField=(label:string,v:string,cb:(s:string)=>void)=><label className="lxCostField"><span>{label}</span><input type="number" inputMode="numeric" min="0" step="1" value={v} onChange={e=>cb(e.target.value)}/></label>;
+ const numberField=(label:string,v:string,cb:(s:string)=>void,step:number|"any"=1)=><label className="lxCostField"><span>{label}</span><input type="number" inputMode={step===1?"numeric":"decimal"} min="0" step={step} value={v} onChange={e=>cb(e.target.value)}/></label>;
  const selectField=(label:string,value:string,onChange:(s:string)=>void,options:{value:string;label:string}[])=><label className="lxCostField"><span>{label}</span><select value={value} onChange={e=>onChange(e.target.value)}>{options.map(o=><option key={o.value} value={o.value}>{o.label}</option>)}</select></label>;
  return <section className={"lxCostEstimate lxCostV44 lxCost-"+mode} aria-label={t[0]}>
   <div className="lxCostHeader"><div><h3>{t[0]}</h3><p>{directory.length?localLabel("从百强目录查看平台与官方计费资料，已核验单价可直接测算。","Browse Top 100 products and official pricing. Calculate where a verified unit rate is available."):t[1]}</p></div><div className="lxCostMode" role="group"><button type="button" aria-pressed={mode==='video'} onClick={()=>setMode('video')}>{t[2]}</button><button type="button" aria-pressed={mode==='api'} onClick={()=>setMode('api')}>{t[3]}</button></div></div>
@@ -72,7 +78,8 @@ export default function MarketCostEstimator({language,currency,directory=[]}:{la
     {provider==='kling'?selectField(language==='zh'?'会员套餐':'Membership plan',klingPlanId,setKlingPlanId,KLING_PLANS.map(p=>({value:p.id,label:p.name+' · '+p.monthlyCredits+' '+t[18]+' / month'}))):null}
     {rate&&numberField(t[7],seconds,setSeconds)}
     {rate&&numberField(t[8],clips,setClips)}
-    {rate?.chargesInputVideo?numberField(t[9],inputVideo,setInputVideo):null}
+    {rate?.chargesInputVideo?numberField(t[9],inputVideo,setInputVideo,"any"):null}
+    {rate?.extraImage&&numberField(localLabel("每次输入图片数","Input images per generation"),inputImages,setInputImages)}
    </div>
    {rate?<div className="lxCostResult">
     <strong>{rate.billing==='plan-equivalent'?(language==='zh'?'套餐折合成本':'Plan-equivalent cost'):rate.billing==='token-only'?(language==='zh'?'API 按视频 Token 计费':'API billed per video token'):t[29]}: {promoExpired?(language==='zh'?'活动已过期，请核对新价':'Promotion expired; check updated price'):calculated?.kind==='money'?rate.currency+' '+fmt(calculated.amount!):calculated?.kind==='equivalent'?rate.currency+' '+fmt(calculated.amount!):calculated?.kind==='credits'?fmt(calculated.credits!)+' '+t[18]:rate.billing==='token-only'?rate.currency+' '+rate.apiPerMillionNoVideo+' / 1M video tokens':t[12]}</strong>
@@ -87,6 +94,8 @@ export default function MarketCostEstimator({language,currency,directory=[]}:{la
     {rate.billing==='per-second'?<small>{t[17]}: {rate.currency} {rate.perSecond} / sec{rate.chargesInputVideo?' · '+t[9]+' included':''}</small>:null}
     {provider==='grok'?<small>{language==='zh'?'Grok 免费账户可先体验；480p 免费一次等具体次数按登录后账户权益确认，API视频另按秒收费。':'Grok can be tried free; the number of free 480p videos varies by account. API video is billed separately.'}</small>:null}
     {calculated?.kind==='credits'&&coveredCredits&&calculated.credits!>coveredCredits?<small>{language==='zh'?'超额积分：'+fmt(calculated.credits!-coveredCredits)+'积分。':'Excess: '+fmt(calculated.credits!-coveredCredits)+' credits. ' }{language==='zh'?'超出会员积分：请通过厂商官方积分购买/升级结算；未核实额外积分包单价前不虚构金额。':'Over plan credits: purchase extras or upgrade on the provider billing page. No invented top-up price.'}</small>:null}
+    {rate.extraImage&&<small>{localLabel("每次免费输入图片","Free input images per generation")} {rate.extraImage.free} · {localLabel("超出后每张","Each additional image")} {rate.currency} {rate.extraImage.price}</small>}
+    <small>{localLabel("费率核验日期","Rate checked")} <time dateTime={rate.checkedAt}>{rate.checkedAt}</time></small>
     {rate.outputType==='upscaled'?<small>{t[15]}</small>:rate.outputType==='native'?<small>{t[14]}</small>:null}
     {calculated===null&&sec!==null&&count!==null?<small>{language==='zh'?'长度不符合该模型要求：':'Duration outside model limits: '}{rate.minSeconds}–{rate.maxSeconds}s</small>:null}
     <small>{language==='zh'?rate.notes:rate.billing==='unverified'?'Resolution and exact usage price have not been independently verified.':rate.chargesInputVideo?'Both input and output video seconds are billed.':rate.outputType==='upscaled'?'Output is upscaled, not natively rendered.':'Additional inputs, taxes and retries may cost extra.'}</small>
@@ -114,7 +123,7 @@ export default function MarketCostEstimator({language,currency,directory=[]}:{la
       <small>{language==='zh'?tokenRate.notes:'Official price for this model/context; caching and tools can differ.'}</small>
       <a href={tokenRate.source} target="_blank" rel="noopener noreferrer">{t[11]} ↗</a></>:null}
     {apiOffer.unitRates.map(rate=><div className="lxApiUnitRow" key={rate.id}><strong>{rate.name}</strong><span>{rate.currency} {fmt(rate.price)} / {rate.unit}</span><a href={rate.source} target="_blank" rel="noopener noreferrer">{t[11]} ↗</a></div>)}
-    {apiOffer.videoRates.map(rate=><div className="lxApiUnitRow" key={rate.id}><strong>{rate.model} · {rate.resolution}</strong><span>{rate.currency} {rate.billing==='per-second'?rate.perSecond+' / sec':rate.apiPerMillionNoVideo+' / 1M video tokens'}</span><a href={rate.source} target="_blank" rel="noopener noreferrer">{t[11]} ↗</a></div>)}
+    {apiOffer.videoRates.map(rate=><div className="lxApiUnitRow" key={rate.id}><strong>{rate.model} · {rate.resolution}</strong>{rate.billing==="per-second"&&<button type="button" className="underline" onClick={()=>openVideoRate(rate)}>{localLabel("测算这项费率","Estimate this rate")}</button>}<span>{rate.currency} {rate.billing==='per-second'?rate.perSecond+' / sec':rate.apiPerMillionNoVideo+' / 1M video tokens'}</span><a href={rate.source} target="_blank" rel="noopener noreferrer">{t[11]} ↗</a></div>)}
     {apiOffer.subscriptionZh?<div className="lxApiSubscriptionInfo"><strong>{language==='zh'?'网页会员 / 产品套餐（与 API 单独计费）':'Web membership / product plan (not API credits)'}</strong>
       <p>{localizedCatalogFact(apiProvider,language,'price',apiOffer.subscriptionZh)}</p>
       {apiOffer.subscriptionSource?<a href={apiOffer.subscriptionSource} target="_blank" rel="noopener noreferrer">{t[11]} ↗</a>:null}</div>:null}
