@@ -7,7 +7,7 @@ function compile(file,imports){const m={exports:{}};new Function('require','modu
  assert.equal(paths.publicVisitPath('/en/siai/'),'/en/siai');
  for(const path of ['/siai/private-id','/siai?search=secret','/en/account','/en/sasi/connections','/en/tools/admin','/en/tools/pay','/en/tools/history','/en/tools/result','/en/tools/private%2Fid','/xx/siai','/en/siai/claim','/en/products/private-id'])assert.equal(paths.publicVisitPath(path),null);
  let inserts=[],guardCalls=0,guardOk=true;
- const track=compile('app/api/analytics/visit/route.ts',{'@/lib/analytics/public-visit':paths,'@/lib/security/bounded-request-json':bounded,'@/lib/sasi/request-security':origin,'@/lib/security/abuse-guard':{enforceAbuseGuard:async()=>{guardCalls++;return guardOk?{ok:true}:{ok:false,status:429,error:'RATE_LIMITED'}}},'@/lib/supabase/admin':{createAdminClient:()=>({from:()=>({insert:async x=>{inserts.push(x);return{error:null}}})})}});
+ const track=compile('app/api/analytics/visit/route.ts',{'@/lib/analytics/public-visit':paths,'@/lib/analytics/request-site':compile('lib/analytics/request-site.ts',{}),'@/lib/security/bounded-request-json':bounded,'@/lib/sasi/request-security':origin,'@/lib/security/abuse-guard':{enforceAbuseGuard:async()=>{guardCalls++;return guardOk?{ok:true}:{ok:false,status:429,error:'RATE_LIMITED'}}},'@/lib/supabase/admin':{createAdminClient:()=>({from:()=>({insert:async x=>{inserts.push(x);return{error:null}}})})}});
  const base={id:'00000000-0000-4000-8000-000000000001',session:'00000000-0000-4000-8000-000000000002',path:'/tools/food-calorie',referrer:'google.com',device:'desktop'};
  const req=(b=base,extra={})=>new NextRequest('https://lingxifield.com/api/analytics/visit',{method:'POST',headers:{origin:'https://lingxifield.com','content-type':'application/json','user-agent':'Browser',...extra},body:JSON.stringify(b)});
  assert.equal((await track.POST(req())).status,204);assert.equal(inserts.length,1);assert.equal(inserts[0].path,base.path);assert.match(inserts[0].session_hash,/^[0-9a-f]{64}$/);assert(!JSON.stringify(inserts[0]).includes(base.session));assert.deepEqual(Object.keys(inserts[0]).sort(),['device','host','id','path','referrer_host','session_hash','utm_campaign','utm_content','utm_source']);assert.equal(inserts[0].utm_source,null);
@@ -41,13 +41,15 @@ function compile(file,imports){const m={exports:{}};new Function('require','modu
  assert.equal(inserts.at(-1).host,'lingxifield.cn');assert.equal(inserts.length,countBeforeProxy+1);
  for(const extra of [
   {origin:'https://lingxifield.cn','x-lingxi-public-host':'lingxifield.cn','sec-fetch-site':'cross-site'},
-  {origin:'https://lingxifield.com','x-lingxi-public-host':'lingxifield.cn','sec-fetch-site':'same-origin'},
   {origin:'https://lingxifield.cn','x-lingxi-public-host':'evil.invalid','sec-fetch-site':'same-origin'},
   {origin:'https://lingxifield.cn','x-lingxi-public-host':'lingxifield.cn'}
  ])assert.equal((await track.POST(req(base,extra))).status,403);
  assert.equal(inserts.length,countBeforeProxy+1);
  assert.equal((await track.POST(req(base,{origin:'https://lingxifield.cn','x-lingxi-public-host':'lingxifield.cn','sec-fetch-site':'same-origin',dnt:'1'}))).status,204);
  assert.equal(inserts.length,countBeforeProxy+1);
+ const sameOriginWithMarker={origin:'https://lingxifield.com','x-lingxi-public-host':'lingxifield.cn','sec-fetch-site':'same-origin'};
+ assert.equal((await track.POST(req(base,sameOriginWithMarker))).status,204);
+ assert.equal(inserts.at(-1).host,'lingxifield.com');
  let reads=0;const adminRoute=compile('app/api/account/money-admin/route.ts',{'@/lib/money/operator-settings':{moneyAdministrator:async()=>null},'@/lib/supabase/admin':{createAdminClient:()=>{reads++;throw new Error('Unauthorized read')}},'@/lib/sasi/request-security':origin,'@/lib/money/operator-notifications':{},'@/lib/money/reconcile-worker':{},'@/lib/mini/virtual-refund':{retryVirtualRefunds:async()=>({results:[]})}});
  const denied=await adminRoute.GET(new NextRequest('https://lingxifield.com/api/account/money-admin'));assert.equal(denied.status,403);assert.equal(reads,0);
  let dashboardArgs;const allowedAdmin={rpc:async(name,args)=>{if(name==='operator_dashboard_snapshot')dashboardArgs=args;return{data:name==='operator_dashboard_snapshot'?{order_total:82,orders:[]}:{channels:[]},error:null}},from(){const q={select(){return q},order(){return q},limit(){return q},then(resolve){return Promise.resolve({data:[],error:null}).then(resolve)}};return q}};

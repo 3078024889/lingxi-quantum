@@ -21,9 +21,21 @@ const D:Record<LingxiLang,C>={
  ar:{light:"خفيف",recommended:"موصى به",strong:"قوي",warning:"يعيد هذا الوضع إنشاء كل صفحة كملف PDF قائم على الصور. يناسب الملفات الممسوحة أو الغنية بالصور. لن يتم الاحتفاظ بالنص القابل للتحديد أو العناصر المتجهية وبعض العناصر التفاعلية.",compress:"ضغط PDF",busy:"جارٍ الضغط…",cancel:"إلغاء",done:"اكتمل الضغط. راجع تغير الحجم ثم نزّل الملف.",error:"تعذر إكمال الضغط",before:"قبل",after:"بعد",change:"التغير"}
 };
 
+
+const retainedCopy:Record<LingxiLang,string>={
+ zh:"压缩后体积没有减小，下载将保留原文件。",
+ en:"The compressed file is not smaller. Your download keeps the original PDF.",
+ ja:"ファイルが小さくならなかったため、元の PDF をダウンロードします。",
+ ko:"파일 크기가 줄지 않아 원본 PDF를 다운로드합니다.",
+ fr:"Le fichier compressé est aussi volumineux ou plus. Le téléchargement conserve le PDF d’origine.",
+ de:"Die Datei wurde nicht kleiner. Beim Download erhalten Sie das Original-PDF.",
+ es:"El tamaño no se redujo. La descarga conserva el PDF original.",
+ pt:"O tamanho não diminuiu. O download mantém o PDF original.",
+ ar:"لم ينخفض حجم الملف. سيحفظ التنزيل ملف PDF الأصلي."
+};
 export default function PdfCompressWorkbench(){
  const{lang}=useLingxiLang();const c=D[lang]??D.en;
- const[files,setFiles]=useState<File[]>([]),[mode,setMode]=useState<"light"|"recommended"|"strong">("recommended"),[busy,setBusy]=useState(false),[stage,setStage]=useState(""),[result,setResult]=useState<ToolResultFile[]>([]),[stats,setStats]=useState<{before:number;after:number}|null>(null),[error,setError]=useState("");
+ const[files,setFiles]=useState<File[]>([]),[mode,setMode]=useState<"light"|"recommended"|"strong">("recommended"),[busy,setBusy]=useState(false),[stage,setStage]=useState(""),[result,setResult]=useState<ToolResultFile[]>([]),[stats,setStats]=useState<{before:number;after:number;retainedOriginal:boolean}|null>(null),[error,setError]=useState("");
  const abort=useRef(false),file=files[0]||null;
  const cfg=mode==="light"?{scale:1.6,q:.84}:mode==="strong"?{scale:1.05,q:.58}:{scale:1.3,q:.72};
  async function run(){
@@ -42,7 +54,7 @@ export default function PdfCompressWorkbench(){
    const bytes=await out.save({useObjectStreams:true}),copy=new Uint8Array(bytes.length);copy.set(bytes);
    const b=new Blob([copy.buffer],{type:"application/pdf"});
    const selected=smallerFileResult(file,b,`compressed-${file.name}`);
-   setStats({before:file.size,after:selected.blob.size});setResult([{name:selected.name,blob:selected.blob,mime:"application/pdf",size:selected.blob.size}]);setStage("");
+   setStats({before:file.size,after:selected.blob.size,retainedOriginal:selected.retainedOriginal});setResult([{name:selected.name,blob:selected.blob,mime:"application/pdf",size:selected.blob.size}]);setStage("");
   }catch(e){setError(e instanceof Error?e.message:String(e));setStage("")}
   finally{setBusy(false)}
  }
@@ -51,6 +63,7 @@ export default function PdfCompressWorkbench(){
    [c.after]:`${(stats.after/1024/1024).toFixed(2)} MB`,
    [c.change]:`${Math.round((1-stats.after/stats.before)*100)}%`
  }:undefined,[stats,c]);
+ const resultMessage=stats?.retainedOriginal?retainedCopy[lang]:c.done;
  return <div className="space-y-4">
   <div id="pdf-compression" className="grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
   <div className="rounded-2xl border border-[var(--lx-line)] bg-[var(--lx-panel)] p-4"><FileDropzone accept="application/pdf,.pdf" files={files} onChange={f=>{setFiles(f);setResult([]);setStats(null);setError("")}} disabled={busy} kind="pdf" maxSizeMB={200}/></div>
@@ -63,7 +76,7 @@ export default function PdfCompressWorkbench(){
   </div>
   </fieldset></div>
   {stage&&<p role="status" className="text-sm text-[var(--lx-faint)]">{stage}</p>}
-  {!!result.length&&<ResultPanel files={result} messageZh={c.done} messageEn={c.done} details={details}/>}
+  {!!result.length&&<ResultPanel files={result} messageZh={resultMessage} messageEn={resultMessage} details={details}/>}
   {error&&<p role="alert" className="rounded-xl border border-[var(--lx-danger)] bg-[var(--lx-panel)] p-4 text-sm text-[var(--lx-danger)]">{c.error} · {error}</p>}
  </div>
 }
