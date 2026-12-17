@@ -13,7 +13,7 @@ export default async function sitemap():Promise<MetadataRoute.Sitemap>{
   const site=seoSiteForRequest(h.get("host"),h.get("x-forwarded-host"),h.get("x-lingxi-public-host"));
   const sitemap=buildSiteSitemap(site,siaiLandingShouldIndex());
   if(site!==PRIMARY_SITE)return sitemap;
-  sitemap.push(...["/solutions","/siai/access"].map(path=>({url:site+path})));
+
   if(siaiLandingShouldIndex()){
     for(const row of getPublishedSiaiRows()){
       const path="/siai/product/"+encodeURIComponent(row.id);

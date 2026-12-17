@@ -51,7 +51,7 @@ export default function MarketCostEstimator({language,currency,directory=[]}:{la
  const apiEntry=byId.get(apiProvider);
  const videoEntry=byId.get(provider);
  const localLabel=(zh:string,en:string)=>language==="zh"?zh:en;
- const productLink=(row:DirectoryEntry)=><a href={"/siai/product/"+encodeURIComponent(row.id)}>{localLabel("查看百强资料","View ranking profile")} ↗</a>;
+ const productLink=(row:DirectoryEntry)=><a href={(language==="zh"?"":"/"+language)+"/siai/product/"+encodeURIComponent(row.id)}>{localLabel("查看百强资料","View ranking profile")} ↗</a>;
  const sourceLink=(row:DirectoryEntry)=>{
   const url=row.id==="minimax-api"?"https://platform.minimax.io/docs/pricing/overview#video":row.priceSource;
   return url?.startsWith("https://")?<a href={url} target="_blank" rel="noopener noreferrer">{t[11]} ↗</a>:null;

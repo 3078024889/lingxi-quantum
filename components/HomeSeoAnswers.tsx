@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import type {SeoLocale} from "@/lib/seo/global-seo";
+import {directoryCopy} from "@/lib/siai-directory-copy";
+import {localePath,type SeoLocale} from "@/lib/seo/global-seo";
 import {useLingxiLang} from "@/lib/lingxi-i18n";
 
 type Question = {q:string;a:string;href:string;link:string};
@@ -332,9 +333,9 @@ export default function HomeSeoAnswers({locale:initialLocale}:{locale:SeoLocale}
   <div className="lx-seo-answers-head"><p className="lx-seo-eyebrow">{copy.eyebrow}</p><h2 id="lx-seo-title">{copy.title}</h2><p>{copy.intro}</p></div>
   <div className="lx-home-faq-layout">
    <nav aria-label={copy.eyebrow} className="mb-3 flex flex-wrap gap-3 text-sm">
-    <Link className="underline" href="/solutions">{locale==="zh"?"浏览解决方案":"Browse solutions"}</Link>
+    <Link className="underline" href={(locale==="zh"?"":"/"+locale)+"/solutions"}>{locale==="zh"?"浏览解决方案":"Browse solutions"}</Link>
     <Link className="underline" href={(locale==="zh"?"":"/"+locale)+"/siai/cost-calculator"}>{locale==="zh"?"计算 AI 成本":"Calculate AI costs"}</Link>
-    <Link className="underline" href="/siai/access">{locale==="zh"?"查询 AI 地区与付款":"Check AI regions and payments"}</Link>
+    <Link className="underline" href={localePath(locale,"/siai/access")}>{directoryCopy(locale).access}</Link>
    </nav>
    <div className="lx-seo-question-grid">{copy.questions.map((item,index)=><article className="lx-seo-question" key={item.q}><span className="lx-home-faq-icon" aria-hidden="true">{FAQ_ICONS[index%FAQ_ICONS.length]}</span><div className="lx-home-faq-copy"><h3>{item.q}</h3><p>{item.a}</p><Link href={item.href}>{item.link} <span aria-hidden="true">→</span></Link></div></article>)}</div>
   </div>

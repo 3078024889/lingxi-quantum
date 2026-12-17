@@ -105,6 +105,12 @@ export default function WalletLivePanel(){
   <Link href="/account/orders" className="ml-4 underline"><LxText zh="订单记录" en="Orders"/></Link>
  </section>;
  const {balances,withdrawals}=data.summary;
+ const pendingOffer=pass?allToolsPassOffer(pass):null;
+ const orderMinor=pendingOffer?pendingOffer.price*100:0;
+ const walletMinor=balances[topupCurrency].availableMinor;
+ const shortfallMinor=Math.max(0,orderMinor-walletMinor);
+ const suggestedTopup=(shortfallMinor/100).toFixed(2);
+ const canUseSuggestedTopup=shortfallMinor>0&&customTopupAmount(suggestedTopup)!==null;
  const topupPayReady=topupCurrency==="CNY"?(miniContext?miniCnyReady:providers?.cnyBalanceTopupReady===true):providers?.usdBalanceTopupReady===true;
  const customValue=customTopupAmount(customAmount.trim());
  const customValueText=customValue===null?"":Number.isInteger(customValue)?String(customValue):customValue.toFixed(2);
@@ -142,7 +148,21 @@ export default function WalletLivePanel(){
   </section>
   <section className="lx26-wallet-topup">
    <div id="wallet-topup" className="lx26-topup-selector">
-    {pass&&<Link className="underline" href={resumePath}><LxText zh="返回工具包订单" en="Return to ToolPass order"/></Link>}
+    {pendingOffer&&<section className="mb-4 space-y-3 rounded-2xl border border-indigo-500/30 bg-indigo-500/10 p-4" aria-label="ToolPass">
+     <h2 className="font-semibold">ToolPass · {pendingOffer.days} <LxText zh="天" en="days"/></h2>
+     <dl className="grid grid-cols-3 gap-2 text-sm">
+      <div><dt><LxText zh="订单金额" en="Order total"/></dt><dd className="font-bold" dir="ltr">{money(topupCurrency,orderMinor)}</dd></div>
+      <div><dt><LxText zh="可用余额" en="Available balance"/></dt><dd className="font-bold" dir="ltr">{money(topupCurrency,walletMinor)}</dd></div>
+      <div><dt><LxText zh="还需充值" en="Shortfall"/></dt><dd className="font-bold" dir="ltr">{money(topupCurrency,shortfallMinor)}</dd></div>
+     </dl>
+     <div className="flex flex-wrap gap-4">
+      {canUseSuggestedTopup&&<button type="button" className="min-h-11 underline" onClick={()=>setCustomAmount(suggestedTopup)}>
+       <LxText zh="填入差额" en="Enter shortfall"/>
+      </button>}
+      <Link className="inline-flex min-h-11 items-center underline" href={resumePath}><LxText zh="返回工具包订单" en="Return to ToolPass order"/></Link>
+     </div>
+     <p className="text-sm"><LxText zh="到账后请返回订单并确认开通。" en="After funds arrive, return to the order and confirm purchase."/></p>
+    </section>}
     <h2 className="lx26-section-title"><span aria-hidden="true">▣</span><LxText zh="余额充值" en="Top up balance" ja="残高チャージ" ko="잔액 충전" fr="Recharger le solde" de="Guthaben aufladen" es="Recargar saldo" pt="Recarregar saldo" ar="شحن الرصيد"/></h2>
     <p><LxText zh="选择币种和充值金额" en="Choose a currency and amount" ja="通貨と金額を選択" ko="통화와 금액 선택" fr="Choisissez une devise et un montant" de="Währung und Betrag wählen" es="Elige moneda e importe" pt="Escolha a moeda e o valor" ar="اختر العملة والمبلغ"/></p>
     <div className="lx26-topup-currency" role="tablist" aria-label="Top-up currency">

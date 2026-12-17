@@ -1,6 +1,8 @@
 "use client";
 
 import type {VerifiedSiaiOptions} from "@/lib/siai/verified-spend-options";
+import MarketCostEstimator from "../../lingxifield-ai-market/app/market-cost-estimator";
+import {usePreferredCurrency} from "@/components/CurrencyPreferenceProvider";
 import {useState} from "react";
 import {costCalculatorCopy} from "@/lib/siai/cost-calculator-copy";
 import type {SeoLocale} from "@/lib/seo/global-seo";
@@ -9,8 +11,9 @@ type Mode="video"|"tokens"|"images";
 const modes:Mode[]=["video","tokens","images"];
 const fields={video:["rate","seconds","quantity","attempts"],tokens:["rate","outRate","input","output"],images:["rate","quantity","attempts"]} as const;
 
-export default function CostCalculator({references,locale:lang}:{references:VerifiedSiaiOptions;locale:SeoLocale}){
+export default function CostCalculator({references,locale:lang,directory}:{references:VerifiedSiaiOptions;locale:SeoLocale;directory:React.ComponentProps<typeof MarketCostEstimator>["directory"]}){
  const copy=costCalculatorCopy(lang);
+ const {currency:preferredCurrency}=usePreferredCurrency();
  const zh=lang==="zh";
  const [mode,setMode]=useState<Mode>("video");
  const [currency,setCurrency]=useState("USD");
@@ -48,6 +51,7 @@ export default function CostCalculator({references,locale:lang}:{references:Veri
     <p role="status">{copied}</p>
    </section>
   </div>
+  <div id="official-rates" className="siai-home-cost-inner"><MarketCostEstimator language={lang} currency={preferredCurrency} directory={directory}/></div>
   {publishedSources.length>0&&<section className={panel}>
    <h2 className="text-xl font-semibold">{zh?"厂商官方定价":"Official pricing sources"}</h2>
    <p>{zh?"查看适用模型和计费单位，再把同一币种的单价填入测算。":"Check the model, billing unit and currency before entering a rate."}</p>

@@ -70,7 +70,7 @@ function evidenceMatches(row:FacetRow,v:EvidenceFacet){
  case 'open_source':return row.kind==='open_source_project'||row.kind==='software_library';
  }
 }
-function paymentMatches(row:FacetRow,payment:PaymentFacet){
+export function paymentMatches(row:FacetRow,payment:PaymentFacet){
  if(payment==='any')return true;
  // Only publisher-supported checkout rails with independent source evidence.
  if(!knownSource(row.paymentSource))return false;
