@@ -10,6 +10,12 @@
 - [SASI 智能软件市场](https://lingxifield.com/sasi)：MT5 EA、量化交易源码、其他成品软件、产品教程、授权说明、开发者发布与验证支付后的自动交付。
 - [100+ 在线实用工具](https://lingxifield.com/tools)：PDF、图片、OCR、视频、音频、文档、表格、隐私与日常文件处理。工具总目录与 123 个工具条目形成 124 个公开入口。
 
+## AI 选型、计费与使用指引
+- [AI 生成成本计算器](https://lingxifield.com/siai/cost-calculator)按视频时长、图片数量和 API 用量估算费用，支持自定义单价与已核验公开费率。
+- [地区与付款方式查询](https://lingxifield.com/siai/access)分别列出厂商对地区与支付渠道的官方资料。
+- [AI 产品对比](https://lingxifield.com/siai/compare)并列查看公开价格、免费额度、模型与商用条件。
+- [问题解决方案中心](https://lingxifield.com/solutions)从 PDF、图片、音频和视频的实际问题直达操作步骤与工具。
+
 ## 搜索与 AI 搜索入口
 - 九语言工具目录：中文、English、日本語、한국어、Français、Deutsch、Español、Português、العربية。
 - [en tools](https://lingxifield.com/en/tools)
