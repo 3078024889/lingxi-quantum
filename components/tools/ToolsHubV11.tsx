@@ -17,6 +17,7 @@ export default function ToolsHubV11(){
  const{lang,t}=useLingxiLang();
  const[q,setQ]=useState("");
  const[showAll,setShowAll]=useState(false);
+ const[ready,setReady]=useState(false);
  const searchRef=useRef<HTMLInputElement>(null);
  useEffect(()=>{const shortcut=(event:KeyboardEvent)=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="k"){event.preventDefault();searchRef.current?.focus();}};window.addEventListener("keydown",shortcut);return()=>window.removeEventListener("keydown",shortcut)},[]);
  const[category,setCategory]=useState<ToolDisplayCategory>("all");
@@ -26,7 +27,7 @@ export default function ToolsHubV11(){
   setFreeOnly(params.get('access')==='local');
   const fromUrl=(params.get("q")||"").trim(),fromGlobal=(sessionStorage.getItem("lx-global-search")||"").trim();
   const incoming=fromUrl||fromGlobal;if(incoming)setQ(incoming);if(fromGlobal)sessionStorage.removeItem("lx-global-search");
- }catch{}},[]);
+ }catch{}finally{setReady(true)}},[]);
  const tools=useMemo(()=>publicToolSurface(),[]);
  const list=useMemo<PublicToolSurfaceItem[]>(()=>searchToolItems(
   (showAll||q.trim()||category!=='all'?tools:coreToolSurface(tools)).filter(item=>!freeOnly||item.localOnly),q,category,(item:PublicToolSurfaceItem)=>toolDisplayCategories(item.slug),
@@ -61,7 +62,7 @@ export default function ToolsHubV11(){
    </aside>
   </section>
   <section className="lx11-tool-group">
-   <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-lg font-semibold">{q.trim()?(lang==='zh'?'搜索结果':'Search results'):showAll?(lang==='zh'?'全部工具':'All tools'):(lang==='zh'?'常用工作区':'Everyday workspaces')}</h2><p className="mt-1 text-sm text-slate-500">{lang==='zh'?'先选要做的事，文件处理完成后还能接着编辑。':'Choose a task. Continue working with your result without uploading again.'}</p></div><button type="button" aria-pressed={showAll} onClick={()=>setShowAll(value=>!value)} className="min-h-11 rounded-full border border-slate-200 bg-white px-5 text-sm font-medium hover:border-violet-300">{showAll?(lang==='zh'?'收起，查看常用入口':'Show everyday workspaces'):(lang==='zh'?'更多工具':'More tools')}</button></div>
+   <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-lg font-semibold">{q.trim()?(lang==='zh'?'搜索结果':'Search results'):showAll?(lang==='zh'?'全部工具':'All tools'):(lang==='zh'?'常用工作区':'Everyday workspaces')}</h2><p className="mt-1 text-sm text-slate-500">{lang==='zh'?'先选要做的事，文件处理完成后还能接着编辑。':'Choose a task. Continue working with your result without uploading again.'}</p></div><button type="button" aria-pressed={showAll} disabled={!ready} onClick={()=>setShowAll(value=>!value)} className="min-h-11 rounded-full border border-slate-200 bg-white px-5 text-sm font-medium hover:border-violet-300">{showAll?(lang==='zh'?'收起，查看常用入口':'Show everyday workspaces'):(lang==='zh'?'更多工具':'More tools')}</button></div>
    <div className="lx11-tool-grid lx-tools-v124-grid">
    {list.map(item=>{
     const title=toolTitle(lang,item.slug,lang==="zh"?item.titleZh:item.titleEn);
