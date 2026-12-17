@@ -123,3 +123,25 @@ test("offload stage validates exactly one webpack-hashed ONNX file and seven sou
  assert(src.includes("generatedAssets[path]=metadata"));
  assert(src.includes('JSON.stringify(generatedAssets)'));
 });
+
+test("generated workers.dev previews prevent indexing without changing production robots or streaming assets",async()=>{
+ const source=readFileSync("scripts/cloudflare/stage-large-public-assets.mjs","utf8");
+ const raw=source.match(/const wrapper=String[.]raw`([\s\S]*?)`[.]replace/);
+ assert.ok(raw);
+ const wrapper=raw[1].split("\n").filter(line=>!line.startsWith("import ")).join("\n")
+  .replace("__GENERATED_ASSETS__","{}");
+ const stubs=[
+  "const handleLargePublicAsset=async()=>null;",
+  "const app={fetch:async request=>new Response(new URL(request.url).pathname,{headers:{'content-type':request.url.endsWith('/image.png')?'image/png':'text/html'}})};"
+ ].join("\n");
+ const {default:worker}=await import("data:text/javascript;base64,"+Buffer.from(stubs+"\n"+wrapper).toString("base64"));
+ const local=(hostname,path,method="GET")=>worker.fetch(new Request("https://"+hostname+path,{method}),{},{});
+ const preview=await local("candidate.team.workers.dev","/siai");
+ assert.equal(preview.headers.get("x-robots-tag"),"noindex, nofollow");
+ assert.equal(await preview.text(),"/siai");
+ assert.equal((await local("lingxifield.com","/siai")).headers.has("x-robots-tag"),false);
+ assert.equal((await local("candidate.team.workers.dev","/image.png")).headers.has("x-robots-tag"),false);
+ const robots=await local("candidate.team.workers.dev","/robots.txt");
+ assert.equal(await robots.text(),"User-agent: *\nAllow: /\n");
+ assert.equal(await (await local("candidate.team.workers.dev","/robots.txt","HEAD")).text(),"");
+});

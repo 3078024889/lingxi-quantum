@@ -57,8 +57,11 @@ for(const [sku,days,price] of [["tool_pass_7d",7,29],["tool_pass_30d",30,99],["t
 const access=read("app/api/tools/access/route.ts");
 const ready=read("lib/tools/commerce/tool-server-receipt.ts");
 const checkout=read("app/api/tools/pass/route.ts");
-assert(access.includes("LINGXIFIELD_PRIVACY_HASH_SECRET"));
-assert(!access.includes("LINGXIFIELD_PRIVACY_HASH_SECRET||process.env.SUPABASE_SERVICE_ROLE_KEY"));
+const device=read("lib/tools/commerce/tool-device.ts");
+assert(access.includes("readToolDevice("));
+assert(device.includes("process.env.LINGXIFIELD_PRIVACY_HASH_SECRET"));
+assert(device.includes("timingSafeEqual("));
+assert(!device.includes("SUPABASE_SERVICE_ROLE_KEY"));
 assert(ready.includes("LINGXIFIELD_PRIVACY_HASH_SECRET"));
 assert(checkout.includes("toolPassCommerceReady()"));
 assert(ready.includes('process.env.TOOL_PASS_BACKEND_READY==="true"'));

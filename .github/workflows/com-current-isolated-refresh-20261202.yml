@@ -226,6 +226,9 @@ jobs:
             done
             test "$count" = 3
           done
+          robots="$(curl -4fsS --connect-timeout 9 --max-time 20 "$url/robots.txt")"
+          ! grep -qi "^Sitemap:" <<< "$robots"
+          curl -4fsSI --connect-timeout 9 --max-time 20 "$url/siai" | grep -qi "^x-robots-tag: noindex"
           for path in /api/money/summary /api/sasi/marketplace/seller /api/sasi/marketplace/my-orders /api/sasi/account;do
             status="$(curl -4sS --connect-timeout 9 --max-time 25 -o /dev/null -w '%{http_code}' "$url$path" || true)"
             echo "COM_CANARY_PRIVATE_ROUTE path=$path HTTP_$status"

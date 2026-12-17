@@ -81,11 +81,25 @@ const wrapper=String.raw`import app from "./worker.js";
 import {handleLargePublicAsset} from "../scripts/cloudflare/large-public-assets.mjs";
 const generatedAssets = __GENERATED_ASSETS__;
 if(!app||typeof app.fetch!=="function")throw Error("OPENNEXT_EXPORT_SHAPE_UNSUPPORTED");
+async function handleRequest(request,env,ctx){
+  const offloaded=await handleLargePublicAsset(request,env,generatedAssets);
+  return offloaded||app.fetch(request,env,ctx);
+}
 export default {
  ...app,
  async fetch(request,env,ctx){
-  const offloaded=await handleLargePublicAsset(request,env,generatedAssets);
-  return offloaded||app.fetch(request,env,ctx);
+  const url=new URL(request.url);
+  if(!url.hostname.endsWith(".workers.dev"))return handleRequest(request,env,ctx);
+  if(url.pathname==="/robots.txt"&&(request.method==="GET"||request.method==="HEAD")){
+   return new Response(request.method==="HEAD"?null:"User-agent: *\nAllow: /\n",{
+    headers:{"content-type":"text/plain; charset=utf-8","x-robots-tag":"noindex, nofollow","cache-control":"no-store"}
+   });
+  }
+  const response=await handleRequest(request,env,ctx);
+  if(!response.headers.get("content-type")?.includes("text/html"))return response;
+  const headers=new Headers(response.headers);
+  headers.set("x-robots-tag","noindex, nofollow");
+  return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
  }
 };
 `.replace("__GENERATED_ASSETS__",JSON.stringify(generatedAssets));
