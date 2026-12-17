@@ -21,7 +21,8 @@ test("long descriptions remain complete on detail pages but public listing respo
  const product=read("app/api/sasi/marketplace/product/route.ts");
  const details=read("components/SasiMarketplaceProductDetail.tsx");
  const detailCss=read("components/SasiMarketplaceProductDetail.module.css");
- assert.match(listings,/description:item\.description\.slice\(0,800\)/);
+ assert.match(listings,/publicMarketplaceListings\(\)/);
+ assert.match(read("lib/sasi-marketplace/public-pages.ts"),/description:item\.description\.slice\(0,800\)/);
  assert.match(product,/note:r\.description,noteEn:r\.description/);
  assert.match(details,/descriptionOpen\?fullDescription:excerpt/);
  assert.match(detailCss,/white-space:pre-wrap/);
@@ -34,6 +35,7 @@ test("software branding uses the supplied reference and avoids obsolete shopping
  assert.ok(landing.includes("灵犀场 SASI 智能软件市场"));
  assert.match(landing,/<section id="featured" className=\{styles\.featured\}/);
  assert.doesNotMatch(landing,/\{featuredReady&&<section id="featured"/);
- assert.match(landing,/featuredReady&&\(featuredPayment\.wechat/);
+ assert.match(landing,/selectFeaturedListings\(listings\)/);
+ assert.doesNotMatch(landing,/featuredPayment|firstParty/);
  assert.doesNotMatch(landing,/软件商城/);
 });

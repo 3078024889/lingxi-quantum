@@ -39,15 +39,16 @@ test("plan choice always leads to an explicit payment choice and preserved conse
 
 test("free-use guard is in API/DB and upgrade prompt, not pricing cards",()=>{
  const api=read("app/api/tools/access/route.ts");
- const sql=read("supabase/migrations/20261105193000_one_free_tool_use_and_all_tools_pass.sql");
+ const sql=read("supabase/migrations/20261127130858_admin_daily_ten_tool_uses.sql");
  const messages=read("lib/tools/commerce/tool-start-client.ts");
- assert.match(api,/trustedClientIp/);
- assert.match(api,/lingxi_claim_tool_use/);
- assert.match(sql,/v_account_count>=1 or v_ip_count>=1/);
- assert.match(sql,/p_units<>1/);
+ assert.match(api,/enforceAbuseGuard\(req/);
+ assert.match(read("lib/security/abuse-guard.ts"),/trustedClientIp\(request\)/);
+ assert.match(api,/lingxi_claim_tool_use_device/);
+ assert.match(sql,/device_hash=p_device_hash/);
+ assert.match(sql,/if v_used\+p_units>v_limit/);
  assert.match(sql,/Asia\/Shanghai/);
  assert.match(messages,/今天这项工具的免费体验已用完/);
- assert.match(messages,/100\+ 实用工具随心用，新工具也包含/);
+ assert.match(read("components/tools/FileDropzone.tsx"),/passRequired&&<Link href="\/tools\/pass"/);
 });
 
 test("historical upgrade stays in announcement feed without interrupting tools with a popup",()=>{

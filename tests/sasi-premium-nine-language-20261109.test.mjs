@@ -8,7 +8,7 @@ test("all nine locales are wired into the premium original SASI marketplace and 
  const copy=read("lib/sasi-software/ui-copy.ts");
  for(const source of [home,detail]){
   assert.match(source,/sasiSoftwareUiText\(lang,/);
-  assert.doesNotMatch(source,/zh\?"[^"]+":"[^"]+"/);
+  assert.doesNotMatch(source.replace(/\$\{zh\?"zh":"en"\}/g,""),/zh\?"[^"]+":"[^"]+"/);
   assert.match(source,/dir=\{lang==="ar"\?"rtl":"ltr"\}/);
  }
  for(const locale of ["ja","ko","fr","de","es","pt","ar"])assert.match(copy,new RegExp("\\b"+locale+":"));

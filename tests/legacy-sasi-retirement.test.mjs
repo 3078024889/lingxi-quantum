@@ -91,9 +91,8 @@ test('first-party Copernicus product stays version-neutral until the uploaded so
  for(const source of [catalog,market,legal,legacyMarket]) {
   assert.doesNotMatch(source,/SI\s*9[.]5|SI\s*11[.]6/i);
  }
- assert.ok(market.includes("featuredVisualTitle"));
- assert.ok(market.includes("featured.titleZh"));
- assert.ok(market.includes("<strong>{featuredVisualTitle}</strong>"));
+ assert.ok(market.includes("selectFeaturedListings(listings)"));
+ assert.ok(!market.includes("featuredVisualTitle"));
 });
 
 
