@@ -1,0 +1,357 @@
+{
+  "schema": "sia_global_company_leads_v1",
+  "date": "2026-12-18",
+  "source": "huggingface_hub_api",
+  "scope": "unverified_organization_leads_not_legal_companies",
+  "maxCandidates": 20,
+  "candidates": [
+    {
+      "namespace": "finema-lab",
+      "displayName": "finema-lab",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-18",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/finema-lab",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/finema-lab/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/finema-lab/FinemaOCR-V1-Pro"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "zentradevs",
+      "displayName": "zentradevs",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-18",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/zentradevs",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/zentradevs/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/zentradevs/delora-14B"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "SDLC-Corp",
+      "displayName": "SDLC-Corp",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-18",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/SDLC-Corp",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/SDLC-Corp/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/SDLC-Corp/Praxis-AI-Model"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "FormosanBank",
+      "displayName": "FormosanBank",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-18",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/FormosanBank",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/FormosanBank/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/FormosanBank/nllb200-zh-formosan-spm8k",
+        "https://huggingface.co/FormosanBank/nllb200-formosan-zh-spm8k",
+        "https://huggingface.co/FormosanBank/nllb200-en-formosan-spm8k",
+        "https://huggingface.co/FormosanBank/nllb200-formosan-en-spm8k"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "loom-draft",
+      "displayName": "loom-draft",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-18",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/loom-draft",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/loom-draft/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/loom-draft/mradermacher-Qwen3.8-9B-Distill-uncensored-heretic-i1-loom",
+        "https://huggingface.co/loom-draft/0bserverx-Muse-Glimmer-30B-Heretic-Uncensored-loom",
+        "https://huggingface.co/loom-draft/bartowski-Ornith-1.5-122B-loom",
+        "https://huggingface.co/loom-draft/master-is-six-Qwen4-35B-A3B-Uncensored-loom"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "tysirai",
+      "displayName": "tysirai",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-18",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/tysirai",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/tysirai/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/tysirai/Midnight-12k"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "iChancellorAI",
+      "displayName": "iChancellorAI",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-18",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/iChancellorAI",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/iChancellorAI/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/iChancellorAI/dxCode-7B"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    }
+  ],
+  "reviewGroups": [
+    {
+      "name": "group_a",
+      "candidates": [
+        "finema-lab",
+        "zentradevs",
+        "SDLC-Corp",
+        "FormosanBank",
+        "loom-draft",
+        "tysirai",
+        "iChancellorAI"
+      ]
+    },
+    {
+      "name": "group_b",
+      "candidates": []
+    }
+  ],
+  "stats": {
+    "discovered": 7,
+    "probed": 90,
+    "profileMisses": 83,
+    "lookupErrors": 0,
+    "excludedKnown": 264
+  },
+  "errors": [],
+  "productionPublishAllowed": false
+}
