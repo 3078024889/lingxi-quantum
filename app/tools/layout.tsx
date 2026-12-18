@@ -13,6 +13,6 @@ export default function ToolsLayout({children}:{children:React.ReactNode}){
     {children}
     <ExportAccessProvider/>
     <ToolShareRail/>
-    <Footer toolsLayout/>
+    <Footer/>
   </>;
 }

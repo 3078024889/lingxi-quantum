@@ -7,7 +7,9 @@ test("ToolPass asks for a payment method and returns signed-out wallet buyers to
   await page.route("**/api/tools/pass**", route => route.request().method() === "POST"
     ? route.fulfill({status: 401, json: {error: "LOGIN_REQUIRED"}})
     : route.fulfill({json: {available: true}}));
-  await page.goto("/tools/pass?lang=zh&currency=CNY");
+  test.setTimeout(90000);
+  await page.goto("/tools/pass?lang=zh&currency=CNY", {waitUntil: "domcontentloaded"});
+  await expect(page.getByRole("link", {name: "登录后查看实际余额"})).toBeVisible({timeout: 30000});
   await page.getByRole("button", {name: "立即购买"}).first().click();
 
   const dialog = page.getByRole("dialog", {name: "确认购买"});

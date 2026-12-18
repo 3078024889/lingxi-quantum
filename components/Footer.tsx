@@ -1,7 +1,7 @@
 "use client";
 import Image from"next/image";
 import Link from"next/link";
-import {usePathname} from "next/navigation";
+import "./SiteFooter.css";
 import LxText from "@/components/LxText";
 import {useState} from"react";
 import{useLingxiLang,LANG_NAMES,type LingxiLang}from"@/lib/lingxi-i18n";
@@ -31,7 +31,7 @@ const FOOTER_MINIAPP_ACTIONS:Record<LingxiLang,{one:string;two:string;copied:str
  ar:{one:"تطبيق لينغشي",two:"بريد مؤقت 10",copied:"تم النسخ",copy:"نسخ الرمز"}
 };
 const FOOTER_GROUP_COPY:Record<LingxiLang,{title:string;qq:string;copy:string;copied:string;telegram:string}>={
- zh:{title:"群组",qq:"QQ 群",copy:"复制群号",copied:"已复制",telegram:"Telegram 群组"},
+ zh:{title:"官方社群",qq:"QQ 群",copy:"复制群号",copied:"已复制",telegram:"Telegram 群组"},
  en:{title:"Communities",qq:"QQ groups",copy:"Copy group ID",copied:"Copied",telegram:"Telegram group"},
  ja:{title:"コミュニティ",qq:"QQグループ",copy:"グループ番号をコピー",copied:"コピー済み",telegram:"Telegramグループ"},
  ko:{title:"커뮤니티",qq:"QQ 그룹",copy:"그룹 번호 복사",copied:"복사됨",telegram:"Telegram 그룹"},
@@ -89,7 +89,7 @@ const copy:Record<LingxiLang,FooterCopy>={
 
 type LinkLabels={rankings:string;rankSub:string;sasi:string;seller:string;delivery:string;tools:string;account:string;terms:string;privacy:string;about:string;free:string;contacts:string;pdf:string;ocr:string;video:string;temp:string;all:string;brandLead:string};
 const FOOTER_LINKS:Record<LingxiLang,LinkLabels>={
- zh:{rankings:"发现全球 SI/AI",rankSub:"全球 SIAI 排行榜",sasi:"SASI 软件市场",seller:"开发者卖家服务",delivery:"软件授权与交付",tools:"免费在线工具",account:"平台与账户",terms:"使用条款",privacy:"隐私政策",about:"关于灵犀场",free:"每日免费体验",contacts:"关注与联系",pdf:"PDF 编辑与签名",ocr:"图片与 OCR 识别",video:"视频字幕与音频",temp:"临时邮箱与隐私",all:"全部在线工具",brandLead:"比较全球 SI/AI 模型、价格与免费额度；浏览 SASI 软件商品和源码授权，或使用在线工具处理文件。"},
+ zh:{rankings:"发现全球 SI/AI",rankSub:"全球 SIAI 百强排行榜",sasi:"SASI 软件市场",seller:"开发者卖家服务",delivery:"软件授权与交付",tools:"在线实用工具",account:"平台与账户",terms:"使用条款",privacy:"隐私政策",about:"关于灵犀场",free:"每日免费体验",contacts:"关注与联系",pdf:"PDF 编辑与签名",ocr:"图片与 OCR 识别",video:"视频字幕与音频",temp:"临时邮箱与隐私",all:"全部 100+ 在线工具",brandLead:"比较全球 SI/AI 模型、价格与免费额度；浏览 SASI 软件商品和源码授权，或使用在线工具处理文件。"},
  en:{rankings:"Discover AI",rankSub:"Global AI rankings",sasi:"SASI Software Marketplace",seller:"Seller services",delivery:"Licensing & delivery",tools:"Free online tools",account:"About & account",terms:"Terms",privacy:"Privacy",about:"About us",free:"Daily free trial",contacts:"Stay connected",pdf:"PDF editor & signatures",ocr:"Images & OCR",video:"Video & audio",temp:"Temporary email & privacy",all:"All online tools",brandLead:"Compare global SI/AI models, prices and free allowances. Browse SASI software and source licenses, or process files with online tools."},
  ja:{rankings:"世界のAIを探す",rankSub:"AIツールランキング",sasi:"SASIソフトウェア市場",seller:"出品者サービス",delivery:"ライセンスと納品",tools:"無料オンラインツール",account:"会社・アカウント",terms:"利用規約",privacy:"プライバシー",about:"LINGXIFIELDについて",free:"毎日の無料体験",contacts:"お問い合わせ",pdf:"PDF編集と署名",ocr:"画像とOCR",video:"動画・音声",temp:"一時メールとプライバシー",all:"すべてのツール",brandLead:"世界のSI/AIモデル、価格、無料枠を比較。SASIでソフトウェアとソースライセンスを確認し、オンラインツールでファイルを処理できます。"},
  ko:{rankings:"글로벌 AI 발견",rankSub:"AI 도구 순위",sasi:"SASI 소프트웨어 마켓",seller:"판매자 서비스",delivery:"라이선스 및 전달",tools:"무료 온라인 도구",account:"소개 및 계정",terms:"약관",privacy:"개인정보",about:"소개",free:"매일 무료 체험",contacts:"연락처",pdf:"PDF 편집과 서명",ocr:"이미지와 OCR",video:"영상 및 오디오",temp:"임시 이메일 및 개인정보",all:"전체 도구",brandLead:"글로벌 SI/AI 모델, 가격과 무료 한도를 비교하세요. SASI에서 소프트웨어와 소스 라이선스를 확인하고 온라인 도구로 파일을 처리할 수 있습니다."},
@@ -111,23 +111,12 @@ const FOOTER_BRAND_SHORT:Record<LingxiLang,string>={
   ar:"تصنيفات SI وAI وSIAI العالمية وسوق برامج SASI وأكثر من 100 أداة عبر الإنترنت."
 };
 
-export default function Footer({compact=false, toolsLayout=false}:{compact?:boolean;toolsLayout?:boolean}={}){
- const pathname=usePathname();
- const workspace=toolsLayout && /^\/tools\/(?!admin(?:\/|$)|pass(?:\/|$)|pay(?:\/|$))[^/]+/.test(pathname);
- const{t,lang,setLang}=useLingxiLang();
- const c=FOOTER_LINKS[lang]??FOOTER_LINKS.en;
+export function SiteDiscoveryPanels(){
+ const{lang}=useLingxiLang();
+ const c=FOOTER_LINKS[lang];
  const discovery=SIAI_DISCOVERY[lang];
  const overview=FOOTER_UNIFIED[lang];
- const [copiedMiniapp,setCopiedMiniapp]=useState<"app"|"mail"|null>(null);
- const [copiedQQGroup,setCopiedQQGroup]=useState<string|null>(null);
- async function copyQQGroup(number:string){
-  try{await navigator.clipboard.writeText(number);setCopiedQQGroup(number);}
-  catch{window.prompt(FOOTER_GROUP_COPY[lang].copy,number);}
- }
- async function copyMiniapp(kind:"app"|"mail"){
-  try{await navigator.clipboard.writeText(MINIAPP_COMMANDS[kind]);setCopiedMiniapp(kind);}
-  catch{window.prompt(WECHAT_EXTRA[lang].miniapps,MINIAPP_COMMANDS[kind]);}
- }
+
  const showcase=(<section className="lx-footer-unified lx-footer-v3-showcase" lang={lang==="zh"?"zh-CN":lang} aria-label={overview.headline}>
    <header className="lx-footer-unified-head"><h2>{overview.headline}</h2><p>{overview.intro}</p></header>
    <div className="lx-footer-unified-columns">
@@ -152,9 +141,26 @@ export default function Footer({compact=false, toolsLayout=false}:{compact?:bool
    <div><strong>✨ {overview.sasiTitle}</strong><span>{overview.sasiDescription}</span></div>
    <Link href="/sasi">{c.sasi} ↗</Link>
   </div>;
- return <footer className={`lx11-footer lx-branded-footer lx-footer-v3 lx-footer-v4${workspace?" lx-tool-workspace-footer":""}`} id="wechat" dir={lang==="ar"?"rtl":"ltr"}>
-  {compact||workspace?<details className="lx-footer-directory"><summary>{overview.headline}</summary>{showcase}{workspace&&market}</details>:showcase}
-  {!compact&&!workspace&&market}
+ return <div className="lx-footer-v3 lx-discovery-panels">{showcase}{market}</div>;
+}
+
+export default function Footer(){
+ const {t,lang,setLang}=useLingxiLang();
+ const c=FOOTER_LINKS[lang];
+ const discovery=SIAI_DISCOVERY[lang];
+ const [copiedMiniapp,setCopiedMiniapp]=useState<"app"|"mail"|null>(null);
+ const [copiedQQGroup,setCopiedQQGroup]=useState<string|null>(null);
+ async function copyQQGroup(number:string){
+  try{await navigator.clipboard.writeText(number);setCopiedQQGroup(number);}
+  catch{window.prompt(FOOTER_GROUP_COPY[lang].copy,number);}
+ }
+ async function copyMiniapp(kind:"app"|"mail"){
+  try{await navigator.clipboard.writeText(MINIAPP_COMMANDS[kind]);setCopiedMiniapp(kind);}
+  catch{window.prompt(WECHAT_EXTRA[lang].miniapps,MINIAPP_COMMANDS[kind]);}
+ }
+ // The site footer has one layout for every page. Keep page sections outside this component.
+ return <footer className="lx11-footer lx-branded-footer lx-footer-v3 lx-footer-v4 lx-shared-site-footer" id="wechat" dir={lang==="ar"?"rtl":"ltr"}>
+  <details className="lx-footer-directory"><summary>{FOOTER_UNIFIED[lang].headline}</summary><SiteDiscoveryPanels/></details>
   <div className="lx11-footer-grid lx-footer-v3-nav lx-footer-v4-nav">
    <section className="lx11-footer-brand">
     <Link className="lx11-footer-logo" href="/" aria-label="LINGXIFIELD"><Image src="/images/lingxifield-logo.png" alt="" width={70} height={70}/><div><b>灵犀场 LINGXIFIELD</b></div></Link>
@@ -177,24 +183,26 @@ export default function Footer({compact=false, toolsLayout=false}:{compact?:bool
    <nav aria-label={c.rankings}>
     <b className="lx-footer-v4-heading"><span aria-hidden="true">◎</span>{c.rankings}</b>
     <Link href="/siai">{c.rankSub}</Link>
-    {discovery.topics.slice(0,4).map((topic,i)=><Link key={topic.q} href={"/siai#siai-search-ranking-"+i}>{topic.q}</Link>)}
+    {discovery.topics.slice(0,5).map((topic,i)=><Link key={topic.q} href={"/siai#siai-search-ranking-"+i}>{topic.q}</Link>)}
+    <Link href="/siai?intent=cost#siai-cost-estimator"><LxText zh="AI 价格与免费额度比较" en="Compare AI prices and free allowances" ja="AIの料金と無料枠を比較" ko="AI 가격과 무료 한도 비교" fr="Comparer les tarifs et quotas gratuits" de="KI-Preise und Gratis-Kontingente vergleichen" es="Comparar precios y cuotas gratuitas" pt="Comparar preços e limites grátis" ar="قارن أسعار الذكاء الاصطناعي والحصص المجانية"/></Link>
     <Link href={"/siai/claim?lang="+lang}>{lang==="zh"?"厂商认领 · 提交 SI/AI 平台":lang==="ja"?"SI/AI製品登録":lang==="ko"?"SI/AI 제품 등록":lang==="fr"?"Proposer un outil SI/IA":lang==="de"?"SI/KI-Produkt einreichen":lang==="es"?"Enviar producto SI/IA":lang==="pt"?"Enviar produto SI/IA":lang==="ar"?"تقديم منتج SI/AI":"Claim or submit SI/AI product"}</Link>
    </nav>
    <nav aria-label={c.sasi}>
     <b className="lx-footer-v4-heading"><span aria-hidden="true">✦</span>{c.sasi}</b>
-     <Link href="/sasi">{c.sasi}</Link><Link href="/sasi/seller">{c.seller}</Link><Link href="/account/software">{lang==="zh"?"我的软件":lang==="ja"?"購入済みソフト":lang==="ko"?"내 소프트웨어":lang==="fr"?"Mes logiciels":lang==="de"?"Meine Software":lang==="es"?"Mi software":lang==="pt"?"Meus softwares":lang==="ar"?"برامجي":"My software"}</Link><Link href="/sasi/delivery">{c.delivery}</Link>
+     <Link href="/sasi">{c.sasi}</Link><Link href="/sasi#products"><LxText zh="MT5 EA 与交易指标" en="MT5 EAs & indicators" ja="MT5 EAとインジケーター" ko="MT5 EA 및 지표" fr="EA et indicateurs MT5" de="MT5-EAs und Indikatoren" es="EA e indicadores MT5" pt="EAs e indicadores MT5" ar="مستشارو ومؤشرات MT5"/></Link><Link href="/sasi/seller">{c.seller}</Link><Link href="/account/software">{lang==="zh"?"我的软件":lang==="ja"?"購入済みソフト":lang==="ko"?"내 소프트웨어":lang==="fr"?"Mes logiciels":lang==="de"?"Meine Software":lang==="es"?"Mi software":lang==="pt"?"Meus softwares":lang==="ar"?"برامجي":"My software"}</Link><Link href="/sasi/delivery">{c.delivery}</Link>
    </nav>
    <nav aria-label={c.tools}>
     <b className="lx-footer-v4-heading"><span aria-hidden="true">◇</span>{c.tools}</b>
     <Link href="/tools">{c.all}</Link><Link href="/tools?q=PDF">{c.pdf}</Link>
     <Link href="/tools?q=OCR">{c.ocr}</Link><Link href="/tools?q=视频">{c.video}</Link>
+    <Link href="/tools?category=table"><LxText zh="文件与格式转换" en="File and format conversion" ja="ファイル形式変換" ko="파일 형식 변환" fr="Conversion de fichiers" de="Dateiformate umwandeln" es="Conversión de formatos" pt="Conversão de formatos" ar="تحويل الملفات والصيغ"/></Link>
     <Link href="/tools?q=临时邮箱">{c.temp}</Link>
-    {workspace&&<Link className="lx-tool-footer-action" href="/tools/pass"><LxText zh="ToolPass 工具包" en="ToolPass" ja="ToolPass ツールパス" ko="ToolPass 도구 이용권" fr="Forfait ToolPass" de="ToolPass" es="Pase ToolPass" pt="Passe ToolPass" ar="باقة ToolPass"/> <span aria-hidden="true">{lang==="ar"?"←":"→"}</span></Link>}
+    <Link className="lx-tool-footer-action" href="/tools/pass"><LxText zh="ToolPass 工具包" en="ToolPass" ja="ToolPass ツールパス" ko="ToolPass 도구 이용권" fr="Forfait ToolPass" de="ToolPass" es="Pase ToolPass" pt="Passe ToolPass" ar="باقة ToolPass"/> <span aria-hidden="true">{lang==="ar"?"←":"→"}</span></Link>
    </nav>
    <nav aria-label={c.account}>
     <b className="lx-footer-v4-heading"><span aria-hidden="true">♙</span>{c.account}</b>
     <Link href="/about">{c.about}</Link><Link href="/account">{copy[lang].account}</Link>
-    {workspace&&<Link className="lx-tool-footer-action" href="/ai-wallet#wallet-topup">{t("wallet")} · {t("recharge")} <span aria-hidden="true">{lang==="ar"?"←":"→"}</span></Link>}
+    <Link className="lx-tool-footer-action" href="/ai-wallet#wallet-topup"><LxText zh="余额与充值" en="Balance & top up" ja="残高とチャージ" ko="잔액 및 충전" fr="Solde et recharges" de="Guthaben und Aufladung" es="Saldo y recargas" pt="Saldo e recargas" ar="الرصيد والشحن"/> <span aria-hidden="true">{lang==="ar"?"←":"→"}</span></Link>
     <Link href="/account/orders">{copy[lang].orders}</Link><Link href="/refunds">{copy[lang].refunds}</Link>
     <Link href="/terms">{c.terms}</Link><Link href="/privacy">{c.privacy}</Link><Link href="/release">{copy[lang].release}</Link>
    </nav>
@@ -233,7 +241,7 @@ export default function Footer({compact=false, toolsLayout=false}:{compact?:bool
    <label className="lx-footer-language"><span aria-hidden="true">🌐</span><select value={lang} aria-label={t("language")} onChange={e=>setLang(e.target.value as LingxiLang)}>{(Object.keys(LANG_NAMES) as LingxiLang[]).map(k=><option value={k} key={k}>{LANG_NAMES[k]}</option>)}</select></label>
    <Link href="/terms">{t("terms")}</Link><Link href="/privacy">{t("privacy")}</Link>
    <Link href="/refunds">{t("refunds")}</Link><Link href="/legal/sasi">{c.sasi} · {c.terms}</Link>
-   <a href="https://beian.miit.gov.cn/" target="_blank" rel="noreferrer noopener">湘ICP备2026031465号 ↗</a>
+   <a href="https://beian.miit.gov.cn/" target="_blank" rel="noreferrer noopener"><LxText zh="中国站备案" en="China site registration"/> · 湘ICP备2026031465号 ↗</a>
   </div>
  </footer>;
 }

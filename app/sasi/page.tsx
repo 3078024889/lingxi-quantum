@@ -14,5 +14,5 @@ export const metadata:Metadata={
 };
 export default async function Page(){
  const listings=await publicMarketplaceListings().catch(()=>[]);
- return <><Nav/><SasiOpenMarketplace initialListings={listings}/><Footer compact/></>;
+ return <><Nav/><SasiOpenMarketplace initialListings={listings}/><Footer/></>;
 }

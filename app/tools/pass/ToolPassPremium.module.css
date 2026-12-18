@@ -117,3 +117,71 @@
 @container toolpass (max-width:1050px){.hero{grid-template-columns:minmax(0,1fr) minmax(220px,.78fr)}.plans{grid-template-columns:repeat(2,minmax(0,1fr))}.lowerPanels{grid-template-columns:1fr}}
 @container toolpass (max-width:700px){.hero{grid-template-columns:1fr;gap:0}.art{height:190px;min-height:190px}.plans{grid-template-columns:repeat(2,minmax(0,1fr))}.lowerPanels{grid-template-columns:1fr}}
 @container toolpass (max-width:430px){.plans{grid-template-columns:1fr}.plan{min-height:145px}.lowerHeading{align-items:flex-start;flex-wrap:wrap}.summary{gap:10px}}
+/* Reference layout for the membership page. The shared site footer is separate. */
+.root {
+ --pass-accent: #643cc9;
+ max-width: 1680px;
+ background: color-mix(in srgb,var(--lx-panel) 96%,var(--lx-ink));
+ padding-block: 16px 22px;
+}
+.hero {
+ border: 1px solid var(--lx-line);
+ border-radius: 14px;
+ padding: clamp(15px,2.2vw,26px);
+ background: var(--lx-panel);
+}
+.title span {
+ margin-inline: 12px 0;
+ background: color-mix(in srgb,#8155e9 16%,var(--lx-panel));
+ border-radius: 8px;
+ box-shadow: none;
+ color: color-mix(in srgb,#8054e9 82%,var(--lx-ink));
+ font-size: .47em;
+}
+.hero .check { background: transparent; color: #9468f2; box-shadow: none; }
+.toolbar { margin: 18px 0 0; }
+.toolbar h2,.sectionHeading { font-size: clamp(18px,2vw,23px); font-weight: 800; }
+.sectionHeading { margin: 18px 0 10px; }
+.plans { margin-top: 12px; }
+.plan,.lowerCard {
+ background: var(--lx-panel) !important;
+ border-radius: 13px;
+ box-shadow: none !important;
+}
+.plan { min-height: 174px; gap: 2px; }
+.planBuy { min-height: 40px; border-radius: 8px; }
+.planBuyFeatured,.rechargeAction { background: var(--pass-accent) !important; box-shadow: none !important; }
+.planPrice,.balanceBody strong { color: color-mix(in srgb,#8558ef 85%,var(--lx-ink)); }
+.planBadge { inset: 8px 8px auto auto; border-radius: 7px; font-size: 10px; box-shadow: none; }
+.root[dir="rtl"] .planBadge { inset: 8px auto auto 8px; }
+.subFooter { color: var(--lx-muted) !important; padding-block: 8px 2px; }
+.lowerPanels { grid-template-columns: repeat(2,minmax(0,1fr)); margin-top: 10px; }
+.lowerCard { padding: 14px 16px; }
+.lowerCard :is(h2,h3) { font-weight: 750; font-size: 17px; }
+.balanceBody { min-height: 54px; padding: 0; margin-top: 0; border: 0; }
+.lowerHeading { align-items: flex-start; }
+.steps { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
+.steps li {
+ display: flex; align-items: center; gap: 12px; min-height: 78px; padding: 12px;
+ border: 1px solid var(--lx-line); border-radius: 12px; background: var(--lx-panel);
+}
+.steps li > span {
+ padding: 5px 8px; border-radius: 6px; font-weight: 750; font-size: 12px;
+ background: color-mix(in srgb,#8155e9 15%,var(--lx-panel)); color: color-mix(in srgb,#8155e9 82%,var(--lx-ink));
+}
+.steps h3,.faq dt { font-weight: 720; }
+.steps p,.faq dd { color: var(--lx-muted); font-size: 13px; line-height: 1.6; }
+.faq { margin-top: 8px; }
+.faq > div { padding: 8px 0; }
+.faq > div + div { border-top: 1px solid var(--lx-line); }
+.faq a { text-decoration: underline; text-underline-offset: 3px; }
+.discovery { margin-top: 16px; }
+.discovery :global(.lx-footer-v3-showcase),.discovery :global(.lx-footer-v3-sasi) { background: var(--lx-panel) !important; }
+@container toolpass (max-width: 680px) {
+ .lowerPanels { grid-template-columns: 1fr; }
+ .steps { grid-template-columns: 1fr; gap: 8px; }
+ .steps li { min-height: 62px; }
+}
+@container toolpass (min-width: 700px) {
+ .plans { grid-template-columns: repeat(4,minmax(0,1fr)); }
+}

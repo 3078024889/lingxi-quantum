@@ -1,0 +1,59 @@
+/* Shared site footer. Keep page-specific styling on each page's main content. */
+footer.lx11-footer.lx-branded-footer.lx-shared-site-footer {
+  width: calc(100% - 32px);
+  max-width: 1680px;
+  margin: 20px auto;
+  padding: 18px clamp(14px, 1.65vw, 30px) !important;
+  border: 1px solid var(--lx-line);
+  border-radius: 16px;
+  background: var(--lx-panel) !important;
+  color: var(--lx-ink);
+  box-sizing: border-box;
+}
+.lx-shared-site-footer .lx-footer-directory {
+  border-bottom: 1px solid var(--lx-line);
+}
+.lx-shared-site-footer .lx-footer-directory > summary {
+  padding-block: 4px 12px;
+  color: var(--lx-muted);
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.lx-shared-site-footer .lx-footer-v4-nav {
+  max-width: none;
+  margin-inline: 0;
+}
+.lx-shared-site-footer .lx-footer-v4-nav .lx-footer-v4-heading,
+.lx-shared-site-footer .lx-footer-v4-nav .lx11-footer-logo b {
+  color: var(--lx-ink) !important;
+}
+.lx-shared-site-footer .lx-footer-v4-nav nav > .lx-tool-footer-action {
+  color: var(--lx-link, #6847c9) !important;
+  font-weight: 750;
+}
+.lx-shared-site-footer .lx11-footer-brand .lx-footer-v4-qq-groups {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 88px), 1fr));
+}
+.lx-shared-site-footer .lx11-footer-brand .lx-footer-v4-qq-groups button {
+  gap: 2px;
+  padding-inline: 5px;
+}
+.lx-shared-site-footer .lx11-footer-brand .lx-footer-v4-group-number {
+  font-size: 12px;
+}
+.lx-shared-site-footer .lx11-footer-brand .lx-footer-v4-group-copy {
+  font-size: 12px;
+}
+.lx-shared-site-footer .lx11-footer-legal {
+  border-top: 1px solid var(--lx-line);
+  margin-top: 18px;
+  padding-block: 14px 2px;
+}
+.lx-shared-site-footer .lx11-footer-legal > a:last-child {
+  margin-inline-start: auto;
+}
+@media (max-width: 700px) {
+  footer.lx11-footer.lx-branded-footer.lx-shared-site-footer { width: calc(100% - 20px); }
+  .lx-shared-site-footer .lx11-footer-legal > a:last-child { margin-inline-start: 0; }
+}

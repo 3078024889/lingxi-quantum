@@ -2,6 +2,8 @@
 import {useEffect,useRef,useState} from "react";
 import Link from "next/link";
 import PaypalRegionNotice from "@/components/PaypalRegionNotice";
+import LxText from "@/components/LxText";
+import {SiteDiscoveryPanels} from "@/components/Footer";
 import {useLingxiLang} from "@/lib/lingxi-i18n";
 import {toolPassUiText} from "@/lib/tools/commerce/toolpass-premium-copy";
 import {usePreferredCurrency} from "@/components/CurrencyPreferenceProvider";
@@ -45,6 +47,8 @@ export default function AllToolsPassPage(){
  const [providers,setProviders]=useState({wechat:false,alipay:false,paypal:false});
  const [message,setMessage]=useState("");
  const [walletBalanceMinor,setWalletBalanceMinor]=useState<number|null>(null);
+ const [balanceCurrency,setBalanceCurrency]=useState<Currency|null>(null);
+ const [balanceStatus,setBalanceStatus]=useState<"loading"|"login"|"ready"|"error">("loading");
  const [verifiedCurrency,setVerifiedCurrency]=useState<Currency|null>(null);
  const latestRefresh=useRef(0);
  const modalRef=useRef<HTMLElement|null>(null);
@@ -60,15 +64,20 @@ export default function AllToolsPassPage(){
  async function refresh(){
   const ticket=++latestRefresh.current;
   setCheckingPayment(true);
-  setAvailable(false);setVerifiedCurrency(null);setWalletBalanceMinor(null);
+  setAvailable(false);setVerifiedCurrency(null);setWalletBalanceMinor(null);setBalanceCurrency(currency);setBalanceStatus("loading");
   // Wallet balance is optional for a gateway purchase and can load independently.
   void fetch("/api/money/summary",{cache:"no-store",credentials:"same-origin"})
-   .then(wallet=>wallet.ok?wallet.json():null)
-   .then(account=>{
+   .then(async wallet=>{
+    if(ticket!==latestRefresh.current)return;
+    if(wallet.status===401){setBalanceStatus("login");return;}
+    if(!wallet.ok)throw Error("WALLET_UNAVAILABLE");
+    const account=await wallet.json();
+    if(ticket!==latestRefresh.current)return;
     const actual=account?.balances?.[currency]?.availableMinor;
-    if(ticket===latestRefresh.current)
-     setWalletBalanceMinor(typeof actual==="number"&&Number.isSafeInteger(actual)&&actual>=0?actual:null);
-   }).catch(()=>{});
+    if(typeof actual!=="number"||!Number.isSafeInteger(actual)||actual<0)throw Error("INVALID_BALANCE");
+    setWalletBalanceMinor(actual);
+    setBalanceStatus("ready");
+   }).catch(()=>{if(ticket===latestRefresh.current)setBalanceStatus("error");});
   try {
    const [p,g]=await Promise.all([
     fetch("/api/tools/pass?currency="+currency,{cache:"no-store",credentials:"same-origin"}),
@@ -87,10 +96,10 @@ export default function AllToolsPassPage(){
   const params=new URLSearchParams(window.location.search);
   const offer=allToolsPassOffer(params.get("resume")||"");
   const requested=params.get("currency");
-  if(!offer||(requested!=="CNY"&&requested!=="USD"))return;
+  if(requested!=="CNY"&&requested!=="USD")return;
   orderCurrency.current=requested;
   setCurrency(requested);
-  setSelected(offer);
+  if(offer)setSelected(offer);
  },[]);
  useEffect(()=>{void refresh()},[currency]);
  useEffect(()=>{paymentBusyRef.current=busy},[busy]);
@@ -181,7 +190,7 @@ export default function AllToolsPassPage(){
   <div className={premium.frame}>
    <section className={premium.hero} aria-labelledby="toolpass-membership-title">
     <div className={premium.heroCopy}>
-     <p className={premium.eyebrow}>LINGXIFIELD · TOOLPASS</p>
+
      <h1 className={premium.title} id="toolpass-membership-title">{zh?"工具包会员":c.title}<span>ToolPass</span></h1>
      <p className={premium.lead}>{toolPassUiText(lang,"畅享 100+ 实用工具，划算又高效","Unlock 100+ practical tools. One membership, more possibilities.")}</p>
      <ul className={premium.benefits}>
@@ -199,7 +208,8 @@ export default function AllToolsPassPage(){
     </div>
    </section>
    <div className={premium.toolbar}>
-    <div>{expiry&&<p>{c.existing}：{new Date(expiry).toLocaleDateString(zh?"zh-CN":lang)}</p>}</div>
+    <div><h2><LxText zh="选择工具包方案" en="Choose a ToolPass plan" ja="プランを選択" ko="이용권 선택" fr="Choisir un forfait" de="Pass auswählen" es="Elegir un plan" pt="Escolher um plano" ar="اختر خطة الباقة"/></h2>
+    {expiry&&<p>{c.existing} · {new Date(expiry).toLocaleDateString(dateLocale)}</p>}</div>
     <label className="flex items-center gap-2 text-sm"><span className="text-[var(--lx-muted)]">{c.currency}</span>
      <select aria-label={c.currency} value={currency} onChange={e=>{const next=e.target.value as Currency;setCurrency(next);setPreferredCurrency(next);setSelected(null);setMessage("");}}>
       <option value="CNY">CNY ¥</option><option value="USD">USD $</option>
@@ -221,22 +231,45 @@ export default function AllToolsPassPage(){
     <span><b>ϟ</b>{toolPassUiText(lang,"即买即用 · 高效省心","Instant access after verified purchase")}</span>
    </div>
   </div>
-  <section className={premium.lowerPanels} aria-label={toolPassUiText(lang,"会员账户与更新","Membership and updates")}>
+  <h2 className={premium.sectionHeading}><LxText zh="账户余额与购买" en="Balance and purchase" ja="残高と購入" ko="잔액 및 구매" fr="Solde et achat" de="Guthaben und Kauf" es="Saldo y compra" pt="Saldo e compra" ar="الرصيد والشراء"/></h2>
+  <section className={premium.lowerPanels}>
    <div className={premium.lowerCard}>
-    <div className={premium.lowerHeading}><div><span className={premium.lowerIcon} aria-hidden="true">▣</span>
-     <div><h2>{toolPassUiText(lang,"余额与充值","Balance & top up")}</h2><p>{toolPassUiText(lang,"用于购买工具包与平台服务","Use your verified account funds for eligible purchases")}</p></div>
-     </div><Link className={premium.lowerLink} href={`/ai-wallet?currency=${currency}#wallet-topup`}>{toolPassUiText(lang,"充值与明细","Top up & details")} ↗</Link></div>
+
     <div className={premium.balanceBody}>
      <div><small>{toolPassUiText(lang,"账户余额","Account balance")} · {currency}</small>
-      {verifiedCurrency!==currency||walletBalanceMinor===null?<p className={premium.balanceUnavailable}>{toolPassUiText(lang,"登录后查看实际余额","Sign in to view your actual balance")}</p>:
+      {walletBalanceMinor===null||balanceStatus!=="ready"||balanceCurrency!==currency?<p className={premium.balanceUnavailable} role="status">{
+       balanceCurrency===currency&&balanceStatus==="login"?<Link href={"/account?next="+encodeURIComponent("/tools/pass?currency="+currency)}><LxText zh="登录后查看实际余额" en="Sign in to view your balance"/></Link>:
+       balanceCurrency===currency&&balanceStatus==="error"?<LxText zh="余额暂时无法读取" en="Balance is temporarily unavailable"/>:
+       <LxText zh="正在读取余额…" en="Loading balance…"/>
+      }</p>:
        <strong>{currency==="CNY"?"¥":"$"}{(walletBalanceMinor/100).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})}</strong>}</div>
-     <Link href={`/ai-wallet?currency=${currency}#wallet-topup`} className={premium.rechargeAction}>{toolPassUiText(lang,"充值","Top up")}</Link>
+     <Link href={`/ai-wallet?currency=${currency}#wallet-topup`} className={premium.rechargeAction}>{toolPassUiText(lang,"余额与充值","Balance & top up")}</Link>
      <Link href="/account/orders" className={premium.ordersAction}>{toolPassUiText(lang,"订单记录","Orders")}</Link>
     </div>
     <p className={premium.lowerFootnote}>{toolPassUiText(lang,"充值到账、账户明细与历史权益均以真实账户记录为准。","All funds, receipts and entitlements reflect verified account records.")}</p>
    </div>
+   <section className={premium.lowerCard}>
+    <h3><LxText zh="购买与使用说明" en="Purchase and use" ja="購入と利用" ko="구매 및 이용 안내" fr="Achat et utilisation" de="Kauf und Nutzung" es="Compra y uso" pt="Compra e utilização" ar="الشراء والاستخدام"/></h3>
+    <p className={premium.lowerFootnote}><LxText zh="充值成功后余额会到账，工具包权益在购买成功后激活。期限、费用与使用范围以订单和权益说明为准。" en="A completed top-up credits your wallet. ToolPass activates after a successful purchase. Your order shows the term, price and included access."/></p>
+    <p className={premium.lowerFootnote}>{c.scope}</p>
+   </section>
+  </section>
+  <h2 className={premium.sectionHeading}><LxText zh="开通流程" en="How to activate" ja="利用開始の流れ" ko="활성화 절차" fr="Étapes d’activation" de="Aktivierung" es="Cómo activar" pt="Como ativar" ar="خطوات التفعيل"/></h2>
+  <ol className={premium.steps}>
+   <li><span aria-hidden="true">01</span><div><h3><LxText zh="选择方案" en="Choose a plan" ja="プランを選ぶ" ko="요금제 선택" fr="Choisir un forfait" de="Pass auswählen" es="Elegir un plan" pt="Escolher um plano" ar="اختر خطة"/></h3><p><LxText zh="确认使用周期和计价币种。" en="Choose the term and billing currency." ja="利用期間と請求通貨を選びます。" ko="이용 기간과 결제 통화를 선택하세요." fr="Choisissez la durée et la devise de facturation." de="Laufzeit und Abrechnungswährung auswählen." es="Elige la duración y la moneda de pago." pt="Escolha a duração e a moeda de pagamento." ar="اختر المدة وعملة الفوترة."/></p></div></li>
+   <li><span aria-hidden="true">02</span><div><h3><LxText zh="确认订单" en="Confirm the order" ja="注文を確認" ko="주문 확인" fr="Confirmer la commande" de="Bestellung bestätigen" es="Confirmar el pedido" pt="Confirmar a encomenda" ar="أكد الطلب"/></h3><p><LxText zh="选择可用的支付方式，余额不足时可按需充值。" en="Select an available payment method or top up the wallet if needed." ja="使える支払方法を選び、必要に応じてチャージします。" ko="결제 수단을 선택하고 필요한 경우 잔액을 충전하세요." fr="Sélectionnez un moyen de paiement disponible ou rechargez le solde." de="Verfügbare Zahlungsart wählen oder bei Bedarf aufladen." es="Elige un medio de pago disponible o recarga el saldo." pt="Escolha um meio de pagamento disponível ou carregue o saldo." ar="اختر طريقة دفع متاحة أو اشحن الرصيد عند الحاجة."/></p></div></li>
+   <li><span aria-hidden="true">03</span><div><h3><LxText zh="权益激活" en="Activate access" ja="利用権を有効化" ko="이용권 활성화" fr="Activer l’accès" de="Zugang aktivieren" es="Activar el acceso" pt="Ativar o acesso" ar="فعّل الوصول"/></h3><p><LxText zh="购买确认后，返回工具继续使用。" en="Return to the tools once purchase is confirmed." ja="購入確認後、ツールに戻って利用できます。" ko="구매가 확인되면 도구로 돌아가세요." fr="Retrouvez vos outils une fois l’achat confirmé." de="Nach der Kaufbestätigung zu den Werkzeugen zurückkehren." es="Vuelve a las herramientas cuando se confirme la compra." pt="Volte às ferramentas após a confirmação da compra." ar="عد إلى الأدوات بعد تأكيد الشراء."/></p></div></li>
+  </ol>
+  <section className={premium.lowerPanels} aria-label={toolPassUiText(lang,"使用帮助与公告","Help and announcements")}>
+   <section className={premium.lowerCard}>
+    <h2><LxText zh="常见问题" en="Frequently asked questions" ja="よくある質問" ko="자주 묻는 질문" fr="Questions fréquentes" de="Häufige Fragen" es="Preguntas frecuentes" pt="Perguntas frequentes" ar="الأسئلة الشائعة"/></h2>
+    <dl className={premium.faq}>
+     <div><dt><LxText zh="充值后是否已开通工具包？" en="Does a top-up activate ToolPass?" ja="チャージだけでToolPassは有効になりますか？" ko="충전하면 ToolPass가 활성화되나요?" fr="Une recharge active-t-elle ToolPass ?" de="Aktiviert eine Aufladung den ToolPass?" es="¿Una recarga activa ToolPass?" pt="Uma recarga ativa o ToolPass?" ar="هل يؤدي شحن الرصيد إلى تفعيل الباقة؟"/></dt><dd><LxText zh="需要完成工具包购买，系统确认后会激活对应权益。" en="Complete your ToolPass purchase to activate the membership." ja="ToolPassの購入を完了すると利用権が有効になります。" ko="ToolPass 구매를 완료하면 이용권이 활성화됩니다." fr="L’abonnement s’active une fois l’achat ToolPass terminé." de="Der ToolPass wird nach abgeschlossenem Kauf aktiviert." es="Completa la compra de ToolPass para activar la membresía." pt="Conclua a compra do ToolPass para ativar a licença." ar="أكمل شراء الباقة لتفعيل العضوية."/></dd></div>
+     <div><dt><LxText zh="如何查看剩余会员时间？" en="Where can I check my remaining time?" ja="残りの利用期間はどこで確認できますか？" ko="남은 이용 기간은 어디서 확인하나요?" fr="Où consulter la durée restante ?" de="Wo sehe ich die verbleibende Laufzeit?" es="¿Dónde consulto el tiempo restante?" pt="Onde consulto o tempo restante?" ar="أين يمكنني معرفة المدة المتبقية؟"/></dt><dd><Link href="/account"><LxText zh="在账户内查看实际权益和有效期。" en="See your current membership and expiration date in your account." ja="アカウントで利用権と有効期限を確認できます。" ko="계정에서 이용권과 만료일을 확인하세요." fr="Consultez votre abonnement et sa date d’expiration dans votre compte." de="Laufzeit und Ablaufdatum stehen in Ihrem Konto." es="Consulta tu membresía y fecha de vencimiento en tu cuenta." pt="Consulte a licença e a data de expiração na sua conta." ar="راجع العضوية وتاريخ انتهائها في حسابك."/></Link></dd></div>
+    </dl>
+   </section>
    <div className={premium.lowerCard}>
-    <div className={premium.lowerHeading}><div><span className={premium.lowerIcon} aria-hidden="true">♧</span>
+    <div className={premium.lowerHeading}><div>
      <div><h2>{toolPassUiText(lang,"公告中心","Announcements")}</h2><p>{toolPassUiText(lang,"平台更新、工具上新与服务资讯","Updates, new tools and service notices")}</p></div>
      </div><Link className={premium.lowerLink} href="/announcements">{toolPassUiText(lang,"查看全部","View all")} ↗</Link></div>
     <div className={premium.noticeList}>
@@ -248,6 +281,7 @@ export default function AllToolsPassPage(){
     </div>
    </div>
   </section>
+  <div className={premium.discovery}><SiteDiscoveryPanels/></div>
   {message&&!selected&&<p role="status" className="mt-4 rounded-xl border border-[var(--lx-line)] p-4 text-sm">{message}</p>}
   {selected&&<div role="presentation" className={premium.overlay} onClick={()=>{if(!busy)setSelected(null)}}>
    <section ref={modalRef} role="dialog" aria-modal="true" aria-labelledby="toolpass-checkout-title" aria-describedby="toolpass-checkout-desc" dir={rtl?"rtl":"ltr"} className={premium.modal} onClick={event=>event.stopPropagation()}>

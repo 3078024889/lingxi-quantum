@@ -17,5 +17,5 @@ export function costCalculatorMetadata(locale:SeoLocale){
 
 export function CostCalculatorPage({locale}:{locale:SeoLocale}){
  const {dir,hreflang}=SEO_LOCALES[locale];
- return <><Nav/><main dir={dir} lang={hreflang} className="mx-auto max-w-[1280px] px-4 py-8"><CostCalculator references={getVerifiedSiaiOptions()} directory={getSiaiDirectoryRows().rows} locale={locale}/></main><Footer compact/></>;
+ return <><Nav/><main dir={dir} lang={hreflang} className="mx-auto max-w-[1280px] px-4 py-8"><CostCalculator references={getVerifiedSiaiOptions()} directory={getSiaiDirectoryRows().rows} locale={locale}/></main><Footer/></>;
 }

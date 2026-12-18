@@ -35,7 +35,7 @@ export function DirectoryFrame({title,children,icon,locale="zh"}:{title:string;c
   <nav aria-label={locale==="zh"?"AI 资料导航":"AI directory navigation"} className="flex flex-wrap gap-4 text-sm">
    {(locale==="zh"?[["/siai","AI 排行榜"],["/siai/compare","横向对比"],["/siai/cost-calculator","成本计算器"],["/siai/access","地区与付款"],["/solutions","解决方案"]]:[[localePath(locale,"/siai"),"AI ranking"],[localePath(locale,"/siai/cost-calculator"),"Cost calculator"],[localePath(locale,"/siai/compare"),directoryCopy(locale).compare],[localePath(locale,"/siai/access"),directoryCopy(locale).access],[localePath(locale,"/solutions"),"Solutions"]]).map(([href,label])=><Link key={href} className="underline" href={href}>{label}</Link>)}
   </nav><header className="flex items-center gap-4">{icon}<h1 className="text-3xl font-bold md:text-5xl">{title}</h1></header>{children}
- </main><Footer compact/></>;
+ </main><Footer/></>;
 }
 export function ComparisonTable({rows,onlyDifferences=false,locale="zh"}:{rows:SiaiHomeRow[];onlyDifferences?:boolean;locale?:SeoLocale}){
  const c=directoryCopy(locale);

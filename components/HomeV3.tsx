@@ -147,7 +147,7 @@ export default function HomeV3({initialLocale,initialCurrency,listings}:{initial
      <nav className="home-links" aria-label={discovery.footerTitle}>{discovery.topics.map((item,index)=><Link key={item.q} href={localTopic(topicPaths[index])}>{item.q}</Link>)}</nav>
     </section>
    </main>
-   <Footer compact/>
   </div>
+  <Footer/>
  </>;
 }

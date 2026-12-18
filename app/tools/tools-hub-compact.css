@@ -8,17 +8,6 @@ main[data-tool-workspace] .lx-growth-facts > details {
   margin-block: 8px;
 }
 
-.lx11-footer.lx-tool-workspace-footer {
-  background: var(--lx-panel) !important;
-}
-.lx-tool-workspace-footer .lx-footer-directory {
-  border-bottom: 1px solid var(--lx-line);
-}
-.lx-tool-workspace-footer .lx-tool-footer-action {
-  color: var(--lx-link, var(--lx-ink)) !important;
-  font-weight: 700;
-}
-
 /* Preserve the full original LINGXIFIELD brand inside the narrower tools rail.
  * The original logo image and text are unchanged; only wrapping is adjusted. */
 @media (min-width:1024px) {

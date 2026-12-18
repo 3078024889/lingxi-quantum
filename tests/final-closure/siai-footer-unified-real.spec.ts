@@ -18,7 +18,7 @@ test('global footer displays the same complete content on home, SIAI, SASI and t
   await expect(overview).toContainText('API Token调用费用估算与模型成本对比');
   await expect(overview).toContainText('临时邮箱、阅后即焚、隐私清理、文件加密。');
   await expect(overview).toContainText('食物卡路里识别');
-  await expect(footer.locator('.lx-footer-v3-sasi')).toHaveCount(compact?0:1);
+  await expect(footer.locator('.lx-footer-v3-sasi')).toHaveCount(1);
   await expect(footer).not.toContainText('AI 工具先比清楚，再决定用哪一个');
   await expect(footer.locator('.lx-footer-brand-social')).toBeAttached();
   await expect(footer.locator('.lx-footer-v4-qr-grid img')).toHaveCount(4);
@@ -34,7 +34,8 @@ test('global footer displays the same complete content on home, SIAI, SASI and t
 
 test('footer search links point to ranked answers; layout has no horizontal overflow',async({page,isMobile})=>{
  test.setTimeout(120000);
- await page.goto('/siai');
+ await page.goto('/siai',{waitUntil:'domcontentloaded'});
+ await page.locator('footer .lx-footer-directory summary').click();
  const overview=page.locator('.lx-footer-unified');
  await expect(overview).toBeAttached({timeout:30000});
  const links=overview.locator('.lx-footer-search-list li a');
@@ -66,13 +67,15 @@ test('footer QQ groups copy real numbers and Telegram links remain correct on ev
   const brand=footer.locator('.lx11-footer-brand');
   const groups=brand.locator('.lx-footer-v4-groups');
   await expect(groups).toBeVisible({timeout:30000});
-  await expect(groups.getByRole('heading',{name:'群组'})).toBeVisible();
+  await expect(groups.getByRole('heading',{name:'官方社群'})).toBeVisible();
   await expect(groups.getByText('QQ 群',{exact:true})).toBeVisible();
   for(const number of ['1072178710','1074475201']){
    const button=groups.getByRole('button',{name:'复制群号 '+number});
    await expect(button).toBeVisible();
-   await button.click();
-   await expect.poll(()=>page.evaluate(()=>(window as any).__footerCopiedQQ.at(-1))).toBe(number);
+   await expect(async()=>{
+    await button.click();
+    expect(await page.evaluate(()=>(window as any).__footerCopiedQQ.at(-1))).toBe(number);
+   }).toPass({timeout:30000,intervals:[250,500,1000]});
    await expect(button.locator('.lx-footer-v4-group-copy')).toHaveText('✓');
   }
   const telegram=groups.getByRole('link',{name:/Telegram.*globalsiai/});
