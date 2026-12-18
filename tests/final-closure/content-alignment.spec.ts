@@ -21,7 +21,7 @@ const routes = [
   ["/account", [".lx-account-reference > .lx-page-inset"]],
   ["/sasi", ["[data-testid=sasi-transparent-hero]"]],
   ["/sasi/seller", ["[data-testid=seller-workspace-hero]"]],
-  ["/products", ["main.lx11-page > .lx11-wrap"]],
+  ["/products", [".lx-growth-shell"]],
 ] as const;
 
 async function checkAlignment(page: Page, selectors: readonly string[]) {
