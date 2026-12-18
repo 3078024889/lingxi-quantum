@@ -1,85 +1,196 @@
 "use client";
+
 import Link from "next/link";
-import styles from "./ToolsHubV11.module.css";
-import {useEffect,useMemo,useRef,useState}from"react";
+import {useEffect,useMemo,useRef,useState} from "react";
 import {coreToolSurface,coreToolIcon} from "@/lib/tools/core-workspaces";
+import {publicToolSurface,type PublicToolSurfaceItem} from "@/lib/tools/public-surface";
+import {useLingxiLang,type LingxiLang} from "@/lib/lingxi-i18n";
+import {toolTitle} from "@/lib/tools/card-i18n";
+import {toolCategoryLabel,toolHubCopy,toolCardLine} from "@/lib/tools/hub-copy-v1470";
+import {TOOL_DISPLAY_CATEGORIES,toolDisplayCategories,type ToolDisplayCategory} from "@/lib/tools/display-taxonomy";
+import {searchToolItems} from "@/lib/tools/search-intents-v44r2.mjs";
+import {isAnonymousLocalTool,localFreeCopy} from "@/lib/tools/local-free-tools";
+import {GLOBAL_TOOL_CATALOG,SEO_LOCALES,localePath,toolDescription} from "@/lib/seo/global-seo";
+import RecentTools from "./RecentTools";
 import ToolGlyph from "./ToolGlyph";
-import {publicToolSurface,type PublicToolSurfaceItem}from"@/lib/tools/public-surface";
-import {useLingxiLang}from"@/lib/lingxi-i18n";
-import {toolTitle}from"@/lib/tools/card-i18n";
-import {toolCategoryLabel,toolHubCopy,toolCardLine}from"@/lib/tools/hub-copy-v1470";
-import {TOOL_DISPLAY_CATEGORIES,toolDisplayCategories,type ToolDisplayCategory}from"@/lib/tools/display-taxonomy";
-import {searchToolItems}from"@/lib/tools/search-intents-v44r2.mjs";
-import RecentTools from"@/components/tools/RecentTools";
-import {localFreeCopy} from '@/lib/tools/local-free-tools';
+import styles from "./ToolsHubV11.module.css";
 
-export default function ToolsHubV11(){
- const{lang,t}=useLingxiLang();
- const[q,setQ]=useState("");
- const[showAll,setShowAll]=useState(false);
- const[ready,setReady]=useState(false);
+const copy=(zh:string,en:string,ja:string,ko:string,fr:string,de:string,es:string,pt:string,ar:string)=>({zh,en,ja,ko,fr,de,es,pt,ar});
+const COPY={
+ title:copy("100+ 在线实用工具","100+ online tools","100以上のオンラインツール","100+ 온라인 도구","Plus de 100 outils en ligne","Über 100 Online-Tools","Más de 100 herramientas en línea","Mais de 100 ferramentas online","أكثر من 100 أداة عبر الإنترنت"),
+ common:copy("常用工作区","Everyday workspaces","よく使う作業スペース","자주 쓰는 작업 공간","Espaces de travail courants","Häufig genutzte Arbeitsbereiche","Espacios de trabajo habituales","Espaços de trabalho habituais","مساحات العمل الشائعة"),
+ continue:copy("从实际需求出发，完成处理后可继续使用关联工具。","Start with a task and continue with related tools when your result is ready.","作業を選び、処理後は関連ツールへ進めます。","작업을 선택하고 처리 후 관련 도구를 이어서 사용하세요.","Choisissez une tâche, puis poursuivez avec les outils associés.","Wähle eine Aufgabe und arbeite mit passenden Tools weiter.","Elige una tarea y continúa con herramientas relacionadas.","Escolha uma tarefa e continue com ferramentas relacionadas.","اختر مهمة ثم تابع باستخدام الأدوات ذات الصلة."),
+ more:copy("更多工具","More tools","その他のツール","도구 더 보기","Plus d’outils","Weitere Tools","Más herramientas","Mais ferramentas","المزيد من الأدوات"),
+ reset:copy("查看常用工作区","Show everyday workspaces","よく使う作業スペースへ","자주 쓰는 작업 공간 보기","Voir les espaces courants","Häufige Arbeitsbereiche anzeigen","Ver espacios habituales","Ver espaços habituais","عرض مساحات العمل الشائعة"),
+ results:copy("搜索结果","Search results","検索結果","검색 결과","Résultats","Suchergebnisse","Resultados de búsqueda","Resultados da pesquisa","نتائج البحث"),
+ search:copy("搜索","Search","検索","검색","Rechercher","Suchen","Buscar","Pesquisar","بحث"),
+ all:copy("全部工具","All tools","すべてのツール","모든 도구","Tous les outils","Alle Tools","Todas las herramientas","Todas as ferramentas","كل الأدوات"),
+ embed:copy("免费嵌入网站","Embed on your site","サイトに埋め込む","사이트에 삽입","Intégrer au site","Auf Website einbetten","Integrar en web","Incorporar no site","تضمين في موقعك"),
+ pass:copy("全场工具包","ToolPass","ツールパス","도구 이용권","Pass outils","ToolPass","Pase de herramientas","Passe de ferramentas","باقة الأدوات"),
+ passTitle:copy("全场 100+ 实用工具畅用","Access 100+ practical tools","100以上の実用ツールを利用","100+ 실용 도구 이용","Accédez à plus de 100 outils","Über 100 praktische Tools nutzen","Accede a más de 100 herramientas","Aceda a mais de 100 ferramentas","استخدم أكثر من 100 أداة عملية"),
+ passBody:copy("持续更新 · 多文件处理 · 双站账户通用","New tools, batch processing and one account across both sites","随時更新・複数ファイル処理・両サイト共通アカウント","지속 업데이트 · 여러 파일 처리 · 두 사이트 공용 계정","Nouveautés, traitement par lots et compte commun aux deux sites","Neue Tools, Stapelverarbeitung und ein Konto für beide Websites","Nuevas herramientas, procesamiento por lotes y una cuenta para ambos sitios","Novas ferramentas, processamento em lote e uma conta para ambos os sites","أدوات جديدة ومعالجة دفعات وحساب واحد للموقعين"),
+ plans:copy("查看方案","View plans","プランを見る","요금제 보기","Voir les offres","Tarife ansehen","Ver planes","Ver planos","عرض الخطط"),
+ wallet:copy("余额与充值","Balance & top-up","残高とチャージ","잔액 및 충전","Solde et recharge","Guthaben und Aufladen","Saldo y recarga","Saldo e carregamento","الرصيد والشحن"),
+ help:copy("工具分类与帮助","Tool categories & help","ツール分類とヘルプ","도구 분류 및 도움말","Catégories et aide","Kategorien und Hilfe","Categorías y ayuda","Categorias e ajuda","فئات الأدوات والمساعدة"),
+ browse:copy("查看分类内的工具","Browse tools in this category","カテゴリ内のツールを見る","이 분류의 도구 보기","Voir les outils de cette catégorie","Tools dieser Kategorie ansehen","Ver herramientas de esta categoría","Ver ferramentas nesta categoria","عرض أدوات هذه الفئة"),
+ index:copy("浏览完整工具索引","Browse the complete tool index","全ツール索引を見る","전체 도구 색인 보기","Consulter l’index des outils","Vollständigen Toolindex ansehen","Ver el índice completo","Ver o índice completo","تصفح فهرس الأدوات الكامل"),
+};
+const guides=[
+ {category:"pdf",label:copy("PDF 与文档","PDF & documents","PDF と文書","PDF 및 문서","PDF et documents","PDF und Dokumente","PDF y documentos","PDF e documentos","PDF والمستندات")},
+ {category:"image",related:"recognition",relatedLabel:"OCR",label:copy("图片与 OCR","Images & OCR","画像とOCR","이미지 및 OCR","Images et OCR","Bilder und OCR","Imágenes y OCR","Imagens e OCR","الصور وOCR")},
+ {category:"media",label:copy("视频 / 音频","Video & audio","動画と音声","영상 및 오디오","Vidéo et audio","Video und Audio","Vídeo y audio","Vídeo e áudio","الفيديو والصوت")},
+ {category:"privacy",related:"file",label:copy("文件与隐私","Files & privacy","ファイルとプライバシー","파일 및 개인정보","Fichiers et confidentialité","Dateien und Datenschutz","Archivos y privacidad","Ficheiros e privacidade","الملفات والخصوصية")}
+] as const;
+
+type Search = Record<string,string|string[]|undefined>;
+const catalog = publicToolSurface();
+const featured = coreToolSurface(catalog);
+const featuredHrefs = new Set(featured.map(tool=>tool.href));
+const localized = GLOBAL_TOOL_CATALOG.filter(tool=>tool.slug!=="image-to-pdf-pro");
+
+export default function ToolsHubV11({initialSearch={}}:{initialSearch?:Search}){
+ const {lang,t}=useLingxiLang();
+ const labels=(key:keyof typeof COPY)=>COPY[key][lang];
+ const initialCategory=TOOL_DISPLAY_CATEGORIES.find(id=>id===initialSearch.category)??"all";
+ const [q,setQ]=useState(typeof initialSearch.q==="string"?initialSearch.q.slice(0,160):"");
+ const [showAll,setShowAll]=useState(initialSearch.view==="all");
+ const [category,setCategory]=useState<ToolDisplayCategory>(initialCategory);
+ const [freeOnly,setFreeOnly]=useState(initialSearch.access==="local");
+ const [ready,setReady]=useState(false);
  const searchRef=useRef<HTMLInputElement>(null);
- useEffect(()=>{const shortcut=(event:KeyboardEvent)=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="k"){event.preventDefault();searchRef.current?.focus();}};window.addEventListener("keydown",shortcut);return()=>window.removeEventListener("keydown",shortcut)},[]);
- const[category,setCategory]=useState<ToolDisplayCategory>("all");
- const[freeOnly,setFreeOnly]=useState(false);const access=localFreeCopy(lang);
- useEffect(()=>{try{
-  const params=new URLSearchParams(window.location.search);
-  setFreeOnly(params.get('access')==='local');
-  const fromUrl=(params.get("q")||"").trim(),fromGlobal=(sessionStorage.getItem("lx-global-search")||"").trim();
-  const incoming=fromUrl||fromGlobal;if(incoming)setQ(incoming);if(fromGlobal)sessionStorage.removeItem("lx-global-search");
- }catch{}finally{setReady(true)}},[]);
- const tools=useMemo(()=>publicToolSurface(),[]);
- const list=useMemo<PublicToolSurfaceItem[]>(()=>searchToolItems(
-  (showAll||q.trim()||category!=='all'?tools:coreToolSurface(tools)).filter(item=>!freeOnly||item.localOnly),q,category,(item:PublicToolSurfaceItem)=>toolDisplayCategories(item.slug),
-  (item:PublicToolSurfaceItem)=>[
-   toolTitle(lang,item.slug,lang==="zh"?item.titleZh:item.titleEn),
-   toolCardLine(lang,item.slug,item.kind,item.descZh,item.descEn),
-   toolCategoryLabel(lang,item.category)
-  ].filter(Boolean).join(" ")
- ),[tools,q,category,lang,freeOnly,showAll]);
+ const resultRef=useRef<HTMLHeadingElement>(null);
+ const access=localFreeCopy(lang);
+ const directory=localePath(lang,"/tools");
+ const home=localePath(lang,"/");
+ useEffect(()=>{
+  const shortcut=(event:KeyboardEvent)=>{
+   if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="k"){
+    event.preventDefault();
+    searchRef.current?.focus();
+   }
+  };
+  window.addEventListener("keydown",shortcut);
+  try{
+   const input=(sessionStorage.getItem("lx-global-search")||"").trim();
+   if(input){
+    setQ(value=>value||input.slice(0,160));
+    sessionStorage.removeItem("lx-global-search");
+   }
+  }catch{}
+  setReady(true);
+  return()=>window.removeEventListener("keydown",shortcut);
+ },[]);
+ const expanded=showAll||Boolean(q.trim())||category!=="all"||freeOnly;
+ const list=useMemo(()=>searchToolItems(
+  (expanded?catalog:featured).filter(item=>!freeOnly||isAnonymousLocalTool(item)),q,category,
+  (item:PublicToolSurfaceItem)=>toolDisplayCategories(item.slug),
+  (item:PublicToolSurfaceItem)=>[toolTitle(lang,item.slug,lang==="zh"?item.titleZh:item.titleEn),toolCardLine(lang,item.slug,item.kind,item.descZh,item.descEn),toolCategoryLabel(lang,item.category)].join(" ")
+ ) as PublicToolSurfaceItem[],[expanded,q,category,lang,freeOnly]);
+ const resultTitle=q.trim()?labels("results"):category!=="all"?toolCategoryLabel(lang,category):expanded?labels("all"):labels("common");
+ const toolHref=(item:PublicToolSurfaceItem)=>lang==="zh"?item.href:item.href+"?lang="+lang;
+ const guideHref=(kind:ToolDisplayCategory)=>directory+"?category="+kind+"#tool-results";
+ function reset(){
+  setQ("");
+  setCategory("all");
+  setFreeOnly(false);
+  setShowAll(false);
+ }
 
+ return <main className={styles.hub} data-tools-directory lang={SEO_LOCALES[lang].hreflang} dir={SEO_LOCALES[lang].dir}>
+  <div className={styles.rail}>
+   <nav className={styles.breadcrumb} aria-label={toolHubCopy(lang,"kicker")}>
+    <Link href={home}>{t("home")}</Link> / <span aria-current="page">{toolHubCopy(lang,"kicker")}</span>
+   </nav>
+   <header className={styles.heading}>
+    <div><h1>{labels("title")}</h1><p>{lang==="zh"?toolHubCopy(lang,"subtitle"):SEO_LOCALES[lang].toolsDesc}</p></div>
+    <Link className={styles.button} href="/tools/pass">{labels("pass")} <span aria-hidden="true">→</span></Link>
+   </header>
 
- return <main className={`${styles.hub} lx11-page lx11-tools-page lx-tools-v124 lx-tools-compact lx26-tools-page`}><div className="lx11-wrap">
-  <section className="lx11-tools-hero lx26-tools-stage">
-   <div className="lx26-tools-command">
-    <span className="lx26-overline">{toolHubCopy(lang,"kicker")}</span>
-    <div className="lx26-tools-heading"><h1>{toolHubCopy(lang,"title")}</h1><p>{toolHubCopy(lang,"subtitle")}</p></div>
-    <div className="lx11-tool-searchbox lx26-tools-search"><span aria-hidden="true">⌕</span><input ref={searchRef} value={q} onChange={e=>setQ(e.target.value)} placeholder={toolHubCopy(lang,"search")} aria-label={toolHubCopy(lang,"search")}/><kbd>⌘ K</kbd></div>
-    <div className="lx-tools-v124-categories lx26-tools-categories">{TOOL_DISPLAY_CATEGORIES.map(id=><button type="button" key={id} className={category===id?"is-active":""} onClick={()=>setCategory(id)} aria-pressed={category===id}>{toolCategoryLabel(lang,id)}</button>)}</div>
-    <div className="lx26-tools-filters">
-     <div className="lx-tools-v124-categories" role="group" aria-label={access[3]}>{[false,true].map(value=><button type="button" key={String(value)} className={freeOnly===value?'is-active':''} aria-pressed={freeOnly===value} onClick={()=>setFreeOnly(value)}>{access[value?1:0]}</button>)}</div>
-    <Link href="/tools/pass" className="lx26-tools-pass-link">
-     <span className="lx26-pass-glyph" aria-hidden="true">◇</span>
-     <span><strong>{({zh:"全场 100+ 实用工具包",en:"100+ Tools Pass",ja:"100以上のツールパス",ko:"100+ 도구 이용권",fr:"Pass 100+ outils",de:"100+ Werkzeuge Pass",es:"Pase de 100+ herramientas",pt:"Passe de 100+ ferramentas",ar:"باقة أكثر من 100 أداة"} as Record<typeof lang,string>)[lang]}</strong><small>{({zh:"所有工具，一次畅用",en:"One pass for all tools",ja:"全ツールが対象",ko:"모든 도구 이용 가능",fr:"Tous les outils inclus",de:"Alle Werkzeuge",es:"Todas las herramientas",pt:"Todas as ferramentas",ar:"جميع الأدوات"} as Record<typeof lang,string>)[lang]}</small></span>
-     <span className="lx26-tools-pass-arrow" aria-hidden="true">›</span>
-    </Link>
-     <Link href="/partners" className="lx26-tools-partner-link">{({zh:"免费嵌入网站",en:"Embed on your site",ja:"サイトに埋め込む",ko:"사이트에 삽입",fr:"Intégrer au site",de:"Auf Website einbetten",es:"Integrar en web",pt:"Incorporar no site",ar:"تضمين في موقعك"} as Record<typeof lang,string>)[lang]}</Link>
+   <section className={styles.searchPanel} aria-label={labels("search")}>
+    <form className="lx11-tool-searchbox lx26-tools-search" action={directory} onSubmit={event=>{
+     event.preventDefault();
+     resultRef.current?.focus();
+    }}>
+     <input ref={searchRef} name="q" value={q} maxLength={160} onChange={event=>setQ(event.target.value)} placeholder={toolHubCopy(lang,"search")} aria-label={toolHubCopy(lang,"search")}/>
+     {category!=="all"&&<input type="hidden" name="category" value={category}/>}
+     {freeOnly&&<input type="hidden" name="access" value="local"/>}
+     {showAll&&<input type="hidden" name="view" value="all"/>}
+     <button className={styles.primary} type="submit">{labels("search")}</button>
+    </form>
+    <div className={styles.chips} role="group" aria-label={labels("help")}>
+     {TOOL_DISPLAY_CATEGORIES.map(id=><button type="button" key={id} disabled={!ready} onClick={()=>setCategory(id)} aria-pressed={category===id}>{toolCategoryLabel(lang,id)}</button>)}
     </div>
-   </div>
-   <aside className="lx26-tools-aside" aria-label="Recent tools and plans">
-    <RecentTools/>
-
-   </aside>
-  </section>
-  <section className="lx11-tool-group">
-   <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-lg font-semibold">{q.trim()?(lang==='zh'?'搜索结果':'Search results'):showAll?(lang==='zh'?'全部工具':'All tools'):(lang==='zh'?'常用工作区':'Everyday workspaces')}</h2><p className="mt-1 text-sm text-slate-500">{lang==='zh'?'先选要做的事，文件处理完成后还能接着编辑。':'Choose a task. Continue working with your result without uploading again.'}</p></div><button type="button" aria-pressed={showAll} disabled={!ready} onClick={()=>setShowAll(value=>!value)} className="min-h-11 rounded-full border border-slate-200 bg-white px-5 text-sm font-medium hover:border-violet-300">{showAll?(lang==='zh'?'收起，查看常用入口':'Show everyday workspaces'):(lang==='zh'?'更多工具':'More tools')}</button></div>
-   <div className="lx11-tool-grid lx-tools-v124-grid">
-   {list.map(item=>{
-    const title=toolTitle(lang,item.slug,lang==="zh"?item.titleZh:item.titleEn);
-    const summary=toolCardLine(lang,item.slug,item.kind,item.descZh,item.descEn);
-    return <Link href={item.href} key={item.href} className="lx11-tool-card lx-tools-v124-card !bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md" data-tool-slug={item.slug}>
-     <div className="lx11-tool-cover"><ToolGlyph kind={item.kind} slug={coreToolIcon(item.slug)}/></div>
-     <div className="lx11-tool-copy"><div className="lx11-tool-title-row"><h3>{title}</h3></div>
-      {summary?<p className="lx-tools-v124-desc">{summary}</p>:null}
-      <div className="lx-tools-compact-badges">
-       <span className={`lx-tool-kind lx-tool-kind-${item.category}`}>{toolCategoryLabel(lang,item.category)}</span>
-       {item.localOnly&&<span className="lx-tool-kind">{access[2]}</span>}
-      </div>
-      <span className="lx-tool-card-arrow" aria-hidden="true">→</span>
+    <div className={styles.filters}>
+     <div className={styles.chips} role="group" aria-label={access[3]}>
+      {[false,true].map(value=><button type="button" key={String(value)} disabled={!ready} aria-pressed={freeOnly===value} onClick={()=>setFreeOnly(value)}>{access[value?1:0]}</button>)}
      </div>
-    </Link>
-   })}
-  </div></section>
-  {!list.length&&<div className="lx11-tool-empty"><b>{t("noTool")}</b><p>{t("noToolLead")}</p></div>}
- </div></main>;
+     <Link href="/partners">{labels("embed")} <span aria-hidden="true">↗</span></Link>
+    </div>
+   </section>
+
+   <RecentTools/>
+
+   <section id="tool-results" className={styles.results} aria-labelledby="tools-directory-heading">
+    <div className={styles.sectionHead}>
+     <div><h2 id="tools-directory-heading" ref={resultRef} tabIndex={-1}>{resultTitle}</h2><p aria-live="polite">{expanded?new Intl.NumberFormat(SEO_LOCALES[lang].hreflang).format(list.length)+" · ":""}{labels("continue")}</p></div>
+     {expanded?
+      <button className={styles.button} type="button" disabled={!ready} onClick={reset}>{labels("reset")}</button>:
+      <Link className={styles.button} href={directory+"?view=all#tool-results"} onClick={event=>{
+       if(!ready||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+       event.preventDefault();
+       setShowAll(true);
+       resultRef.current?.focus();
+      }}>{labels("more")} <span aria-hidden="true">→</span></Link>}
+    </div>
+    {list.length?<div className={styles.grid}>
+     {list.map(item=>{
+      const title=toolTitle(lang,item.slug,lang==="zh"?item.titleZh:item.titleEn);
+      return <Link href={toolHref(item)} key={item.href} className={styles.card+" lx11-tool-card"} data-tool-slug={item.slug}>
+       <span className={styles.icon}><ToolGlyph kind={item.kind} slug={coreToolIcon(item.slug)}/></span>
+       <div className={styles.cardText}>
+        <h3>{title}</h3><p>{toolCardLine(lang,item.slug,item.kind,item.descZh,item.descEn)}</p>
+        {isAnonymousLocalTool(item)&&<small className={styles.badge}>{access[2]}</small>}
+       </div>
+       <span className={styles.arrow} aria-hidden="true">→</span>
+      </Link>;
+     })}
+    </div>:<div className={styles.empty}><strong>{t("noTool")}</strong><p>{t("noToolLead")}</p>
+     <div className={styles.suggestions}>
+      {guides.map(guide=><Link key={guide.category} href={guideHref(guide.category)}>{guide.label[lang]}</Link>)}
+     </div>
+    </div>}
+   </section>
+
+   <section className={styles.band} aria-labelledby="directory-pass">
+    <h2 id="directory-pass">ToolPass{lang==="zh"?" 工具包":""}</h2>
+    <div className={styles.pass}>
+     <div><h3>{labels("passTitle")}</h3><p>{labels("passBody")}</p></div>
+     <div className={styles.actions}>
+      <Link className={styles.button} href="/tools/pass">{labels("plans")}</Link>
+      <Link className={styles.darkButton} href="/ai-wallet#wallet-topup">{labels("wallet")}</Link>
+     </div>
+    </div>
+   </section>
+
+   <section className={styles.band} aria-labelledby="directory-help">
+    <h2 id="directory-help">{labels("help")}</h2>
+    <div className={styles.grid}>
+     {guides.map(guide=><article className={styles.guide} key={guide.category}>
+      <Link href={guideHref(guide.category)}><h3>{guide.label[lang]}</h3><p>{labels("browse")}</p></Link>
+      {"related" in guide&&<Link className={styles.related} href={guideHref(guide.related)}>
+       {"relatedLabel" in guide?guide.relatedLabel:toolCategoryLabel(lang,guide.related)} <span aria-hidden="true">→</span>
+      </Link>}
+     </article>)}
+    </div>
+    <details className={styles.index}>
+     <summary>{labels("index")}</summary>
+     <ul className={styles.grid}>
+      {lang==="zh"?
+       catalog.filter(item=>!featuredHrefs.has(item.href)||expanded).map(item=><li key={item.href}><Link href={item.href}>{item.titleZh}</Link></li>):
+       localized.map(item=><li key={item.slug}><Link href={localePath(lang,"/tools/"+item.slug)}>{toolTitle(lang,item.slug,item.en)}</Link><p>{toolDescription(lang,item)}</p></li>)}
+     </ul>
+    </details>
+   </section>
+  </div>
+ </main>;
 }

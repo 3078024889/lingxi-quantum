@@ -6,6 +6,7 @@ import ToolsIndexJsonLd from "@/components/seo/ToolsIndexJsonLd";
 const toolsFact=pageGeoFact("tools","zh");
 export const metadata=publicPageMetadata("zh","/tools",toolsFact.title,toolsFact.description);
 
-export default function ToolsHubPage(){
-  return <><ToolsIndexJsonLd/><ToolsHubV11/></>;
+export default async function ToolsHubPage({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}){
+  const search=await searchParams;
+  return <><ToolsIndexJsonLd/><ToolsHubV11 key={JSON.stringify(search)} initialSearch={search}/></>;
 }

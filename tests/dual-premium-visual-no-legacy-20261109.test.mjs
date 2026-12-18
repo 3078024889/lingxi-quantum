@@ -31,9 +31,9 @@ test("wallet design is driven by validated server-side money, never static fake 
 test("tools hub preserves search, real catalog and compact reference layout",()=>{
  const page=read("app/tools/page.tsx"),tools=read("components/tools/ToolsHubV11.tsx");
  assert.match(page,/ToolsHubV11/);
- for(const term of ["publicToolSurface()","searchToolItems(","TOOL_DISPLAY_CATEGORIES","setFreeOnly(","RecentTools","lx26-tools-stage","lx26-tools-search","/tools/pass"])
+ for(const term of ["publicToolSurface()","searchToolItems(","TOOL_DISPLAY_CATEGORIES","setFreeOnly(","RecentTools","data-tools-directory","lx26-tools-search","/tools/pass"])
   assert.ok(tools.includes(term),"missing working tools behavior "+term);
- assert.equal((tools.match(/<input /g)||[]).length,1);
+ assert.equal((tools.match(/<input ref=\{searchRef\}/g)||[]).length,1);
 });
 test("scoped visual layer loaded last and retired SASI pages cannot become public creation entrypoints",()=>{
  const css=read("app/lingxifield-premium-20261109.css"),layout=read("app/layout.tsx");

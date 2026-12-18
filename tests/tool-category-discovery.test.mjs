@@ -27,3 +27,8 @@ test('Chinese and English video translation queries remain discoverable inside t
  for(const query of ['视频翻译','video translation'])assert.equal(searchToolItems(items,query,'media',item=>toolDisplayCategories(item.slug))[0]?.slug,'video-translate');
  assert.equal(searchToolItems(items,'','subtitle',()=> 'subtitle').length,items.length);
 });
+
+test('a visitor can find OCR by asking how to extract text from a scan',()=>{
+ const ocr={slug:'ocr',href:'/tools/ocr',titleZh:'图片 OCR'};
+ assert.equal(searchToolItems([...items,ocr],'扫描件怎么提取文字','all',tool=>toolDisplayCategories(tool.slug))[0]?.slug,'ocr');
+});

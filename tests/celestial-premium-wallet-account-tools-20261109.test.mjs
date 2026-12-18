@@ -68,7 +68,7 @@ test("tools hero keeps every tool and searchable category; no duplicate recent w
  assert.match(tools,/TOOL_DISPLAY_CATEGORIES\.map/);
  assert.match(tools,/data-tool-slug=\{item\.slug\}/);
  assert.match(tools,/className="lx11-tool-searchbox lx26-tools-search"/);
- assert.match(tools,/className="lx26-tools-aside"/);
+ assert.match(tools,/data-tools-directory/);
  assert.match(tools,/href="\/tools\/pass"/);
  assert.equal((tools.match(/<RecentTools\/>/g)||[]).length,1);
  assert.doesNotMatch(tools,/SasiDrama|ShortDrama/);
