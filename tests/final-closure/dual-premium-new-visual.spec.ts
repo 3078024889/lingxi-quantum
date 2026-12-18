@@ -13,7 +13,7 @@ test("Current compact tool dashboard preserves all tool cards, search and mobile
  const toggle=page.getByRole("link",{name:/更多工具|More tools/});
  await toggle.click();
  await expect.poll(()=>cards.count()).toBeGreaterThan(100);
- const search=page.locator(".lx26-tools-search input");
+ const search=directory.locator(".lx26-tools-search").getByRole("textbox");
  await search.fill("PDF");
  await expect(page.locator('a[data-tool-slug="pdf-compress"]')).toBeVisible();
  const filtered=await cards.count();
