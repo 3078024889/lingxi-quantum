@@ -1,4 +1,5 @@
 "use client";
+import styles from "./ToolWorkspace.module.css";
 import EditableNumberInput from "@/components/ui/EditableNumberInput";
 import {useEffect,useMemo,useRef,useState} from "react";
 import FileDropzone from "@/components/tools/FileDropzone";
@@ -112,10 +113,11 @@ export default function BatchImageWorkbench(){
   }finally{setStage("");setBusy(false)}
  }
  const total=useMemo(()=>results.reduce((n,x)=>n+x.size,0),[results]);
- return <div className="space-y-4" data-batch-image="true">
+ return <div className={styles.split} data-batch-image="true"><div className="space-y-3">
   <FileDropzone accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" multiple append maxFiles={50} maxSizeMB={50}
    files={files} onChange={f=>{invalidate();setFiles(f);if(f.length)trackToolEvent("file_selected","batch-image",{file_count:f.length})}} disabled={busy} kind="image"/>
   <p className="text-sm leading-6 text-[var(--lx-muted)]">{c.privacy}</p>
+  </div><div className={`${styles.settings} space-y-4`}>
   <label className="block text-sm text-[var(--lx-muted)]">{squareCopy[lang][0]}
    <select value={sizeMode} disabled={busy} onChange={e=>{invalidate();setSizeMode(e.target.value)}}
     className="mt-1 block min-h-[44px] w-full max-w-sm rounded-xl border border-[var(--lx-line)] bg-[var(--lx-panel)] px-3 py-2 text-[var(--lx-ink)]">
@@ -166,5 +168,5 @@ export default function BatchImageWorkbench(){
    <ul className="mt-2 space-y-1">{failed.map((item,i)=><li key={i} className="break-all">{item.name} · {item.reason}</li>)}</ul>
   </section>}
   {error&&<p role="alert" className="text-sm text-[var(--lx-danger)]">{error}</p>}
- </div>;
+ </div></div>;
 }

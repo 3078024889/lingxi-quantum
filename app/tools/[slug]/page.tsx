@@ -28,13 +28,8 @@ export default async function ToolSlugPage(props: Props) {
   if (tool.slug === "compress-pdf") return <PdfCompressionPage slug="compress-pdf" guide={<ToolGuide slug={tool.slug}/>}/>;
 
   return (
-    <>
-      <div className="">
-        <ToolShell tool={tool}>
-          <ToolWorkbench tool={tool} />
-          <ToolGuide slug={tool.slug}/>
-        </ToolShell>
-      </div>
-    </>
+    <ToolShell tool={tool} guide={<ToolGuide slug={tool.slug} />}>
+      <ToolWorkbench tool={tool} />
+    </ToolShell>
   );
 }

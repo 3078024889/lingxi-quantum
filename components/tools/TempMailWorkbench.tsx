@@ -1,14 +1,16 @@
 "use client";
 import ToolUiText from "@/components/tools/ToolUiText";
+import type {ReactNode} from "react";
 import ResultFileActions from "./ResultFileActions";
 import EditableNumberInput from "@/components/ui/EditableNumberInput";
 
 import {useCallback,useEffect,useMemo,useRef,useState} from "react";
-import Link from "next/link";
+
 import {useLingxiLang} from "@/lib/lingxi-i18n";
 import {tempMailText} from "@/lib/temp-mail-i18n";
 import {TOOL_PASS_ENFORCED,claimToolStart,ToolAccessError,toolAccessMessage} from "@/lib/tools/commerce/tool-start-client";
-import LingxiMiniIcon from "@/components/LingxiMiniIcon";
+import ToolWorkspaceFrame from "./ToolWorkspaceFrame";
+import styles from "./ToolWorkspace.module.css";
 import {normalizeStoredMail} from "@/lib/tools/temp-mail-message.client";
 import {detectMiniPaymentContext} from '@/lib/mini/payment-client';
 import {TEMP_MAIL_BATCH_SALES_ENABLED} from '@/lib/tools/temp-mail-policy';
@@ -40,7 +42,7 @@ const PASS_MAIL_BATCH_COPY:Record<string,{button:string;detail:string}>={
  ar:{button:"إنشاء دفعة بالباقة",detail:"يُتحقق من العدد ضمن الباقة، بحد أقصى 100 صندوق لكل حساب يوميًا."}
 };
 
-export default function TempMailWorkbench(){
+export default function TempMailWorkbench({guide}: {guide?: ReactNode}){
  const{lang}=useLingxiLang();
  const t=(key:Parameters<typeof tempMailText>[1],vars:Record<string,string|number>={})=>tempMailText(lang,key,vars);
  const[box,setBox]=useState<Box|null>(null);
@@ -283,14 +285,10 @@ const remaining=useMemo(()=>box?Math.max(0,new Date(box.expiresAt).getTime()-now
   window.addEventListener("message",h);return()=>window.removeEventListener("message",h);
  },[pendingQuote]);
 
- return <div className="mx-auto max-w-5xl space-y-5">
-  <Link href="/tools" className="lx-tool-back">← <ToolUiText text={"返回实用工具"} /></Link>
+ return <ToolWorkspaceFrame title={t("title")} intro={t("lead")} note={t("usageHint")} guide={guide}><div className={styles.split}><div className="space-y-3">
 
-  <section className="rounded-3xl border border-[var(--lx-line)] bg-[var(--lx-panel)] p-6">
-   <div className="lx-special-tool-title"><LingxiMiniIcon name="mail" size="title"/><h1 className="text-3xl font-semibold text-[var(--lx-ink)]">{t("title")}</h1></div>
-   <p className="mt-2 text-sm leading-6 text-[var(--lx-muted)]">{t("lead")}</p>
-   <p className="mt-3 text-sm leading-6 text-[var(--lx-muted)]">{t("usageHint")}</p>
-  </section>
+
+
 
   {restoring?
    <section className="rounded-3xl border border-[var(--lx-line)] bg-[var(--lx-panel)] p-6 text-sm text-[var(--lx-muted)]">{t("restoring")}</section>
@@ -330,7 +328,8 @@ const remaining=useMemo(()=>box?Math.max(0,new Date(box.expiresAt).getTime()-now
    </>
   }
 
-  <section className="rounded-3xl border border-[var(--lx-line)] bg-[var(--lx-panel)] p-6">
+  </div><div className="space-y-3">
+  <section className="rounded-xl border border-[var(--lx-line)] bg-[var(--lx-panel)] p-4">
    <div className="flex flex-wrap items-end justify-between gap-4">
     <div><h2 className="text-lg font-semibold text-[var(--lx-ink)]">{t("myMailboxes")}</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--lx-muted)]">{t("myMailboxesLead")}</p></div>
     <button onClick={()=>void loadOwnedRef.current()} className="rounded-full border border-[var(--lx-line)] px-4 py-2 text-sm">{t("refreshAll")}</button>
@@ -352,5 +351,5 @@ const remaining=useMemo(()=>box?Math.max(0,new Date(box.expiresAt).getTime()-now
    <div className="mt-4 flex flex-wrap items-center gap-3"><span className="text-xs text-[var(--lx-faint)]">{TOOL_PASS_ENFORCED?(PASS_MAIL_BATCH_COPY[lang]||PASS_MAIL_BATCH_COPY.en).detail:TEMP_MAIL_BATCH_SALES_ENABLED?t("unitPrice"):t('batchPausedBody')}</span>{owned.length>0&&<><button onClick={()=>void copy(owned.map(x=>x.address).join("\n"),"all")} className="rounded-full border border-[var(--lx-line)] px-4 py-2 text-xs">{copied==="all"?t("copied"):t("copyAll")}</button><ResultFileActions blob={csvFile} name="lingxifield-temp-mail.csv" saveLabel={t("exportCsv")}/></>}</div>
    {error&&<p className="mt-3 text-sm text-rose-600">{error}</p>}
   </section>
- </div>;
+ </div></div></ToolWorkspaceFrame>;
 }

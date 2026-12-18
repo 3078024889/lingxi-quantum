@@ -1,13 +1,15 @@
 "use client";
-import ToolUiText,{useToolUiCopy} from "@/components/tools/ToolUiText";
+import {useToolUiCopy} from "@/components/tools/ToolUiText";
 import {useEffect,useMemo,useRef,useState} from "react";
 import {usePreferredCurrency} from "@/components/CurrencyPreferenceProvider";
 import {deliveryText} from "@/lib/tools/commerce/delivery-copy";
 import {draftFiles,loadPaidTaskDraft,newPaidTaskDraftId,savePaidTaskDraft,deletePaidTaskDraft} from "@/lib/tools/workspace/paid-task-draft";
 import {useLingxiLang} from "@/lib/lingxi-i18n";
 import {privacyText} from "@/lib/privacy-tools-i18n";
-import Link from "next/link";
-import LingxiMiniIcon from "@/components/LingxiMiniIcon";
+
+import ToolWorkspaceFrame from "./ToolWorkspaceFrame";
+import styles from "./ToolWorkspace.module.css";
+import type {ReactNode} from "react";
 import {ensureBurnNoteAccess} from '@/lib/tools/commerce/export-access-client';
 import {METERED_EXPORT_TOOL_ID} from '@/lib/tools/commerce/metered-catalog';
 import {claimToolStart,ToolAccessError,toolAccessMessage,TOOL_PASS_ENFORCED} from '@/lib/tools/commerce/tool-start-client';
@@ -18,7 +20,7 @@ type PreparedFile={id:string;name:string;size:number;type:string;uploadUrl:strin
 type TextTask={key:string;body:{ciphertext:string;iv:string;ttlMinutes:number;mode:Mode;maxViews:number;viewDurationSeconds:number|null}};
 type PendingTextTask={id:string;signature:string;blob:Blob;task:TextTask;accessRequestId?:string};
 
-export default function BurnAfterReadWorkbench(){
+export default function BurnAfterReadWorkbench({guide}: {guide?: ReactNode}){
  const toolUiCopy=useToolUiCopy();
  const{lang}=useLingxiLang();const t=(k:string)=>privacyText(lang,k);
  const[text,setText]=useState(""),[mode,setMode]=useState<Mode>("once"),[ttl,setTtl]=useState(1440),[views,setViews]=useState(1),[duration,setDuration]=useState(30);
@@ -193,26 +195,27 @@ export default function BurnAfterReadWorkbench(){
  function email(){if(link)location.href=`mailto:?subject=${encodeURIComponent(t("burnTitle"))}&body=${encodeURIComponent(link)}`}
 
  const modes:[Mode,string,string][]=[["once",t("once"),t("onceD")],["timed",t("timed"),t("timedD")],["limited",t("limited"),t("limitedD")],["fast",t("fast"),t("fastD")]];
- return <div className="mx-auto max-w-3xl space-y-5">
-  <Link href="/tools" className="lx-tool-back">← <ToolUiText text={"返回实用工具"} /></Link>
-  <section className="rounded-3xl border border-[var(--lx-line)] bg-[var(--lx-panel)] p-6 lx-tool-panel-shell"><div className="lx-special-tool-title"><LingxiMiniIcon name="burn" size="title"/><h1 className="text-3xl font-semibold text-[var(--lx-ink)]">{t("burnTitle")}</h1></div><p className="mt-2 text-sm leading-6 text-[var(--lx-muted)]">{t("burnLead")}</p></section>
-  <section className="rounded-3xl border border-[var(--lx-line)] bg-[var(--lx-panel)] p-6">
-   <textarea value={text} onChange={e=>setText(e.target.value)} maxLength={120000} rows={7} placeholder={toolUiCopy("输入要分享的私密内容，也可以只上传文件…")} className="w-full rounded-2xl border border-[var(--lx-line)] bg-[var(--lx-soft)] p-4 text-[var(--lx-ink)] outline-none focus:border-[var(--lx-line-strong)]"/>
-   <div className="mt-4 rounded-2xl border border-dashed border-slate-300 p-4">
-    <label className="cursor-pointer font-medium text-slate-900">{t("addFiles")}<input className="hidden" type="file" multiple onChange={e=>{const x=Array.from(e.target.files||[]).slice(0,20);e.target.value="";if(x.reduce((n,f)=>n+f.size,0)>2*1024*1024*1024){setError(t("fileLimit"));return;}void (async()=>{try{const ticket=await claimToolStart("burn-after-read",x.length);passReceipt.current=String(ticket.requestId||"");passEncryption.current=null;filesClaimed.current=true;setFiles(x);setError("");}catch(err){setError(err instanceof ToolAccessError?toolAccessMessage(lang,err.code):deliveryText(lang,"failed"))}})()}}/></label>
-    <p className="mt-1 text-xs text-slate-500">{t("fileLimit")} {t("filePaid")}</p>
-    {!!files.length&&<div className="mt-3 space-y-1 text-sm text-slate-700">{files.map((f,i)=><div key={`${f.name}-${i}`} className="flex justify-between gap-3"><span className="truncate">{f.name}</span><span>{(f.size/1024/1024).toFixed(1)} MB</span></div>)}</div>}
+ return <ToolWorkspaceFrame title={t("burnTitle")} intro={t("burnLead")} guide={guide}>
+
+
+  <div className={styles.split}><div>
+   <textarea aria-label={toolUiCopy("输入要分享的私密内容，也可以只上传文件…")} value={text} onChange={e=>setText(e.target.value)} maxLength={120000} rows={7} placeholder={toolUiCopy("输入要分享的私密内容，也可以只上传文件…")} className="w-full rounded-2xl border border-[var(--lx-line)] bg-[var(--lx-soft)] p-4 text-[var(--lx-ink)] outline-none focus:border-[var(--lx-line-strong)]"/>
+   <div className="mt-4 rounded-2xl border border-dashed border-[var(--lx-line)] p-4">
+    <label className="cursor-pointer font-medium text-[var(--lx-ink)]">{t("addFiles")}<input className="hidden" type="file" multiple onChange={e=>{const x=Array.from(e.target.files||[]).slice(0,20);e.target.value="";if(x.reduce((n,f)=>n+f.size,0)>2*1024*1024*1024){setError(t("fileLimit"));return;}void (async()=>{try{const ticket=await claimToolStart("burn-after-read",x.length);passReceipt.current=String(ticket.requestId||"");passEncryption.current=null;filesClaimed.current=true;setFiles(x);setError("");}catch(err){setError(err instanceof ToolAccessError?toolAccessMessage(lang,err.code):deliveryText(lang,"failed"))}})()}}/></label>
+    <p className="mt-1 text-xs text-[var(--lx-muted)]">{t("fileLimit")} {t("filePaid")}</p>
+    {!!files.length&&<div className="mt-3 space-y-1 text-sm text-[var(--lx-ink)]">{files.map((f,i)=><div key={`${f.name}-${i}`} className="flex justify-between gap-3"><span className="truncate">{f.name}</span><span>{(f.size/1024/1024).toFixed(1)} MB</span></div>)}</div>}
    </div>
-   <div className="mt-4 grid gap-2 sm:grid-cols-2">{modes.map(([id,title,desc])=><button type="button" key={id} onClick={()=>setMode(id)} className={`rounded-2xl border p-4 text-left ${mode===id?"border-slate-900 bg-slate-50":"border-slate-200 bg-white"}`}><b className="block text-sm text-slate-950">{title}</b><span className="mt-1 block text-xs leading-5 text-slate-500">{desc}</span></button>)}</div>
+   </div><div className={styles.settings}>
+   <div className="grid gap-2 sm:grid-cols-2">{modes.map(([id,title,desc])=><button type="button" key={id} onClick={()=>setMode(id)} className={`rounded-2xl border p-4 text-left ${mode===id?"border-[var(--lx-line-strong)] bg-[var(--lx-soft)]":"border-[var(--lx-line)] bg-[var(--lx-panel)]"}`}><b className="block text-sm text-[var(--lx-ink)]">{title}</b><span className="mt-1 block text-xs leading-5 text-[var(--lx-muted)]">{desc}</span></button>)}</div>
    <div className="mt-4 flex flex-wrap gap-3">
-    <label className="text-xs text-slate-500">{t("valid")}<select value={ttl} onChange={e=>setTtl(Number(e.target.value))} className="ml-2 rounded-full border border-slate-200 px-4 py-2 text-sm text-slate-800"><option value={10}>{t("m10")}</option><option value={60}>{t("h1")}</option><option value={1440}>{t("h24")}</option><option value={4320}>{t("d3")}</option><option value={10080}>{t("d7")}</option></select></label>
-    {mode==="limited"&&<label className="text-xs text-slate-500">{t("views")}<select value={views} onChange={e=>setViews(Number(e.target.value))} className="ml-2 rounded-full border border-slate-200 px-4 py-2 text-sm text-slate-800"><option value={1}>{t("v1")}</option><option value={3}>{t("v3")}</option><option value={5}>{t("v5")}</option></select></label>}
-    {mode==="fast"&&<label className="text-xs text-slate-500">{t("timer")}<select value={duration} onChange={e=>setDuration(Number(e.target.value))} className="ml-2 rounded-full border border-slate-200 px-4 py-2 text-sm text-slate-800"><option value={5}>{t("s5")}</option><option value={10}>{t("s10")}</option><option value={30}>{t("s30")}</option><option value={60}>{t("s60")}</option></select></label>}
+    <label className="text-xs text-[var(--lx-muted)]">{t("valid")}<select value={ttl} onChange={e=>setTtl(Number(e.target.value))} className="ml-2 rounded-lg border bg-[var(--lx-panel)] border-[var(--lx-line)] px-4 py-2 text-sm text-[var(--lx-ink)]"><option value={10}>{t("m10")}</option><option value={60}>{t("h1")}</option><option value={1440}>{t("h24")}</option><option value={4320}>{t("d3")}</option><option value={10080}>{t("d7")}</option></select></label>
+    {mode==="limited"&&<label className="text-xs text-[var(--lx-muted)]">{t("views")}<select value={views} onChange={e=>setViews(Number(e.target.value))} className="ml-2 rounded-lg border bg-[var(--lx-panel)] border-[var(--lx-line)] px-4 py-2 text-sm text-[var(--lx-ink)]"><option value={1}>{t("v1")}</option><option value={3}>{t("v3")}</option><option value={5}>{t("v5")}</option></select></label>}
+    {mode==="fast"&&<label className="text-xs text-[var(--lx-muted)]">{t("timer")}<select value={duration} onChange={e=>setDuration(Number(e.target.value))} className="ml-2 rounded-lg border bg-[var(--lx-panel)] border-[var(--lx-line)] px-4 py-2 text-sm text-[var(--lx-ink)]"><option value={5}>{t("s5")}</option><option value={10}>{t("s10")}</option><option value={30}>{t("s30")}</option><option value={60}>{t("s60")}</option></select></label>}
    </div>
    <button onClick={files.length?(TOOL_PASS_ENFORCED?uploadPassShare:payAndUpload):createText} disabled={busy||(!text.trim()&&!files.length&&!recoverText)} className="mt-4 rounded-full bg-[var(--lx-ink)] px-5 py-2.5 text-sm font-medium text-[var(--lx-bg)] disabled:opacity-40">{busy?t("uploading"):(files.length?(TOOL_PASS_ENFORCED?t("generate"):t("payUpload")):t("generate"))}</button>
-   {files.length>0&&<p className="mt-2 text-xs text-slate-500">{TOOL_PASS_ENFORCED?(lang==="zh"?`本次共 ${files.length} 个文件，合计 ${totalMb} MB。按工具包或每日免费次数处理。`:`${files.length} files, ${totalMb} MB total. Uses the tools pass or the daily free allowance.`):(lang==="zh"?`本次共 ${totalMb} MB。确认价格后按你选择的支付币种继续。`:`${totalMb} MB total. Continue in your selected payment currency after confirming the price.`)}</p>}
-   {link&&<div className="mt-5 rounded-2xl bg-slate-50 p-4"><p className="text-sm font-semibold text-slate-900">{t("ready")}</p><div className="mt-2 break-all rounded-xl bg-white p-3 text-sm text-slate-700">{link}</div><div className="mt-3 flex flex-wrap gap-2"><button onClick={()=>void copy()} className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm">{copied?t("copied"):t("copy")}</button><button onClick={()=>void share()} className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm">{t("share")}</button><button onClick={email} className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm">{t("email")}</button></div></div>}
+   {files.length>0&&<p className="mt-2 text-xs text-[var(--lx-muted)]">{TOOL_PASS_ENFORCED?(lang==="zh"?`本次共 ${files.length} 个文件，合计 ${totalMb} MB。按工具包或每日免费次数处理。`:`${files.length} files, ${totalMb} MB total. Uses the tools pass or the daily free allowance.`):(lang==="zh"?`本次共 ${totalMb} MB。确认价格后按你选择的支付币种继续。`:`${totalMb} MB total. Continue in your selected payment currency after confirming the price.`)}</p>}
+   {link&&<div className="mt-5 rounded-2xl bg-[var(--lx-soft)] p-4"><p className="text-sm font-semibold text-[var(--lx-ink)]">{t("ready")}</p><div className="mt-2 break-all rounded-xl bg-[var(--lx-panel)] p-3 text-sm text-[var(--lx-ink)]">{link}</div><div className="mt-3 flex flex-wrap gap-2"><button onClick={()=>void copy()} className="rounded-full border border-[var(--lx-line)] bg-[var(--lx-panel)] px-4 py-2 text-sm">{copied?t("copied"):t("copy")}</button><button onClick={()=>void share()} className="rounded-full border border-[var(--lx-line)] bg-[var(--lx-panel)] px-4 py-2 text-sm">{t("share")}</button><button onClick={email} className="rounded-full border border-[var(--lx-line)] bg-[var(--lx-panel)] px-4 py-2 text-sm">{t("email")}</button></div></div>}
    {error&&<p className="mt-3 text-sm text-rose-600">{error}</p>}
-  </section>
- </div>;
+  </div></div>
+ </ToolWorkspaceFrame>;
 }

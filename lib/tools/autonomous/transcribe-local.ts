@@ -70,6 +70,15 @@ async function pipelineFor(device:"webgpu"|"wasm",onProgress?:(p:number,msg:stri
  mod.env.allowRemoteModels=true;
  mod.env.localModelPath="/models/";
  mod.env.useBrowserCache=true;
+ const wasm=mod.env.backends?.onnx?.wasm;
+ if(wasm){
+  // Use the same pinned ONNX Runtime assets as the on-device food recognition workflow.
+  wasm.numThreads=1;
+  wasm.wasmPaths={
+   mjs:"/runtime/food-onnx/ort-wasm-simd-threaded.asyncify.mjs",
+   wasm:"/runtime/food-onnx/ort-wasm-simd-threaded.asyncify.wasm",
+  };
+ }
  const cached=device==="webgpu"?gpuPipe:wasmPipe;
  if(cached)return cached;
  const pipe=await mod.pipeline(

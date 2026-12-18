@@ -1,6 +1,24 @@
 /* LINGXIFIELD /tools compact visual layout, 2026-11-04.
  * Scoped to the actual tools index. The existing registry, search, pricing,
  * navigation, category taxonomy and continuation flows are untouched. */
+:is(main[data-tool-workspace], main[data-tool-workspace] ~ *) .lx-growth-facts h2 {
+  font-size: clamp(1.0625rem, 2vw, 1.25rem) !important;
+}
+main[data-tool-workspace] .lx-growth-facts > details {
+  margin-block: 8px;
+}
+
+.lx11-footer.lx-tool-workspace-footer {
+  background: var(--lx-panel) !important;
+}
+.lx-tool-workspace-footer .lx-footer-directory {
+  border-bottom: 1px solid var(--lx-line);
+}
+.lx-tool-workspace-footer .lx-tool-footer-action {
+  color: var(--lx-link, var(--lx-ink)) !important;
+  font-weight: 700;
+}
+
 /* Preserve the full original LINGXIFIELD brand inside the narrower tools rail.
  * The original logo image and text are unchanged; only wrapping is adjusted. */
 @media (min-width:1024px) {

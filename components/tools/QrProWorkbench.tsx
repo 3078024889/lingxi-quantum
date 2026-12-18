@@ -1,4 +1,6 @@
 "use client";
+import styles from "./ToolWorkspace.module.css";
+import LxText from "@/components/LxText";
 import ToolUiText from "@/components/tools/ToolUiText";
 import {useLingxiLang} from "@/lib/lingxi-i18n";
 import {claimToolStart,ToolAccessError,toolAccessMessage} from "@/lib/tools/commerce/tool-start-client";
@@ -37,12 +39,15 @@ export default function QrProWorkbench(){
  const setters=[setA,setB,setC],vals=[a,b,c];
  const pngFile=useMemo(()=>{if(!dataUrl)return null;const bytes=Uint8Array.from(atob(dataUrl.split(',')[1]),c=>c.charCodeAt(0));return new Blob([bytes],{type:'image/png'})},[dataUrl]);
  const svgFile=useMemo(()=>new Blob([svg],{type:'image/svg+xml'}),[svg]);
- return <div className="space-y-4">
+ return <div className={styles.split}><div className="space-y-4">
   <div className="flex flex-wrap gap-2">{(["url","wifi","vcard","email","sms","tel","geo","event","text"] as Kind[]).map(x=><button key={x} type="button" aria-pressed={kind===x} disabled={!hydrated||busy} onClick={()=>{if(x===kind)return;setKind(x);setA(x==="url"?"https://lingxifield.com":"");setB("");setC("");resetOutput()}} className={`rounded-full border px-3 py-1.5 text-xs ${kind===x?"bg-[var(--lx-ink)] text-[var(--lx-bg)]":"border-[var(--lx-line)]"}`}>{x}</button>)}</div>
   <div className="grid gap-3">{fields.map((label,i)=>label?<label key={i} className="text-sm"><ToolUiText text={label}/><input disabled={!hydrated||busy} value={vals[i]} onChange={e=>{setters[i](e.target.value);resetOutput()}} className="mt-1 w-full rounded-xl border p-2"/></label>:null)}</div>
   <button type="button" onClick={run} disabled={!hydrated||busy||!a.trim()} aria-busy={busy||undefined} className="rounded-xl bg-[var(--lx-ink)] px-5 py-2.5 text-sm text-[var(--lx-bg)]"><ToolUiText text={busy?"正在生成…":"生成二维码"} /></button>
-  {dataUrl&&pngFile&&<div className="space-y-3"><img src={dataUrl} alt="QR" className="mx-auto h-64 w-64 bg-white p-2"/><ResultFileActions blob={pngFile} name="qrcode.png" saveLabel="PNG"/><ResultFileActions blob={svgFile} name="qrcode.svg" saveLabel="SVG"/></div>}
+
   <p className="text-xs leading-5 text-[var(--lx-muted)]"><ToolUiText text="支持静态 URL、Wi‑Fi、vCard、邮件、SMS、电话、地理位置、日历事件和纯文本。QR 本身不会过期；链接安全仍取决于编码内容。" /></p>
   {error&&<p role="alert" className="text-sm text-[var(--lx-danger)]">{error}</p>}
- </div>
+ </div><div className={`${styles.settings} space-y-3`} aria-live="polite">
+   <h2 className="font-semibold"><LxText zh="二维码预览" en="QR code preview" ja="QRコードのプレビュー" ko="QR 코드 미리보기" fr="Aperçu du code QR" de="QR-Code-Vorschau" es="Vista previa del código QR" pt="Prévia do código QR" ar="معاينة رمز QR" /></h2>
+   {dataUrl && pngFile && <><img src={dataUrl} alt="QR" className="mx-auto aspect-square w-full max-w-64 bg-white p-2"/><ResultFileActions blob={pngFile} name="qrcode.png" saveLabel="PNG"/><ResultFileActions blob={svgFile} name="qrcode.svg" saveLabel="SVG"/></>}
+ </div></div>
 }

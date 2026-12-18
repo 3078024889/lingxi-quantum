@@ -1,4 +1,5 @@
 "use client";
+import ToolWorkspaceFrame from "./ToolWorkspaceFrame";
 import {useState} from "react";
 import {useLingxiLang,type LingxiLang} from "@/lib/lingxi-i18n";
 import FileDropzone from "@/components/tools/FileDropzone";
@@ -63,9 +64,7 @@ export default function MediaOriginStarter({mode}:{mode:Mode}){
     try{const next:Result[]=[];for(const f of files){if(!f.size)throw Error(f.name+" "+t("empty"));if(f.size>250*1024*1024)throw Error(f.name+" "+t("large"));next.push(await check(f))}setResults(next)}
     catch(e){setError(e instanceof Error?e.message:t("error"))}finally{setBusy(false)}
   }
-  return <main className="mx-auto max-w-3xl space-y-6 px-5 py-12" dir={lang==="ar"?"rtl":undefined}>
-    <h1 className="text-3xl font-semibold">{t(mode==="image"?"image":"media")}</h1>
-    <p>{INTRO_BY_MODE[mode][lang]}</p>
+  return <ToolWorkspaceFrame title={t(mode==="image"?"image":"media")} intro={INTRO_BY_MODE[mode][lang]}>
     <section className="space-y-4 rounded-2xl border p-5">
       <h2 className="text-lg font-semibold">{t("select")}</h2>
       <FileDropzone files={files} onChange={next=>{setFiles(next);setResults([])}} multiple append maxFiles={20} maxSizeMB={250} accept={accept} kind={mode==="image"?"image":"media"}/>
@@ -85,5 +84,5 @@ export default function MediaOriginStarter({mode}:{mode:Mode}){
       </li>)}</ul>}
     </section>
 
-  </main>
+  </ToolWorkspaceFrame>
 }

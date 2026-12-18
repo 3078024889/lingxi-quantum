@@ -1,4 +1,5 @@
 "use client";
+import styles from "./ToolWorkspace.module.css";
 import MediaTrimPreview from "./MediaTrimPreview";
 import EditableNumberInput from "@/components/ui/EditableNumberInput";
 
@@ -98,9 +99,11 @@ export default function VideoToolkitWorkbench({initialMode="compress",standalone
   }catch(e){setError(toolAccessMessage(lang,e instanceof ToolAccessError?e.code:"TOOL_ACCESS_UNAVAILABLE"))}
  }
  const modes:[Mode,string][]=[["compress",t("压缩","Compress")],["trim",t("截取","Trim")],["audio",t("提取 MP3","Extract MP3")],["mute",t("静音","Mute")],["convert",t("转 MP4","Convert MP4")],["rotate",t("旋转","Rotate")],["speed",t("变速","Speed")]];
- return <div data-video-toolkit data-hydrated={hydrated ? "true" : "false"} className="space-y-4">
+ return <div data-video-toolkit data-hydrated={hydrated ? "true" : "false"} className={styles.split}>
+  <div className="space-y-3">
   <FileDropzone accept="video/*,audio/*" multiple maxFiles={10} maxSizeMB={500} files={files} onChange={f=>{setFiles(f);setOutputs([]);setError("")}} disabled={busy||!hydrated} kind="media"/>
   <RemoteMediaImporter acceptKind="video" onImported={addRemote} disabled={busy||!hydrated}/>
+  </div><div className={`${styles.settings} space-y-4`}>
   {!standalone&&<div className="flex flex-wrap gap-2">{modes.map(([v,n])=><button type="button" key={v} disabled={busy||!hydrated} aria-pressed={mode===v} onClick={()=>{setMode(v);setOutputs([]);setError("")}} className={`rounded-full border px-4 py-2 text-sm ${mode===v?"border-[var(--lx-line-strong)] bg-[var(--lx-ink)] text-[var(--lx-bg)]":"border-[var(--lx-line)] bg-[var(--lx-panel)] text-[var(--lx-muted)]"}`}>{n}</button>)}</div>}
   {mode==="compress"&&<label className="block text-sm text-[var(--lx-muted)]">{t("压缩强度","Compression")}<select value={preset} onChange={e=>setPreset(e.target.value as CompressPreset)} className="mt-1 w-full rounded-xl border border-[var(--lx-line)] bg-[var(--lx-panel)] px-3 py-2"><option value="high">{t("高清","High quality")}</option><option value="balanced">{t("均衡","Balanced")}</option><option value="small">{t("更小体积","Smaller file")}</option></select></label>}
   {mode==="trim"&&<>
@@ -114,5 +117,5 @@ export default function VideoToolkitWorkbench({initialMode="compress",standalone
   {mode!=="audio"&&<div className="grid gap-3 sm:grid-cols-2"><label className="text-sm text-[var(--lx-muted)]">{t("输出分辨率","Output resolution")}<select value={resolution} onChange={e=>setResolution(e.target.value as Resolution)} className="mt-1 w-full rounded-xl border border-[var(--lx-line)] bg-[var(--lx-panel)] px-3 py-2"><option value="source">{t("保持原尺寸","Keep source")}</option><option value="1080">1080p</option><option value="720">720p</option><option value="480">480p</option></select></label><label className="text-sm text-[var(--lx-muted)]">{t("画面流畅度","Frame rate")}<select disabled={busy} value={fps} onChange={e=>{setFps(Number(e.target.value));setOutputs([])}} className="mt-1 w-full rounded-xl border border-[var(--lx-line)] bg-[var(--lx-panel)] px-3 py-2"><option value={0}>{t("保持原样","Keep original")}</option>{[24,25,30,50,60].map(value=><option key={value} value={value}>{value} FPS</option>)}</select></label></div>}
   <div className="flex gap-3"><button disabled={!files.length||busy} onClick={run} className="rounded-xl bg-[var(--lx-ink)] px-5 py-2.5 text-sm font-medium text-[var(--lx-bg)] disabled:opacity-40">{busy?plainText(lang,"working"):t("开始处理","Start processing")}</button>{busy&&<button onClick={cancel} className="rounded-xl border border-[var(--lx-danger)] px-5 py-2.5 text-sm text-[var(--lx-danger)]">{t("取消","Cancel")}</button>}</div>
   {stage&&!outputs.length&&<p className="text-sm text-[var(--lx-faint)]">{stage}</p>}{error&&<p role="alert" className="rounded-xl border border-[var(--lx-danger)] p-4 text-sm text-[var(--lx-danger)]">{plainMessage(lang,error)}</p>}{outputs.length>0&&compressionNotices.original&&<p role="status" className="text-sm text-[var(--lx-muted)]">{t("压缩后体积没有变小，已保留原文件","The encoded file was not smaller; the original file is provided instead.")}</p>}{outputs.length>0&&compressionNotices.larger&&<p role="status" className="text-sm text-[var(--lx-muted)]">{t("已按指定尺寸或帧率导出，但文件体积比原文件大","The requested size or frame rate was applied, but the resulting file is larger.")}</p>}{outputs.length>0&&<ResultPanel files={outputs} messageZh={plainText(lang,"ready")} messageEn={plainText(lang,"ready")}/>}
- </div>
+ </div></div>
 }

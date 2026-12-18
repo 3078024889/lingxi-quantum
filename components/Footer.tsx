@@ -1,6 +1,8 @@
 "use client";
 import Image from"next/image";
 import Link from"next/link";
+import {usePathname} from "next/navigation";
+import LxText from "@/components/LxText";
 import {useState} from"react";
 import{useLingxiLang,LANG_NAMES,type LingxiLang}from"@/lib/lingxi-i18n";
 import {SIAI_DISCOVERY} from "@/lib/siai-search-discovery";
@@ -109,7 +111,9 @@ const FOOTER_BRAND_SHORT:Record<LingxiLang,string>={
   ar:"تصنيفات SI وAI وSIAI العالمية وسوق برامج SASI وأكثر من 100 أداة عبر الإنترنت."
 };
 
-export default function Footer({compact=false}:{compact?:boolean}={}){
+export default function Footer({compact=false, toolsLayout=false}:{compact?:boolean;toolsLayout?:boolean}={}){
+ const pathname=usePathname();
+ const workspace=toolsLayout && /^\/tools\/(?!admin(?:\/|$)|pass(?:\/|$)|pay(?:\/|$))[^/]+/.test(pathname);
  const{t,lang,setLang}=useLingxiLang();
  const c=FOOTER_LINKS[lang]??FOOTER_LINKS.en;
  const discovery=SIAI_DISCOVERY[lang];
@@ -144,12 +148,13 @@ export default function Footer({compact=false}:{compact?:boolean}={}){
    </nav>
   </section>
 );
- return <footer className="lx11-footer lx-branded-footer lx-footer-v3 lx-footer-v4" id="wechat" dir={lang==="ar"?"rtl":"ltr"}>
-  {compact?<details className="lx-footer-directory"><summary>{overview.headline}</summary>{showcase}</details>:showcase}
-  {!compact&&<div className="lx-footer-v3-sasi">
+ const market=<div className="lx-footer-v3-sasi">
    <div><strong>✨ {overview.sasiTitle}</strong><span>{overview.sasiDescription}</span></div>
    <Link href="/sasi">{c.sasi} ↗</Link>
-  </div>}
+  </div>;
+ return <footer className={`lx11-footer lx-branded-footer lx-footer-v3 lx-footer-v4${workspace?" lx-tool-workspace-footer":""}`} id="wechat" dir={lang==="ar"?"rtl":"ltr"}>
+  {compact||workspace?<details className="lx-footer-directory"><summary>{overview.headline}</summary>{showcase}{workspace&&market}</details>:showcase}
+  {!compact&&!workspace&&market}
   <div className="lx11-footer-grid lx-footer-v3-nav lx-footer-v4-nav">
    <section className="lx11-footer-brand">
     <Link className="lx11-footer-logo" href="/" aria-label="LINGXIFIELD"><Image src="/images/lingxifield-logo.png" alt="" width={70} height={70}/><div><b>灵犀场 LINGXIFIELD</b></div></Link>
@@ -184,10 +189,12 @@ export default function Footer({compact=false}:{compact?:boolean}={}){
     <Link href="/tools">{c.all}</Link><Link href="/tools?q=PDF">{c.pdf}</Link>
     <Link href="/tools?q=OCR">{c.ocr}</Link><Link href="/tools?q=视频">{c.video}</Link>
     <Link href="/tools?q=临时邮箱">{c.temp}</Link>
+    {workspace&&<Link className="lx-tool-footer-action" href="/tools/pass"><LxText zh="ToolPass 工具包" en="ToolPass" ja="ToolPass ツールパス" ko="ToolPass 도구 이용권" fr="Forfait ToolPass" de="ToolPass" es="Pase ToolPass" pt="Passe ToolPass" ar="باقة ToolPass"/> <span aria-hidden="true">{lang==="ar"?"←":"→"}</span></Link>}
    </nav>
    <nav aria-label={c.account}>
     <b className="lx-footer-v4-heading"><span aria-hidden="true">♙</span>{c.account}</b>
     <Link href="/about">{c.about}</Link><Link href="/account">{copy[lang].account}</Link>
+    {workspace&&<Link className="lx-tool-footer-action" href="/ai-wallet#wallet-topup">{t("wallet")} · {t("recharge")} <span aria-hidden="true">{lang==="ar"?"←":"→"}</span></Link>}
     <Link href="/account/orders">{copy[lang].orders}</Link><Link href="/refunds">{copy[lang].refunds}</Link>
     <Link href="/terms">{c.terms}</Link><Link href="/privacy">{c.privacy}</Link><Link href="/release">{copy[lang].release}</Link>
    </nav>

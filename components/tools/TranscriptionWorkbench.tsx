@@ -1,4 +1,6 @@
 "use client";
+import styles from "./ToolWorkspace.module.css";
+import LxText from "@/components/LxText";
 import {TOOL_PASS_ENFORCED} from "@/lib/tools/commerce/tool-start-client";
 import {useEffect,useMemo,useRef,useState} from "react";
 import FileDropzone from "@/components/tools/FileDropzone";
@@ -32,8 +34,10 @@ export default function TranscriptionWorkbench({video=false}:{video?:boolean}){
  async function run(){const f=files[0];if(!f||running.current)return;running.current=true;const current=++generation.current;setBusy(true);setError(null);setSegments([]);original.current=[];setProgress(0);try{const r=await transcribeLocal(f,p=>{if(current===generation.current)setProgress(Math.round(p*100))},source);if(current!==generation.current)return;original.current=r.segments.map(segment=>({...segment}));setSegments(r.segments)}catch(e){if(current===generation.current)setError("fileError");throw e}finally{running.current=false;if(current===generation.current)setBusy(false)}}
  const exports=useMemo(()=>transcriptExports(segments),[segments]);
  const text=segments.map(segment=>segment.text.trim()).filter(Boolean).join('\n');
- return <div className="space-y-4">
+ return <div className={styles.split}><div>
   <FileDropzone accept={video?"video/*,audio/*,.mp4,.mov,.m4v,.mkv,.webm,.wav,.mp3,.m4a,.aac,.ogg,.opus,.flac":"audio/*,.wav,.mp3,.m4a,.aac,.ogg,.opus,.flac"} files={files} onChange={f=>{setAuthorizedInput(Boolean(f[0]));generation.current++;setDraftReady(false);setFiles(f);setSegments([]);original.current=[];setError(null);setDraftId(f[0]?newPaidTaskDraftId():"")}} disabled={busy||!restored} kind="media" maxSizeMB={250}/>
+  </div><div className={`${styles.settings} space-y-4`}>
+  {(!files.length || !restored) && <p className="text-sm text-[var(--lx-muted)]"><LxText zh="请选择音频或视频文件" en="Choose a media file to continue" ja="メディアファイルを選択" ko="미디어 파일을 선택하세요" fr="Sélectionnez un fichier multimédia" de="Mediendatei auswählen" es="Selecciona un archivo multimedia" pt="Selecione um arquivo de mídia" ar="اختر ملف وسائط للمتابعة" /></p>}
   {files.length>0&&<label className="flex max-w-xs flex-col gap-1.5 text-sm">
    {lang==="zh"?"原始语言":"Original language"}
    <select value={source} disabled={busy} onChange={event=>setSource(event.target.value)} className="rounded-xl border border-[var(--lx-line)] bg-[var(--lx-panel)] px-3 py-2">
@@ -50,5 +54,5 @@ export default function TranscriptionWorkbench({video=false}:{video?:boolean}){
    <details open className="rounded-2xl border border-[var(--lx-line)] p-4"><summary className="cursor-pointer font-medium">{lang==='zh'?'校对文字':'Review text'}</summary><div className="mt-4 space-y-3">{segments.map((segment,index)=><label key={index} className="block"><span className="text-xs tabular-nums text-[var(--lx-muted)]">{index+1} · {segment.start.toFixed(1)}–{segment.end.toFixed(1)} s</span><textarea aria-label={`${lang==='zh'?'字幕':'Subtitle'} ${index+1}`} value={segment.text} onChange={event=>setSegments(previous=>editTranscriptSegment(previous,index,event.target.value))} rows={2} className="mt-1 w-full rounded-xl border border-[var(--lx-line)] bg-[var(--lx-soft)] p-3"/></label>)}</div><button type="button" onClick={()=>setSegments(original.current.map(segment=>({...segment})))} className="mt-3 min-h-11 rounded-xl border border-[var(--lx-line)] px-4 text-sm">{lang==='zh'?'恢复识别原文':'Restore recognized text'}</button></details>
    {text&&<ResultPanel files={exports} sourceSlug={toolId}/>}
   </div>}
- </div>;
+ </div></div>;
 }

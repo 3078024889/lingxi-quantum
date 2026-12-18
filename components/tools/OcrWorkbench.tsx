@@ -1,4 +1,5 @@
 "use client";
+import styles from "./ToolWorkspace.module.css";
 import {copyToolResult} from "@/lib/tools/commerce/copy-result";
 import ToolUiText from "@/components/tools/ToolUiText";
 import {plainMessage} from "@/lib/tools/plain-copy";
@@ -74,8 +75,9 @@ export default function OcrWorkbench(){
   try{await copyToolResult(text);setCopied(name);setTimeout(()=>setCopied(""),1600)}catch{}
  }
 
- return <div className="space-y-4">
+ return <div className={styles.split}><div>
   <FileDropzone accept="image/*" multiple maxFiles={30} maxSizeMB={30} files={files} onChange={rows=>{setFiles(rows);setResults([]);setStage('');setError('');if(rows.length)trackToolEvent("file_selected",toolId,{file_count:rows.length})}} disabled={busy} kind="image"/>
+  </div><div className={`${styles.settings} space-y-4`}>
   <label className="block text-sm text-[var(--lx-muted)]">{c.language}
    <select disabled={busy} value={ocrLang} onChange={e=>setOcrLang(e.target.value)} className="mt-1 w-full rounded-xl border border-[var(--lx-line)] bg-[var(--lx-panel)] px-3 py-2.5 text-[var(--lx-ink)] outline-none focus:border-[var(--lx-line-strong)]">
     <option value="chi_sim+eng"><ToolUiText text="简体中文 + English" /></option><option value="chi_tra+eng"><ToolUiText text="繁體中文 + English" /></option><option value="eng">English</option><option value="jpn+eng"><ToolUiText text="日本語 + English" /></option><option value="kor+eng">한국어 + English</option><option value="fra+eng">Français + English</option><option value="deu+eng">Deutsch + English</option><option value="spa+eng">Español + English</option>
@@ -99,5 +101,5 @@ export default function OcrWorkbench(){
   {!!exports.length&&<ResultPanel files={exports} messageZh={c.done} messageEn={c.done} sourceSlug={toolId}/>}
   {stage===c.done&&exports.length>0&&<ToolPassUpgradeLink afterResult/>}
   {error&&<p role="alert" className="rounded-xl border border-[var(--lx-danger)] bg-[var(--lx-panel)] p-4 text-sm text-[var(--lx-danger)]">{plainMessage(lang,error)}</p>}
- </div>;
+ </div></div>;
 }

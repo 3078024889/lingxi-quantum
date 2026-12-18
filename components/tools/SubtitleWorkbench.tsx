@@ -1,4 +1,5 @@
 "use client";
+import styles from "./ToolWorkspace.module.css";
 import {parseSubtitleWorkspace,buildSubtitleWorkspace} from '@/lib/tools/shared/subtitle-workspace';
 import ToolUiText from "@/components/tools/ToolUiText";
 import EditableNumberInput from "@/components/ui/EditableNumberInput";
@@ -48,9 +49,10 @@ export default function SubtitleWorkbench(){
   }catch(e){setError(e instanceof ToolAccessError?toolAccessMessage(lang,e.code):simple[4])}
   finally{lock.current=false;setBusy(false)}
  }
- return <div className="space-y-4">
+ return <div className={styles.split}><div className="space-y-3">
   <label onDragOver={event=>event.preventDefault()} onDrop={event=>{event.preventDefault();const file=event.dataTransfer.files?.[0];if(file)void acceptFile(file)}} className="block cursor-pointer rounded-2xl border border-dashed border-[var(--lx-line)] bg-[var(--lx-soft)] p-7 text-center"><input disabled={busy} type="file" accept=".srt,.vtt,text/plain,text/vtt" className="hidden" onChange={event=>{const file=event.target.files?.[0];event.target.value='';if(file)void acceptFile(file)}}/><b>{c.load}</b><p className="mt-1 text-sm text-[var(--lx-muted)]">{c.paste}</p></label>
   <textarea aria-label={c.load} disabled={busy} rows={14} value={raw} onChange={event=>{fileVersion.current++;setRaw(event.target.value);setError('')}} className="w-full rounded-2xl border border-[var(--lx-line)] bg-[var(--lx-panel)] p-4 font-mono text-sm"/>
+  </div><div className={`${styles.settings} space-y-4`}>
   <fieldset disabled={busy} className="space-y-4">
    <div className="flex flex-wrap items-center gap-2"><button type="button" onClick={()=>setShift(value=>value-500)} className="min-h-11 rounded-xl border border-[var(--lx-line)] px-4">{simple[0]}</button><button type="button" onClick={()=>setShift(value=>value+500)} className="min-h-11 rounded-xl border border-[var(--lx-line)] px-4">{simple[1]}</button><button type="button" onClick={()=>{setShift(0);setScale(1);setFromFps(0);setToFps(0)}} className="min-h-11 rounded-xl border border-[var(--lx-line)] px-4">{simple[2]}</button><output aria-live="polite" className="text-sm tabular-nums">{shift>0?'+':''}{shift/1000} s</output></div>
    <details className="rounded-xl border border-[var(--lx-line)] p-4"><summary className="cursor-pointer text-sm">{simple[3]}</summary><div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -64,5 +66,5 @@ export default function SubtitleWorkbench(){
   <button disabled={busy||!raw.trim()} aria-busy={busy} onClick={()=>void prepare()} className="min-h-11 rounded-xl bg-[var(--lx-ink)] px-4 py-2.5 text-sm text-[var(--lx-bg)] disabled:opacity-40">{c.prepare}{count?` · ${count}`:''}</button>
   {!!results.length&&<ResultPanel files={results} messageZh={c.ready} messageEn={c.ready}/>}
   {error&&<p role="alert" className="text-sm text-[var(--lx-danger)]">{error}</p>}
- </div>
+ </div></div>
 }

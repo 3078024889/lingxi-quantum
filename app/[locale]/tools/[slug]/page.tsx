@@ -24,7 +24,7 @@ export default async function LocalizedTool(props:Props){
  const description=buildSearchOptimizedToolMetadata(tool.slug,locale).description??toolDescription(locale,tool);
  return <GrowthPageShell locale={locale} eyebrow={c.toolsTitle} title={title} description={description} backHref="/tools" backLabel={c.toolsTitle}>
   <ToolSeoJsonLd locale={locale} tool={tool}/>
-  <div className="lx-growth-tool-actions"><LocaleEntryLink locale={locale} href={`/tools/${tool.slug}`}>{c.open} →</LocaleEntryLink></div>
+  <div className="lx-growth-tool-actions"><LocaleEntryLink locale={locale} href={`/tools/${tool.slug}?lang=${locale}`}>{c.open} →</LocaleEntryLink></div>
   <ToolFacts tool={tool} locale={locale}/>
  </GrowthPageShell>;
 }

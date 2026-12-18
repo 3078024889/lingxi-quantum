@@ -1,6 +1,7 @@
 "use client";
 import {plainText,plainMessage} from "@/lib/tools/plain-copy";
 import Link from "next/link";
+import LxText from "@/components/LxText";
 import {claimToolStart,TOOL_PASS_ENFORCED,ToolAccessError,toolAccessMessage} from "@/lib/tools/commerce/tool-start-client";
 import {toolSlugFromPathname} from "@/lib/tools/commerce/tool-route-slug";
 
@@ -112,7 +113,7 @@ export default function FileDropzone({
   const promptKey=kind==="image"?"dropImagesOrChoose":kind==="media"?"dropMediaOrChoose":kind==="pdf"?"dropPdfOrChoose":kind==="subtitle"?"dropSubtitleOrChoose":"dropOrChoose";
 
   return <div>
-    <div role="button" tabIndex={disabled?-1:0} aria-disabled={(disabled||normalizing||authorizing)||undefined} aria-busy={(normalizing||authorizing)||undefined}
+    <div data-workspace-dropzone data-custom-picker={picker ? "" : undefined} role="button" tabIndex={disabled?-1:0} aria-disabled={(disabled||normalizing||authorizing)||undefined} aria-busy={(normalizing||authorizing)||undefined}
       onKeyDown={e=>{if(!disabled&&!normalizing&&!authorizing&&(e.key==="Enter"||e.key===" ")){e.preventDefault();inputRef.current?.click()}}}
       onClick={()=>!disabled&&!normalizing&&!authorizing&&inputRef.current?.click()}
       onDragEnter={e=>{e.preventDefault();if(!disabled)setDrag(true)}}
@@ -120,9 +121,14 @@ export default function FileDropzone({
       onDragLeave={e=>{if(e.currentTarget.contains(e.relatedTarget as Node|null))return;setDrag(false)}}
       onDrop={e=>{e.preventDefault();setDrag(false);if(!disabled&&!normalizing&&!authorizing)void apply(e.dataTransfer.files)}}
       className={`${picker?.className??""} cursor-pointer rounded-2xl border border-dashed px-6 py-9 text-center transition ${drag?"border-[var(--lx-line-strong)] bg-[var(--lx-soft)] ring-4 ring-[var(--lx-soft)]":"border-[var(--lx-line)] bg-[var(--lx-soft)] hover:border-[var(--lx-line-strong)]"} ${disabled?"pointer-events-none opacity-50":""}`}>
-      {picker&&<span data-picker-icon aria-hidden="true">⇧</span>}
+      {picker ? <span data-picker-icon aria-hidden="true">⇧</span> : <span data-workspace-marker className="hidden" aria-hidden="true">↑</span>}
       <p className="text-base font-medium text-[var(--lx-ink)]">{uploadText(lang,drag?"dragActive":promptKey)}</p>
-      {picker&&<span data-picker-action>{picker.action}</span>}
+      {picker ? <span data-picker-action>{picker.action}</span> :
+        <span data-workspace-picker className="hidden" aria-hidden="true">
+          <LxText zh="选择文件" en="Choose files" ja="ファイルを選択" ko="파일 선택"
+            fr="Choisir des fichiers" de="Dateien auswählen" es="Elegir archivos"
+            pt="Selecionar arquivos" ar="اختر الملفات" />
+        </span>}
       <p className="mt-2 text-xs leading-5 text-[var(--lx-faint)]">
         {normalizing||authorizing?documentIntakeText(lang,"busy"):uploadText(lang,"maxFile",{size:maxSizeMB})}{multiple?` · ${uploadText(lang,"maxFiles",{count:maxFiles})}`:""}
       </p>

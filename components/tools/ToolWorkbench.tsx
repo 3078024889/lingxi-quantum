@@ -16,6 +16,8 @@ import TextWorkbench from "./TextWorkbench";
 import type { ToolMeta } from "@/lib/tools/types";
 import type { ToolRunResult } from "@/lib/tools/types";
 import { targetBytesForSlug } from "@/lib/tools/registry";
+import styles from "./ToolWorkspace.module.css";
+import LxText from "@/components/LxText";
 import FileDropzone from "./FileDropzone";
 import ResultPanel from "./ResultPanel";
 import ErrorExplain from "./ErrorExplain";
@@ -161,7 +163,8 @@ function FileToolWorkbench({ tool }: { tool: ToolMeta }) {
   }
 
   return (
-    <div>
+    <div className={styles.split}>
+      <div className="space-y-3">
       <FileDropzone
         accept={tool.accept || "*/*"}
         multiple={!!tool.multiple}
@@ -174,6 +177,12 @@ function FileToolWorkbench({ tool }: { tool: ToolMeta }) {
         kind={tool.category === "image" ? "image" : tool.category === "pdf" ? "pdf" : "file"}
       />
 
+      {files.length > 0 && <ul className="text-sm text-[var(--lx-muted)]">{files.map((file, index) => <li key={index} className="break-all">{file.name}</li>)}</ul>}
+      </div>
+      <div className={styles.settings}>
+      <h2 className="font-semibold"><LxText zh="设置与输出" en="Settings and output" ja="設定と出力"
+        ko="설정 및 출력" fr="Paramètres et sortie" de="Einstellungen und Ausgabe" es="Ajustes y salida"
+        pt="Definições e saída" ar="الإعدادات والمخرجات" /></h2>
       {accessError&&<div role="alert" className="my-3 rounded-xl border border-red-400 p-3 text-sm">{accessError} <Link className="underline" href="/tools/pass">{toolRuntimeText(lang,"查看通用工具包","View all-tools pass")}</Link></div>}
       {tool.slug === "webp-to-jpg" && (
         <div className="mt-4 flex flex-wrap gap-3 text-sm text-bone-dim">
@@ -246,7 +255,7 @@ function FileToolWorkbench({ tool }: { tool: ToolMeta }) {
         type="button"
         disabled={busy || files.length === 0}
         onClick={run}
-        className="mt-6 w-full rounded-sm bg-lattice px-6 py-3.5 text-sm font-medium uppercase tracking-widest2 text-void-deep transition hover:bg-amber disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
+        className="mt-4 min-h-11 rounded-lg bg-[#5143d6] px-5 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
       >
         {busy ? t("处理中…","Working…") : t("立即处理","Process now")}
       </button>
@@ -267,6 +276,7 @@ function FileToolWorkbench({ tool }: { tool: ToolMeta }) {
           }} className="mt-3 rounded-xl border border-[var(--lx-line)] bg-[var(--lx-soft)] px-4 py-2.5 text-sm text-[var(--lx-ink)] disabled:opacity-50">{recoveryBusy?t("正在继续…","Continuing…"):t("继续做 PDF OCR","Continue with PDF OCR")}</button>:null}
         </>
       )}
+      </div>
     </div>
   );
 }
