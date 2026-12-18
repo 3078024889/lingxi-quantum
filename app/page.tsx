@@ -1,10 +1,7 @@
+import HomeV3Server from "@/components/HomeV3Server";
 import {publicPageMetadata} from "@/lib/seo/page-metadata";
 import {pageGeoFact} from "@/lib/seo/site-facts";
 import type { Metadata } from "next";
-import Nav from "@/components/Nav";
-import Footer from "@/components/Footer";
-import HomeProblemHub from "@/components/HomeProblemHub";
-import HomeSeoAnswers from "@/components/HomeSeoAnswers";
 import {PUBLIC_FEATURE_COPY,PUBLIC_SEARCH_TITLES} from "@/lib/public-feature-copy";
 
 export const dynamic="force-dynamic";
@@ -70,4 +67,6 @@ const HOME_STRUCTURED_DATA=[
  }
 ];
 
-export default function Home(){return <><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(HOME_STRUCTURED_DATA)}}/><Nav homeLayout/><div className="lx-home-reference" data-home-effect4="20261114" data-release-design="20261114-afternoon-three-pages" lang="zh-CN"><main><div data-growth-anchor="#global-growth-entrances"><HomeProblemHub/></div><HomeSeoAnswers locale="zh"/></main><Footer compact/></div></>;}
+export default function Home(){
+ return <><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(HOME_STRUCTURED_DATA)}}/><HomeV3Server locale="zh"/></>;
+}

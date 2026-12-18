@@ -207,7 +207,7 @@ export default function AllToolsPassPage(){
     </label>
    </div>
    <div className={premium.plans} aria-label={toolPassUiText(lang,"工具包会员方案","ToolPass plans")}>
-    {ALL_TOOLS_PASS_CATALOG.map((offer,i)=><section key={offer.sku} className={premium.plan+" "+(i===1?premium.planFeatured:"")}>
+    {ALL_TOOLS_PASS_CATALOG.map((offer,i)=><section key={offer.sku} id={offer.sku} className={premium.plan+" "+(i===1?premium.planFeatured:"")}>
      {i===1&&<span className={premium.planBadge}>{toolPassUiText(lang,"♛ 热门推荐","♛ Most popular")}</span>}
      <h2 className={premium.planDuration}>{i===0&&zh?"7 天体验":[c.week,c.month,c.quarter,c.year][i]}</h2>
      <strong className={premium.planPrice}>{currency==="CNY"?"¥":"$"}{offer.price}</strong>

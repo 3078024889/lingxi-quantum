@@ -4,25 +4,20 @@ import test from 'node:test';
 
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 
-test('homepage FAQ uses a compact four-column desktop grid and responsive breakpoints', () => {
-  const css = read('app/home-afternoon-20261114.css');
-  const faq = css.slice(css.lastIndexOf('20261115: compact four-column FAQ'));
-  assert.ok(faq.length > 0, 'four-column FAQ override must exist');
-  assert.match(faq, /\.lx-home-reference \.lx-seo-question-grid\{grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
-  assert.match(faq, /\.lx-home-faq-copy h3\{font-size:16px/);
-  assert.match(faq, /\.lx-home-faq-copy p\{font-size:14px/);
-  assert.match(faq, /@media\s*\(\s*max-width:\s*1180px\s*\)/);
-  assert.match(faq, /@media\s*\(\s*max-width:\s*640px\s*\)/);
+test('homepage FAQ is rendered as full answers in the compact responsive grid', () => {
+  const css = read('components/home-v3.css');
+  const faq = read('components/HomeSeoAnswers.tsx');
+  assert.match(css, /\.home-four\s*\{grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
+  assert.match(css, /@media\(max-width:1023px\)\s*\{[\s\S]*?\.home-four\s*\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(faq, /home-grid home-four home-faq/);
+  assert.match(faq, /<p>\{item\.a\}<\/p><Link href=\{item\.href\}>/);
 });
 
-test('homepage body copy follows the Tools and SIAI 14px reading scale', () => {
-  const css = read('app/home-afternoon-20261114.css');
-  const scale = css.slice(css.lastIndexOf('20261115: homepage typography baseline'));
-  assert.ok(scale.length > 0, 'homepage typography override must exist');
-  assert.match(scale, /\.lx-home-growth-card>p[^}]*font-size:14px/);
-  assert.match(scale, /\.lx-home-feature-copy small\{font-size:14px/);
-  assert.match(scale, /\.lx-home-popular-tools p[^}]*font-size:14px/);
-  assert.match(scale, /\.lx-home-faq-copy p\{font-size:14px/);
+test('both homepage routes use one version and keep real catalog and ToolPass sources', () => {
+  assert.match(read('app/page.tsx'), /<HomeV3Server locale="zh"\/>/);
+  assert.match(read('app/[locale]/page.tsx'), /<HomeV3Server locale=\{params\.locale as SeoLocale\}\/>/);
+  assert.match(read('components/HomeV3Server.tsx'), /publicMarketplaceListings\(\)/);
+  assert.match(read('components/HomeV3.tsx'), /ALL_TOOLS_PASS_CATALOG\.map/);
 });
 
 test('SIAI and Tools content rails use the shared 1600px responsive width', () => {

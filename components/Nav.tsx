@@ -282,7 +282,7 @@ export default function Nav({homeLayout=false}:{homeLayout?:boolean}={}) {
           <div className="lx-home-mobile-actions">
             <CurrencySelector compact />
             <NotificationBell />
-            <Link href={rechargeHref} aria-label={t("recharge")} className="lx-home-mobile-login" onClick={rechargeClick}>💎</Link>
+            <Link href={rechargeHref} aria-label={t("recharge")} className="lx-home-mobile-login" onClick={rechargeClick}><span aria-hidden="true">◇</span> {t("recharge")}</Link>
             <button type="button" className="lx11-mobile-account" aria-label={mt.account} title={mt.account} aria-expanded={menuOpen} onClick={() => setMenuOpen(value => !value)}>
               <LingxiMiniIcon name="account" size="nav"/>
             </button>
@@ -417,7 +417,7 @@ export default function Nav({homeLayout=false}:{homeLayout?:boolean}={}) {
        </>
       )}
       <PublicAnnouncementTicker/>
-      <MobileBottomNav/>
+      <MobileBottomNav homeLayout={homeLayout}/>
       {open && <button className="lx11-backdrop" onClick={() => setOpen(false)} />}
       <aside className={`lx11-sidebar lx11-drawer ${open ? "is-open" : ""}`}>{side}</aside>
     </>

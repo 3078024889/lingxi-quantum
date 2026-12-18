@@ -1,15 +1,10 @@
 "use client";
-import {useMemo,useState,type FormEvent} from "react";
+import {useEffect,useMemo,useState,type FormEvent} from "react";
 import {useRouter} from "next/navigation";
 import Link from "next/link";
-import {useLingxiLang,type LingxiLang} from "@/lib/lingxi-i18n";
+import {type LingxiLang} from "@/lib/lingxi-i18n";
 import {isLikelyToolQuery} from "@/lib/tools/search-intents-v44r2.mjs";
-import {HomeHeroVisual,HomeGlobalGrowth} from "@/components/HomeGlobalGrowth";
-import {SiaiSearchDiscovery} from "@/components/SiaiSearchDiscovery";
-import {HomeTaskHeading,HomeTaskLinks} from "@/components/HomeTaskFront";
-import {SIAI_DISCOVERY} from "@/lib/siai-search-discovery";
 type HeroCopy={title:string;lead:string;subline:string;primary:string;secondary:string;placeholder:string;begin:string;proof:string[]};
-const globalSiaiEntry={href:"/siai",icon:"products"} as const;
 const HERO_COPY:Record<LingxiLang,HeroCopy>={
  zh:{title:"全球智能服务与实用工具平台",lead:"全球 SIAI 排行榜比较模型能力、真实价格、免费额度、地区可用性与商用授权；SASI 智能软件市场提供成品软件、MT5 EA、交易指标与源码授权；100+ 在线工具覆盖 PDF、图片、视频、音频、表格及日常文件处理。",subline:"全球 SIAI 排行榜 · 100+ 在线实用工具 · SASI 智能软件市场",primary:"立即探索",secondary:"开通工具包",placeholder:"输入问题或任务，快速找到对应工具…",begin:"查找答案",proof:["真实数据","持续更新","全球可用","安全高效"]},
  en:{title:"Global Intelligent Services & Practical Tools",lead:"Compare model capabilities, real prices, free allowances, regional access and commercial rights in Global SIAI Rankings. Browse finished software, MT5 EAs, indicators and source licenses in SASI, or use 100+ online tools for everyday work.",subline:"Global SIAI Rankings · 100+ Practical Tools · SASI Software Marketplace",primary:"Explore now",secondary:"Get ToolPass",placeholder:"Describe the task to find the right tool…",begin:"Find an answer",proof:["Verified facts","Regular updates","Global access","Secure service"]},
@@ -21,8 +16,10 @@ const HERO_COPY:Record<LingxiLang,HeroCopy>={
  pt:{title:"Serviços inteligentes globais e ferramentas práticas",lead:"Compare modelos de IA, preços reais, limites gratuitos, disponibilidade regional e direitos comerciais. Explore software pronto, EAs MT5 e licenças de código-fonte no SASI, além de mais de 100 ferramentas online.",subline:"Ranking SIAI global · Mais de 100 ferramentas · Mercado SASI",primary:"Explorar",secondary:"Ativar ToolPass",placeholder:"Descreva a tarefa ou pergunta que deseja resolver…",begin:"Encontrar resposta",proof:["Dados verificados","Atualização contínua","Acesso global","Seguro e eficiente"]},
  ar:{title:"خدمات ذكية عالمية وأدوات عملية",lead:"قارن نماذج الذكاء الاصطناعي والأسعار الفعلية والحصص المجانية والتوفر الإقليمي وحقوق الاستخدام التجاري. استعرض البرامج الجاهزة ومستشاري MT5 وتراخيص المصدر في SASI واستخدم أكثر من 100 أداة عبر الإنترنت.",subline:"تصنيف SIAI العالمي · أكثر من 100 أداة · سوق SASI",primary:"استكشف الآن",secondary:"استخدم ToolPass",placeholder:"اكتب المهمة أو السؤال الذي تريد حله…",begin:"اعثر على إجابة",proof:["بيانات موثوقة","تحديث مستمر","متاح عالميًا","آمن وفعال"]}
 };
-export default function HomeProblemHub(){
- const {lang}=useLingxiLang();const discovery=SIAI_DISCOVERY[lang];const copy=HERO_COPY[lang]||HERO_COPY.en;const router=useRouter();const [query,setQuery]=useState("");
+export default function HomeProblemHub({lang}:{lang:LingxiLang}){
+ const copy=HERO_COPY[lang]||HERO_COPY.en;const router=useRouter();const [query,setQuery]=useState("");
+ const [ready,setReady]=useState(false);
+ useEffect(()=>setReady(true),[]);
  const intents=useMemo(()=>[
   {words:["pdf","图片","视频","ai视频","音频","字幕","文件","压缩","ocr","表格","excel"],href:"/tools",label:lang==="zh"?"实用工具":"Practical tools"},
   {words:["模型","排行榜","免费额度","价格","商用","siai","chatgpt","claude","gemini"],href:"/siai",label:lang==="zh"?"全球 SIAI 排行榜":"Global SIAI Rankings"},
@@ -34,7 +31,7 @@ export default function HomeProblemHub(){
  ],[lang]);
  const hit=useMemo(()=>{const normalized=query.toLowerCase().replace(/\s+/g,"");return intents.map(item=>({...item,score:item.words.filter(word=>normalized.includes(word)).length})).sort((a,b)=>b.score-a.score)[0]},[query,intents]);
  function submit(event:FormEvent<HTMLFormElement>){
-  event.preventDefault();const value=query.trim();if(!value)return;
+  event.preventDefault();const value=String(new FormData(event.currentTarget).get("q")??"").trim();if(!value)return;
   if(/(?:pdf.*(?:压缩|太大|too large)|compress.*pdf)/i.test(value)){router.push("/tools/pdf-compress?lang="+lang);return}
   if(/(?:哥白尼|copernicus)/i.test(value)){router.push("/sasi?lang="+lang+"&q="+encodeURIComponent("Copernicus")+"#products");return}
   if(/(?:视频|video)/i.test(value)&&/(?:多少钱|费用|成本|报价|\b(?:cost|price|pricing)\b|how much)/i.test(value)){router.push((lang==="zh"?"":"/"+lang)+"/siai/cost-calculator");return}
@@ -45,18 +42,16 @@ export default function HomeProblemHub(){
   else if(hit?.score>0)destination.searchParams.set('intent',value);else destination.searchParams.set('q',value);
   destination.searchParams.set('lang',lang);router.push(destination.pathname+destination.search);
  }
- return <><section className="lx-home-hero-section" aria-labelledby="lx-home-hero-title" data-editorial-topics="伏尼契 · UFO · 神秘事件">
-  <HomeTaskHeading locale={lang}/>
-   <form onSubmit={submit} className="lx-home-question-search" data-testid="home-task-search"><span aria-hidden="true">⌕</span><input value={query} onChange={event=>setQuery(event.target.value)} aria-label={copy.placeholder} placeholder={copy.placeholder}/><button type="submit">{copy.begin}</button></form>
-  <HomeTaskLinks locale={lang}/>
-  <div className="lx-home-hero-grid"><div className="lx-home-hero-copy">
-   <p className="lx-home-hero-brand">LINGXIFIELD <span>·</span> GLOBAL INTELLIGENT SERVICES</p>
-   <h2>{lang==="zh"?<>全球智能服务与<br/>实用工具平台</>:copy.title}</h2>
-   <p className="lx-home-hero-subline">{copy.subline}</p>
-   <div className="lx-home-hero-actions"><Link href={globalSiaiEntry.href} data-testid="home-global-siai-entry" className="lx-home-cta-primary">{copy.primary} <span aria-hidden="true">→</span></Link><Link href="/tools/pass" className="lx-home-cta-secondary">{copy.secondary} <span aria-hidden="true">→</span></Link></div>
-   <div className="lx-home-hero-proof">{copy.proof.map(item=><span key={item}><b aria-hidden="true">✓</b>{item}</span>)}</div>
+ return <div className="home-search-area">
+  <form action="/tools" onSubmit={submit} className="home-question-search" data-testid="home-task-search" data-enhanced={ready}>
+   <span aria-hidden="true">⌕</span><input type="hidden" name="lang" value={lang}/>
+   <input name="q" defaultValue="" onChange={event=>setQuery(event.target.value)} aria-label={copy.placeholder} placeholder={copy.placeholder}/>
+   <button type="submit" className="home-button home-primary">{copy.begin} <span aria-hidden="true">→</span></button>
+  </form>
+  {query.trim()&&hit?.score>0&&<p className="home-suggestion"><Link href={hit.href}>{hit.label} →</Link></p>}
+ </div>;
+}
 
-   {query.trim()&&hit?.score>0&&<div className="lx11-suggestion"><span>{lang==="zh"?"建议入口":"Suggested"}</span><Link href={hit.href}>{hit.label}</Link></div>}
-  </div><HomeHeroVisual/></div>
- </section><HomeGlobalGrowth lang={lang}/><details className="lx-home-directory" data-siai-search-keywords={discovery.hero}><summary>{discovery.hero}</summary><SiaiSearchDiscovery variant="home"/></details></>;
+export function homePositioning(lang:LingxiLang){
+ return HERO_COPY[lang];
 }

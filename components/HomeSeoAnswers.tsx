@@ -2,10 +2,9 @@
 import Link from "next/link";
 import {directoryCopy} from "@/lib/siai-directory-copy";
 import {localePath,type SeoLocale} from "@/lib/seo/global-seo";
-import {useLingxiLang} from "@/lib/lingxi-i18n";
+
 
 type Question = {q:string;a:string;href:string;link:string};
-const FAQ_ICONS=["✦","◎","▦","▶","◉","◈","⌘","PDF","OCR","▧","◇","▣","✉","▥","AI","?"] as const;
 
 type Content = {eyebrow:string;title:string;intro:string;questions:Question[];explore:string;create:string;tools:string};
 const FAQ:Record<SeoLocale,Content>={
@@ -326,21 +325,35 @@ const HOME_EXTRA:Record<SeoLocale,HomeExtra>={
   }
 };
 
-export default function HomeSeoAnswers({locale:initialLocale}:{locale:SeoLocale}){
- const {lang}=useLingxiLang();const locale=(lang||initialLocale) as SeoLocale;
- const copy=FAQ[locale]||FAQ.zh;const extra=HOME_EXTRA[locale]||HOME_EXTRA.zh;
- return <section className="lx-seo-answers" aria-labelledby="lx-seo-title" lang={locale==="zh"?"zh-CN":locale} dir={locale==="ar"?"rtl":"ltr"}>
-  <div className="lx-seo-answers-head"><p className="lx-seo-eyebrow">{copy.eyebrow}</p><h2 id="lx-seo-title">{copy.title}</h2><p>{copy.intro}</p></div>
-  <div className="lx-home-faq-layout">
-   <nav aria-label={copy.eyebrow} className="mb-3 flex flex-wrap gap-3 text-sm">
-    <Link className="underline" href={(locale==="zh"?"":"/"+locale)+"/solutions"}>{locale==="zh"?"浏览解决方案":"Browse solutions"}</Link>
-    <Link className="underline" href={(locale==="zh"?"":"/"+locale)+"/siai/cost-calculator"}>{locale==="zh"?"计算 AI 成本":"Calculate AI costs"}</Link>
-    <Link className="underline" href={localePath(locale,"/siai/access")}>{directoryCopy(locale).access}</Link>
-   </nav>
-   <div className="lx-seo-question-grid">{copy.questions.map((item,index)=><article className="lx-seo-question" key={item.q}><span className="lx-home-faq-icon" aria-hidden="true">{FAQ_ICONS[index%FAQ_ICONS.length]}</span><div className="lx-home-faq-copy"><h3>{item.q}</h3><p>{item.a}</p><Link href={item.href}>{item.link} <span aria-hidden="true">→</span></Link></div></article>)}</div>
+export const homeEditorialCopy=(locale:SeoLocale)=>HOME_EXTRA[locale];
+
+export function HomeVendor({locale}:{locale:SeoLocale}){
+ const copy=HOME_EXTRA[locale];
+ return <section className="home-card home-vendor" aria-labelledby="lx-seo-vendor">
+  <h2 id="lx-seo-vendor">{locale==="zh"?"全球 AI 厂商与产品合作":copy.vendorHeading.replace(/^\d+\s*\|\s*/,"")}</h2>
+  <p>{copy.vendorText}</p>
+  <div className="home-links">
+   <a href="mailto:business@lingxifield.com?subject=SIAI%20product%20information">{copy.vendorAction} →</a>
+   <Link href={"/siai/claim?lang="+locale}>{locale==="zh"?"厂商认领 · 提交 SI/AI 平台":copy.vendorAction} ↗</Link>
   </div>
-  <section className="lx-seo-extra" aria-labelledby="lx-seo-steps"><h2 id="lx-seo-steps">{extra.stepsHeading}</h2><ol className="lx-seo-steps">{extra.steps.map((step,i)=><li key={step}><strong>{String(i+1).padStart(2,"0")}</strong><span>{step}</span></li>)}</ol></section>
-  <section className="lx-seo-vendor" aria-labelledby="lx-seo-vendor"><div><h2 id="lx-seo-vendor">{extra.vendorHeading}</h2><p>{extra.vendorText}</p></div><a href="mailto:business@lingxifield.com?subject=SIAI%20product%20information">{extra.vendorAction} →</a></section>
-  <nav className="lx-seo-answers-links" aria-label="LINGXIFIELD"><Link href="/siai">{copy.explore}</Link><Link href="/sasi">{copy.create}</Link><Link href="/tools">{copy.tools}</Link></nav>
+ </section>;
+}
+
+export default function HomeSeoAnswers({locale}:{locale:SeoLocale}){
+ const copy=FAQ[locale];
+ const zh=locale==="zh";
+ return <section className="home-section" id="faq" aria-labelledby="lx-seo-title">
+  <div className="home-section-head"><div><h2 id="lx-seo-title">{copy.eyebrow}</h2><p>{copy.title}{zh?"。":" · "}{copy.intro}</p></div></div>
+  <nav aria-label={copy.eyebrow} className="home-links">
+   <Link href={localePath(locale,"/solutions")}>{zh?"浏览解决方案":"Browse solutions"}</Link>
+   <Link href={localePath(locale,"/siai/cost-calculator")}>{zh?"AI 成本计算":"AI cost calculator"}</Link>
+   <Link href={localePath(locale,"/siai/access")}>{directoryCopy(locale).access}</Link>
+   <Link href="/tools?q=PDF">PDF</Link><Link href="/tools?q=图片">{zh?"图片与音视频":"Images & media"}</Link>
+   <Link href="/sasi/delivery">{zh?"软件及授权":"Software & licenses"}</Link>
+  </nav>
+  <div className="home-grid home-four home-faq">
+   {copy.questions.map(item=><article className="home-card" key={item.q}><h3>{item.q}</h3><p>{item.a}</p><Link href={item.href}>{item.link} →</Link></article>)}
+  </div>
+  <nav className="home-links home-section-end" aria-label="LINGXIFIELD"><Link href="/siai">{copy.explore}</Link><Link href="/sasi">{copy.create}</Link><Link href="/tools">{copy.tools}</Link></nav>
  </section>;
 }

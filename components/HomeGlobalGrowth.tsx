@@ -1,11 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import LingxiMiniIcon,{type LingxiIconName} from "@/components/LingxiMiniIcon";
-import AfternoonArtworkIcon,{type AfternoonIconKind} from "@/components/AfternoonArtworkIcon";
-import {ALL_TOOLS_PASS_CATALOG} from "@/lib/tools/commerce/all-tools-pass";
-import {usePreferredCurrency} from "@/components/CurrencyPreferenceProvider";
-import {useLingxiLang,type LingxiLang} from "@/lib/lingxi-i18n";
+import type {LingxiIconName} from "@/components/LingxiMiniIcon";
+import {type LingxiLang} from "@/lib/lingxi-i18n";
 
 type GrowthChip={label:string;href?:string};
 type GrowthCard={tag:string;title:string;description:string;href:string;cta:string;chips:GrowthChip[]};
@@ -304,10 +301,6 @@ const COPY:Record<LingxiLang,HomeGrowthCopy>={
  }
 };
 
-export function HomeHeroVisual(){
- return <div className="lx-home-hero-art" data-home-polish="20261115-white-glass" aria-hidden="true"><img src="/images/home-hero-signature-20261115.webp" width={2172} height={724} alt="" fetchPriority="high" decoding="async"/></div>;
-}
-
 const SECURITY_COPY:Record<LingxiLang,{title:string;description:string}>={
  zh:{title:"安全可靠服务",description:"数据保护 · 稳定高效 · 可依赖"},
  en:{title:"Secure & Reliable",description:"Data protection · stability · dependable service"},
@@ -331,138 +324,29 @@ const DISTRIBUTION_COPY:Record<LingxiLang,{title:string;steps:string[]}>={
  ar:{title:"التوزيع العالمي والشراكات",steps:["البحث","بحث الذكاء الاصطناعي","التوزيع","المحتوى","الشركاء","العودة"]}
 };
 
-const SIAI_CATEGORY_COPY={
- zh:{
-  title:"全球 AI / SI 工具怎么选？按任务比较六类产品",
-  intro:"从写作、编程、图片、视频到模型 API，按功能、价格、免费额度、地区和商用条件找到适合的产品。",
-  cards:[
-   {title:"全球 AI 行情平台",description:"查看 AI 软件、模型 API 和视频创作工具的套餐价格、免费额度与功能说明，按预算快速找到适用产品。"},
-   {title:"全球 AI 排行榜",description:"想写文章、做演示、画图片、生成视频或编程？按实际任务比较不同工具的特色和操作方式。"},
-   {title:"全球 SI 排行榜",description:"需要长文分析、代码辅助或图像理解？查看不同 SI / AI 工具擅长的任务和代表模型。"},
-   {title:"全球 SI 行情平台",description:"按使用地区、付款方式和商用条件筛选工具，先确认地区可用性与服务限制。"},
-   {title:"全球 SIAI 行情平台",description:"从聊天助手到图像、视频、语音和模型 API，一起比较可用功能、价格和免费试用方案。"},
-   {title:"全球 SIAI 排行榜",description:"灵犀场汇集不同用途的全球 SI / AI 工具，选择产品后即可查看功能详情并进入厂商官网。"}
-  ]
- },
- en:{
-  title:"How to choose global AI / SI tools? Compare six categories by task",
-  intro:"Compare writing, coding, image, video and model APIs by capability, pricing, free limits, regional access and commercial terms.",
-  cards:[
-   {title:"Global AI Market Intelligence",description:"Compare plans, free allowances and capabilities for AI software, model APIs and video tools."},
-   {title:"Global AI Rankings",description:"Find tools for writing, presentations, images, video generation and programming by task."},
-   {title:"Global SI Rankings",description:"Compare long-context analysis, coding assistance, image understanding and representative models."},
-   {title:"Global SI Market Intelligence",description:"Check regional availability, payment methods and commercial-use conditions before choosing."},
-   {title:"Global SIAI Market Intelligence",description:"Compare chat, image, video, voice and model APIs by features, prices and free trials."},
-   {title:"Global SIAI Rankings",description:"Explore global SI / AI tools, review product details and continue to official provider pages."}
-  ]
- } 
-} as const;
+export const homeGrowthCopy=(locale:LingxiLang)=>COPY[locale];
 
 export function HomeGlobalGrowth({lang}:{lang:LingxiLang}){
- const copy=COPY[lang]||COPY.en;
- const security=SECURITY_COPY[lang]||SECURITY_COPY.en;
- const distribution=DISTRIBUTION_COPY[lang]||DISTRIBUTION_COPY.en;
- const features:Feature[]=[...copy.features,{icon:"privacy",title:security.title,description:security.description,href:"/privacy"}];
- const growthCardIcons:LingxiIconName[]=["recognition","sparkles","compare","sasi","connections","book"];
- const marketIcons:LingxiIconName[]=["recognition","sparkles","compare","book","connections"];
- return (
-  <section id="global-growth-entrances" className="lx-home-growth-stack" aria-label={copy.growthTitle} data-growth-inventory="九语言搜索入口;124 个工具目录;AI 搜索资料;全球 SIAI 排行榜;SASI 智能软件市场;100+ 实用工具;网站合作;内容传播;二维码分享;分享来源统计;工具包无限使用;隐私与安全">
-   <div className="lx-home-feature-strip">
-    {features.map((item,index)=>(
-     <Link className="lx-home-feature-card" href={item.href} key={item.href}>
-      <span className="lx-home-feature-icon"><AfternoonArtworkIcon kind={(["chart","tools","layers","cart","people","shield"] as AfternoonIconKind[])[index]}/></span>
-      <span className="lx-home-feature-copy"><strong>{item.title}</strong><small>{item.description}</small></span>
-     </Link>
-    ))}
-   </div>
-   <section className="lx-home-growth-network" aria-labelledby="lx-home-growth-title">
-    <div className="lx-home-growth-heading">
-     <p className="lx-home-section-eyebrow">LINGXIFIELD · GLOBAL DISCOVERY</p>
-     <h2 id="lx-home-growth-title">{copy.growthTitle}</h2>
-     <p>{copy.growthLead}</p>
+ const copy=COPY[lang];
+ const security=SECURITY_COPY[lang];
+ const distribution=DISTRIBUTION_COPY[lang];
+ return <section id="global-growth-entrances" className="home-section" aria-labelledby="lx-home-growth-title">
+  <div className="home-section-head">
+   <div><h2 id="lx-home-growth-title">{distribution.title}</h2><p>{copy.growthLead}</p></div>
+  </div>
+  <div className="home-grid home-three">
+   {copy.growthCards.map(item=><article className="home-card" key={item.tag}>
+    <h3>{item.title}</h3><p>{item.description}</p>
+    <Link href={item.href}>{item.cta} →</Link>
+    <div className="home-resources">
+     {item.chips.filter(chip=>chip.href).map(chip=><Link href={chip.href!} key={chip.label}>{chip.label}</Link>)}
     </div>
-    <div className="lx-home-growth-grid">
-     {copy.growthCards.map((item,index)=>(
-      <article className="lx-home-growth-card" key={item.tag}>
-       <div className="lx-home-growth-card-top"><LingxiMiniIcon name={growthCardIcons[index]||"tools"} size="title" className="lx-home-growth-card-icon"/><b>{item.tag}</b></div>
-       <h3>{item.title}</h3>
-       <p>{item.description}</p>
-       <div className="lx-home-growth-chips">
-        {item.chips.map(chip=>chip.href?
-         <Link href={chip.href} key={chip.label}>{chip.label}</Link>:
-         <span key={chip.label}>{chip.label}</span>
-        )}
-       </div>
-       <Link className="lx-home-growth-cta" href={item.href}>{item.cta} <span aria-hidden="true">→</span></Link>
-      </article>
-     ))}
-    </div>
-   </section>
-   <HomeToolPassMembership/>
-   <section className="lx-home-distribution" aria-labelledby="lx-home-distribution-title">
-    <div className="lx-home-distribution-heading">
-     <div><p className="lx-home-section-eyebrow">{lang==="zh"?"全球用户连接":"GLOBAL REACH"}</p><h2 id="lx-home-distribution-title">{lang==="zh"?"全球智能分发与合作":distribution.title}</h2><p>{lang==="zh"?"连接搜索入口、智能推荐、全球排行榜、内容传播与合作伙伴，让更多用户从发现走向实际使用。":"Connect discovery, intelligent search, global rankings, useful content and partners so more people can move from discovery to real use."}</p></div>
-     <div className="lx-home-distribution-globe" aria-hidden="true"><img src="/images/home-distribution-globe-20261115.webp" width={1536} height={1024} alt="" loading="lazy" decoding="async"/></div>
-    </div>
-    <nav className="lx-home-market-strip" aria-label={lang==="zh"?"全球分发与合作入口":"Global discovery and partner links"}>
-     <Link className="lx-home-market-card" href="/tools"><LingxiMiniIcon name={marketIcons[0]} size="tiny" className="lx-home-market-icon"/><span><strong>{lang==="zh"?"搜索入口":"Search discovery"}</strong><small>{lang==="zh"?"按真实问题找到对应工具与教程":"Find tools and guides by task"}</small></span><b>→</b></Link>
-     <Link className="lx-home-market-card" href="/about"><LingxiMiniIcon name={marketIcons[1]} size="tiny" className="lx-home-market-icon"/><span><strong>{lang==="zh"?"智能搜索入口":"Intelligent search"}</strong><small>{lang==="zh"?"让智能搜索准确了解平台与服务":"Help search services understand the platform"}</small></span><b>→</b></Link>
-     <Link className="lx-home-market-card" href="/siai"><LingxiMiniIcon name={marketIcons[2]} size="tiny" className="lx-home-market-icon"/><span><strong>{lang==="zh"?"全球分发":"Global distribution"}</strong><small>{lang==="zh"?"比较模型能力、价格和使用条件":"Compare models, prices and access conditions"}</small></span><b>→</b></Link>
-     <Link className="lx-home-market-card" href="/discoveries"><LingxiMiniIcon name={marketIcons[3]} size="tiny" className="lx-home-market-icon"/><span><strong>{lang==="zh"?"内容传播":"Useful content"}</strong><small>{lang==="zh"?"通过实用教程与真实场景持续分享":"Share practical guides and real use cases"}</small></span><b>→</b></Link>
-     <Link className="lx-home-market-card" href="/partners"><LingxiMiniIcon name={marketIcons[4]} size="tiny" className="lx-home-market-icon"/><span><strong>{lang==="zh"?"全球合作网络":"Partner network"}</strong><small>{lang==="zh"?"连接网站、创作者与产品合作伙伴":"Connect websites, creators and product teams"}</small></span><b>→</b></Link>
-    </nav>
-    <div className="lx-home-growth-flywheel" aria-label={copy.flywheelTitle}><strong>{copy.flywheelTitle}</strong><div>{copy.flywheel.map((step,index)=><span key={step}><b>{step}</b>{index<copy.flywheel.length-1&&<i aria-hidden="true">→</i>}</span>)}</div></div>
-   </section>
-   <section className="lx-home-siai-categories" aria-labelledby="lx-home-siai-categories-title" data-testid="home-siai-categories">
-    <div className="lx-home-siai-heading">
-     <p className="lx-home-section-eyebrow">GLOBAL SIAI DIRECTORY</p>
-     <h2 id="lx-home-siai-categories-title">{(lang==="zh"?SIAI_CATEGORY_COPY.zh:SIAI_CATEGORY_COPY.en).title}</h2>
-     <p>{(lang==="zh"?SIAI_CATEGORY_COPY.zh:SIAI_CATEGORY_COPY.en).intro}</p>
-    </div>
-    <div className="lx-home-siai-category-grid">
-     {(lang==="zh"?SIAI_CATEGORY_COPY.zh:SIAI_CATEGORY_COPY.en).cards.map((item,index)=><Link href="/siai" className="lx-home-siai-category-card" key={item.title}>
-      <LingxiMiniIcon name={(["recognition","sparkles","compare","book","connections","products"] as LingxiIconName[])[index]} size="title" className="lx-home-siai-category-icon"/>
-      <span><strong>{item.title}</strong><small>{item.description}</small></span><b aria-hidden="true">→</b>
-     </Link>)}
-    </div>
-   </section>
-   <section className="lx-home-popular-tools" aria-labelledby="lx-home-tools-title">
-    <div><h2 id="lx-home-tools-title">{copy.toolsTitle}</h2><p>{copy.passLead}</p></div>
-    <nav>{copy.toolCategories.map(item=><Link href={item.href} key={item.title}>{item.title} <span aria-hidden="true">→</span></Link>)}</nav>
-   </section>
-  </section>
- );
-}
-
-
-export function HomeToolPassMembership(){
- const {lang}=useLingxiLang();
- const copy=COPY[lang]||COPY.en;
- const {currency}=usePreferredCurrency();
- const symbol=currency==="CNY"?"¥":"$";
- return (
-  <section className="lx-home-toolpass-wrap" aria-label={copy.passTitle}>
-   <section className="lx-home-toolpass" id="toolpass-membership" aria-labelledby="lx-home-toolpass-title">
-    <div className="lx-home-toolpass-intro">
-     <span className="lx-home-toolpass-crown" aria-hidden="true">♛</span>
-     <p className="lx-home-section-eyebrow">TOOLPASS · ALL PRACTICAL TOOLS</p>
-     <h2 id="lx-home-toolpass-title">{copy.passTitle}</h2>
-     <p>{copy.passValueLead}</p>
-     <ul>{copy.passBenefits.map(item=><li key={item}><span aria-hidden="true">✓</span>{item}</li>)}</ul>
-     <Link href="/tools/pass" className="lx-home-toolpass-link">{copy.planCta} <span aria-hidden="true">→</span></Link>
-    </div>
-    <div className="lx-home-plan-grid">
-     {ALL_TOOLS_PASS_CATALOG.map((offer,index)=>(
-      <article className={index===1?"lx-home-plan-card is-featured":"lx-home-plan-card"} key={offer.sku}>
-       {index===1&&<span className="lx-home-plan-badge">✦ {copy.popular}</span>}
-       <h3>{copy.planDays[index]}</h3>
-       <strong>{symbol}{offer.price}</strong>
-       <p>{copy.planDescriptions[index]}</p>
-       <Link href="/tools/pass">{copy.planCta} <span aria-hidden="true">→</span></Link>
-      </article>
-     ))}
-    </div>
-   </section>
-  </section>
- );
+   </article>)}
+  </div>
+  <div className="home-links home-section-end">
+   <Link href="/solutions">{lang==="zh"?"真实问题与解决方案":"Solutions"}</Link>
+   <Link href="/llms.txt">llms.txt</Link><Link href="/siai-openapi.json">OpenAPI</Link>
+   <Link href="/privacy" title={security.description}>{security.title}</Link>
+  </div>
+ </section>;
 }
