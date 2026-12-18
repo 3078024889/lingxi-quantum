@@ -6,6 +6,7 @@ import LoginForm from "./LoginForm";
 import MiniAccountLinkPanel from "./MiniAccountLinkPanel";
 import AccountCenterV26 from "@/components/AccountCenterV26";
 import LxText from "@/components/LxText";
+import accountStyles from "@/components/AccountCenter.module.css";
 
 type AccountUser = {
   id: string;
@@ -185,7 +186,7 @@ export default function AccountClientShell() {
     const email = user.email || user.phone || "";
     const initialName = String(user.user_metadata?.display_name || user.email?.split("@")[0] || "LINGXI");
     return (
-      <div className="lx26-account-page lx-account-shell">
+      <div className={"lx26-account-page "+accountStyles.shell}>
         {login.miniLink && <MiniAccountLinkPanel ticket={login.miniLink} accountLabel={email} />}
         <AccountCenterV26 email={email} initialName={initialName} paidOrderCount={paidOrderCount} />
       </div>
