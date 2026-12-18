@@ -23,9 +23,7 @@ html[data-theme="dark"] .home-v3 {
 }
 .home-v3 .home-main {
  width:100%;
- max-width:var(--lx-page-max);
- padding:22px var(--lx-page-gutter) 20px;
- margin:0 auto;
+ padding:22px var(--lx-page-inset) 20px;
  font-size:14px;
  line-height:1.48;
 }
