@@ -1,3 +1,4 @@
+main :global(.lx26-account-page.lx-account-shell){max-width:none!important;width:100%;margin-inline:auto}
 .center{color:var(--lx-ink);--accent:#603bce;--accent-text:#603bce}
 :global(html[data-theme="dark"]) .center{--accent-text:#b9a5ff}
 .heading{margin:0 0 18px}

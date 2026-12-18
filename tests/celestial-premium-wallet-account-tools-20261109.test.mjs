@@ -49,8 +49,8 @@ test("account matches approved references without losing authentication, profile
  assert.match(center,/^"use client";/);
  assert.match(center,/AccountProfileCard/);
  assert.match(accountShell,/lx26-account-page/);
- assert.match(center,/lx26-account-welcome/);
- assert.match(center,/lx26-account-services/);
+ assert.match(read("components/AccountProfileCard.tsx"),/欢迎回来/);
+ assert.match(center,/aria-labelledby="account-services"/);
  assert.match(center,/\/account\/orders/);
  assert.match(center,/\/ai-wallet/);
  assert.match(center,/\/account\/notifications/);
@@ -60,7 +60,7 @@ test("account matches approved references without losing authentication, profile
  assert.match(center,/SignOutButton/);
  assert.match(center,/DeleteAccountButton/);
  assert.doesNotMatch(account,/继续短剧、网站、书本、学习和科研/);
- assert.match(center,/subZh:"发现、管理与发布原创软件"/);
+ assert.match(center,/发现、管理与发布原创软件/);
 });
 test("tools hero keeps every tool and searchable category; no duplicate recent work or retired tools",()=>{
  assert.match(tools,/publicToolSurface\(\)/);

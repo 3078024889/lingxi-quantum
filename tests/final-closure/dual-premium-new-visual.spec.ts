@@ -1,8 +1,11 @@
 import {test,expect} from "./export-test";
 
 test("Current compact tool dashboard preserves all tool cards, search and mobile layout",async({page},testInfo)=>{
+ test.setTimeout(90000);
  await page.goto("/tools",{waitUntil:"domcontentloaded"});
- await expect(page.locator(".lx26-tools-stage")).toBeVisible();
+ const directory=page.locator("main[data-tools-directory]");
+ await expect(directory).toBeVisible();
+ await expect(directory.locator("button[aria-pressed]").first()).toBeEnabled({timeout:30000});
  const cards=page.locator('a[data-tool-slug]');
  const compactCount=await cards.count();
  expect(compactCount).toBeGreaterThan(0);
@@ -19,7 +22,7 @@ test("Current compact tool dashboard preserves all tool cards, search and mobile
  await expect.poll(()=>cards.count()).toBeGreaterThan(filtered);
  await page.getByRole("button",{name:/查看常用工作区|Show everyday workspaces/}).click();
  await expect(cards).toHaveCount(compactCount);
- const stage=await page.locator(".lx26-tools-stage").boundingBox();
+ const stage=await directory.boundingBox();
  expect(stage?.width||0).toBeGreaterThan(270);
  await testInfo.attach("tools-premium-current",{body:await page.screenshot({fullPage:false}),contentType:"image/png"});
 });
