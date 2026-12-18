@@ -250,3 +250,12 @@ html[data-theme="dark"] .home-v3 {
  .home-v3 .home-section-head {margin-bottom:10px}
  .home-v3 .lx-footer-v4 .lx-footer-v4-nav {grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
+.home-v3 .lx-footer-v4 .lx-footer-v4-nav>.lx-footer-v4-groups {
+ grid-column:1/-1!important;
+ width:100%;
+ max-width:420px;
+}
+.home-v3 .lx-footer-v4 .lx-footer-v4-qq-groups {
+ display:flex;
+ flex-wrap:wrap;
+}
