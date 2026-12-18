@@ -5,7 +5,7 @@ import {claimToolStart,TOOL_PASS_ENFORCED,ToolAccessError,toolAccessMessage} fro
 import {toolSlugFromPathname} from "@/lib/tools/commerce/tool-route-slug";
 
 
-import {useCallback,useEffect,useRef,useState} from "react";
+import {useCallback,useEffect,useRef,useState,type ReactNode} from "react";
 import {useLingxiLang} from "@/lib/lingxi-i18n";
 import {uploadText} from "@/lib/upload-ui-i18n";
 import {DOCUMENT_INPUT_ACCEPT,documentIntakeError,documentIntakeText,confirmDocumentUpload,normalizeDocumentFiles} from "@/lib/tools/document/intake-client";
@@ -19,11 +19,11 @@ function fileMatchesAccept(file:File,accept:string){
   return rules.some(rule=>rule.startsWith(".")?ext===rule:rule.endsWith("/*")?mime.startsWith(rule.slice(0,-1)):mime===rule);
 }
 function fileIdentity(file:File){return`${file.name}\u0000${file.size}\u0000${file.lastModified}`}
-type Props={accept?:string;multiple?:boolean;maxFiles?:number;maxSizeMB?:number;files:File[];onChange:(files:File[])=>void;disabled?:boolean;kind?:"file"|"image"|"media"|"pdf"|"subtitle";append?:boolean;normalizeDocuments?:boolean;authorize?:boolean};
+type Props={accept?:string;multiple?:boolean;maxFiles?:number;maxSizeMB?:number;files:File[];onChange:(files:File[])=>void;disabled?:boolean;kind?:"file"|"image"|"media"|"pdf"|"subtitle";append?:boolean;normalizeDocuments?:boolean;authorize?:boolean;picker?:{className:string;action:ReactNode}};
 type Preview={key:string;name:string;url:string};
 
 export default function FileDropzone({
-  accept="*/*",multiple=false,maxFiles=1,maxSizeMB=40,files,onChange,disabled:disabledProp,kind="file",append=false,normalizeDocuments=true,authorize=true,
+  accept="*/*",multiple=false,maxFiles=1,maxSizeMB=40,files,onChange,disabled:disabledProp,kind="file",append=false,normalizeDocuments=true,authorize=true,picker,
 }:Props){
   const[hydrated,setHydrated]=useState(false);useEffect(()=>setHydrated(true),[]);
   const disabled=Boolean(disabledProp||!hydrated);
@@ -119,8 +119,10 @@ export default function FileDropzone({
       onDragOver={e=>{e.preventDefault();if(!disabled)setDrag(true)}}
       onDragLeave={e=>{if(e.currentTarget.contains(e.relatedTarget as Node|null))return;setDrag(false)}}
       onDrop={e=>{e.preventDefault();setDrag(false);if(!disabled&&!normalizing&&!authorizing)void apply(e.dataTransfer.files)}}
-      className={`cursor-pointer rounded-2xl border border-dashed px-6 py-9 text-center transition ${drag?"border-[var(--lx-line-strong)] bg-[var(--lx-soft)] ring-4 ring-[var(--lx-soft)]":"border-[var(--lx-line)] bg-[var(--lx-soft)] hover:border-[var(--lx-line-strong)]"} ${disabled?"pointer-events-none opacity-50":""}`}>
+      className={`${picker?.className??""} cursor-pointer rounded-2xl border border-dashed px-6 py-9 text-center transition ${drag?"border-[var(--lx-line-strong)] bg-[var(--lx-soft)] ring-4 ring-[var(--lx-soft)]":"border-[var(--lx-line)] bg-[var(--lx-soft)] hover:border-[var(--lx-line-strong)]"} ${disabled?"pointer-events-none opacity-50":""}`}>
+      {picker&&<span data-picker-icon aria-hidden="true">⇧</span>}
       <p className="text-base font-medium text-[var(--lx-ink)]">{uploadText(lang,drag?"dragActive":promptKey)}</p>
+      {picker&&<span data-picker-action>{picker.action}</span>}
       <p className="mt-2 text-xs leading-5 text-[var(--lx-faint)]">
         {normalizing||authorizing?documentIntakeText(lang,"busy"):uploadText(lang,"maxFile",{size:maxSizeMB})}{multiple?` · ${uploadText(lang,"maxFiles",{count:maxFiles})}`:""}
       </p>
@@ -150,7 +152,7 @@ export default function FileDropzone({
     {files.length>0&&<ul className="mt-4 space-y-2">
       {files.map(file=><li key={`${file.name}-${file.size}-${file.lastModified}`} className="flex items-center justify-between gap-3 rounded-xl border border-[var(--lx-line)] bg-[var(--lx-panel)] px-4 py-2 text-sm text-[var(--lx-muted)]">
         <span className="truncate">{file.name} · {(file.size/1024/1024).toFixed(2)} MB</span>
-        <button type="button" className="shrink-0 text-xs text-[var(--lx-ink)] hover:underline"
+        <button type="button" disabled={disabled||authorizing||normalizing} className="shrink-0 text-xs text-[var(--lx-ink)] hover:underline"
           onClick={e=>{e.stopPropagation();onChange(files.filter(item=>item!==file))}}>{uploadText(lang,"remove")}</button>
       </li>)}
     </ul>}

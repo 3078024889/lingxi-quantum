@@ -1,12 +1,22 @@
 "use client";
-import {useMemo,useRef,useState} from "react";
+
+import {useEffect,useRef,useState} from "react";
 import {PDFDocument} from "pdf-lib";
-import FileDropzone from "@/components/tools/FileDropzone";
-import ResultPanel from "@/components/tools/ResultPanel";
+import Link from "next/link";
+import FileDropzone from "./FileDropzone";
+import ResultFileActions from "./ResultFileActions";
+import ContinueProcessing from "./ContinueProcessing";
+import {pdfWorkspaceCopy as ui} from "./pdf-workspace-copy";
 import {openPdf,renderPdfPage,canvasToBlob} from "@/lib/tools/pdf-render-client";
 import {useLingxiLang,type LingxiLang} from "@/lib/lingxi-i18n";
 import type {ToolResultFile} from "@/lib/tools/types";
+import {plainText} from "@/lib/tools/plain-copy";
 import {smallerFileResult} from "@/lib/tools/shared/compression-result";
+import {rebuildCompressedPdf} from "@/lib/tools/shared/pdf-rebuild-compress";
+import {claimToolStart,TOOL_PASS_ENFORCED,ToolAccessError,toolAccessMessage} from "@/lib/tools/commerce/tool-start-client";
+import {consumeToolHandoff} from "@/lib/tools/workspace/handoff";
+import {recordRecentToolResult} from "@/lib/tools/workspace/recent-tools";
+import styles from "./PdfWorkspace.module.css";
 
 type C={light:string;recommended:string;strong:string;warning:string;compress:string;busy:string;cancel:string;done:string;error:string;before:string;after:string;change:string};
 const D:Record<LingxiLang,C>={
@@ -33,50 +43,172 @@ const retainedCopy:Record<LingxiLang,string>={
  pt:"O tamanho não diminuiu. O download mantém o PDF original.",
  ar:"لم ينخفض حجم الملف. سيحفظ التنزيل ملف PDF الأصلي."
 };
-export default function PdfCompressWorkbench(){
- const{lang}=useLingxiLang();const c=D[lang]??D.en;
- const[files,setFiles]=useState<File[]>([]),[mode,setMode]=useState<"light"|"recommended"|"strong">("recommended"),[busy,setBusy]=useState(false),[stage,setStage]=useState(""),[result,setResult]=useState<ToolResultFile[]>([]),[stats,setStats]=useState<{before:number;after:number;retainedOriginal:boolean}|null>(null),[error,setError]=useState("");
- const abort=useRef(false),file=files[0]||null;
- const cfg=mode==="light"?{scale:1.6,q:.84}:mode==="strong"?{scale:1.05,q:.58}:{scale:1.3,q:.72};
- async function run(){
-  if(!file)return;setBusy(true);setError("");setResult([]);setStats(null);abort.current=false;
-  try{
-   const pdf=await openPdf(file),out=await PDFDocument.create();
+type Mode="light"|"recommended"|"strong";
+type PdfSlug="pdf-compress"|"compress-pdf";
+const MODES=["light","recommended","strong"] as const;
+const CONFIG={
+ light:{scale:1.6,quality:.84,legacy:"high"},
+ recommended:{scale:1.3,quality:.72,legacy:"balanced"},
+ strong:{scale:1.05,quality:.58,legacy:"small"}
+} as const;
+
+async function compressPdf(file:File,mode:Mode,slug:PdfSlug,signal:AbortSignal,onProgress:(n:number,total:number)=>void){
+ const cfg=CONFIG[mode];
+ if(slug==="compress-pdf")return rebuildCompressedPdf(file,cfg.legacy,{signal,onProgress});
+ const pdf=await openPdf(file);
+ try{
+  const out=await PDFDocument.create();
+  for(let n=1;n<=pdf.numPages;n++){
+   signal.throwIfAborted();
+   onProgress(n,pdf.numPages);
+   const {canvas}=await renderPdfPage(pdf,n,cfg.scale);
    try{
-    for(let n=1;n<=pdf.numPages;n++){
-     if(abort.current)throw new Error(c.cancel);
-     setStage(`${n}/${pdf.numPages}`);
-     const rr=await renderPdfPage(pdf,n,cfg.scale),jpg=await canvasToBlob(rr.canvas,"image/jpeg",cfg.q),img=await out.embedJpg(await jpg.arrayBuffer());
-     const src=await pdf.getPage(n),vp=src.getViewport({scale:1}),page=out.addPage([vp.width,vp.height]);
-     page.drawImage(img,{x:0,y:0,width:vp.width,height:vp.height});rr.canvas.width=1;rr.canvas.height=1;
-    }
-   }finally{pdf.destroy?.()}
-   const bytes=await out.save({useObjectStreams:true}),copy=new Uint8Array(bytes.length);copy.set(bytes);
-   const b=new Blob([copy.buffer],{type:"application/pdf"});
-   const selected=smallerFileResult(file,b,`compressed-${file.name}`);
-   setStats({before:file.size,after:selected.blob.size,retainedOriginal:selected.retainedOriginal});setResult([{name:selected.name,blob:selected.blob,mime:"application/pdf",size:selected.blob.size}]);setStage("");
-  }catch(e){setError(e instanceof Error?e.message:String(e));setStage("")}
-  finally{setBusy(false)}
+    signal.throwIfAborted();
+    const jpg=await canvasToBlob(canvas,"image/jpeg",cfg.quality);
+    const img=await out.embedJpg(await jpg.arrayBuffer());
+    const {width,height}=(await pdf.getPage(n)).getViewport({scale:1});
+    out.addPage([width,height]).drawImage(img,{x:0,y:0,width,height});
+   }finally{
+    canvas.width=1;
+    canvas.height=1;
+   }
+  }
+  signal.throwIfAborted();
+  const bytes=await out.save({useObjectStreams:true});
+  return smallerFileResult(file,new Blob([new Uint8Array(bytes)],{type:"application/pdf"}),`compressed-${file.name}`);
+ }finally{
+  await pdf.destroy();
  }
- const details=useMemo(()=>stats?{
-   [c.before]:`${(stats.before/1024/1024).toFixed(2)} MB`,
-   [c.after]:`${(stats.after/1024/1024).toFixed(2)} MB`,
-   [c.change]:`${Math.round((1-stats.after/stats.before)*100)}%`
- }:undefined,[stats,c]);
- const resultMessage=stats?.retainedOriginal?retainedCopy[lang]:c.done;
- return <div className="space-y-4">
-  <div id="pdf-compression" className="grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-  <div className="rounded-2xl border border-[var(--lx-line)] bg-[var(--lx-panel)] p-4"><FileDropzone accept="application/pdf,.pdf" files={files} onChange={f=>{setFiles(f);setResult([]);setStats(null);setError("")}} disabled={busy} kind="pdf" maxSizeMB={200}/></div>
-  <fieldset className="space-y-4 rounded-2xl border border-[var(--lx-line)] bg-[var(--lx-panel)] p-4"><legend className="px-2 font-semibold">{lang==="zh"?"压缩设置":"Compression settings"}</legend>
-  <div className="flex flex-wrap gap-2">{([["light",c.light],["recommended",c.recommended],["strong",c.strong]] as const).map(([v,n])=><button key={v} type="button" aria-pressed={mode===v} disabled={busy} onClick={()=>{setMode(v);setResult([]);setStats(null);setError("")}} className={`rounded-full px-4 py-2 text-sm ${mode===v?"bg-[var(--lx-ink)] text-[var(--lx-bg)]":"border border-[var(--lx-line)] bg-[var(--lx-panel)] text-[var(--lx-muted)]"}`}>{n}</button>)}</div>
-  <div className="rounded-xl border border-[var(--lx-line)] bg-[var(--lx-soft)] p-3 text-xs leading-5 text-[var(--lx-muted)]">{c.warning}</div>
-  <div className="flex gap-3">
-   <button disabled={!file||busy} onClick={run} className="rounded-xl bg-[var(--lx-ink)] px-5 py-2.5 text-sm text-[var(--lx-bg)] disabled:opacity-40">{busy?c.busy:c.compress}</button>
-   {busy&&<button onClick={()=>abort.current=true} className="rounded-xl border border-[var(--lx-danger)] px-5 py-2.5 text-sm text-[var(--lx-danger)]">{c.cancel}</button>}
-  </div>
-  </fieldset></div>
-  {stage&&<p role="status" className="text-sm text-[var(--lx-faint)]">{stage}</p>}
-  {!!result.length&&<ResultPanel files={result} messageZh={resultMessage} messageEn={resultMessage} details={details}/>}
-  {error&&<p role="alert" className="rounded-xl border border-[var(--lx-danger)] bg-[var(--lx-panel)] p-4 text-sm text-[var(--lx-danger)]">{c.error} · {error}</p>}
- </div>
+}
+
+export default function PdfCompressWorkbench({slug="pdf-compress"}:{slug?:PdfSlug}){
+ const {lang}=useLingxiLang();
+ const c=D[lang];
+ const [files,setFiles]=useState<File[]>([]);
+ const [mode,setMode]=useState<Mode>("recommended");
+ const [busy,setBusy]=useState(false);
+ const [stage,setStage]=useState("");
+ const [notice,setNotice]=useState("");
+ const [result,setResult]=useState<{file:ToolResultFile;retainedOriginal:boolean}|null>(null);
+ const [error,setError]=useState("");
+ const [passRequired,setPassRequired]=useState(false);
+ const controller=useRef<AbortController|null>(null);
+ const uploaded=useRef<File|null>(null);
+ const processed=useRef<File|null>(null);
+ const file=files[0];
+ const maxSizeMB=200;
+ const saveLabel=lang==="zh"?"下载文件":plainText(lang,"save");
+
+ function clearResult(){
+  setResult(null);
+  setError("");
+  setNotice("");
+  setPassRequired(false);
+ }
+
+ function accept(next:File[]){
+  uploaded.current=next[0]??null;
+  processed.current=null;
+  setFiles(next);
+  clearResult();
+ }
+
+ useEffect(()=>()=>controller.current?.abort(),[]);
+ const language=useRef(lang);
+ language.current=lang;
+ useEffect(()=>{
+  if(slug!=="compress-pdf")return;
+  const url=new URL(location.href);
+  const token=url.searchParams.get("handoff");
+  if(!token)return;
+  let active=true;
+  void consumeToolHandoff(token).then(async data=>{
+   const incoming=data?.files[0];
+   if(!active||!incoming||incoming.size>maxSizeMB*1024*1024||uploaded.current)return;
+   await claimToolStart(slug);
+   if(!active||uploaded.current)return;
+   accept([incoming]);
+   url.searchParams.delete("handoff");
+   history.replaceState(history.state,"",url.pathname+url.search+url.hash);
+  }).catch(error=>{
+   if(active&&!uploaded.current)setError(toolAccessMessage(language.current,error instanceof ToolAccessError?error.code:"TOOL_ACCESS_UNAVAILABLE"));
+  });
+  return()=>{active=false};
+ },[slug]);
+
+ async function run(){
+  if(!file||controller.current)return;
+  clearResult();
+  setBusy(true);
+  const job=new AbortController();
+  controller.current=job;
+  try{
+   if(slug==="compress-pdf"&&TOOL_PASS_ENFORCED&&(uploaded.current!==file||processed.current===file)){
+    await claimToolStart(slug);
+    uploaded.current=file;
+   }
+   job.signal.throwIfAborted();
+   processed.current=file;
+   const output=await compressPdf(file,mode,slug,job.signal,(n,total)=>setStage(`${n}/${total}`));
+   job.signal.throwIfAborted();
+   const ready={name:output.name,blob:output.blob,mime:"application/pdf",size:output.blob.size};
+   setResult({file:ready,retainedOriginal:output.retainedOriginal});
+   if(slug==="compress-pdf")recordRecentToolResult(slug,[ready]);
+  }catch(error){
+   if(job.signal.aborted)setNotice(ui.cancelled[lang]);
+   else if(error instanceof ToolAccessError){
+    setError(toolAccessMessage(lang,error.code));
+    setPassRequired(["DAILY_TOOL_FREE_USED","TOOL_PASS_REQUIRED"].includes(error.code));
+   }else setError(c.error+" · "+plainText(lang,"fileError"));
+  }finally{
+   controller.current=null;
+   setStage("");
+   setBusy(false);
+  }
+ }
+
+ function size(bytes:number){
+  const unit=bytes<1024*1024?"KB":"MB";
+  const divisor=unit==="KB"?1024:1024*1024;
+  return new Intl.NumberFormat(lang,{maximumFractionDigits:2}).format(bytes/divisor)+" "+unit;
+ }
+
+ return <div className={styles.workbench} id="pdf-compression" data-tool-workbench>
+  <section className={styles.panel} aria-labelledby="pdf-input-title">
+   <div className={styles.panelHead}><h2 id="pdf-input-title">{ui.choose[lang]}</h2><span className={styles.badge}>{ui.local[lang]}</span></div>
+   <FileDropzone accept="application/pdf,.pdf" files={files} onChange={accept} disabled={busy} kind="pdf" maxSizeMB={maxSizeMB}
+    picker={{className:styles.dropzone,action:ui.choose[lang]}}/>
+   {!file&&<p className={styles.inputNote}>{ui.waiting[lang]}</p>}
+  </section>
+  <section className={styles.panel} aria-labelledby="pdf-settings-title">
+   <h2 id="pdf-settings-title">{ui.settings[lang]}</h2>
+   <label className={styles.preset}>{ui.preset[lang]}
+    <select value={file?mode:""} disabled={!file||busy} onChange={event=>{setMode(event.target.value as Mode);clearResult()}}>
+     <option value="" disabled>{ui.waiting[lang]}</option>
+     {MODES.map(value=><option value={value} key={value}>{c[value]}</option>)}
+    </select>
+   </label>
+   <p className={styles.warning}>{c.warning}</p>
+   <div className={styles.result}>
+    <h3>{ui.result[lang]}</h3>
+    <dl className={styles.metrics}>
+     <div><dt>{c.before}</dt><dd data-original-bytes={file?.size}>{file?size(file.size):"—"}</dd></div>
+     <div><dt>{c.after}</dt><dd data-result-bytes={result?.file.size}>{result?size(result.file.size):"—"}</dd></div>
+     {result&&file.size>0&&<div><dt>{c.change}</dt><dd>{Math.round((1-result.file.size/file.size)*100)}%</dd></div>}
+    </dl>
+    <div className={styles.actions}>
+     <button type="button" className={styles.primary} disabled={!file||busy} onClick={run}>{busy?c.busy:error?ui.retry[lang]:slug==="compress-pdf"&&lang==="en"?"Process now":c.compress}</button>
+     {busy&&<button type="button" className={styles.button} onClick={()=>controller.current?.abort()}>{c.cancel}</button>}
+    </div>
+    {busy&&<p role="status">{c.busy}{stage&&` ${stage}`}</p>}
+    {notice&&<p role="status">{notice}</p>}
+    {error&&<p role="alert" className={styles.error}>{error}{passRequired&&<> · <Link href="/tools/pass">ToolPass</Link></>}</p>}
+    {result?<div className={styles.delivery} key={result.file.name+"-"+mode}>
+     <p role="status">{result.retainedOriginal?retainedCopy[lang]:c.done}</p>
+     <ResultFileActions blob={result.file.blob} name={result.file.name} saveLabel={saveLabel}/>
+    </div>:<button type="button" className={styles.button} disabled>{saveLabel}</button>}
+   </div>
+  </section>
+  {slug==="compress-pdf"&&result&&<div className={styles.continue}><ContinueProcessing sourceSlug={slug} files={[result.file]}/></div>}
+ </div>;
 }

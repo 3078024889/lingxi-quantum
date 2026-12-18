@@ -15,6 +15,7 @@ const PRESET = {
 export async function rebuildCompressedPdf(
   file: File,
   preset: PdfCompressionPreset,
+  {signal,onProgress}: {signal?:AbortSignal;onProgress?:(page:number,total:number)=>void} = {},
 ) {
   const config = PRESET[preset];
   const pdf = await openPdf(file);
@@ -22,6 +23,8 @@ export async function rebuildCompressedPdf(
 
   try {
     for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+      signal?.throwIfAborted();
+      onProgress?.(pageNumber,pdf.numPages);
       const source = await pdf.getPage(pageNumber);
       const { width, height } = source.getViewport({ scale: 1 });
       const { canvas } = await renderPdfPage(pdf, pageNumber, config.scale);
@@ -38,15 +41,20 @@ export async function rebuildCompressedPdf(
         doc.addPage([width, height], orientation);
       }
 
-      const data = canvas.toDataURL("image/jpeg", config.quality);
-      doc.addImage(data, "JPEG", 0, 0, width, height, undefined, "FAST");
-      canvas.width = 1;
-      canvas.height = 1;
+      try {
+        signal?.throwIfAborted();
+        const data = canvas.toDataURL("image/jpeg", config.quality);
+        doc.addImage(data, "JPEG", 0, 0, width, height, undefined, "FAST");
+      } finally {
+        canvas.width = 1;
+        canvas.height = 1;
+      }
     }
   } finally {
     await pdf.destroy?.();
   }
 
+  signal?.throwIfAborted();
   if (!doc) throw new Error("PDF_REBUILD_NO_PAGES");
   const result = smallerFileResult(file, doc.output("blob"), `${file.name.replace(/\.pdf$/i, "") || "document"}-compressed.pdf`);
 

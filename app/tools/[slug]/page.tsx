@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import PdfCompressionPage from "@/components/tools/PdfCompressionPage";
 import ToolShell from "@/components/tools/ToolShell";
 import ToolWorkbench from "@/components/tools/ToolWorkbench";
 import { getTool, TOOLS } from "@/lib/tools/registry";
@@ -24,6 +25,7 @@ export default async function ToolSlugPage(props: Props) {
   const tool = getTool(params.slug);
   if (!tool) notFound();
   if (tool.dedicatedRoute) notFound();
+  if (tool.slug === "compress-pdf") return <PdfCompressionPage slug="compress-pdf" guide={<ToolGuide slug={tool.slug}/>}/>;
 
   return (
     <>
