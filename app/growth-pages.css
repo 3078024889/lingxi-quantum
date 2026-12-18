@@ -1,7 +1,7 @@
 /* Shared light/dark growth surface for homepage, SEO/GEO landings and partner distribution. */
 :root{--lx-growth-max:1500px;--lx-growth-reading:1240px;--lx-home-rail-max:1500px;--lx-home-gutter:clamp(14px,2vw,32px)}
-.lx11-page{padding:24px clamp(14px,2vw,32px) 48px!important}
-.lx11-page .lx11-wrap{width:min(var(--lx-growth-max),100%)!important}
+.lx11-page{padding:24px var(--lx-page-inset) 48px!important}
+.lx11-page .lx11-wrap{width:100%!important}
 .lx11-home-hero{
  position:relative;isolation:isolate;overflow:hidden;
  padding:clamp(22px,2.5vw,34px)!important;
@@ -145,7 +145,7 @@ html[data-theme="dark"] .lx-seo-vendor{background:linear-gradient(110deg,rgba(95
  .lx-growth-partner-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
 @media(max-width:760px){
- .lx11-page{padding:18px 14px 34px!important}
+ .lx11-page{padding-block:18px 34px!important}
  .lx11-home-hero{padding:19px!important;border-radius:18px}
  .lx11-home-hero h1{font-size:clamp(28px,7vw,38px)!important}
  .lx11-home-hero a[data-testid="home-global-siai-entry"]{align-items:stretch}

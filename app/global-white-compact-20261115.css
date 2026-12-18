@@ -152,9 +152,9 @@ html:not([data-theme="dark"]) .lx26-account {
  }
 }
 
-/* Desktop content begins at the sidebar edge. Card padding is kept separately. */
+/* Legacy full-width surfaces keep their own content padding. */
 @media (min-width: 1024px) {
- .lx-site-content:has(.lx11-sidebar) :is(.lx11-page, .lx10-page, .lx-growth-siai-page),
+ .lx-site-content:has(.lx11-sidebar) .lx10-page,
  html:not([data-theme="dark"]) .lx-site-content:has(.lx11-sidebar) .lx-tools-compact {
   padding-inline: 0 !important;
  }
