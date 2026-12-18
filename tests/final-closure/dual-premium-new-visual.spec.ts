@@ -7,7 +7,7 @@ test("Current compact tool dashboard preserves all tool cards, search and mobile
  const compactCount=await cards.count();
  expect(compactCount).toBeGreaterThan(0);
  expect(compactCount).toBeLessThan(100);
- const toggle=page.getByRole("button",{name:/更多工具|More tools/});
+ const toggle=page.getByRole("link",{name:/更多工具|More tools/});
  await toggle.click();
  await expect.poll(()=>cards.count()).toBeGreaterThan(100);
  const search=page.locator(".lx26-tools-search input");
@@ -17,7 +17,7 @@ test("Current compact tool dashboard preserves all tool cards, search and mobile
  expect(filtered).toBeGreaterThan(0);
  await search.fill("");
  await expect.poll(()=>cards.count()).toBeGreaterThan(filtered);
- await page.getByRole("button",{name:/收起，查看常用入口|Show everyday workspaces/}).click();
+ await page.getByRole("button",{name:/查看常用工作区|Show everyday workspaces/}).click();
  await expect(cards).toHaveCount(compactCount);
  const stage=await page.locator(".lx26-tools-stage").boundingBox();
  expect(stage?.width||0).toBeGreaterThan(270);

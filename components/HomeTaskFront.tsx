@@ -54,7 +54,8 @@ export function HomeTaskHeading({locale}:{locale:SeoLocale}) {
  const copy=homePositioning(locale);
  return <header className="home-intro">
   <h1 id="lx-home-hero-title">{titles[locale]}</h1>
-  <p>{locale==="zh"?"灵犀场 · 全球智能服务与实用工具平台，提供文件处理、AI 产品比较和软件购买。":copy.title}</p>
+  <p>{locale==="zh"?"灵犀场 · 全球智能服务与实用工具平台":copy.title}</p>
+   {locale==="zh"&&<p className="home-brand-function">在线处理文件、比较 AI 产品、购买与发布软件。</p>}
   <small>{locale==="zh"?"PDF · 图片 · 音视频 · AI 价格与额度 · MT5 EA 与源码授权":copy.subline}</small>
  </header>;
 }

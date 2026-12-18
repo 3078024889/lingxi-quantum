@@ -106,6 +106,28 @@ html[data-theme="dark"] .home-v3 {
 .home-quick-pass p {font-size:12px;margin:2px 0}
 .home-section {border-top:1px solid var(--home-line);margin-top:17px;padding-top:18px;scroll-margin-top:115px}
 .home-hero+.home-section {margin-top:21px}
+.home-hero-banner{position:relative;isolation:isolate;overflow:hidden;border:1px solid var(--home-line);border-radius:16px;background:var(--home-paper)}
+.home-banner-art{position:absolute;inset:0;z-index:-2;pointer-events:none}
+.home-banner-art img{object-fit:cover;object-position:right center}
+.home-hero-banner::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,var(--home-paper) 18%,color-mix(in srgb,var(--home-paper) 95%,transparent) 30%,transparent 65%)}
+.home-v3[dir="rtl"] .home-hero-banner::before{background:linear-gradient(270deg,var(--home-paper) 22%,color-mix(in srgb,var(--home-paper) 90%,transparent) 44%,transparent 81%)}
+.home-v3[dir="rtl"] .home-banner-art img{object-position:left center}
+.home-banner-copy{position:relative;width:min(58%,790px);padding:clamp(17px,2vw,34px)}
+.home-v3 .home-banner-copy .home-intro h1{font-size:clamp(30px,4.2vw,64px);line-height:1.14;text-wrap:balance;max-width:12ch}
+.home-banner-copy .home-intro p:first-of-type{font-weight:750;color:var(--home-ink)}
+.home-banner-copy .home-brand-function{font-weight:400;color:var(--home-muted)}
+.home-banner-actions,.home-banner-proof{display:flex;flex-wrap:wrap;gap:7px 12px;margin-top:12px}
+.home-banner-proof{color:var(--home-accent,#623bd4);font-size:12px}
+.home-banner-copy .home-search-area {margin:12px 0 0;max-width:none}
+@media(max-width:800px){
+ .home-banner-copy{width:100%;padding:15px}
+ .home-banner-art{position:relative;inset:auto;height:clamp(130px,39vw,245px);z-index:0}
+ .home-banner-art img{object-fit:cover}
+ .home-hero-banner{display:flex;flex-direction:column-reverse}
+ .home-hero-banner::before{display:none}
+ .home-banner-copy .home-intro h1{max-width:none}
+}
+
 .home-v3 .home-section-end {margin:10px 0 0}
 .home-v3 .home-tool-topics {color:var(--home-muted);font-size:12px}
 .home-market {grid-template-columns:repeat(2,minmax(0,1fr))}

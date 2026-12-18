@@ -1,0 +1,47 @@
+.center{color:var(--lx-ink);--accent:#603bce;--accent-text:#603bce}
+:global(html[data-theme="dark"]) .center{--accent-text:#b9a5ff}
+.heading{margin:0 0 18px}
+.heading h1{font-size:clamp(28px,3.15vw,43px);font-weight:820;margin:0 0 5px}
+.center p{margin:0;color:var(--lx-muted);line-height:1.5}
+.center section+section,.profile+section{margin-top:20px}
+.center section>h2{font-size:clamp(19px,2vw,24px);font-weight:780;margin:0 0 10px}
+.center h3{font-size:clamp(14px,1.16vw,18px);font-weight:780;margin:0 0 3px}
+.four,.three,.security{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card,.shortCard,.profile{border:1px solid var(--lx-line);border-radius:13px;background:var(--lx-panel);min-width:0}
+.card{padding:15px;display:flex;flex-direction:column;align-items:start}
+.card p,.shortCard p{font-size:13px}
+.entryHeading{display:flex;align-items:center;gap:12px;min-width:0}
+.entryHeading>div{min-width:0;overflow-wrap:anywhere}
+.entryHeading>span{flex-shrink:0}
+.shortCard{display:flex;justify-content:space-between;align-items:center;gap:7px;padding:13px;color:inherit}
+.shortCard:hover{border-color:var(--accent-text)}
+.shortCard>span:last-child,.destination{color:var(--accent-text);font-size:13px}
+.actions,.legal{display:flex;gap:7px 12px;flex-wrap:wrap;width:100%;border-top:1px solid var(--lx-line);padding-top:10px;margin-top:12px}
+.actions{margin-top:auto}
+.card>.entryHeading{margin-bottom:13px}
+.count{margin-bottom:8px!important}
+.button,.primary{display:inline-flex;align-items:center;justify-content:center;min-height:38px;border:1px solid var(--lx-line);border-radius:8px;padding:6px 12px;font-size:13px;font-weight:720}
+.primary{background:var(--accent);border-color:var(--accent);color:white}
+.legal{border-top:none;margin:0 0 10px;padding:0;color:var(--accent-text);font-size:13px}
+.preferences{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;padding-top:10px}
+.preferences label{font-size:12px;color:var(--lx-muted)}
+.preferences select{display:block;width:100%;min-height:40px;margin-top:4px;padding-inline:6px;color:var(--lx-ink);background:var(--lx-panel);border:1px solid var(--lx-line);border-radius:8px}
+.security{align-items:start}
+.security>button,.security>div>button:first-child{min-height:44px;width:100%;border:1px solid var(--lx-line);border-radius:8px;padding:7px;color:var(--lx-ink);background:var(--lx-panel);text-decoration:none}
+.security>div:last-child>button:first-child{color:#bc4a57}
+.profile :global(.lx-account-profile){max-width:none;padding:clamp(12px,2vw,24px);background:none!important;border:0!important;box-shadow:none!important;margin:0;display:grid;grid-template-columns:auto minmax(0,1fr) minmax(235px,28%);align-items:center;gap:12px}
+.profile :global(.lx-account-avatar){background:linear-gradient(145deg,#b6a7ff,#a2e3f9 65%,#e5d6f3);color:#292658}
+.profile :global(.lx-account-profile-copy){min-width:0;color:var(--lx-ink)}
+.profile :global(.lx-account-profile-copy h2){font-size:clamp(20px,2vw,28px);color:var(--lx-ink);overflow-wrap:anywhere}
+.profile :global(.lx-account-profile-copy p){overflow-wrap:anywhere}
+.profile :global(.lx-account-profile-copy small),.profile :global(.lx-account-form em){color:var(--lx-muted)}
+.profile :global(.lx-account-form label){display:block;font-size:13px;font-weight:650}
+.profile :global(.lx-account-name-edit){display:flex;gap:7px;margin-block:6px;width:100%}
+.profile :global(.lx-account-name-input){min-width:0;width:100%;padding:8px;border:1px solid var(--lx-line);border-radius:8px;background:var(--lx-bg);color:var(--lx-ink)}
+.profile :global(.lx-account-save-button){padding:7px 12px;border-radius:8px;background:var(--accent);color:white}
+.profile :global(.lx-account-save-button:disabled){opacity:.7}
+.profile :global(.lx-account-form em){font-size:12px;font-style:normal}
+@media(max-width:1180px){.four{grid-template-columns:repeat(2,minmax(0,1fr))}.shortCard .destination{display:none}}
+@media(max-width:860px){.three{grid-template-columns:repeat(2,minmax(0,1fr))}.profile :global(.lx-account-profile){grid-template-columns:auto minmax(0,1fr)}.profile :global(.lx-account-form){grid-column:1/-1}}
+@media(max-width:640px){.three{grid-template-columns:1fr}.security{grid-template-columns:repeat(2,minmax(0,1fr))}.four{gap:8px}.card,.shortCard{padding:10px}.entryHeading{gap:6px}.entryHeading>span{width:30px!important;height:30px!important}.card p,.shortCard p{font-size:12px}.heading{margin-bottom:11px}}

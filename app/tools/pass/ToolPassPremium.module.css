@@ -116,7 +116,7 @@
 .payStatus,.summaryInfo p,.modalNote{color:var(--lx-muted,#64748b)!important}
 @container toolpass (max-width:1050px){.hero{grid-template-columns:minmax(0,1fr) minmax(220px,.78fr)}.plans{grid-template-columns:repeat(2,minmax(0,1fr))}.lowerPanels{grid-template-columns:1fr}}
 @container toolpass (max-width:700px){.hero{grid-template-columns:1fr;gap:0}.art{height:190px;min-height:190px}.plans{grid-template-columns:repeat(2,minmax(0,1fr))}.lowerPanels{grid-template-columns:1fr}}
-@container toolpass (max-width:430px){.plans{grid-template-columns:1fr}.plan{min-height:145px}.lowerHeading{align-items:flex-start;flex-wrap:wrap}.summary{gap:10px}}
+@container toolpass (max-width:430px){.plans{grid-template-columns:repeat(2,minmax(0,1fr))}.plan{min-height:130px}.lowerHeading{align-items:flex-start;flex-wrap:wrap}.summary{gap:10px}}
 /* Reference layout for the membership page. The shared site footer is separate. */
 .root {
  --pass-accent: #643cc9;

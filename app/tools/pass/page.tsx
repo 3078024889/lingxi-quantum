@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
 import Link from "next/link";
+import {detectMiniPaymentContext} from "@/lib/mini/payment-client";
 import PaypalRegionNotice from "@/components/PaypalRegionNotice";
 import LxText from "@/components/LxText";
 import {SiteDiscoveryPanels} from "@/components/Footer";
@@ -42,6 +43,7 @@ export default function AllToolsPassPage(){
  const [selected,setSelected]=useState<Offer|null>(null);
  const [method,setMethod]=useState<PaymentChoice|null>(null);
  const [busy,setBusy]=useState(false);
+ const [inMiniProgram,setInMiniProgram]=useState<boolean|null>(null);
  const [available,setAvailable]=useState(false);
  const [checkingPayment,setCheckingPayment]=useState(true);
  const [providers,setProviders]=useState({wechat:false,alipay:false,paypal:false});
@@ -59,6 +61,7 @@ export default function AllToolsPassPage(){
   .then(r=>r.ok?r.json():null).then(data=>{if(!alive||!Array.isArray(data?.items))return;
    setNotices(data.items.filter((item:unknown)=>Boolean(item&&typeof item==="object"&&typeof (item as {id?:unknown}).id==="string")).slice(0,3));
   }).catch(()=>{});return()=>{alive=false};},[]);
+ useEffect(()=>{let active=true;void detectMiniPaymentContext().then(value=>{if(active)setInMiniProgram(value);});return()=>{active=false;};},[]);
  const [request,setRequest]=useState<{sku:AllToolsPassSku;id:string}|null>(null);
 
  async function refresh(){
@@ -139,7 +142,7 @@ export default function AllToolsPassPage(){
  ]:[
   {id:"wallet" as const,label:toolPassUiText(lang,"美元余额","USD wallet balance"),ready:paymentReady},
   {id:"paypal" as const,label:"PayPal",ready:paymentReady&&providers.paypal}
- ]);
+ ]).filter(choice=>inMiniProgram===false||choice.id==="wallet");
  const selectedChoice=choices.find(x=>x.id===method);
  function openOffer(offer:Offer){
   setSelected(offer);setMethod(null);setMessage("");setRequest(null);
@@ -307,14 +310,15 @@ export default function AllToolsPassPage(){
        <small className="block text-xs text-[var(--lx-muted)]">{toolPassUiText(lang,"当前余额","Balance")}：{currency==="CNY"?"¥":"$"}{(walletBalanceMinor/100).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})}</small>:null}</span>
       <span className={premium.payStatus}>{checkingPayment?checkingLabel:choice.ready?toolPassUiText(lang,"可使用","Available"):unavailableLabel}</span>
      </button>)}
-     {currency==="CNY"&&<button type="button" className={premium.payMethod} disabled={busy||!paymentReady||!providers.paypal}
+     {currency==="CNY"&&inMiniProgram===false&&<button type="button" className={premium.payMethod} disabled={busy||!paymentReady||!providers.paypal}
       onClick={()=>{setCurrency("USD");setPreferredCurrency("USD");setMethod("paypal");setMessage("");}}>
       <span aria-hidden="true" className={premium.radio}/><span className={premium.payIcon}>P</span>
       <span className={premium.payLabel}>PayPal <small className="block text-xs text-[var(--lx-muted)]">USD</small></span>
       <span className={premium.payStatus}>{checkingPayment?checkingLabel:providers.paypal&&paymentReady?toolPassUiText(lang,"切换美元支付","Pay in USD"):unavailableLabel}</span>
      </button>}
     </div>
-    {currency==="USD"&&<PaypalRegionNotice/>}
+    {currency==="USD"&&inMiniProgram===false&&<PaypalRegionNotice/>}
+    {inMiniProgram&&<p className={premium.modalNote}>{toolPassUiText(lang,"使用已连接账户的余额购买。余额不足时请先充值，再回到本订单。","Purchase with your linked account balance. Top up if needed, then return to this order.")}</p>}
     {shortage>0&&<p className={premium.modalNote}>
      {toolPassUiText(lang,"余额还差","Wallet shortfall")} {new Intl.NumberFormat(lang,{style:"currency",currency}).format(shortage/100)}
      {" · "}<Link className="underline" href={"/ai-wallet?"+new URLSearchParams({currency,pass:selected.sku})+"#wallet-topup"}>{c.wallet}</Link>
@@ -327,7 +331,7 @@ export default function AllToolsPassPage(){
     {checkingPayment?<p role="status" className={premium.modalNote}>{toolPassUiText(lang,"正在确认可用的支付方式。","Checking available payment methods.")}</p>:
      !choices.some(choice=>choice.ready)?<p role="status" className={premium.modalNote}>{toolPassUiText(lang,"暂时无法确认支付方式，请稍后重试。","Payment methods could not be confirmed. Please try again.")}</p>:
      !selectedChoice?.ready&&<p role="status" className={premium.modalNote}>{toolPassUiText(lang,"请选择支付方式后继续。","Choose a payment method to continue.")}</p>}
-    <p className={premium.modalNote}><Link href={`/ai-wallet?currency=${currency}#wallet-topup`} className="underline underline-offset-4">{toolPassUiText(lang,"查看余额与充值","View balance & top up")}</Link></p>
+    <p className={premium.modalNote}><Link href={"/ai-wallet?"+new URLSearchParams({currency,pass:selected.sku})+"#wallet-topup"} className="underline underline-offset-4">{toolPassUiText(lang,"查看余额与充值","View balance & top up")}</Link></p>
    </section>
   </div>}
  </main>;

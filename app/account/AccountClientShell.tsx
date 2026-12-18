@@ -185,7 +185,7 @@ export default function AccountClientShell() {
     const email = user.email || user.phone || "";
     const initialName = String(user.user_metadata?.display_name || user.email?.split("@")[0] || "LINGXI");
     return (
-      <div className="lx26-account-page">
+      <div className="lx-account-shell">
         {login.miniLink && <MiniAccountLinkPanel ticket={login.miniLink} accountLabel={email} />}
         <AccountCenterV26 email={email} initialName={initialName} paidOrderCount={paidOrderCount} />
       </div>

@@ -22,9 +22,9 @@ test("account center links to actual wallet, order and withdrawal pages",()=>{
  assert.match(page,/<AccountClientShell \/>/);
  const shell=read("app/account/AccountClientShell.tsx");
  assert.match(shell,/AccountCenterV26/);
- assert.match(center,/href:"\/ai-wallet"/);
- assert.match(center,/href:"\/account\/orders"/);
- assert.match(center,/href:"\/account\/withdrawals"/);
+ assert.match(center,/actions:\[\["\/ai-wallet"/);
+ assert.match(center,/actions:\[\["\/account\/orders"/);
+ assert.match(center,/actions:\[\["\/account\/withdrawals"/);
  assert.doesNotMatch(page,/\/sasi\/pricing#withdrawals/);
 });
 

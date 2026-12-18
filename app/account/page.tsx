@@ -12,8 +12,8 @@ export default function AccountPage() {
   return (
     <>
       <Nav />
-      <main className="lx11-page">
-        <section className="mx-auto max-w-6xl px-4 py-8 md:px-8 md:py-10">
+      <main className="lx11-page" style={{background:"var(--lx-bg)"}}>
+        <section className="mx-auto w-full max-w-[1720px] px-3 py-5 sm:px-6 md:py-8">
           <AccountClientShell />
         </section>
       </main>

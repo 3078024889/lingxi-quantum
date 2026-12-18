@@ -1,7 +1,8 @@
 const fs=require('node:fs');
 const path=require('node:path');
 const {execFileSync}=require('node:child_process');
-const root=process.cwd(),version='6.0.0',appId='wxbf4ae90406e7e26b';
+const root=process.cwd(),version=process.env.LINGXI_MINI_RELEASE_VERSION||'6.0.0',appId='wxbf4ae90406e7e26b';
+if(!/^\d+\.\d+\.\d+$/.test(version))throw new Error('INVALID_MINI_VERSION');
 const receiptFile=path.join(root,'_local/handoff/mini-build-v80/main-latest.json');
 if(!fs.existsSync(receiptFile))throw new Error('MAIN_MINI_BUILD_RECEIPT_MISSING');
 const receipt=JSON.parse(fs.readFileSync(receiptFile,'utf8'));

@@ -2,6 +2,7 @@
 
 import {useEffect,useState} from "react";
 import Link from "next/link";
+import Image from "next/image";
 import Nav from "./Nav";
 import Footer from "./Footer";
 import HomeProblemHub,{homePositioning} from "./HomeProblemHub";
@@ -74,8 +75,20 @@ export default function HomeV3({initialLocale,initialCurrency,listings}:{initial
   <div className="home-v3" data-home-version="3" lang={SEO_LOCALES[locale].hreflang} dir={SEO_LOCALES[locale].dir}>
    <main className="home-main">
     <section className="home-hero" aria-labelledby="lx-home-hero-title">
-     <HomeTaskHeading locale={locale}/>
-     <HomeProblemHub lang={locale}/>
+     <div className="home-hero-banner">
+      <div className="home-banner-art">
+       <Image src="/images/home-hero-celestial-signature.webp" alt="" fill priority sizes="(max-width: 700px) 100vw, 75vw" />
+      </div>
+      <div className="home-banner-copy">
+       <HomeTaskHeading locale={locale}/>
+       <div className="home-banner-actions">
+        <Link className="home-button home-primary" href={l("/tools")}>{zh?"立即使用工具":homePositioning(locale).primary} →</Link>
+        <Link className="home-button" href={pass}>{homePositioning(locale).secondary} →</Link>
+       </div>
+       <div className="home-banner-proof">{homePositioning(locale).proof.map(line=><span key={line}>✓ {line}</span>)}</div>
+       <HomeProblemHub lang={locale}/>
+      </div>
+     </div>
      <nav className="home-links home-quick-links" aria-label={zh?"常见需求":"Popular searches"}>
       {zh&&<span>常见需求</span>}{quickLinks.map(([href,label])=><Link key={href} href={href}>{label}</Link>)}
      </nav>

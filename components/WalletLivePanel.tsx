@@ -82,9 +82,11 @@ export default function WalletLivePanel(){
     if(!controller.signal.aborted)setProviders({wechat:p.wechat===true,alipay:p.alipay===true,paypal:p.paypal===true,cnyBalanceTopupReady:p.cnyBalanceTopupReady===true,usdBalanceTopupReady:p.usdBalanceTopupReady===true});
    }catch{}
   };
+  const onVisible=()=>{if(miniContext&&document.visibilityState==="visible")void load();};
   void load();void loadProviders();
-  return()=>controller.abort();
- },[]);
+  document.addEventListener("visibilitychange",onVisible);
+  return()=>{document.removeEventListener("visibilitychange",onVisible);controller.abort();};
+ },[miniContext]);
  const walletQuery=new URLSearchParams({currency:topupCurrency});
  if(pass)walletQuery.set("pass",pass);
  const walletPath="/ai-wallet?"+walletQuery;
