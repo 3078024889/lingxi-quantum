@@ -5,7 +5,7 @@ html main.lx26-wallet-page {
 }
 html:not([data-theme="dark"]) main.lx26-wallet-page { background: #f5f6f9 !important; }
 
-.lx26-wallet-page .lx26-wallet-page-inner > * { margin-inline: clamp(14px, 2.2vw, 30px); }
+.lx26-wallet-page .lx26-wallet-page-inner { width: 100%; max-width: none; padding-inline: var(--lx-page-inset) !important; }
 .lx26-wallet-page .lx26-wallet-hero { min-height: auto !important; padding: 4px 0 22px !important; }
 .lx26-wallet-page .lx26-wallet-hero h1 { color: var(--lx-ink); margin: 0 0 6px; }
 .lx26-wallet-page .lx26-wallet-hero-copy > p { padding: 0; color: var(--lx-muted); }
@@ -65,5 +65,4 @@ html:not([data-theme="dark"]) .lx26-wallet-page .lx26-wallet-ledger-panel,
 @media (max-width: 475px) {
   .lx-wallet-service-links { grid-template-columns: 1fr; }
   .lx26-wallet-page .lx26-topup-amounts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .lx26-wallet-page .lx26-wallet-page-inner > * { margin-inline: 12px; }
 }

@@ -97,7 +97,7 @@ html:not([data-theme="dark"]) .lx26-account-welcome{border-radius:14px!important
 html:not([data-theme="dark"]) .lx26-account-tile{border-radius:13px!important}
 html:not([data-theme="dark"]) .lx26-account-tile:hover{border-color:#cbd6e2!important;box-shadow:0 5px 14px rgba(22,34,50,.05)!important}
 html:not([data-theme="dark"]) .lx26-wallet-page{background:#fff!important}
-html:not([data-theme="dark"]) .lx26-wallet-page-inner{max-width:1600px!important;padding:14px clamp(16px,1.55vw,26px) 48px!important}
+html:not([data-theme="dark"]) .lx26-wallet-page-inner{padding-block:14px 48px!important}
 html:not([data-theme="dark"]) .lx26-wallet-hero{min-height:88px!important;padding:8px 4px!important}
 html:not([data-theme="dark"]) .lx26-wallet-orbit{display:none!important}
 html:not([data-theme="dark"]) .lx26-wallet-overview,
@@ -117,8 +117,7 @@ html:not([data-theme="dark"]) .lx26-topup-currency button.is-active{background:#
 html:not([data-theme="dark"]) .lx26-topup-custom-row{background:#fff!important;border-color:#e1e6ec!important}
 
 /* Match the ranking page rail and keep the profile controls inside the card. */
-html:not([data-theme="dark"]) .lx-tools-compact,
-html:not([data-theme="dark"]) .lx26-wallet-page-inner {
+html:not([data-theme="dark"]) .lx-tools-compact {
  padding-inline:10px!important;
 }
 html:not([data-theme="dark"]) .lx26-tools-page .lx11-wrap,
@@ -156,7 +155,7 @@ html:not([data-theme="dark"]) .lx26-account {
 /* Desktop content begins at the sidebar edge. Card padding is kept separately. */
 @media (min-width: 1024px) {
  .lx-site-content:has(.lx11-sidebar) :is(.lx11-page, .lx10-page, .lx-growth-siai-page),
- html:not([data-theme="dark"]) .lx-site-content:has(.lx11-sidebar) :is(.lx-tools-compact, .lx26-wallet-page-inner) {
+ html:not([data-theme="dark"]) .lx-site-content:has(.lx11-sidebar) .lx-tools-compact {
   padding-inline: 0 !important;
  }
  .lx-site-content:has(.lx11-sidebar) .lx11-page .lx11-wrap,

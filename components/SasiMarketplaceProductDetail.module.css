@@ -22,8 +22,8 @@
 @media(max-width:600px){.mainImage{min-height:205px}.thumbs{gap:6px}.details{padding:16px}.detailGrid{grid-template-columns:1fr}}
 
 /* Responsive main-image + expandable description: no invented reviews or orders. */
-.root{color:var(--lx-ink,#1c2841);padding:20px clamp(12px,2vw,28px) 65px}
-.container{max-width:1280px;margin:auto}
+.root{color:var(--lx-ink,#1c2841);padding:20px var(--lx-page-inset) 65px}
+.container{width:100%;min-width:0}
 .back{display:inline-flex;align-items:center;gap:5px;margin-bottom:19px;font-size:13px;text-decoration:none;color:#4e56c9}
 .back:hover{text-decoration:underline}
 .intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,.9fr);gap:26px;align-items:start}

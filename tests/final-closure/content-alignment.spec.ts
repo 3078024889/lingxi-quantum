@@ -1,0 +1,41 @@
+import { expect, test } from "playwright/test";
+
+test.setTimeout(90_000);
+
+const routes = [
+  ["/", [".home-main > .home-hero"]],
+  ["/siai", [".siai-home-head"]],
+  ["/tools", ["main[data-tools-directory] > div"]],
+  ["/tools/compress-image", ["[data-tool-workbench]", ".lx-tool-guide > section"]],
+  ["/tools/pdf-to-jpg", ["[data-tool-workbench]", ".lx-tool-guide > section"]],
+  ["/tools/pdf-compress", ["[data-tool-workbench]", ".lx-tool-guide > section"]],
+  ["/tools/pass", ["section[aria-labelledby=toolpass-membership-title]", "main .lx-footer-v3-showcase", "main .lx-footer-v3-sasi"]],
+  ["/ai-wallet", [".lx26-wallet-hero"]],
+  ["/account", [".lx-account-reference > .lx-page-inset"]],
+] as const;
+
+for (const [route, selectors] of routes) {
+  test(`uses the homepage content spacing on ${route}`, async ({ page }) => {
+    await page.goto(route, { waitUntil: "domcontentloaded" });
+    for (const selector of [...selectors, ".lx-shared-site-footer"]) {
+      const target = page.locator(selector).first();
+      await expect(target).toBeVisible();
+      const { left, right, expected } = await target.evaluate(element => {
+        const site = element.closest(".lx-site-content")!;
+        const surface = site.getBoundingClientRect();
+        const bounds = element.getBoundingClientRect();
+        const style = getComputedStyle(element);
+        const paddingLeft = element.classList.contains("lx-page-inset") ? parseFloat(style.paddingLeft) : 0;
+        const paddingRight = element.classList.contains("lx-page-inset") ? parseFloat(style.paddingRight) : 0;
+        const gutter = innerWidth <= 700 ? 13 : Math.min(32, Math.max(16, innerWidth * 0.021));
+        return {
+          left: bounds.left + paddingLeft - surface.left,
+          right: surface.right - bounds.right + paddingRight,
+          expected: gutter + Math.max(0, (surface.width - 1680) / 2),
+        };
+      });
+      expect(Math.abs(left - expected), `${selector} left gutter: ${left} vs ${expected}`).toBeLessThan(1);
+      expect(Math.abs(right - expected), `${selector} right gutter: ${right} vs ${expected}`).toBeLessThan(1);
+    }
+  });
+}

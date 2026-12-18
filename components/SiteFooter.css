@@ -1,7 +1,7 @@
 /* Shared site footer. Keep page-specific styling on each page's main content. */
 footer.lx11-footer.lx-branded-footer.lx-shared-site-footer {
-  width: calc(100% - 32px);
-  max-width: 1680px;
+  width: var(--lx-page-content-width);
+  max-width: none;
   margin: 20px auto;
   padding: 18px clamp(14px, 1.65vw, 30px) !important;
   border: 1px solid var(--lx-line);
@@ -54,6 +54,5 @@ footer.lx11-footer.lx-branded-footer.lx-shared-site-footer {
   margin-inline-start: auto;
 }
 @media (max-width: 700px) {
-  footer.lx11-footer.lx-branded-footer.lx-shared-site-footer { width: calc(100% - 20px); }
   .lx-shared-site-footer .lx11-footer-legal > a:last-child { margin-inline-start: 0; }
 }

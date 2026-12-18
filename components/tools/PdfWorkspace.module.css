@@ -12,7 +12,7 @@
  --pdf-warning-line:#ead5b3;
  --pdf-safe:#e6f3eb;
  --pdf-safe-ink:#216743;
- padding:20px clamp(12px,1.9vw,30px) 22px;
+ padding:20px var(--lx-page-inset) 22px;
  background:var(--pdf-bg);color:var(--pdf-ink);font-size:14px;line-height:1.5;min-width:0;
 }
 :global(html[data-theme="dark"]) .page {
@@ -22,7 +22,7 @@
  --pdf-safe:#253c31;--pdf-safe-ink:#b7e7c5;
 }
 @media(min-width:1024px){:global(html):has(.page){--lx-side:220px;--lx-top:61px}}
-.rail {max-width:1320px;margin-inline:auto;min-width:0}
+.rail {width:100%;min-width:0}
 .breadcrumb {font-size:12px;color:var(--pdf-muted);margin-bottom:16px}
 .header,.panelHead,.sectionHead {display:flex;gap:8px 14px;justify-content:space-between;align-items:start}
 .header {margin-bottom:22px}

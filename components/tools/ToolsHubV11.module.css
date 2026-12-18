@@ -10,7 +10,7 @@
  --directory-badge-bg:#e7f3ec;
  --directory-badge-ink:#216743;
  min-width:0;
- padding:20px clamp(14px,1.9vw,30px) 22px;
+ padding:20px var(--lx-page-inset) 22px;
  color:var(--directory-ink);
  background:var(--directory-bg);
  font-size:14px;
@@ -31,7 +31,7 @@
 @media(min-width:1024px) {
  :global(html):has(.hub) {--lx-side:220px;--lx-top:61px}
 }
-.rail {width:100%;max-width:1320px;margin-inline:auto;min-width:0}
+.rail {width:100%;min-width:0}
 .breadcrumb {margin:0 0 16px;color:var(--directory-muted);font-size:12px}
 .breadcrumb a:hover,.filters>a:hover,.suggestions a:hover,.index a:hover {text-decoration:underline;text-underline-offset:3px}
 .heading,.sectionHead,.pass,.filters,.actions {display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -113,7 +113,7 @@
 }
 @media(max-width:760px) {
  .grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
- .hub {padding:15px 12px 18px}
+ .hub {padding-block:15px 18px}
  .hub .heading h1 {font-size:26px!important}
  .heading {flex-wrap:wrap;margin-bottom:15px}
  .heading p {margin-top:7px}

@@ -23,8 +23,8 @@ html[data-theme="dark"] .home-v3 {
 }
 .home-v3 .home-main {
  width:100%;
- max-width:1680px;
- padding:22px clamp(16px,2.1vw,32px) 20px;
+ max-width:var(--lx-page-max);
+ padding:22px var(--lx-page-gutter) 20px;
  margin:0 auto;
  font-size:14px;
  line-height:1.48;
@@ -160,7 +160,7 @@ html[data-theme="dark"] .home-v3 {
  .home-four {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:700px) {
- .home-v3 .home-main {padding:16px 13px}
+ .home-v3 .home-main {padding-block:16px}
  .home-v3 .home-intro h1 {font-size:clamp(24px,7.1vw,31px)}
  .home-intro p {font-size:13px}
  .home-intro small {font-size:11px}

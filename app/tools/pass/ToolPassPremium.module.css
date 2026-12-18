@@ -120,9 +120,10 @@
 /* Reference layout for the membership page. The shared site footer is separate. */
 .root {
  --pass-accent: #643cc9;
- max-width: 1680px;
+ max-width: none;
  background: color-mix(in srgb,var(--lx-panel) 96%,var(--lx-ink));
  padding-block: 16px 22px;
+ padding-inline: var(--lx-page-inset);
 }
 .hero {
  border: 1px solid var(--lx-line);

@@ -1,0 +1,53 @@
+:root {
+  --lx-page-max: 1680px;
+  --lx-page-gutter: clamp(16px, 2.1vw, 32px);
+  --lx-page-inset: max(var(--lx-page-gutter), calc((100% - var(--lx-page-max)) / 2 + var(--lx-page-gutter)));
+  --lx-page-content-width: min(calc(100% - 2 * var(--lx-page-gutter)), calc(var(--lx-page-max) - 2 * var(--lx-page-gutter)));
+}
+
+@media (max-width: 700px) {
+  :root { --lx-page-gutter: 13px; }
+}
+
+/* Full-width page surfaces can keep their backgrounds outside the content. */
+.lx-page-inset {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  padding-inline: var(--lx-page-inset);
+}
+
+.lx11-page:is(.lx-account-reference, .lx26-wallet-page) {
+  padding-inline: 0 !important;
+}
+
+.lx-tool-guide {
+  padding-block: 20px 4px;
+}
+
+:is([data-tool-workspace], [data-pdf-workspace]) .lx-tool-guide {
+  padding: 0;
+}
+
+.lx-siai-partners {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px 18px;
+  padding-block: 12px 4px;
+}
+
+.lx-site-content .lx-growth-siai-page,
+html:not([data-theme="dark"]) .lx-site-content .lx-growth-siai-page,
+.lx-site-content:has(.lx11-sidebar) .lx-growth-siai-page {
+  width: 100% !important;
+  max-width: none !important;
+  padding-inline: var(--lx-page-inset) !important;
+}
+
+/* A preview opened inside the footer follows the footer's own inner padding. */
+.lx-discovery-panels.lx-footer-v3 > :is(.lx-footer-v3-showcase, .lx-footer-v3-sasi) {
+  width: 100% !important;
+  max-width: none !important;
+  margin-inline: 0 !important;
+}

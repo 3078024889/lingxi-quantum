@@ -5,9 +5,9 @@
 }
 
 .rail {
-  width: min(100%, 1536px);
+  width: 100%;
   margin-inline: auto;
-  padding: 20px clamp(14px, 2.2vw, 30px) 24px;
+  padding: 20px var(--lx-page-inset) 24px;
 }
 
 .breadcrumb {
