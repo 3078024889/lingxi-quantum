@@ -1,13 +1,9 @@
 import Link from "next/link";
 import AfternoonArtworkIcon,{type AfternoonIconKind} from "@/components/AfternoonArtworkIcon";
-import LingxiMiniIcon,{type LingxiIconName} from "@/components/LingxiMiniIcon";
+import LingxiMiniIcon from "@/components/LingxiMiniIcon";
 import {getGlobalTool,localePath,toolTitle,toolDescription,type SeoLocale} from "@/lib/seo/global-seo";
+import {HOME_TOOL_SHORTCUTS} from "@/lib/tools/core-workspaces";
 import {homePositioning} from "./HomeProblemHub";
-
-const tools: ReadonlyArray<[string,LingxiIconName]> = [
- ["pdf-compress","pdf"],["pdf-merge-split","folder"],["image-to-pdf-pro","image"],["ocr","ocr"],
- ["e-sign-pdf","document"],["image-workspace","compress"],["pdf-pages","pdf"],["audio-transcription","audio"]
-];
 
 const titles: Record<SeoLocale,string> = {
  zh:"用工具，选 AI，找软件。",
@@ -47,9 +43,6 @@ const summaries = {
  ar:["معالجة الملفات والمهام اليومية","مقارنة النماذج والأسعار والإتاحة","شراء البرامج ونشرها"]
 } satisfies Record<SeoLocale,[string,string,string]>;
 
-const descriptions = ["缩小文件体积，方便上传","整理多个 PDF 的页面","多张照片合成一个 PDF","扫描件、截图提取文字","在线添加签名与文字","裁剪、缩放、水印","旋转、删除、调整页序","录音转文字，方便整理"];
-const toolNames = ["PDF 压缩","PDF 合并 / 拆分","图片转 PDF","图片 OCR","PDF 电子签名","图片编辑工作区","PDF 页面整理","音频转文字"];
-
 export function HomeTaskHeading({locale}:{locale:SeoLocale}) {
  const copy=homePositioning(locale);
  return <header className="home-intro">
@@ -79,12 +72,12 @@ export function HomeTaskLinks({locale}:{locale:SeoLocale}) {
   </div>
   <div className="home-section-head home-tool-heading"><h2>{popular}</h2><Link href={localePath(locale,"/tools")}>{locale==="zh"?"查看全部 100+ 工具":`100+ ${online}`} →</Link></div>
   <div className="home-grid home-four home-tools">
-   {tools.map(([slug,icon],index)=>{
+   {HOME_TOOL_SHORTCUTS.map(({slug,icon,zh,leadZh})=>{
     const tool=getGlobalTool(slug);
     if(!tool)return null;
     return <Link key={slug} className="home-card home-tool" href={"/tools/"+slug+(locale==="zh"?"":"?lang="+locale)}>
      <span className="home-tool-icon"><LingxiMiniIcon name={icon} size="nav"/></span>
-     <span><strong>{locale==="zh"?toolNames[index]:toolTitle(locale,tool)}</strong><small>{locale==="zh"?descriptions[index]:toolDescription(locale,tool)}</small></span>
+     <span><strong>{locale==="zh"?zh:toolTitle(locale,tool)}</strong><small>{locale==="zh"?leadZh:toolDescription(locale,tool)}</small></span>
     </Link>;
    })}
   </div>

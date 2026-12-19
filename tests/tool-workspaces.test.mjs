@@ -25,12 +25,18 @@ function load(file,globals={},dependencies={}){
  return exports;
 }
 test('core directory has sixteen distinct existing entries and retains original icon IDs',()=>{
- const {CORE_TOOL_WORKSPACES,coreToolSurface,coreToolIcon,quotaToolSlug}=load('lib/tools/core-workspaces.ts');
+ const {HOME_TOOL_SHORTCUTS,CORE_TOOL_WORKSPACES,coreToolSurface,coreToolIcon,quotaToolSlug}=load('lib/tools/core-workspaces.ts');
  assert.equal(CORE_TOOL_WORKSPACES.length,16);assert.equal(new Set(CORE_TOOL_WORKSPACES.map(row=>row.slug)).size,16);
+ const expected=['document-translate','pdf-editor','e-sign-pdf','temp-mail','burn-after-read','video-watermark-remover','image-watermark-remover','video-translate'];
+ assert.deepEqual(Array.from(HOME_TOOL_SHORTCUTS,row=>row.slug),expected);
  const registry=load('lib/tools/registry.ts').TOOLS;
  const advanced=load('lib/tools/advanced-catalog.ts').ADVANCED_TOOLS;
- const surface=[...registry.filter(row=>row.status==='live').map(row=>({slug:row.slug,href:'/tools/'+row.slug})),...advanced.map(row=>({slug:row.href.slice('/tools/'.length),href:row.href}))];
+ const seoCatalog=readFileSync(new URL('../lib/seo/global-seo.ts',import.meta.url),'utf8').split('export const GLOBAL_TOOL_CATALOG=[')[1].split('export type GlobalTool=')[0];
+ const seoSlugs=Array.from(seoCatalog.matchAll(/slug:"([a-z0-9-]+)"/g),match=>match[1]);
+ const slugs=new Set([...registry.filter(row=>row.status==='live').map(row=>row.slug),...advanced.map(row=>row.href.slice('/tools/'.length)),...seoSlugs]);
+ const surface=Array.from(slugs,slug=>({slug,href:'/tools/'+slug}));
  assert.equal(coreToolSurface(surface).length,16);assert.equal(coreToolIcon('image-workspace'),'resize-image');
+ assert.deepEqual(Array.from(coreToolSurface(surface).slice(0,9),row=>row.slug),[...expected,'food-calorie']);
  for(const n of [20,50,100,200,500])assert.equal(quotaToolSlug(`compress-image-to-${n}kb`),'compress-image');
  assert.equal(quotaToolSlug('compress-pdf'),'compress-pdf');
 });

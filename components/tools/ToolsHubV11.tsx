@@ -84,7 +84,7 @@ export default function ToolsHubV11({initialSearch={}}:{initialSearch?:Search}){
  const list=useMemo(()=>searchToolItems(
   (expanded?catalog:featured).filter(item=>!freeOnly||isAnonymousLocalTool(item)),q,category,
   (item:PublicToolSurfaceItem)=>toolDisplayCategories(item.slug),
-  (item:PublicToolSurfaceItem)=>[toolTitle(lang,item.slug,lang==="zh"?item.titleZh:item.titleEn),toolCardLine(lang,item.slug,item.kind,item.descZh,item.descEn),toolCategoryLabel(lang,item.category)].join(" ")
+  (item:PublicToolSurfaceItem)=>[lang==="zh"?item.titleZh:toolTitle(lang,item.slug,item.titleEn),toolCardLine(lang,item.slug,item.kind,item.descZh,item.descEn),toolCategoryLabel(lang,item.category)].join(" ")
  ) as PublicToolSurfaceItem[],[expanded,q,category,lang,freeOnly]);
  const resultTitle=q.trim()?labels("results"):category!=="all"?toolCategoryLabel(lang,category):expanded?labels("all"):labels("common");
  const toolHref=(item:PublicToolSurfaceItem)=>lang==="zh"?item.href:item.href+"?lang="+lang;
@@ -144,7 +144,7 @@ export default function ToolsHubV11({initialSearch={}}:{initialSearch?:Search}){
     </div>
     {list.length?<div className={styles.grid}>
      {list.map(item=>{
-      const title=toolTitle(lang,item.slug,lang==="zh"?item.titleZh:item.titleEn);
+      const title=lang==="zh"?item.titleZh:toolTitle(lang,item.slug,item.titleEn);
       return <Link href={toolHref(item)} key={item.href} className={styles.card+" lx11-tool-card"} data-tool-slug={item.slug}>
        <span className={styles.icon}><ToolGlyph kind={item.kind} slug={coreToolIcon(item.slug)}/></span>
        <div className={styles.cardText}>
