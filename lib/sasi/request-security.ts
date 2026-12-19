@@ -5,6 +5,7 @@ const TRUSTED_PUBLIC_HOSTS=new Set([
   "lingxifield.com","www.lingxifield.com",
   "lingxifield.cn","www.lingxifield.cn",
 ]);
+const INTERNATIONAL_BACKUP_HOST="lingxifield-international.vercel.app";
 
 function hostOnly(value:string|null){
   if(!value)return "";
@@ -34,4 +35,20 @@ export function isSameOriginMutation(request:NextRequest){
   ].filter(Boolean);
 
   return hosts.some(host=>TRUSTED_PUBLIC_HOSTS.has(host));
+}
+
+/** Keep the independent Vercel login on its own origin and cookie scope. */
+export function isAccountAuthMutation(request:NextRequest){
+  if(isSameOriginMutation(request))return true;
+  if(process.env.VERCEL!=="1"||process.env.VERCEL_ENV!=="production"||
+     process.env.VERCEL_PROJECT_PRODUCTION_URL!==INTERNATIONAL_BACKUP_HOST)return false;
+  if(request.nextUrl.protocol!=="https:"||request.nextUrl.host!==INTERNATIONAL_BACKUP_HOST||
+     request.headers.get("host")?.toLowerCase()!==INTERNATIONAL_BACKUP_HOST)return false;
+  const site=request.headers.get("sec-fetch-site");
+  if(site&&site.toLowerCase()!=="same-origin")return false;
+  const origin=request.headers.get("origin");
+  const backupOrigin=`https://${INTERNATIONAL_BACKUP_HOST}`;
+  if(origin!==null)return origin===backupOrigin;
+  try{return new URL(request.headers.get("referer")||"").origin===backupOrigin}
+  catch{return false}
 }

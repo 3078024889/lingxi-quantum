@@ -1,4 +1,4 @@
-import{NextRequest,NextResponse}from"next/server";import{createClient}from"@/lib/supabase/server";import{createAdminClient}from"@/lib/supabase/admin";import{isSameOriginMutation}from"@/lib/sasi/request-security";
+import{NextRequest,NextResponse}from"next/server";import{createClient}from"@/lib/supabase/server";import{createAdminClient}from"@/lib/supabase/admin";import{isAccountAuthMutation}from"@/lib/sasi/request-security";
 export const runtime="nodejs";export const dynamic="force-dynamic";
 function safeNext(v:FormDataEntryValue|null){const s=String(v||"");return s.startsWith("/")&&!s.startsWith("//")&&!s.includes("\\")&&s.length<=512?s:"/products"}
 function redirect(location:string){return new NextResponse(null,{status:303,headers:{Location:location,"Cache-Control":"no-store"}})}
@@ -15,7 +15,7 @@ async function findUserByEmail(admin:ReturnType<typeof createAdminClient>,email:
  for(let page=1;page<=10;page++){const{data,error}=await admin.auth.admin.listUsers({page,perPage:1000});if(error)throw error;const u=data.users.find(x=>x.email?.toLowerCase()===email);if(u)return u;if(data.users.length<1000)break}return null
 }
 export async function POST(req:NextRequest){
- if(!isSameOriginMutation(req))return redirect("/account?auth_error=origin");
+ if(!isAccountAuthMutation(req))return redirect("/account?auth_error=origin");
  const f=await req.formData().catch(()=>null);if(!f)return redirect("/account?auth_error=request");
  const mode=String(f.get("mode")||"signin"),email=String(f.get("email")||"").trim().toLowerCase(),next=safeNext(f.get("next"));
  if(!/^\S+@\S+\.\S+$/.test(email))return redirect(loc("email",mode,next,email));
