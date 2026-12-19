@@ -1,0 +1,582 @@
+{
+  "schema": "sia_global_company_leads_v1",
+  "date": "2026-12-19",
+  "source": "huggingface_hub_api",
+  "scope": "unverified_organization_leads_not_legal_companies",
+  "maxCandidates": 20,
+  "candidates": [
+    {
+      "namespace": "hyu-nlp-eva-team-30",
+      "displayName": "hyu-nlp-eva-team-30",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-19",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/hyu-nlp-eva-team-30",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/hyu-nlp-eva-team-30/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/hyu-nlp-eva-team-30/20261219_static-grpo_lr2e-6-warmup10_healthbench4500-nonneg_qwen3-4b_s42_0to400"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "hyu-nlp-eva-team-32",
+      "displayName": "hyu-nlp-eva-team-32",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-19",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/hyu-nlp-eva-team-32",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/hyu-nlp-eva-team-32/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/hyu-nlp-eva-team-32/20261219_adaptive-gamma-p50-pass-b_lr2e-6-warmup10_healthbench4500-nonneg_qwen3-4b_s42_0to400"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "hyu-nlp-eva-team-29",
+      "displayName": "hyu-nlp-eva-team-29",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-19",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/hyu-nlp-eva-team-29",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/hyu-nlp-eva-team-29/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/hyu-nlp-eva-team-29/20261219_static-grpo_lr2e-6-warmup10_rar-med4314-nonneg_qwen3-4b_s42_0to400"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "hyu-nlp-eva-team-31",
+      "displayName": "hyu-nlp-eva-team-31",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-19",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/hyu-nlp-eva-team-31",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/hyu-nlp-eva-team-31/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/hyu-nlp-eva-team-31/20261219_adaptive-gamma-p50-pass-b_lr2e-6-warmup10_rar-med4314-nonneg_qwen3-4b_s42_0to400"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "Clawhunt-store",
+      "displayName": "Clawhunt-store",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-19",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/Clawhunt-store",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/Clawhunt-store/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/Clawhunt-store/Clawhunt-Decision-V1.4"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "AegisOSS",
+      "displayName": "AegisOSS",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-19",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/AegisOSS",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/AegisOSS/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/AegisOSS/stage-2-lung-mlx-experimental"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "litert-community",
+      "displayName": "litert-community",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-19",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/litert-community",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/litert-community/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/litert-community/SEA-LION-ModernBERT-Embedding-600M-LiteRT"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "abacusai",
+      "displayName": "abacusai",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-19",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/abacusai",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/abacusai/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/abacusai/gemma-4-12B-it-faithful"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "RL-MIND",
+      "displayName": "RL-MIND",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-19",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/RL-MIND",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/RL-MIND/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/RL-MIND/Wrong-Turn-in-Addition"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "anycompute",
+      "displayName": "anycompute",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-19",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/anycompute",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/anycompute/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/anycompute/qwen35-4b-foveated"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "gghfexp",
+      "displayName": "gghfexp",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-19",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/gghfexp",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/gghfexp/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/gghfexp/reliccheckiez-v2"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "ProjectAstroAI",
+      "displayName": "ProjectAstroAI",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-19",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/ProjectAstroAI",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/ProjectAstroAI/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/ProjectAstroAI/WISP-1.0-50M"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    }
+  ],
+  "reviewGroups": [
+    {
+      "name": "group_a",
+      "candidates": [
+        "hyu-nlp-eva-team-30",
+        "hyu-nlp-eva-team-32",
+        "hyu-nlp-eva-team-29",
+        "hyu-nlp-eva-team-31",
+        "Clawhunt-store",
+        "AegisOSS",
+        "litert-community",
+        "abacusai",
+        "RL-MIND",
+        "anycompute"
+      ]
+    },
+    {
+      "name": "group_b",
+      "candidates": [
+        "gghfexp",
+        "ProjectAstroAI"
+      ]
+    }
+  ],
+  "stats": {
+    "discovered": 12,
+    "probed": 90,
+    "profileMisses": 78,
+    "lookupErrors": 0,
+    "excludedKnown": 271
+  },
+  "errors": [],
+  "productionPublishAllowed": false
+}
