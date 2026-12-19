@@ -29,7 +29,7 @@ export function GET(){
   '- [Announcements](https://lingxifield.com/announcements): dated service and product notices.',
   '- [Release information](https://lingxifield.com/release): WeChat Mini Program release version, changes and publication date.',
   '',
-  '## SASI developer services',
+  '## SASI Software Marketplace and developer services',
   '- SASI developer publishing overview: developer applications, review, licensing and delivery: https://lingxifield.com/discover/developer-software-publishing',
   '- SASI delivery policy: verified payment, license entitlement, file integrity checks and secure downloads: https://lingxifield.com/sasi/delivery',
   '',
