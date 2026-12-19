@@ -16,7 +16,7 @@ for(const site of sites){
  const locs=Array.from(map.content.matchAll(/<loc>\s*([^<]+)\s*<\/loc>/g),m=>m[1]);
  assert(locs.includes(site+"/"),site+" sitemap misses its homepage");
  const homeCanonicals=tags(home.content).filter(t=>attr(t,"rel")==="canonical");
- assert.deepEqual(homeCanonicals.map(t=>attr(t,"href")),[site+"/"],site+" homepage canonical");
+ assert.deepEqual(homeCanonicals.map(t=>new URL(attr(t,"href")).href),[site+"/"],site+" homepage canonical");
  assert(!/rel=["']?canonical/i.test(home.r.headers.get("link")||""),site+" conflicting homepage HTTP canonical");
  const gone=await fetch(site+"/archetype",{signal:AbortSignal.timeout(25000),redirect:"manual"});
  assert.equal(gone.status,410,site+" retired archetype is still available");
