@@ -49,7 +49,7 @@ export async function middleware(request:NextRequest){
  if(pathname.length>1&&pathname.endsWith("/")){
   const clean=request.nextUrl.clone();clean.pathname=pathname.slice(0,-1);return NextResponse.redirect(clean,308);
  }
- const needsMirrorCanonical=requestHostname==="lingxifield.cn"&&!["/siai","/robots.txt","/sitemap.xml"].includes(pathname);
+ const needsMirrorCanonical=requestHostname==="lingxifield.cn"&&!["/","/siai","/robots.txt","/sitemap.xml"].includes(pathname);
  if(pathname.startsWith("/api/"))return NextResponse.next({request});
 
  let response=NextResponse.next({request});

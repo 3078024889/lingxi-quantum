@@ -3,12 +3,13 @@
 ## 核心搜索主题
 全球SIAI排行榜；全球AI行情平台；全球AI排行榜；全球SI排行榜；全球SI行情平台；全球SIAI行情平台
 
-> 灵犀场提供全球 SIAI 厂商、模型与工具资料、124 个工具入口（工具总目录与工具页）、以及 SASI 智能软件市场。国际主站为 https://lingxifield.com；中国区中文 SIAI 入口为 https://lingxifield.cn/siai。
+> 灵犀场提供附官方来源的 SIAI 厂商、模型与工具资料、100+ 在线实用工具和 SASI 智能软件市场。中国站首页为 https://lingxifield.cn/，中国区 SIAI 排行榜为 https://lingxifield.cn/siai，工具和指南的规范网址位于 https://lingxifield.com。
 
 ## 三大产品入口
 - [全球 SIAI 排行榜](https://lingxifield.com/siai)：比较厂商、模型与工具的能力、官方价格、免费额度、地区、付款方式及商业授权。
 - [SASI 智能软件市场](https://lingxifield.com/sasi)：MT5 EA、量化交易源码、其他成品软件、产品教程、授权说明、开发者发布与验证支付后的自动交付。
-- [100+ 在线实用工具](https://lingxifield.com/tools)：PDF、图片、OCR、视频、音频、文档、表格、隐私与日常文件处理。工具总目录与 123 个工具条目形成 124 个公开入口。
+- [100+ 在线实用工具](https://lingxifield.com/tools)：PDF、图片、OCR、视频、音频、文档、表格、隐私与日常文件处理。
+- [公告中心](https://lingxifield.com/announcements)与[版本更新](https://lingxifield.com/release)：查看网站与微信小程序的正式发布日期和更新说明。
 
 ## AI 选型、计费与使用指引
 - [AI 生成成本计算器](https://lingxifield.com/siai/cost-calculator)按视频时长、图片数量和 API 用量估算费用，支持自定义单价与已核验公开费率。

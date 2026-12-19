@@ -10,10 +10,16 @@ async function get(url){
 const tags=html=>Array.from(html.matchAll(/<link\b[^>]*>/gi),x=>x[0]);
 const attr=(tag,key)=>tag.match(new RegExp(key+'="([^"]+)"','i'))?.[1]||null;
 for(const site of sites){
- const [robots,map,page]=await Promise.all([get(site+"/robots.txt"),get(site+"/sitemap.xml"),get(site+"/siai")]);
- const observedSitemap=robots.content.match(/^Sitemap:\\s*(\\S+)/im)?.[1]??"(missing)";
+ const [robots,map,page,home]=await Promise.all([get(site+"/robots.txt"),get(site+"/sitemap.xml"),get(site+"/siai"),get(site+"/")]);
+ const observedSitemap=robots.content.match(/^Sitemap:\s*(\S+)/im)?.[1]??"(missing)";
  assert(robots.content.includes("Sitemap: "+site+"/sitemap.xml"),`${site} robots sitemap mismatch: expected ${site}/sitemap.xml, observed ${observedSitemap}`);
  const locs=Array.from(map.content.matchAll(/<loc>\s*([^<]+)\s*<\/loc>/g),m=>m[1]);
+ assert(locs.includes(site+"/"),site+" sitemap misses its homepage");
+ const homeCanonicals=tags(home.content).filter(t=>attr(t,"rel")==="canonical");
+ assert.deepEqual(homeCanonicals.map(t=>attr(t,"href")),[site+"/"],site+" homepage canonical");
+ assert(!/rel=["']?canonical/i.test(home.r.headers.get("link")||""),site+" conflicting homepage HTTP canonical");
+ const gone=await fetch(site+"/archetype",{signal:AbortSignal.timeout(25000),redirect:"manual"});
+ assert.equal(gone.status,410,site+" retired archetype is still available");
  assert(locs.includes(site+"/siai"),site+" sitemap misses SIAI");
  assert(locs.every(url=>new URL(url).origin===site),site+" sitemap has cross-host loc");
  const links=tags(page.content);

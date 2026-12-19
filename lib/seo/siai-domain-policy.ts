@@ -32,3 +32,11 @@ export function siaiLanguageAlternates():Record<string,string> {
   urls["x-default"]=PRIMARY_SITE+"/siai";
   return urls;
 }
+
+export function homeLanguageAlternates():Record<string,string> {
+  return {
+    ...Object.fromEntries(Object.entries(languageAlternates("/")).map(([lang,path])=>[lang,PRIMARY_SITE+path])),
+    "zh-CN":CHINA_SITE+"/",
+    zh:PRIMARY_SITE+"/",
+  };
+}

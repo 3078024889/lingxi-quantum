@@ -1,14 +1,24 @@
 import HomeV3Server from "@/components/HomeV3Server";
-import {publicPageMetadata} from "@/lib/seo/page-metadata";
+import {CHINA_HOME_DESCRIPTION,homePageMetadata} from "@/lib/seo/page-metadata";
 import {pageGeoFact} from "@/lib/seo/site-facts";
 import type { Metadata } from "next";
+import {headers} from "next/headers";
 import {PUBLIC_FEATURE_COPY,PUBLIC_SEARCH_TITLES} from "@/lib/public-feature-copy";
+import {seoSiteForRequest} from "@/lib/seo/siai-domain-policy";
+import {CHINA_SITE,PRIMARY_SITE} from "@/lib/seo/site-domains";
 
 export const dynamic="force-dynamic";
 export const revalidate=0;
 
 const homeFact=pageGeoFact("home","zh");
-export const metadata:Metadata=publicPageMetadata("zh","/",PUBLIC_SEARCH_TITLES.zh,PUBLIC_FEATURE_COPY.zh.description);
+async function homeSite(){
+ const request=await headers();
+ return seoSiteForRequest(request.get("host"),request.get("x-forwarded-host"),request.get("x-lingxi-public-host"));
+}
+
+export async function generateMetadata():Promise<Metadata>{
+ return homePageMetadata("zh",PUBLIC_SEARCH_TITLES.zh,PUBLIC_FEATURE_COPY.zh.description,await homeSite());
+}
 
 const HOME_STRUCTURED_DATA=[
  {
@@ -38,7 +48,7 @@ const HOME_STRUCTURED_DATA=[
   "@id":homeFact.com+"#global-growth-entrances",
   name:"灵犀场全球服务入口",
   itemListElement:[
-   {"@type":"ListItem",position:1,name:"九语言搜索与124个工具入口（总目录与工具页）",url:homeFact.com+"tools"},
+   {"@type":"ListItem",position:1,name:"100+ 在线实用工具",url:homeFact.com+"tools"},
    {"@type":"ListItem",position:2,name:"AI搜索资料与结构化信息",url:homeFact.com+"llms.txt"},
    {"@type":"ListItem",position:3,name:"全球SIAI排行榜与模型资料",url:homeFact.com+"siai"},
    {"@type":"ListItem",position:4,name:"SASI智能软件市场",url:homeFact.com+"sasi"},
@@ -67,6 +77,15 @@ const HOME_STRUCTURED_DATA=[
  }
 ];
 
-export default function Home(){
- return <><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(HOME_STRUCTURED_DATA)}}/><HomeV3Server locale="zh"/></>;
+export default async function Home(){
+ const site=await homeSite();
+ const china=site===CHINA_SITE;
+ const homeUrl=site+"/";
+ const description=china?CHINA_HOME_DESCRIPTION:PUBLIC_FEATURE_COPY.zh.description;
+ const website={"@context":"https://schema.org","@type":"WebSite","@id":homeUrl+"#website",url:homeUrl,
+  name:china?"灵犀场中国站":"灵犀场 LINGXIFIELD",alternateName:["灵犀场","LINGXIFIELD"],description,
+  publisher:{"@id":PRIMARY_SITE+"/#organization"},inLanguage:china?"zh-CN":["zh-CN","en","ja","ko","fr","de","es","pt","ar"]};
+ const pages=china?[{...HOME_STRUCTURED_DATA[0],"@id":homeUrl+"#webpage",url:homeUrl,name:website.name,description,isPartOf:{"@id":website["@id"]},
+  hasPart:[{"@type":"CollectionPage",name:"全球 SIAI 排行榜",url:CHINA_SITE+"/siai"},...(HOME_STRUCTURED_DATA[0].hasPart??[]).slice(1)]}]:HOME_STRUCTURED_DATA;
+ return <><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify([website,...pages])}}/><HomeV3Server locale="zh"/></>;
 }

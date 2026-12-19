@@ -21,7 +21,7 @@ export default function PublicAnnouncementTicker(){
   },[]);
   const items=(remote?.length?remote.map(item=>({id:item.id,title:lang==="zh"?item.titleZh:item.titleEn||item.titleZh,href:"/announcements#"+encodeURIComponent(item.id)})):publicNoticeItems(lang).slice(0,3).map(item=>({...item,href:"/announcements"})));
   if(!items.length)return null;
-  return <div className={styles.ticker} role="region" aria-label={lang==="zh"?"灵犀场最新公告":"LINGXIFIELD latest notices"}>
+  return <div className={styles.ticker} role="region" data-nosnippet="" aria-label={lang==="zh"?"灵犀场最新公告":"LINGXIFIELD latest notices"}>
     <span className={styles.label}>{lang==="zh"?"公告":"NEWS"}</span>
     <div className={styles.viewport}>
       <div className={styles.track}>

@@ -119,10 +119,10 @@ test("homepage, localized SEO/GEO pages and partner distribution share the compa
  assert.ok(growthShell.includes('<Footer/>'));
  for(const route of [
   "app/[locale]/discover/[topic]/page.tsx",
-  "app/[locale]/tools/page.tsx",
   "app/[locale]/tools/[slug]/page.tsx",
   "app/[locale]/products/page.tsx"
  ]) assert.ok(read(route).includes("GrowthPageShell"),route);
+ assert.ok(read("app/[locale]/tools/page.tsx").includes("ToolsHubV11"));
  assert.ok(growthCss.includes("--lx-growth-max:1500px"));
  assert.ok(sasiMarketCss.includes(".container{max-width:1500px;margin:auto}"));
  assert.ok(growthCss.includes(".lx11-page .lx11-wrap"));

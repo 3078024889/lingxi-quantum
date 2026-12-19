@@ -1,5 +1,5 @@
 import HomeV3Server from "@/components/HomeV3Server";
-import {publicPageMetadata} from "@/lib/seo/page-metadata";
+import {homePageMetadata} from "@/lib/seo/page-metadata";
 import type {Metadata} from "next";
 import {PUBLIC_FEATURE_COPY,PUBLIC_SEARCH_TITLES} from '@/lib/public-feature-copy';
 import {notFound} from "next/navigation";
@@ -11,7 +11,7 @@ export async function generateMetadata(props:Props):Promise<Metadata> {
  const params = await props.params;
  if(!isSeoLocale(params.locale)||params.locale==="zh")return {};
  const locale=params.locale;
- return publicPageMetadata(locale,"/",PUBLIC_SEARCH_TITLES[locale],PUBLIC_FEATURE_COPY[locale].description);
+ return homePageMetadata(locale,PUBLIC_SEARCH_TITLES[locale],PUBLIC_FEATURE_COPY[locale].description);
 }
 export default async function LocalizedHome(props:Props) {
  const params = await props.params;

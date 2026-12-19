@@ -7,6 +7,10 @@ import { PRIMARY_SITE } from "./site-domains";
 const SITE = PRIMARY_SITE;
 
 const TITLE_OVERRIDES: Record<string, Partial<Record<SeoLocale, string>>> = {
+  "image-translator": {
+    zh: "图片翻译｜识别并翻译图片中的文字",
+    en: "Image Translator｜Translate Text in Images",
+  },
   "document-translate": {
     zh: "PDF 和 Word 文档翻译｜本地中英互译",
     en: "Translate PDF and Word Documents On Your Device",

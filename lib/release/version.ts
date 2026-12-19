@@ -1,8 +1,8 @@
 export const MINI_PROGRAM_RELEASE=Object.freeze({
- version:"6.1.0",
- publishedAt:"2026-12-05",
- titleZh:"灵犀场微信小程序 6.1 已上线",
- highlightsZh:["打开微信搜索「灵犀场」，在首页浏览常用工具或搜索想用的功能。"],
+ version:"6.1.1",
+ publishedAt:"2026-12-19",
+ titleZh:"灵犀场微信小程序 6.1.1 已发布",
+ highlightsZh:["修复数字输入、SASI 对话恢复与文件交付，新增可分享首页、消息及工具入口。"],
 });
 export const LINGXIFIELD_RELEASE=Object.freeze({
  release:"2026.09.30.12",website:"2026.09.30.12",miniProgram:MINI_PROGRAM_RELEASE.version,publishedAt:"2026-10-01",
