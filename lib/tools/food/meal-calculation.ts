@@ -1,6 +1,6 @@
 export const NUTRIENTS = ['kcal','protein_g','carbs_g','fat_g','fiber_g','sugar_g','sodium_mg'] as const;
 export type Nutrients = Partial<Record<typeof NUTRIENTS[number], number | null>>;
-export type FoodChoice = {food_id:number;name_zh:string;name_en?:string|null;displayNames?:Record<string,string>;source?:string;source_url?:string;manualOnly?:boolean;per100?:Nutrients;portions?:{label:string;grams:number}[]};
+export type FoodChoice = {food_id:number;name_zh:string;name_en?:string|null;displayNames?:Record<string,string>;source?:string;source_url?:string;manualOnly?:boolean;per100?:Nutrients;portions?:{label:string;grams:number}[];portionBasis?:'edible-ribs';preparationMatch?:'reference-only'};
 export type MealItem = FoodChoice & Nutrients & {grams:number};
 export type MealResult = {items:MealItem[];total:Nutrients & {grams:number};sources:string[]};
 

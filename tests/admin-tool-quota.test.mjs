@@ -16,7 +16,7 @@ test('tool allowance derives account identity from auth, ignoring request admin 
   '@/lib/supabase/admin':{createAdminClient:()=>({rpc:async(name,args)=>{calls.push({name,args});return{data:{ok:true,allowed:true,dailyFreeLimit:1,dailyFreeRemaining:1}}}})},
   '@/lib/tools/registry':{getTool:()=>({status:'live'})},
   '@/lib/tools/platform/tool-registry':{publicToolBySlug:()=>null},
-  '@/lib/sasi/request-security':{isSameOriginMutation:()=>true},
+  '@/lib/sasi/request-security':{isSameOriginWithInternationalBackup:()=>true},
   '@/lib/security/abuse-guard':{enforceAbuseGuard:async()=>({ok:true})},
   '@/lib/tools/commerce/tool-server-receipt':{toolPassBackendReady:()=>true},
  };

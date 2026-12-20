@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 
 const origins = ['https://lingxifield.cn', 'https://lingxifield.com'];
+if (process.env.LINGXIFIELD_PROBE_INTERNATIONAL_BACKUP === 'true') {
+  origins.push('https://lingxifield-international.vercel.app');
+}
 const path = '/api/tools/access?toolSlug=e-sign-pdf';
 const email = process.env.LINGXIFIELD_PROBE_EMAIL;
 const password = process.env.LINGXIFIELD_PROBE_PASSWORD;
@@ -37,6 +40,9 @@ async function check(origin) {
   await assertResponse(invalid, 303);
   assert.equal(new URL(invalid.headers.get('location'), origin).searchParams.get('auth_error'), 'email');
   await assertResponse(await request(origin, path), 401, 'LOGIN_REQUIRED');
+  await assertResponse(await request(origin, '/api/tools/access', {
+    method: 'POST', headers: { ...loginHeaders, 'Content-Type': 'application/json' }, body: '{}',
+  }), 401, 'LOGIN_REQUIRED');
   if (!email) return 'public account, sign-in route and upload eligibility gate reachable';
 
   const signedIn = await request(origin, login, {

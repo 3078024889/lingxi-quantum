@@ -7,20 +7,24 @@ import{resolveFoodIdentity,foodSearchTerms}from"@/lib/tools/food/global-food-ide
 import{foodRegionsForCountry}from"@/lib/tools/food/region-hierarchy";
 import{providersForRegions}from"@/lib/tools/food/data-provider-registry";
 import{searchCompositeFoods}from"@/lib/tools/food/composite-catalog";
-import{searchReferenceFoods,referenceSearchTerm}from"@/lib/tools/food/reference-catalog";
+import{searchReferenceFoods,searchPorkCutReferences,referenceSearchTerm}from"@/lib/tools/food/reference-catalog";
 export const runtime="nodejs";
 function publicItem(x:any,canonicalKey:string){return{food_id:Number(x.food_id),code:String(x.source_food_id||x.code||canonicalKey),name_zh:String(x.name_zh||x.name_en||""),name_en:String(x.name_en||x.description_en||x.name_zh||""),category:x.category?String(x.category):null,score:Number(x.score||1),canonical_key:canonicalKey,source:String(x.source_label||x.source_key||"Nutrition database"),nutrition_available:true,provenance:{providerId:String(x.source_key||"nutrition-db"),licenseStatus:"cleared"}}}
 export async function GET(req:NextRequest){
  const u=new URL(req.url),raw=u.searchParams.get("q")?.trim()||"";if(!raw||raw.length>120)return NextResponse.json({items:[]});
  const country=(u.searchParams.get("country")||"").trim().toUpperCase(),regions=foodRegionsForCountry(country),identity=resolveFoodIdentity(raw,country);
- const normalized=normalizeFoodQuery(raw),canonical=canonicalFood(normalized),terms=foodSearchTerms(raw,country),rows:any[]=[...searchReferenceFoods(raw)];
- rows.push(...searchCompositeFoods(raw),...searchCompositeFoods(normalized),...searchCompositeFoods(canonical.query));
- for(const term of Array.from(new Set([raw,normalized,canonical.query,...terms]))){
-  for(const x of searchLocalFoods(term,12)){if(!x)continue;rows.push({...x,manualOnly:true,per100:{kcal:x.kcal_per_100g,protein_g:x.protein_g_per_100g,carbs_g:x.carbs_g_per_100g,fat_g:x.fat_g_per_100g,fiber_g:x.fiber_g_per_100g,sugar_g:x.sugar_g_per_100g,sodium_mg:x.sodium_mg_per_100g},canonical_key:identity?.food.key||canonical.key,source:"LINGXIFIELD Curated References",nutrition_available:true,provenance:{providerId:"local-curated",licenseStatus:"cleared"}});}
+ const pork=searchPorkCutReferences(raw);
+ const normalized=normalizeFoodQuery(raw),canonical=canonicalFood(normalized),terms=foodSearchTerms(raw,country);
+ const rows:any[]=pork.length?pork:searchReferenceFoods(raw);
+ if(!pork.length){
+  rows.push(...searchCompositeFoods(raw),...searchCompositeFoods(normalized),...searchCompositeFoods(canonical.query));
+  for(const term of Array.from(new Set([raw,normalized,canonical.query,...terms]))){
+   for(const x of searchLocalFoods(term,12)){if(!x)continue;rows.push({...x,manualOnly:true,per100:{kcal:x.kcal_per_100g,protein_g:x.protein_g_per_100g,carbs_g:x.carbs_g_per_100g,fat_g:x.fat_g_per_100g,fiber_g:x.fiber_g_per_100g,sugar_g:x.sugar_g_per_100g,sodium_mg:x.sodium_mg_per_100g},canonical_key:identity?.food.key||canonical.key,source:"LINGXIFIELD Curated References",nutrition_available:true,provenance:{providerId:"local-curated",licenseStatus:"cleared"}});}
+  }
  }
  let databaseAvailable=false;
  try{
-  if(rows.length<12){
+  if(!pork.length&&rows.length<12){
    const admin=createAdminClient();
    const queries=Array.from(new Set([referenceSearchTerm(raw),normalized])).filter(Boolean).slice(0,2);
    const responses=await Promise.allSettled(queries.map(term=>admin.rpc("search_food_compact_v1",{p_query:term,p_limit:12}).abortSignal(AbortSignal.timeout(2500))));
