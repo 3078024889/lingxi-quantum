@@ -135,6 +135,10 @@ export function paragraphTranslationChunks(text:string,limit=320):string[]{
  return chunks;
 }
 
+function hasRepeatedPhrase(text:string){
+ return Array.from(text.matchAll(/(.{1,16}?)\1{5,}/gu)).some(match=>hasLanguageContent(match[1]));
+}
+
 async function translateWithContext(text:string,target:string,options:LocalTranslationOptions,infer:(part:string)=>Promise<string>){
  const chunks=options.preserveParagraphContext?paragraphTranslationChunks(text):splitTranslationText(text);
  const output:string[]=[];
@@ -147,12 +151,14 @@ async function translateWithContext(text:string,target:string,options:LocalTrans
   if(!hasLanguageContent(source))return part;
   const result=await infer(source);
   options.signal?.throwIfAborted();
-  return typeof result==='string'&&result.trim()&&!result.includes('\uFFFD')?prefix+result+suffix:null;
+  const readable=typeof result==='string'&&result.trim()&&!result.includes('\uFFFD');
+  const repeats=readable&&options.preserveParagraphContext&&hasRepeatedPhrase(result)&&!hasRepeatedPhrase(source);
+  return readable&&!repeats?prefix+result+suffix:null;
  }
  for(const chunk of chunks){
   const translated=await read(chunk);
   if(translated!==null){output.push(translated);continue;}
-  const pieces=options.preserveParagraphContext?splitTranslationText(chunk):[];
+  const pieces=options.preserveParagraphContext?splitTranslationText(chunk,120):[];
   if(pieces.length<2)throw Error('LOCAL_TRANSLATION_INCOMPLETE');
   for(const part of pieces){
    const recovered=await read(part);
@@ -201,14 +207,17 @@ async function onnxTranslate(text:string,source:string,target:string,options:Loc
    options.onProgress?.('语言包已就绪，正在翻译…');
   }
   return translateWithContext(text,target,options,async piece=>{
-   const infer=async (input:string,numBeams:number)=>{
-    const result=await cachedModel!.pipe(input,{max_new_tokens:256,num_beams:numBeams});
+   const infer=async (input:string,numBeams:number,avoidRepetition=false)=>{
+    const result=await cachedModel!.pipe(input,{max_new_tokens:256,num_beams:numBeams,...(avoidRepetition?{no_repeat_ngram_size:4}:{})});
     options.signal?.throwIfAborted();
     const value=result?.[0]?.translation_text;
     return typeof value==='string'&&value.trim()&&!value.includes('\uFFFD')?value:'';
    };
    const answer=await infer(piece,4)||await infer(piece,1);
-   if(answer)return answer;
+   if(answer){
+    if(!options.preserveParagraphContext||!hasRepeatedPhrase(answer)||hasRepeatedPhrase(piece))return answer;
+    return infer(piece,4,true);
+   }
    const normalized=piece.normalize('NFKC').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[\u00AD\u200B\uFEFF]/g,'');
    return normalized===piece?'':infer(normalized,4);
   });

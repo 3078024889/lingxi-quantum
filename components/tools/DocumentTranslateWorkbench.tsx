@@ -10,6 +10,17 @@ import {TRANSLATION_LANGUAGES} from '@/lib/tools/document-translation-contract';
 import type {ToolResultFile} from '@/lib/tools/types';
 import {createLocalTranslator,translateDocumentSegmentsLocal} from '@/lib/tools/autonomous/translation-local';
 const names={zh:'中文',en:'English',ja:'日本語',ko:'한국어',fr:'Français',de:'Deutsch',es:'Español',pt:'Português',ar:'العربية'};
+const ocrReview:Record<string,(page:number)=>string>={
+ zh:page=>`［原文第 ${page} 页有图片文字无法可靠识别，请核对原件。］`,
+ en:page=>`[Check source page ${page}. Some image text could not be read reliably.]`,
+ ja:page=>`［原文の ${page} ページに正確に認識できなかった画像内の文字があります。原本を確認してください。］`,
+ ko:page=>`[원본 ${page}쪽의 이미지에서 일부 글자를 정확히 읽지 못했습니다. 원본을 확인하세요.]`,
+ fr:page=>`[Vérifiez la page ${page} de l’original. Une partie du texte de l’image est illisible.]`,
+ de:page=>`[Bitte Originalseite ${page} prüfen. Ein Teil des Bildtexts war nicht zuverlässig lesbar.]`,
+ es:page=>`[Revisa la página ${page} del original. Parte del texto de la imagen no se pudo leer con fiabilidad.]`,
+ pt:page=>`[Confira a página ${page} do original. Parte do texto da imagem não pôde ser lida com confiança.]`,
+ ar:page=>`[راجع الصفحة ${page} من الأصل. تعذرت قراءة بعض النصوص في الصورة بشكل موثوق.]`,
+};
 const flowLabel={zh:'仅译文 PDF（按原页顺序重排）',en:'Translation only PDF (readable layout)',ja:'訳文のみのPDF（読みやすいレイアウト）',ko:'번역 전용 PDF (읽기 쉬운 배치)',fr:'PDF traduit seul (mise en page lisible)',de:'Nur Übersetzung als PDF (lesbares Layout)',es:'PDF solo traducido (diseño legible)',pt:'PDF só com a tradução (formato legível)',ar:'ملف PDF للترجمة فقط (تنسيق مقروء)'};
 const limitsCopy={zh:'PDF 试用上限 200 页。超长文档请先按章节拆分；暂不支持旧版 DOC / PPT / XLS。',en:'PDF preview limit: 200 pages. Split longer documents by chapter. Legacy DOC / PPT / XLS are not supported.',ja:'PDF試用は200ページまで。長い文書は章ごとに分割してください。旧形式DOC・PPT・XLSは未対応です。',ko:'PDF 시험은 최대 200페이지입니다. 긴 문서는 장별로 나누세요. 구형 DOC / PPT / XLS는 지원하지 않습니다.',fr:'Limite PDF : 200 pages. Divisez les longs documents par chapitre. DOC / PPT / XLS anciens non pris en charge.',de:'PDF-Testlimit: 200 Seiten. Längere Dokumente kapitelweise teilen. Alte DOC- / PPT- / XLS-Formate werden nicht unterstützt.',es:'Límite PDF: 200 páginas. Divide documentos largos por capítulos. No admite DOC / PPT / XLS antiguos.',pt:'Limite PDF: 200 páginas. Divida documentos longos por capítulo. DOC / PPT / XLS antigos não são aceitos.',ar:'حد PDF التجريبي 200 صفحة. قسّم المستندات الطويلة حسب الفصول. صيغ DOC وPPT وXLS القديمة غير مدعومة.'};
 const loginCopy={zh:['请先登录账户，再回到本页重试。文件仍保留在当前页面。','登录账户'],en:['Sign in, then retry here. Your file remains on this page.','Sign in'],ja:['ログインしてからこのページで再試行してください。ファイルはこのページに保持されます。','ログイン'],ko:['로그인 후 이 페이지에서 다시 시도하세요. 파일은 이 페이지에 유지됩니다.','로그인'],fr:['Connectez-vous puis réessayez ici. Votre fichier reste sur cette page.','Se connecter'],de:['Anmelden und hier erneut versuchen. Die Datei bleibt auf dieser Seite.','Anmelden'],es:['Inicia sesión y reintenta aquí. El archivo permanece en esta página.','Iniciar sesión'],pt:['Entre e tente novamente aqui. O arquivo permanece nesta página.','Entrar'],ar:['سجّل الدخول ثم أعد المحاولة هنا. يبقى الملف في هذه الصفحة.','تسجيل الدخول']};
@@ -40,13 +51,17 @@ export default function DocumentTranslateWorkbench(){
    if(source===target)throw Error('TRANSLATION_SAME_LANGUAGE');
    const glossary=glossaryText.split(/\r?\n/).filter(line=>line.trim()).map(line=>{const i=line.indexOf('=');if(i<1)throw Error('GLOSSARY_INVALID');return {source:line.slice(0,i).trim(),target:line.slice(i+1).trim()}});
    if(glossary.length>30||glossary.some(row=>!row.source||!row.target||row.source.length>120||row.target.length>120))throw Error('GLOSSARY_INVALID');
-   document=await prepareTranslationDocument(files[0],controller.signal,{layout,source,onOcr:(page,total)=>setStatus(lang==='zh'?`正在识别第 ${page} / ${total} 页中的图片文字…`:`Recognizing image text on page ${page} of ${total}…`)});if(!document.segments.length)throw Error('NO_TEXT');
+   document=await prepareTranslationDocument(files[0],controller.signal,{layout,source,ocrReviewText:ocrReview[target],onOcr:(page,total)=>setStatus(lang==='zh'?`正在识别第 ${page} / ${total} 页中的图片文字…`:`Recognizing image text on page ${page} of ${total}…`)});if(!document.segments.length)throw Error('NO_TEXT');
    setStatus(lang==='zh'?`已读取 ${document.segments.length} 段文字，正在准备翻译…`:`Read ${document.segments.length} text sections. Preparing translation…`);
    const isSubtitle=/\.(?:srt|vtt)$/i.test(files[0].name);
    translator=await createLocalTranslator(source,target,document.segments.slice(0,12).map(x=>x.text).join(' '),{signal:controller.signal,onProgress:setStatus,requireDifferentLanguage:true,preserveParagraphContext:!isSubtitle});
    const translated=await translateDocumentSegmentsLocal(translator,document.segments,glossary,{signal:controller.signal,preserveParagraphContext:!isSubtitle,onProgress:(done,total)=>setStatus(`${done} / ${total}`)});
    setStatus(t[11]);const blob=await document.finish(translated,layout,controller.signal);if(controller.signal.aborted)throw Error('CANCELLED');
-   setResults([{name:`${target}-${files[0].name}`,blob,mime:blob.type,size:blob.size}]);setStatus(document.ocrPages?.length?(lang==='zh'?`已完成 ${document.pages} 页。第 ${document.ocrPages.join('、')} 页使用了图片文字识别，请核对。`:`Completed ${document.pages} source pages. Review OCR on page(s) ${document.ocrPages.join(', ')}.`):t[7]);
+   setResults([{name:`${target}-${files[0].name}`,blob,mime:blob.type,size:blob.size}]);
+   const reviewPages=document.ocrReviewPages;
+   setStatus(reviewPages?.length
+    ?lang==='zh'?`译文已生成。原文第 ${reviewPages.join('、')} 页有无法可靠识别的图片文字，已在译文中标明。`:`Translation generated. Unreadable image text is flagged for review on source page(s) ${reviewPages.join(', ')}.`
+    :document.ocrPages?.length?(lang==='zh'?`已完成 ${document.pages} 页。第 ${document.ocrPages.join('、')} 页使用了图片文字识别，请核对。`:`Completed ${document.pages} source pages. Review OCR on page(s) ${document.ocrPages.join(', ')}.`):t[7]);
   }catch(cause){
    setStatus('');
    const code=cause instanceof Error?cause.message:'';

@@ -7,8 +7,8 @@ import {subtitleBlocks,rebuildSubtitles} from './subtitle-document';
 type PdfText={text:string;x:number;y:number;width:number;height:number;fontSize:number};
 type PdfBlock=Omit<PdfText,'text'>&{id:string;literal:string};
 export type PdfTranslationLayout='flow'|'layout'|'bilingual';
-export type TranslationDocument={segments:TranslationSegment[];finish:(values:Map<string,string>,layout:PdfTranslationLayout,signal:AbortSignal)=>Promise<Blob>;dispose:()=>void;pages:number;ocrPages?:number[]};
-type PdfPreparationOptions={layout?:PdfTranslationLayout;source?:string;onOcr?:(page:number,total:number)=>void};
+export type TranslationDocument={segments:TranslationSegment[];finish:(values:Map<string,string>,layout:PdfTranslationLayout,signal:AbortSignal)=>Promise<Blob>;dispose:()=>void;pages:number;ocrPages?:number[];ocrReviewPages?:number[]};
+type PdfPreparationOptions={layout?:PdfTranslationLayout;source?:string;ocrReviewText?:(page:number)=>string;onOcr?:(page:number,total:number)=>void};
 const ocrLanguages:Record<string,string>={zh:'chi_sim+chi_tra+eng',en:'eng',ja:'jpn+eng',ko:'kor+eng',fr:'fra+eng',de:'deu+eng',es:'spa+eng',pt:'por+eng',ar:'ara+eng'};
 const checkpoint=(signal:AbortSignal)=>{if(signal.aborted)throw Error('TRANSLATION_CANCELLED')};
 const needsTranslation=(text:string)=>/[\p{L}]/u.test(text);
@@ -68,7 +68,7 @@ export async function prepareTranslationDocument(file:File,signal:AbortSignal,op
   }};
  }
  if(ext!=='pdf')throw Error('DOCUMENT_FORMAT_UNSUPPORTED');
- const pdf=await openPdf(file),blocks:PdfBlock[][]=[],dimensions:{width:number;height:number}[]=[],ocrPages:number[]=[];
+ const pdf=await openPdf(file),blocks:PdfBlock[][]=[],dimensions:{width:number;height:number}[]=[],ocrPages:number[]=[],ocrReviewPages:number[]=[];
  const flow=options.layout==='flow';
  let ocr:Awaited<ReturnType<typeof import('./ocr-runtime').createOcrWorker>>|undefined;
  const dispose=()=>{void pdf.destroy()};
@@ -118,15 +118,19 @@ export async function prepareTranslationDocument(file:File,signal:AbortSignal,op
       const normalize=(v:string)=>v.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
       const native=normalize(nativeText);
       const extra=recognized.data.blocks?.flatMap(block=>block.paragraphs.flatMap(paragraph=>paragraph.lines))??[];
-      if(!extra.some(line=>needsTranslation(line.text)))throw Error(`PDF_SCAN_NEEDS_OCR:${n}`);
+      let uncertain=extra.length===0;
       for(const line of extra){
        const text=line.text.trim(),key=normalize(text);
        if(!key||native.includes(key))continue;
+       // Decorative image details often produce words that OCR itself cannot verify.
+       // Keep a review marker on this source page without sending those words to the translator.
+       if(line.confidence<55){uncertain=true;continue;}
        const {x0,x1,y0,y1}=line.bbox;
        groups.push({text,x:x0/2,y:y0/2,width:(x1-x0)/2,height:(y1-y0)/2,fontSize:(y1-y0)/2});
       }
       groups.sort((a,b)=>a.y-b.y||a.x-b.x);
       ocrPages.push(n);
+      if(uncertain)ocrReviewPages.push(n);
      }finally{canvas.width=canvas.height=1}
     }
    }
@@ -136,7 +140,7 @@ export async function prepareTranslationDocument(file:File,signal:AbortSignal,op
   }
   if(!segments.length)throw Error('PDF_SCAN_NEEDS_OCR');
  }catch(e){dispose();throw e}finally{await ocr?.terminate().catch(()=>{})}
- return {segments,pages:pdf.numPages,ocrPages,dispose,finish:async(values,layout,s)=>{
+ return {segments,pages:pdf.numPages,ocrPages,ocrReviewPages,dispose,finish:async(values,layout,s)=>{
   const out=await PDFDocument.create();
   const original=layout==='bilingual'?await PDFDocument.load(await file.arrayBuffer()):null;
   let expectedPages=0;
@@ -189,7 +193,9 @@ export async function prepareTranslationDocument(file:File,signal:AbortSignal,op
    if(layout==='flow'){
     const {width,height}=dimensions[n-1],canvas=document.createElement('canvas');
     canvas.width=Math.ceil(width*2);canvas.height=Math.ceil(height*2);
-    try{await addReadablePages(canvas,blocks[n-1].map(block=>block.id?translatedValue(values,block.id):block.literal))}
+    const parts=blocks[n-1].map(block=>block.id?translatedValue(values,block.id):block.literal);
+    if(ocrReviewPages.includes(n))parts.push(options.ocrReviewText?.(n)??`[Check the original on page ${n}: some image text could not be reliably read.]`);
+    try{await addReadablePages(canvas,parts)}
     finally{canvas.width=canvas.height=1}
     continue;
    }

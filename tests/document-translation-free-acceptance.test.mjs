@@ -18,6 +18,38 @@ function compile(relativePath, dependencies={}, runtime={}) {
   return exports;
 }
 
+test('PDF cover OCR excludes low-confidence clutter and flags the source page for review',async()=>{
+ const canvas={width:1200,height:1600};
+ const imagePage={
+  getViewport:()=>({width:600,height:800,rotation:0}),
+  getTextContent:async()=>({items:[]}),
+  getOperatorList:async()=>({fnArray:[1]}),
+ };
+ const bounds={x0:25,x1:300,y0:40,y1:62};
+ const {prepareTranslationDocument}=compile('../lib/tools/shared/document-translation.ts',{
+  '@/lib/files/bounded-archive':{},
+  'pdf-lib':{},
+  './subtitle-document':{},
+  '@/lib/tools/pdf-render-client':{
+   openPdf:async()=>({numPages:1,getPage:async()=>imagePage,destroy:async()=>{}}),
+   loadPdfJs:async()=>({OPS:{paintImageXObject:1}}),
+   renderPdfPage:async()=>({canvas}),
+  },
+  './ocr-runtime':{createOcrWorker:async()=>({
+   recognize:async()=>({data:{blocks:[{paragraphs:[{lines:[
+    {text:'A readable title',confidence:87,bbox:bounds},
+    {text:'gi hk dep y',confidence:26,bbox:{...bounds,y0:100,y1:122}},
+   ]}]}]}}),
+   terminate:async()=>{},
+  })},
+ });
+ const document=await prepareTranslationDocument({name:'cover.pdf',size:100},new AbortController().signal,{layout:'flow',source:'en'});
+ assert.deepEqual(Array.from(document.segments,segment=>segment.text),['A readable title']);
+ assert.deepEqual(Array.from(document.ocrReviewPages),[1]);
+ assert.equal(canvas.width,1);
+ document.dispose();
+});
+
 test('retired translation endpoint never invokes a model for old clients',async()=>{
  const {POST}=compile('../app/api/tools/document-translate/route.ts',{
   'next/server':{NextResponse:{json:(body,options)=>({body,...options})}},

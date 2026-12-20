@@ -63,6 +63,16 @@ test('PDF list symbols and short glossary identifiers survive local translation'
  assert.deepEqual(calls,['Field']);
 });
 
+test('a repeating model paragraph is retried before generating translated document output',async()=>{
+ const {translateTextLocal}=load('lib/tools/autonomous/translation-local.ts',{
+  Translator:{availability:async()=> 'available',create:async()=>({translate:async text=>{
+   if(text.includes('First')&&text.includes('Last'))return '主权、'.repeat(20);
+   return text.includes('First')?'第一句。':'末句。';
+  }})},
+ });
+ assert.equal(await translateTextLocal('First sentence. Last sentence.','en','zh',{preserveParagraphContext:true}),'第一句。末句。');
+});
+
 test('a document requesting a different language rejects a same-language copy',async()=>{
  const {createLocalTranslator}=load('lib/tools/autonomous/translation-local.ts');
  await assert.rejects(createLocalTranslator('en','en','Example',{requireDifferentLanguage:true}),/TRANSLATION_SAME_LANGUAGE/);
