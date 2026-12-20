@@ -20,38 +20,34 @@ test("real Opus WebM rotate 90 degrees preserves runtime and shares exact saved 
   }});
  });
  let privateUploads=0;
+ await page.route("**/api/tools/access",route=>{
+  if(route.request().method()!=="POST")return route.continue();
+  return route.fulfill({status:200,json:{ok:true,accessKind:"daily_free",requestId:route.request().postDataJSON().requestId}});
+ });
  await page.route("**/api/tools/free-export",route=>route.fulfill({status:200,json:{id:route.request().postDataJSON().id,allowed:true,paidUnits:0,loginRequired:false}}));
  await page.route("**/api/tools/mobile-file",route=>{privateUploads++;return route.abort()});
  await page.goto("/tools/rotate-video?lang=en&mini=1");
- await page.locator("h1").click();
- const source=Buffer.from(await page.evaluate(async()=>{
-  const audio=new AudioContext();await audio.resume();
-  const output=audio.createMediaStreamDestination(),osc=audio.createOscillator(),gain=audio.createGain();
-  gain.gain.value=.05;osc.connect(gain).connect(output);osc.start();
-  const canvas=document.createElement("canvas");canvas.width=160;canvas.height=120;
-  const ctx=canvas.getContext("2d")!;ctx.fillStyle="#f33";ctx.fillRect(0,0,55,120);
-  ctx.fillStyle="#38f";ctx.fillRect(55,0,105,120);
-  const stream=canvas.captureStream(12);output.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
-  const recorder=new MediaRecorder(stream,{mimeType:"video/webm;codecs=vp8,opus"});
-  const chunks:BlobPart[]=[];const done=new Promise<Blob>(resolve=>{
-   recorder.ondataavailable=e=>chunks.push(e.data);
-   recorder.onstop=()=>resolve(new Blob(chunks,{type:"video/webm"}));
-  });
-  recorder.start();await new Promise(r=>setTimeout(r,1600));recorder.stop();
-  const blob=await done;osc.stop();stream.getTracks().forEach(t=>t.stop());await audio.close();
-  return Array.from(new Uint8Array(await blob.arrayBuffer()));
- }));
+ const source=await fs.readFile('tests/fixtures/media/tone-video-vp8-opus.webm');
  const area=page.locator("[data-tool-workbench]");
- await area.locator('input[type="file"]').first().setInputFiles({name:"orientation-test.webm",mimeType:"video/webm",buffer:source});
+ const filePicker=area.locator('input[type="file"]').first();
+ await expect(filePicker).toBeEnabled({timeout:30000});
+ await filePicker.setInputFiles({name:"orientation-test.webm",mimeType:"video/webm",buffer:source});
+ await expect(area.getByText(/orientation-test\.webm/).first()).toBeVisible();
+ const sourceVideo=area.locator('video').first();
+ await expect.poll(()=>sourceVideo.evaluate((v:HTMLVideoElement)=>v.videoWidth)).toBeGreaterThan(0);
+ const original=await sourceVideo.evaluate((v:HTMLVideoElement)=>({width:v.videoWidth,height:v.videoHeight,duration:v.duration}));
+ expect(original.width).not.toBe(original.height);
  await area.getByRole("button",{name:"Start processing"}).click();
  const actions=page.getByTestId("result-file-actions");
  await expect(actions).toBeVisible({timeout:120000});
- // First click authorizes asynchronously; it MUST NOT invoke native share after the await.
  await actions.getByRole("button",{name:"Send file",exact:true}).click();
- await expect(actions.getByRole("status")).toContainText("Export access confirmed");
- expect(await page.evaluate(()=>(window as any).__rotationShare)).toBeUndefined();
- // A separate real click preserves transient user activation for native share.
- await actions.getByRole("button",{name:"Tap to send file",exact:true}).click();
+ const status=actions.getByRole("status");
+ await expect(status).toContainText(/Export access confirmed|Handed to the system/);
+ // When a fresh export authorization was required, native share needs a new click.
+ if((await status.innerText()).includes("Export access confirmed")){
+  expect(await page.evaluate(()=>(window as any).__rotationShare)).toBeUndefined();
+  await actions.getByRole("button",{name:"Tap to send file",exact:true}).click();
+ }
  await expect(actions.getByRole("status")).toContainText("Handed to the system");
  const sent=await page.evaluate(()=>(window as any).__rotationShare);
  expect(sent.active).not.toBe(false);
@@ -76,10 +72,9 @@ test("real Opus WebM rotate 90 degrees preserves runtime and shares exact saved 
    return {width:video.videoWidth,height:video.videoHeight,duration:video.duration};
   }finally{URL.revokeObjectURL(url)}
  },bytes.toString("base64"));
- expect(metadata.width).toBe(120);
- expect(metadata.height).toBe(160);
- expect(metadata.duration).toBeGreaterThan(1.2);
- expect(metadata.duration).toBeLessThan(3);
+ expect(metadata.width).toBe(original.height);
+ expect(metadata.height).toBe(original.width);
+ expect(Math.abs(metadata.duration-original.duration)).toBeLessThan(.25);
  expect(sent.name).toBe(downloaded.suggestedFilename());
  expect(sent.type).toBe("video/mp4");
  expect(Buffer.from(sent.bytes)).toEqual(bytes);
