@@ -76,8 +76,13 @@ export function referenceFoodById(id:number):FoodChoice|null{
  const regional=taiwan.find(f=>f.id===id);
  if(regional)return {food_id:id,name_zh:regional.name_zh,name_en:regional.name_en||regional.name_zh,source:'Taiwan FDA · Open Government Data License 1.0',source_url:'https://data.gov.tw/dataset/8543',per100:regional.n};
  const food=(records as Reference[]).find(f=>BASE+f.id===id);
- const cut=food&&namedReferences.get(food.id);
- return food?{food_id:id,name_zh:cut?.zh||food.name,name_en:cut?.en||food.name,displayNames:referenceNames(food.name),source:'USDA FoodData Central · CC0',source_url:`https://fdc.nal.usda.gov/food-details/${food.id}/nutrients`,per100:food.n,...(cut?.portionBasis?{portionBasis:cut.portionBasis}:{}),portions:cut?.portionBasis?[]:food.portions.slice(0,8)}:null;
+ if(!food)return null;
+ const named=namedReferences.get(food.id);
+ const names=referenceNames(food.name);
+ return {food_id:id,name_zh:named?.zh||food.name,name_en:named?.en||food.name,
+  displayNames:named?{...names,zh:named.zh,en:named.en}:names,
+  source:'USDA FoodData Central · CC0',source_url:`https://fdc.nal.usda.gov/food-details/${food.id}/nutrients`,per100:food.n,
+  ...(named?.portionBasis?{portionBasis:named.portionBasis}:{}),portions:named?.portionBasis?[]:food.portions.slice(0,8)};
 }
 export function referenceSearchTerm(raw:string){
  const exact=terms.get(normalizeAlias(raw));if(exact)return exact;

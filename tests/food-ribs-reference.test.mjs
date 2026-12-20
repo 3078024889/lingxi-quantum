@@ -83,4 +83,5 @@ test('common cooked foods resolve to their distinct USDA food and preparation re
     assert.equal(food.portionBasis, 'edible-wings');
     assert.equal(food.portions.length, 0);
   }
+  assert.equal(searchReferenceFoods('炸豆腐')[0].displayNames.zh, '炸豆腐');
 });
