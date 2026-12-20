@@ -24,6 +24,9 @@ const porkCuts = new Map<number,{zh:string;en:string;portionBasis?:'edible-ribs'
  [2705894,{zh:'猪肋排（做法未注明）',en:'Pork ribs (preparation unspecified)',portionBasis:'edible-ribs'}],
  [168293,{zh:'煎带骨猪排',en:'Pan-fried bone-in pork chop'}],
  [167892,{zh:'煎无骨猪排',en:'Pan-fried boneless pork chop'}],
+ [172336,{zh:'菜籽油',en:'Canola oil'}],
+ [169698,{zh:'玉米淀粉',en:'Cornstarch'}],
+ [174523,{zh:'烧烤酱（通用参考）',en:'Barbecue sauce (generic reference)'}],
 ]);
 const porkQueries = [
  {aliases:['baby back ribs','baby back rib','back ribs','backribs','pork back ribs','猪背肋排','烤猪背肋排','烤猪肋排','豬背肋排'],ids:[168300]},
@@ -36,13 +39,18 @@ const porkQueries = [
  {aliases:['fried pork chop','deep fried pork chop','炸猪排','炸豬排'],ids:[168293,167892],referenceOnly:true},
 ];
 const preparationKey=(s:string)=>normalizeAlias(s).replace(/[-‐‑–—]+/g,' ').replace(/\s+/g,' ');
-export function searchPorkCutReferences(raw:string):FoodChoice[]{
+const pantryQueries = [
+ {aliases:['canola oil','菜籽油','芥花油'],ids:[172336]},
+ {aliases:['cornstarch','corn starch','玉米淀粉','玉米澱粉'],ids:[169698]},
+ {aliases:['barbecue sauce','bbq sauce','烧烤酱','燒烤醬'],ids:[174523]},
+];
+export function searchSpecificReferences(raw:string):FoodChoice[]{
  const query=preparationKey(raw);
- const match=porkQueries.find(group=>group.aliases.includes(query));
+ const match=[...porkQueries,...pantryQueries].find(group=>group.aliases.includes(query));
  if(!match)return [];
  return match.ids.flatMap(id=>{
   const item=referenceFoodById(BASE+id);
-  return item?[{...item,manualOnly:true,...(match.referenceOnly?{preparationMatch:'reference-only' as const}:{})}]:[];
+  return item?[{...item,manualOnly:true,...('referenceOnly' in match&&match.referenceOnly?{preparationMatch:'reference-only' as const}:{})}]:[];
  });
 }
 export function referenceFoodById(id:number):FoodChoice|null{
@@ -57,8 +65,8 @@ export function referenceSearchTerm(raw:string){
  const entity=resolveFoodEntity(raw);return entity.confidence===1?entity.canonical:raw;
 }
 export function searchReferenceFoods(raw:string,limit=16):FoodChoice[]{
- const pork=searchPorkCutReferences(raw);
- if(pork.length)return pork.slice(0,limit);
+ const specific=searchSpecificReferences(raw);
+ if(specific.length)return specific.slice(0,limit);
  const identity=GLOBAL_FOOD_IDENTITIES.find(f=>[f.key,...f.aliases].some(a=>normalizeAlias(a)===normalizeAlias(raw)));
  const native=normalizeAlias(identity?.names.zh||raw);
  const regional=(taiwan as {id:number;name_zh:string;name_en:string;aliases:string[];n:Nutrients}[]).filter(f=>[f.name_zh,f.name_en,...f.aliases].some(a=>a&&normalizeAlias(a).includes(native))).sort((a,b)=>Number(b.name_zh===raw)-Number(a.name_zh===raw)).slice(0,limit).map(f=>({food_id:f.id,name_zh:f.name_zh,name_en:f.name_en||f.name_zh,source:'Taiwan FDA · Open Government Data License 1.0',source_url:'https://data.gov.tw/dataset/8543',manualOnly:true,per100:f.n}));

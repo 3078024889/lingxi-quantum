@@ -53,3 +53,16 @@ test('deep-fried searches return clearly marked cooked references without invent
   assert.equal(searchReferenceFoods('炸猪排')[0].preparationMatch, 'reference-only');
   assert.equal(searchReferenceFoods('pan-fried pork chop')[0].food_id, 1000168293);
 });
+
+test('adding retained oil and coating increases the estimate by their verified component values', () => {
+  const foods = [
+    {food:searchReferenceFoods('baby back ribs')[0],grams:'200'},
+    {food:searchReferenceFoods('菜籽油')[0],grams:'10'},
+    {food:searchReferenceFoods('cornstarch')[0],grams:'10'},
+  ];
+  const result=calculateReferences(foods);
+  assert.equal(result.total.grams,220);
+  assert.ok(Math.abs(result.total.kcal-710.5)<1e-8);
+  assert.match(result.items[1].source_url,/172336/);
+  assert.match(result.items[2].source_url,/169698/);
+});

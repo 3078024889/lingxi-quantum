@@ -10,7 +10,7 @@ import {foodText} from "@/lib/tools/food/workbench-copy";
 import {extraText} from "@/lib/tools/food/workbench-extra-copy";
 import {mealInsight} from "@/lib/tools/food/meal-insights";
 import {createFoodImageSession} from "@/lib/tools/food/session-client";
-import {portionValue,type FoodChoice,type MealResult} from "@/lib/tools/food/meal-calculation";
+import {calculateReferences,portionValue,type FoodChoice,type MealResult} from "@/lib/tools/food/meal-calculation";
 import {foodBillingText} from '@/lib/tools/food/billing-copy';
 const t=(l:LingxiLang,k:string)=>extraText(l,k)||foodText(l,k);
 const field="min-w-0 rounded-xl border border-[var(--lx-line)] bg-[var(--lx-bg)] px-3 py-3";
@@ -113,6 +113,13 @@ function FoodEntry({lang,file,selected,setSelected,disabled}:{lang:LingxiLang;fi
  useEffect(()=>()=>request.current?.abort(),[]);
  async function find(value=q){request.current?.abort();if(!value.trim()){setHits([]);return;}const controller=new AbortController();request.current=controller;setSearching(true);setMessage('');try{const list=await search(value,controller.signal);if(!controller.signal.aborted){setHits(list);setMessage(list.length?'':t(lang,'noMatch'))}}catch{if(!controller.signal.aborted){setHits([]);setMessage(t(lang,'failed'))}}finally{if(!controller.signal.aborted)setSearching(false)}}
  function add(food:FoodChoice){if(portionValue(grams)===null){setMessage(t(lang,'amountError'));return;}if(selected.length>=30)return;setSelected([...selected,{food,grams}]);setHits([]);setQ('');setMessage('')}
+ const needsCookingEstimate=selected.some(x=>x.food.preparationMatch==='reference-only');
+ const estimate=calculateReferences(selected);
+ const additions=[
+  {query:'canola oil',label:lang==='zh'?'菜籽油':'Canola oil'},
+  {query:'cornstarch',label:lang==='zh'?'玉米淀粉':'Cornstarch'},
+  {query:'barbecue sauce',label:lang==='zh'?'烧烤酱':'Barbecue sauce'},
+ ];
  const ribsCandidate=predictions.some(p=>/ribs/i.test(p));
  const relatedPreparation=lang==='zh'?'按炸排骨查找参考':'Find references for fried pork ribs';
  const preparationNote=lang==='zh'
@@ -124,6 +131,12 @@ function FoodEntry({lang,file,selected,setSelected,disabled}:{lang:LingxiLang;fi
  {message&&<p role="status" className="text-sm leading-6">{message}</p>}{hits.some(food=>food.preparationMatch==='reference-only')&&<p role="status" className="text-sm text-[var(--lx-muted)]">{preparationNote}</p>}
  {hits.some(food=>food.portionBasis==='edible-ribs')&&<p className="text-xs text-[var(--lx-muted)]">{ediblePortionNote}</p>}
  {hits.length>0&&<ul className="max-h-80 overflow-y-auto rounded-xl border border-[var(--lx-line)]">{hits.map(food=><li key={food.food_id} className="border-b border-[var(--lx-line)] last:border-b-0"><button type="button" disabled={disabled} onClick={()=>add(food)} className="flex w-full items-center justify-between gap-3 p-3 text-start hover:bg-[var(--lx-soft)]"><span className="min-w-0"><span className="block text-sm">{name(food,lang)}</span><small className="text-[var(--lx-muted)]">{food.source}{food.per100?.kcal!=null?` · ${food.per100.kcal} kcal / 100 g`:''}</small></span><span aria-label={t(lang,'add')}>＋</span></button>{food.source_url&&<a href={food.source_url} target="_blank" rel="noreferrer" className="inline-block px-3 pb-3 text-xs underline underline-offset-4">{t(lang,'source')} ↗</a>}</li>)}</ul>}
+ {selected.some(x=>x.food.per100)&&<details open={needsCookingEstimate||undefined} className="space-y-2 rounded-xl border border-[var(--lx-line)] p-3">
+  <summary className="cursor-pointer text-sm font-medium">{lang==='zh'?'按做法补充食材':'Adjust for preparation'}</summary>
+  <p className="text-sm">{lang==='zh'?'补入实际吃下的油、裹粉与酱汁重量。主食材的可食重量单独填写，避免重复计入。':'Add the oil, coating and sauce actually eaten. Enter the edible weight of the main ingredient separately to avoid counting ingredients twice.'}</p>
+  <div className="flex flex-wrap gap-2">{additions.map(({query,label})=><button type="button" key={query} className={button} disabled={disabled} onClick={()=>{setQ(query);setGrams('');void find(query)}}>{label}</button>)}</div>
+  {estimate?.total.kcal!=null&&<p role="status" className="text-sm font-medium">{lang==='zh'?'已录入食材估算':'Estimate for entered ingredients'} · {new Intl.NumberFormat(lang,{maximumFractionDigits:0}).format(estimate.total.kcal)} kcal</p>}
+ </details>}
  <LabelEntry lang={lang} add={add} disabled={disabled}/>
  {selected.length>0&&<div className="rounded-2xl bg-[var(--lx-soft)] p-3"><h3 className="font-semibold">{t(lang,'meal')}</h3>{selected.map((x,i)=><div key={i} className="mt-3 border-t border-[var(--lx-line)] pt-3"><p className="text-sm leading-6">{name(x.food,lang)}</p>{x.food.portionBasis==='edible-ribs'&&<p className="text-xs text-[var(--lx-muted)]">{ediblePortionNote}</p>}{x.food.preparationMatch==='reference-only'&&<p className="text-xs text-[var(--lx-muted)]">{preparationNote}</p>}<div className="mt-2 flex flex-wrap items-center gap-2"><label className="flex items-center gap-2"><input aria-label={`${name(x.food,lang)} · ${t(lang,'portion')}`} className={field+' w-24'} type="text" inputMode="decimal" value={x.grams} disabled={disabled} onChange={e=>setSelected(selected.map((v,j)=>j===i?{...v,grams:e.target.value}:v))}/><span>g</span></label><input type="range" min="5" max="1000" step="5" aria-label={`${name(x.food,lang)} · ${t(lang,'portion')}`} value={Math.min(1000,Math.max(5,portionValue(x.grams)||100))} disabled={disabled} className="min-h-11 w-40 touch-pan-x" onChange={e=>setSelected(selected.map((v,j)=>j===i?{...v,grams:e.target.value}:v))}/><button type="button" disabled={disabled} className="text-sm underline underline-offset-4" onClick={()=>setSelected(selected.filter((_,j)=>i!==j))}>{t(lang,'remove')}</button></div>{x.food.portions?.length?<div className="mt-2 flex flex-wrap gap-2">{x.food.portions.slice(0,3).map((p,j)=><button type="button" disabled={disabled} key={j} className="rounded-full border border-[var(--lx-line)] px-2 py-1 text-xs" onClick={()=>setSelected(selected.map((v,k)=>k===i?{...v,grams:String(p.grams)}:v))}>{p.label} · {p.grams} g</button>)}</div>:null}</div>)}</div>}
  </div>;
