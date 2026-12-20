@@ -1,13 +1,13 @@
 import {NextRequest,NextResponse} from 'next/server';
 import {createClient} from '@/lib/supabase/server';
 import {createAdminClient} from '@/lib/supabase/admin';
-import {isSameOriginMutation} from '@/lib/sasi/request-security';
+import {isSameOriginWithInternationalBackup} from '@/lib/sasi/request-security';
 import {foodRequestIpHash} from '@/lib/tools/food/request-identity';
 import {isMeteredTool} from '@/lib/tools/commerce/metered-catalog';
 import {toolPassCutoverRequested} from '@/lib/tools/commerce/tool-server-receipt';
 export const runtime='nodejs';
 export async function POST(req:NextRequest){
- if(!isSameOriginMutation(req))return NextResponse.json({error:'INVALID_REQUEST_ORIGIN'},{status:403});
+ if(!isSameOriginWithInternationalBackup(req))return NextResponse.json({error:'INVALID_REQUEST_ORIGIN'},{status:403});
  if(Number(req.headers.get('content-length')||0)>4096)return NextResponse.json({error:'REQUEST_TOO_LARGE'},{status:413});
  const body=await req.json().catch(()=>null),id=String(body?.id||''),toolId=String(body?.toolId||''),units=Number(body?.units);
  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)||!isMeteredTool(toolId)||!Number.isSafeInteger(units)||units<1||units>1000)return NextResponse.json({error:'EXPORT_INPUT_INVALID'},{status:400});

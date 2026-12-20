@@ -37,8 +37,8 @@ export function isSameOriginMutation(request:NextRequest){
   return hosts.some(host=>TRUSTED_PUBLIC_HOSTS.has(host));
 }
 
-/** Keep the independent Vercel login on its own origin and cookie scope. */
-export function isAccountAuthMutation(request:NextRequest){
+/** Allow explicitly opted-in account and tool routes on the verified Vercel production origin. */
+export function isSameOriginWithInternationalBackup(request:NextRequest){
   if(isSameOriginMutation(request))return true;
   if(process.env.VERCEL!=="1"||process.env.VERCEL_ENV!=="production"||
      process.env.VERCEL_PROJECT_PRODUCTION_URL!==INTERNATIONAL_BACKUP_HOST)return false;

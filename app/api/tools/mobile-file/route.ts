@@ -3,7 +3,7 @@ import {NextRequest,NextResponse} from "next/server";
 import {createClient} from "@/lib/supabase/server";
 import {createAdminClient} from "@/lib/supabase/admin";
 import {enforceAbuseGuard} from "@/lib/security/abuse-guard";
-import {isSameOriginMutation} from "@/lib/sasi/request-security";
+import {isSameOriginWithInternationalBackup} from "@/lib/sasi/request-security";
 import {newBurnObjectKey,presignR2,r2Ready} from "@/lib/r2-private";
 
 export const runtime="nodejs";
@@ -11,7 +11,7 @@ const UUID=/^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]
 const SAFE_TYPE=/^(application\/pdf|text\/|image\/|video\/|audio\/|application\/(zip|json|octet-stream|vnd\.openxmlformats-officedocument\.|vnd\.ms-))/i;
 
 export async function POST(req:NextRequest){
- if(!isSameOriginMutation(req))return NextResponse.json({error:"INVALID_REQUEST_ORIGIN"},{status:403});
+ if(!isSameOriginWithInternationalBackup(req))return NextResponse.json({error:"INVALID_REQUEST_ORIGIN"},{status:403});
  const supabase=createClient();const{data:{user}}=await supabase.auth.getUser();
  if(!user)return NextResponse.json({error:"AUTH_REQUIRED"},{status:401});
  if(!r2Ready())return NextResponse.json({error:"TEMP_FILE_SERVICE_UNAVAILABLE"},{status:503});

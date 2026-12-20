@@ -5,7 +5,7 @@ import {createClient} from "@/lib/supabase/server";
 import {createAdminClient} from "@/lib/supabase/admin";
 import {getTool} from "@/lib/tools/registry";
 import {publicToolBySlug} from "@/lib/tools/platform/tool-registry";
-import {isSameOriginMutation} from "@/lib/sasi/request-security";
+import {isSameOriginWithInternationalBackup} from "@/lib/sasi/request-security";
 import {enforceAbuseGuard} from "@/lib/security/abuse-guard";
 import {toolPassBackendReady} from "@/lib/tools/commerce/tool-server-receipt";
 
@@ -25,7 +25,7 @@ function respond(body:unknown,status=200,token:string|null=null){
 function validTool(id:string){const simple=getTool(id);return Boolean((simple&&simple.status==="live")||publicToolBySlug(id));}
 export async function POST(req:NextRequest){
  if(!toolPassBackendReady())return NextResponse.json({error:"TOOL_PASS_BACKEND_NOT_READY"},{status:503});
- if(!isSameOriginMutation(req))return NextResponse.json({error:"INVALID_REQUEST_ORIGIN"},{status:403});
+ if(!isSameOriginWithInternationalBackup(req))return NextResponse.json({error:"INVALID_REQUEST_ORIGIN"},{status:403});
  if(Number(req.headers.get("content-length")||0)>4096)return NextResponse.json({error:"REQUEST_TOO_LARGE"},{status:413});
  const {data:{user}}=await createClient().auth.getUser();
  if(!user)return NextResponse.json({error:"LOGIN_REQUIRED"},{status:401});

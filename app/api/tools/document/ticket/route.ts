@@ -2,7 +2,7 @@ import {authorizeToolPassStage} from "@/lib/tools/commerce/tool-stage-gate";
 import {toolPassCutoverRequested} from "@/lib/tools/commerce/tool-server-receipt";
 import{createHmac,randomUUID}from"node:crypto";
 import{NextRequest,NextResponse}from"next/server";
-import {isSameOriginMutation} from "@/lib/sasi/request-security";
+import {isSameOriginWithInternationalBackup} from "@/lib/sasi/request-security";
 export const runtime="nodejs";
 
 const MAX_DIRECT_BYTES=50*1024*1024;
@@ -27,7 +27,7 @@ function safeGateway(raw:string){
 }
 
 export async function POST(req:NextRequest){
- if(!isSameOriginMutation(req))return NextResponse.json({error:"INVALID_REQUEST_ORIGIN"},{status:403});
+ if(!isSameOriginWithInternationalBackup(req))return NextResponse.json({error:"INVALID_REQUEST_ORIGIN"},{status:403});
  const body=await req.json().catch(()=>null) as null|{
    name?:string;size?:number;type?:string;toolSlug?:string;accessRequestId?:string;operationId?:string
  };

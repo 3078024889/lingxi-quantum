@@ -22,23 +22,23 @@ function request(host,origin,site="same-origin"){
 }
 
 test("the production backup accepts its own login and keeps unrelated mutations locked down",()=>{
- const {isAccountAuthMutation,isSameOriginMutation}=guards(production);
+ const {isSameOriginWithInternationalBackup,isSameOriginMutation}=guards(production);
  const login=request(backup,`https://${backup}`);
- assert.equal(isAccountAuthMutation(login),true);
+ assert.equal(isSameOriginWithInternationalBackup(login),true);
  assert.equal(isSameOriginMutation(login),false);
- assert.equal(isAccountAuthMutation(request("lingxifield.com","https://lingxifield.com")),true);
+ assert.equal(isSameOriginWithInternationalBackup(request("lingxifield.com","https://lingxifield.com")),true);
 });
 
 test("the backup exception is limited to the configured production deployment",()=>{
  const login=request(backup,`https://${backup}`);
- assert.equal(guards({}).isAccountAuthMutation(login),false);
- assert.equal(guards({...production,VERCEL_ENV:"preview"}).isAccountAuthMutation(login),false);
- assert.equal(guards({...production,VERCEL_PROJECT_PRODUCTION_URL:"other.vercel.app"}).isAccountAuthMutation(login),false);
- const {isAccountAuthMutation}=guards(production);
- assert.equal(isAccountAuthMutation(request(backup,"https://other.vercel.app","same-site")),false);
- assert.equal(isAccountAuthMutation(request(backup,`https://${backup}`,"cross-site")),false);
- assert.equal(isAccountAuthMutation(request(backup,null)),false);
+ assert.equal(guards({}).isSameOriginWithInternationalBackup(login),false);
+ assert.equal(guards({...production,VERCEL_ENV:"preview"}).isSameOriginWithInternationalBackup(login),false);
+ assert.equal(guards({...production,VERCEL_PROJECT_PRODUCTION_URL:"other.vercel.app"}).isSameOriginWithInternationalBackup(login),false);
+ const {isSameOriginWithInternationalBackup}=guards(production);
+ assert.equal(isSameOriginWithInternationalBackup(request(backup,"https://other.vercel.app","same-site")),false);
+ assert.equal(isSameOriginWithInternationalBackup(request(backup,`https://${backup}`,"cross-site")),false);
+ assert.equal(isSameOriginWithInternationalBackup(request(backup,null)),false);
  const legacy=request(backup,null);
  legacy.headers.set("referer",`https://${backup}/account`);
- assert.equal(isAccountAuthMutation(legacy),true);
+ assert.equal(isSameOriginWithInternationalBackup(legacy),true);
 });

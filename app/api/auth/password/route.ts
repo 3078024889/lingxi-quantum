@@ -1,10 +1,10 @@
 import { NextRequest,NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { isSameOriginMutation } from "@/lib/sasi/request-security";
+import { isSameOriginWithInternationalBackup } from "@/lib/sasi/request-security";
 
 export const runtime="nodejs";
 export async function POST(req:NextRequest){
-  if(!isSameOriginMutation(req))return NextResponse.json({error:"INVALID_REQUEST_ORIGIN"},{status:403});
+  if(!isSameOriginWithInternationalBackup(req))return NextResponse.json({error:"INVALID_REQUEST_ORIGIN"},{status:403});
   const body=await req.json().catch(()=>null) as any;
   if(!body)return NextResponse.json({error:"INVALID_BODY"},{status:400});
   const mode=body.mode==="signup"?"signup":"signin";
