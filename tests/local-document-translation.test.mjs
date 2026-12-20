@@ -19,6 +19,55 @@ test('local translation preserves every Unicode character when splitting long in
  assert.throws(()=>splitTranslationText(input,0),/LIMIT_INVALID/);
 });
 
+test('long Latin sentences prefer a word boundary and preserve all source text',()=>{
+ const {splitTranslationText}=load('lib/tools/autonomous/translation-local.ts');
+ const text='Paragraph translation needs complete words and consistent terminology.';
+ const parts=splitTranslationText(text,24);
+ assert.equal(parts.join(''),text);
+ assert(parts.slice(0,-1).every(part=>/\s$/u.test(part)));
+});
+
+test('document context keeps related sentences and punctuation in one model call',async()=>{
+ const calls=[];
+ const {translateTextLocal,paragraphTranslationChunks}=load('lib/tools/autonomous/translation-local.ts',{
+  Translator:{availability:async()=> 'available',create:async()=>({translate:async text=>{calls.push(text);return '译文'}})},
+ });
+ const paragraph='She saw the crane. It took flight.';
+ assert.equal(await translateTextLocal(paragraph,'en','zh',{preserveParagraphContext:true}),'译文');
+ assert.deepEqual(calls,[paragraph]);
+ const multiline='She saw the crane. It took flight.\n\nSecond paragraph.';
+ const chunks=paragraphTranslationChunks(multiline);
+ assert.equal(chunks.join(''),multiline);
+ assert.equal(chunks.length,2);
+});
+
+test('a blank paragraph translation retries shorter complete phrases without dropping either sentence',async()=>{
+ const calls=[];
+ const {translateTextLocal}=load('lib/tools/autonomous/translation-local.ts',{
+  Translator:{availability:async()=> 'available',create:async()=>({translate:async text=>{
+   calls.push(text);
+   if(text.includes('First')&&text.includes('Second'))return '';
+   return text.includes('First')?'第一句。':'第二句。';
+  }})},
+ });
+ assert.equal(await translateTextLocal('First sentence. Second sentence.','en','zh',{preserveParagraphContext:true}),'第一句。第二句。');
+ assert.equal(calls.length,3);
+});
+
+test('PDF list symbols and short glossary identifiers survive local translation',async()=>{
+ const calls=[];
+ const {translateTextLocal}=load('lib/tools/autonomous/translation-local.ts',{
+  Translator:{availability:async()=> 'available',create:async()=>({translate:async text=>{calls.push(text);return '场域'}})},
+ });
+ assert.equal(await translateTextLocal('● Field (F)','en','zh',{preserveParagraphContext:true}),'● 场域 (F)');
+ assert.deepEqual(calls,['Field']);
+});
+
+test('a document requesting a different language rejects a same-language copy',async()=>{
+ const {createLocalTranslator}=load('lib/tools/autonomous/translation-local.ts');
+ await assert.rejects(createLocalTranslator('en','en','Example',{requireDifferentLanguage:true}),/TRANSLATION_SAME_LANGUAGE/);
+});
+
 test('cancellation releases a stalled download without waiting for the browser promise',async()=>{
  const controller=new AbortController();let nativeSignal;
  const {createLocalTranslator}=load('lib/tools/autonomous/translation-local.ts',{
@@ -76,6 +125,16 @@ test('custom terms are literal, longest matches win, and translated text is reta
  ]);
  assert(result.includes('cplusplus'));assert(result.includes('short'));assert(result.includes('[Use '));
  assert(!result.includes('C++'));
+});
+
+test('contextual glossary preserves matched terms if the model keeps markers and recovers if it drops them',async()=>{
+ const {translateWithGlossary}=load('lib/tools/autonomous/translation-local.ts');
+ const options={signal:new AbortController().signal,preserveParagraphContext:true};
+ const glossary=[{source:'The Field',target:'灵犀场'}];
+ const pass=await translateWithGlossary({translate:async text=>'欢迎使用'+text.match(/ZXQTERM\d+QXZ/)?.[0]},'Welcome to The Field',glossary,options);
+ assert.equal(pass,'欢迎使用灵犀场');
+ const fallback=await translateWithGlossary({translate:async text=>text.includes('ZXQTERM')?'dropped':'欢迎使用'},'Welcome to The Field',glossary,options);
+ assert.equal(fallback.trimEnd(),'欢迎使用 灵犀场');
 });
 
 test('Latin glossary terms do not corrupt longer words, while adjacent Chinese remains supported',async()=>{

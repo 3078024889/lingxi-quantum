@@ -41,14 +41,45 @@ for(const [ext,path,xml]of [
  const zip=new JSZip();zip.file(path,xml);zip.file('unchanged.bin',Buffer.from([1,3,5,7]));zip.file('xl/worksheets/sheet1.xml','<worksheet><c><f>SUM(A1:A5)</f><v>123</v></c></worksheet>');
  await translator(page);await page.goto('/tools/document-translate?lang=en');await upload(page,`input.${ext}`,await zip.generateAsync({type:'nodebuffer'}));await page.getByRole('button',{name:'Translate',exact:true}).click();const result=await JSZip.loadAsync(await download(page));const translated=await result.file(path)!.async('string');expect(translated).toContain('Bonjour');expect(translated).toContain('monde');expect(await result.file('unchanged.bin')!.async('uint8array')).toEqual(new Uint8Array([1,3,5,7]));expect(await result.file('xl/worksheets/sheet1.xml')!.async('string')).toContain('SUM(A1:A5)');if(ext==='docx'){expect(translated).toContain('<w:b/>');expect(translated).toContain('Bonjour ')}
 });
-test('PDF translator generates bilingual PDF with original dimensions and preserves original page',async({page},testInfo)=>{
+async function pdfTranslator(page:Page,translation:string){
+ await page.addInitScript(result=>{
+  Object.defineProperty(globalThis,'Translator',{configurable:true,value:{
+   availability:async()=> 'available',
+   create:async()=>({translate:async()=>result}),
+  }});
+ },translation);
+}
+
+for(const layout of ['flow','bilingual'])test(`PDF translator ${layout} uses the selected original-page policy`,async({page})=>{
  const pdf=await PDFDocument.create();pdf.addPage([400,300]).drawText('Hello world',{x:40,y:200,size:20});
- await translator(page);await page.goto('/tools/document-translate?lang=en');await upload(page,'source.pdf',Buffer.from(await pdf.save()));await page.getByRole('button',{name:'Translate',exact:true}).click();const bytes=await download(page);const result=await PDFDocument.load(bytes);expect(result.getPageCount()).toBe(2);expect(result.getPages().map(p=>p.getSize())).toEqual([{width:400,height:300},{width:400,height:300}]);await testInfo.attach('bilingual-output.pdf',{body:bytes,contentType:'application/pdf'});
+ await pdfTranslator(page,'Bonjour monde');
+ await page.goto('/tools/document-translate?lang=en');
+ const workbench=page.locator('[data-tool-workbench]');
+ await expect(workbench.getByRole('button',{name:'Translate',exact:true})).toBeDisabled();
+ await workbench.locator('select').filter({has:page.locator('option[value="auto"]')}).selectOption('en');
+ await workbench.locator('label:has(select > option[value="auto"]) + label select').selectOption('fr');
+ await upload(page,'source.pdf',Buffer.from(await pdf.save()));
+ const mode=workbench.getByLabel('PDF',{exact:true});
+ await expect(mode).toHaveValue('flow');
+ if(layout==='bilingual')await mode.selectOption('bilingual');
+ await workbench.getByRole('button',{name:'Translate',exact:true}).click();
+ const result=await PDFDocument.load(await download(page));
+ const expectedSizes=layout==='flow'?[{width:400,height:300}]:[{width:400,height:300},{width:400,height:300}];
+ expect(result.getPages().map(p=>p.getSize())).toEqual(expectedSizes);
 });
-for(const text of ['中文翻译示例','日本語の翻訳例','مثال على الترجمة'])test(`PDF translated output renders ${text} without encoding errors (translator isolated)`,async({page},testInfo)=>{
+
+for(const [target,text] of [['zh','中文翻译示例'],['ja','日本語の翻訳例'],['ar','مثال على الترجمة']])test(`PDF translated output renders ${text} without encoding errors (translator isolated)`,async({page},testInfo)=>{
  const pdf=await PDFDocument.create();pdf.addPage([400,300]).drawText('Hello world',{x:40,y:200,size:20});
- await page.route('**/api/tools/document-translate',route=>route.fulfill({json:{segments:route.request().postDataJSON().segments.map((row:{id:string})=>({id:row.id,text}))}}));
- await page.goto('/tools/document-translate?lang=en');await upload(page,'source.pdf',Buffer.from(await pdf.save()));await page.getByRole('button',{name:'Translate',exact:true}).click();const bytes=await download(page);expect((await PDFDocument.load(bytes)).getPageCount()).toBe(2);await testInfo.attach('translated-script.pdf',{body:bytes,contentType:'application/pdf'});
+ await pdfTranslator(page,text);
+ await page.goto('/tools/document-translate?lang=en');
+ const workbench=page.locator('[data-tool-workbench]');
+ await workbench.locator('select').filter({has:page.locator('option[value="auto"]')}).selectOption('en');
+ await workbench.locator('label:has(select > option[value="auto"]) + label select').selectOption(target);
+ await upload(page,'source.pdf',Buffer.from(await pdf.save()));
+ await workbench.getByRole('button',{name:'Translate',exact:true}).click();
+ const bytes=await download(page);
+ expect((await PDFDocument.load(bytes)).getPageCount()).toBe(1);
+ await testInfo.attach('translated-script.pdf',{body:bytes,contentType:'application/pdf'});
 });
 test('PDF layout overflow returns a visible review requirement and no truncated result',async({page})=>{
  const pdf=await PDFDocument.create();pdf.addPage([400,300]).drawText('Hello',{x:40,y:200,size:20});await page.route('**/api/tools/document-translate',route=>route.fulfill({json:{segments:route.request().postDataJSON().segments.map((row:{id:string})=>({id:row.id,text:'Long translation '.repeat(800)}))}}));

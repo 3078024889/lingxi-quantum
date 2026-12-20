@@ -1,15 +1,19 @@
 import {openBoundedArchive,readArchiveText} from '@/lib/files/bounded-archive';
 import {PDFDocument} from 'pdf-lib';
-import {openPdf,renderPdfPage,canvasToBlob} from '@/lib/tools/pdf-render-client';
+import {loadPdfJs,openPdf,renderPdfPage,canvasToBlob} from '@/lib/tools/pdf-render-client';
 import type {TranslationSegment} from '@/lib/tools/document-translation-contract';
 import {subtitleBlocks,rebuildSubtitles} from './subtitle-document';
 
-type PdfBlock={id:string;x:number;y:number;width:number;height:number;fontSize:number};
-export type TranslationDocument={segments:TranslationSegment[];finish:(values:Map<string,string>,layout:'layout'|'bilingual',signal:AbortSignal)=>Promise<Blob>;dispose:()=>void;pages:number};
+type PdfText={text:string;x:number;y:number;width:number;height:number;fontSize:number};
+type PdfBlock=Omit<PdfText,'text'>&{id:string;literal:string};
+export type PdfTranslationLayout='flow'|'layout'|'bilingual';
+export type TranslationDocument={segments:TranslationSegment[];finish:(values:Map<string,string>,layout:PdfTranslationLayout,signal:AbortSignal)=>Promise<Blob>;dispose:()=>void;pages:number;ocrPages?:number[]};
+type PdfPreparationOptions={layout?:PdfTranslationLayout;source?:string;onOcr?:(page:number,total:number)=>void};
+const ocrLanguages:Record<string,string>={zh:'chi_sim+chi_tra+eng',en:'eng',ja:'jpn+eng',ko:'kor+eng',fr:'fra+eng',de:'deu+eng',es:'spa+eng',pt:'por+eng',ar:'ara+eng'};
 const checkpoint=(signal:AbortSignal)=>{if(signal.aborted)throw Error('TRANSLATION_CANCELLED')};
 const needsTranslation=(text:string)=>/[\p{L}]/u.test(text);
 const translatedValue=(values:Map<string,string>,id:string)=>id.split('|').map(key=>{const text=values.get(key);if(!text)throw Error('TRANSLATION_INCOMPLETE');return text}).join(' ');
-export async function prepareTranslationDocument(file:File,signal:AbortSignal):Promise<TranslationDocument>{
+export async function prepareTranslationDocument(file:File,signal:AbortSignal,options:PdfPreparationOptions={}):Promise<TranslationDocument>{
  checkpoint(signal);if(file.size>40*1024*1024)throw Error('DOCUMENT_TOO_LARGE');
  const ext=file.name.split('.').pop()?.toLowerCase(),segments:TranslationSegment[]=[];
  const add=(text:string)=>{
@@ -64,34 +68,75 @@ export async function prepareTranslationDocument(file:File,signal:AbortSignal):P
   }};
  }
  if(ext!=='pdf')throw Error('DOCUMENT_FORMAT_UNSUPPORTED');
- const pdf=await openPdf(file),blocks:PdfBlock[][]=[];
+ const pdf=await openPdf(file),blocks:PdfBlock[][]=[],dimensions:{width:number;height:number}[]=[],ocrPages:number[]=[];
+ const flow=options.layout==='flow';
+ let ocr:Awaited<ReturnType<typeof import('./ocr-runtime').createOcrWorker>>|undefined;
  const dispose=()=>{void pdf.destroy()};
  try{
   if(pdf.numPages>200)throw Error('DOCUMENT_TOO_LARGE');
   for(let n=1;n<=pdf.numPages;n++){
    checkpoint(signal);const page=await pdf.getPage(n),viewport=page.getViewport({scale:1}),content=await page.getTextContent();
+   dimensions.push({width:viewport.width,height:viewport.height});
    if(viewport.width*viewport.height*4>16000000||Math.max(viewport.width,viewport.height)*2>8192)throw Error('DOCUMENT_TOO_LARGE');
-   const lines:Array<{text:string;x:number;y:number;width:number;height:number;fontSize:number}>=[];
+   const lines:PdfText[]=[];
    for(const item of content.items){
     if(!('str' in item)||!item.str.trim())continue;
     const [a,b,c,d,e,f]=item.transform;
-    if(Math.abs(b)>.01||Math.abs(c)>.01||viewport.rotation!==0)throw Error('PDF_ROTATED_TEXT_UNSUPPORTED');
+    if(!flow&&(Math.abs(b)>.01||Math.abs(c)>.01||viewport.rotation!==0))throw Error('PDF_ROTATED_TEXT_UNSUPPORTED');
     const size=Math.max(Math.abs(a),Math.abs(d)),x=e,y=viewport.height-f-size*.9,width=item.width;
     const previous=lines.at(-1);
-    if(previous&&Math.abs(previous.y-y)<size*.25&&x>=previous.x&&x-previous.x-previous.width<size*1.5){previous.text+=' '+item.str;previous.width=x+width-previous.x;previous.height=Math.max(previous.height,size*1.2)}
+    if(previous&&Math.abs(previous.y-y)<size*.25&&x>=previous.x&&x-previous.x-previous.width<size*1.5){
+     const gap=x-previous.x-previous.width;
+     const join=flow&&gap<size*.12&&!/\s$/u.test(previous.text)&&!/^\s/u.test(item.str)?'':' ';
+     previous.text+=join+item.str;previous.width=Math.max(previous.width,x+width-previous.x);previous.height=Math.max(previous.height,size*1.2);
+    }
     else lines.push({text:item.str,x,y,width,height:size*1.2,fontSize:size});
    }
    const groups:typeof lines=[];
    for(const line of lines){
     const previous=groups.at(-1),gap=previous?line.y-previous.y-previous.height:0;
-    if(previous&&Math.abs(previous.x-line.x)<line.fontSize&&gap>=-line.fontSize*.3&&gap<line.fontSize*.8&&Math.abs(previous.fontSize-line.fontSize)<1.5){previous.text+='\n'+line.text;previous.width=Math.max(previous.width,line.width);previous.height=line.y+line.height-previous.y}
+    if(previous&&Math.abs(previous.x-line.x)<line.fontSize&&gap>=-line.fontSize*.3&&gap<line.fontSize*.8&&Math.abs(previous.fontSize-line.fontSize)<1.5){previous.text+=(flow?' ':'\n')+line.text.trim();previous.width=Math.max(previous.width,line.width);previous.height=line.y+line.height-previous.y}
     else groups.push({...line});
    }
-   blocks.push(groups.filter(line=>needsTranslation(line.text)).map(line=>({id:add(line.text),x:line.x,y:line.y,width:line.width,height:line.height,fontSize:line.fontSize})));
+   const nativeText=groups.map(group=>group.text).join(' ');
+   if(Array.from(nativeText.matchAll(/\p{L}/gu)).length<64){
+    const {OPS}=await loadPdfJs(),operators=await page.getOperatorList();
+    const hasImage=operators.fnArray.some((op:number)=>op===OPS.paintImageXObject||op===OPS.paintInlineImageXObject||op===OPS.paintImageXObjectRepeat||op===OPS.paintInlineImageXObjectGroup);
+    if(hasImage){
+     if(!flow)throw Error(`PDF_SCAN_NEEDS_OCR:${n}`);
+     options.onOcr?.(n,pdf.numPages);
+     const source=options.source??'auto';
+     if(source==='auto'&&!needsTranslation(nativeText))throw Error(`PDF_OCR_SOURCE_REQUIRED:${n}`);
+     if(!ocr){
+      const {createOcrWorker}=await import('./ocr-runtime');
+      ocr=await createOcrWorker(ocrLanguages[source]??'eng',{signal});
+     }
+     const {canvas}=await renderPdfPage(pdf,n,2);
+     try{
+      const recognized=await ocr.recognize(canvas,{}, {text:true,blocks:true});
+      checkpoint(signal);
+      const normalize=(v:string)=>v.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+      const native=normalize(nativeText);
+      const extra=recognized.data.blocks?.flatMap(block=>block.paragraphs.flatMap(paragraph=>paragraph.lines))??[];
+      if(!extra.some(line=>needsTranslation(line.text)))throw Error(`PDF_SCAN_NEEDS_OCR:${n}`);
+      for(const line of extra){
+       const text=line.text.trim(),key=normalize(text);
+       if(!key||native.includes(key))continue;
+       const {x0,x1,y0,y1}=line.bbox;
+       groups.push({text,x:x0/2,y:y0/2,width:(x1-x0)/2,height:(y1-y0)/2,fontSize:(y1-y0)/2});
+      }
+      groups.sort((a,b)=>a.y-b.y||a.x-b.x);
+      ocrPages.push(n);
+     }finally{canvas.width=canvas.height=1}
+    }
+   }
+   blocks.push(groups.filter(line=>flow||needsTranslation(line.text)).map(({text,...box})=>({
+    ...box,id:needsTranslation(text)?add(text):'',literal:text,
+   })));
   }
   if(!segments.length)throw Error('PDF_SCAN_NEEDS_OCR');
- }catch(e){dispose();throw e}
- return {segments,pages:pdf.numPages,dispose,finish:async(values,layout,s)=>{
+ }catch(e){dispose();throw e}finally{await ocr?.terminate().catch(()=>{})}
+ return {segments,pages:pdf.numPages,ocrPages,dispose,finish:async(values,layout,s)=>{
   const out=await PDFDocument.create();
   const original=layout==='bilingual'?await PDFDocument.load(await file.arrayBuffer()):null;
   let expectedPages=0;
@@ -140,7 +185,15 @@ export async function prepareTranslationDocument(file:File,signal:AbortSignal):P
    await addImagePage(canvas);
   }
   for(let n=1;n<=pdf.numPages;n++){
-   checkpoint(s);const rendered=await renderPdfPage(pdf,n,2),canvas=rendered.canvas,ctx=canvas.getContext('2d')!;
+   checkpoint(s);
+   if(layout==='flow'){
+    const {width,height}=dimensions[n-1],canvas=document.createElement('canvas');
+    canvas.width=Math.ceil(width*2);canvas.height=Math.ceil(height*2);
+    try{await addReadablePages(canvas,blocks[n-1].map(block=>block.id?translatedValue(values,block.id):block.literal))}
+    finally{canvas.width=canvas.height=1}
+    continue;
+   }
+   const rendered=await renderPdfPage(pdf,n,2),canvas=rendered.canvas,ctx=canvas.getContext('2d')!;
    if(original){const [copy]=await out.copyPages(original,[n-1]);out.addPage(copy);expectedPages++;}
    try{
     for(const block of blocks[n-1]){

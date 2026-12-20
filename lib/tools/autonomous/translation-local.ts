@@ -1,16 +1,21 @@
 /** Device-only translation. Model downloads contain no document text. */
-export type LocalTranslationOptions={signal?:AbortSignal;onProgress?:(message:string)=>void};
+export type LocalTranslationOptions={signal?:AbortSignal;onProgress?:(message:string)=>void;requireDifferentLanguage?:boolean;preserveParagraphContext?:boolean};
 type Engine={translate(text:string):Promise<string>;destroy?():void};
+const hasLanguageContent=(text:string)=>/\p{L}/u.test(text);
 /** Reuse identical paragraphs within one document only; never persist document text. */
-export async function translateDocumentSegmentsLocal(engine:Engine,segments:ReadonlyArray<{id:string;text:string}>,glossary:{source:string;target:string}[],options:{signal:AbortSignal;onProgress?:(completed:number,total:number)=>void}){
+export async function translateDocumentSegmentsLocal(engine:Engine,segments:ReadonlyArray<{id:string;text:string}>,glossary:{source:string;target:string}[],options:{signal:AbortSignal;onProgress?:(completed:number,total:number)=>void;preserveParagraphContext?:boolean}){
  const translated=new Map<string,string>(),repeated=new Map<string,string>();
  for(const segment of segments){
   options.signal.throwIfAborted();
   let text=repeated.get(segment.text);
   if(text===undefined){
-   text=await translateWithGlossary(engine,segment.text,glossary);
+   try{text=await translateWithGlossary(engine,segment.text,glossary,options);}
+   catch(error){
+    if(error instanceof Error&&error.message==='LOCAL_TRANSLATION_INCOMPLETE')throw Error(`LOCAL_TRANSLATION_INCOMPLETE:${translated.size+1}`,{cause:error});
+    throw error;
+   }
    options.signal.throwIfAborted();
-   if(!text.trim()||text.includes('\uFFFD'))throw Error('LOCAL_TRANSLATION_INCOMPLETE');
+   if(!text.trim()||text.includes('\uFFFD'))throw Error(`LOCAL_TRANSLATION_INCOMPLETE:${translated.size+1}`);
    repeated.set(segment.text,text);
   }
   translated.set(segment.id,text);
@@ -32,24 +37,12 @@ export function awaitLocalOperation<T>(operation:Promise<T>,signal?:AbortSignal,
 
 function guardedEngine(engine:Engine,target:string,options:LocalTranslationOptions):Engine{
  return {
-  async translate(text){
-   const output:string[]=[];
-   // Keep clauses short for both browser and downloadable models. A nonempty
-   // answer to one long paragraph is not proof that every sentence was translated.
-   for(const part of splitTranslationText(text)){
-    options.signal?.throwIfAborted();
-    if(!part.trim()){output.push(part);continue}
-    const translated=await awaitLocalOperation(engine.translate(part),options.signal);
-    if(!translated?.trim()||translated.includes('\uFFFD'))throw Error('LOCAL_TRANSLATION_INCOMPLETE');
-    output.push(translated);
-   }
-   return output.join(target==='zh'?'':' ');
-  },
+  translate:text=>translateWithContext(text,target,options,part=>awaitLocalOperation(engine.translate(part),options.signal)),
   destroy:()=>engine.destroy?.(),
  };
 }
 const currencyCodes:Record<string,string>={美元:'USD',人民币:'CNY',元:'CNY',欧元:'EUR',英镑:'GBP',日元:'JPY'};
-export async function translateWithGlossary(engine:Engine,text:string,glossary:{source:string;target:string}[]){
+export async function translateWithGlossary(engine:Engine,text:string,glossary:{source:string;target:string}[],options?:{signal:AbortSignal;preserveParagraphContext?:boolean}){
  // Keep explicit monetary units literal: small local models can turn 元 into $.
  // ISO codes are unambiguous and do not imply currency conversion.
  const money=Array.from(text.matchAll(/(?:人民币\s*)?([0-9]+(?:,[0-9]{3})*(?:\.[0-9]+)?)\s*(美元|人民币|元|欧元|英镑|日元)/gu),match=>({
@@ -59,15 +52,41 @@ export async function translateWithGlossary(engine:Engine,text:string,glossary:{
  if(!terms.length)return engine.translate(text);
  const escape=(value:string)=>value.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
  const pattern=new RegExp(terms.map(term=>escape(term.source)).join('|'),'gu');
- const parts:string[]=[];let start=0;
+ const spans:{index:number;length:number;replacement:string}[]=[];
  for(const match of text.matchAll(pattern)){
   // Latin terms match complete word edges; Chinese terms may touch Chinese text.
   const index=match.index!,term=match[0];
   if((/^[A-Za-z0-9]/.test(term)&&/[A-Za-z0-9]/.test(text[index-1]||''))||(/[A-Za-z0-9]$/.test(term)&&/[A-Za-z0-9]/.test(text[index+term.length]||'')))continue;
-  const before=text.slice(start,match.index);
+  spans.push({index,length:term.length,replacement:terms.find(entry=>entry.source===term)!.target});
+ }
+ if(!spans.length)return engine.translate(text);
+ // Preserve the whole context when the model returns every marker exactly once.
+ if(options?.preserveParagraphContext&&!text.includes('ZXQTERM')){
+  const markers=spans.map((_,i)=>`ZXQTERM${i}QXZ`);
+  let masked='',prose='',start=0;
+  for(const [i,span] of spans.entries()){
+   const prefix=text.slice(start,span.index);prose+=prefix;
+   masked+=prefix+markers[i];start=span.index+span.length;
+  }
+  const tail=text.slice(start);
+  if(hasLanguageContent(prose+tail)){
+   try{
+    const candidate=await engine.translate(masked+tail);
+    options.signal.throwIfAborted();
+    const returned:string[]=candidate.match(/ZXQTERM\d+QXZ/g)||[];
+    if(returned.length===markers.length&&markers.every(marker=>returned.includes(marker))){
+     return candidate.replace(/ZXQTERM(\d+)QXZ/g,(_,i)=>spans[Number(i)].replacement);
+    }
+   }catch(error){options.signal.throwIfAborted();if(!(error instanceof Error)||error.message!=='LOCAL_TRANSLATION_INCOMPLETE')throw error;}
+  }
+ }
+ const parts:string[]=[];let start=0;
+ for(const span of spans){
+  options?.signal.throwIfAborted();
+  const before=text.slice(start,span.index);
   if(before.trim())parts.push(await engine.translate(before));else parts.push(before);
-  parts.push(terms.find(term=>term.source===match[0])!.target);
-  start=match.index!+match[0].length;
+  parts.push(span.replacement);
+  start=span.index+span.length;
  }
  const last=text.slice(start);parts.push(last.trim()?await engine.translate(last):last);
  return parts.join(' ');
@@ -88,14 +107,60 @@ export function splitTranslationText(text:string,limit=180):string[]{
  if(!Number.isInteger(limit)||limit<1)throw Error('LOCAL_TRANSLATION_LIMIT_INVALID');
  const chunks:string[]=[];let current='';
  for(const part of text.split(/(?<=[。！？.!?;；\n])/u)){
-  for(const character of Array.from(part)){
-   current+=character;
-   if(Array.from(current).length>=limit){chunks.push(current);current=''}
+  current+=part;
+  let points=Array.from(current);
+  while(points.length>limit){
+   const boundary=points.slice(0,limit).findLastIndex(character=>/\s/u.test(character))+1;
+   const end=boundary>=Math.ceil(limit*.5)?boundary:limit;
+   chunks.push(points.slice(0,end).join(''));
+   points=points.slice(end);
   }
+  current=points.join('');
   if(current&&/[。！？.!?;；\n]$/u.test(current)){chunks.push(current);current=''}
  }
  if(current)chunks.push(current);
  return chunks;
+}
+
+/** Keep adjacent sentences together without changing extracted source text. */
+export function paragraphTranslationChunks(text:string,limit=320):string[]{
+ const chunks:string[]=[];
+ let paragraph='';
+ for(const part of splitTranslationText(text,limit)){
+  if(Array.from(paragraph+part).length>limit){chunks.push(paragraph);paragraph='';}
+  paragraph+=part;
+  if(/\n\s*\n$/u.test(paragraph)){chunks.push(paragraph);paragraph='';}
+ }
+ if(paragraph)chunks.push(paragraph);
+ return chunks;
+}
+
+async function translateWithContext(text:string,target:string,options:LocalTranslationOptions,infer:(part:string)=>Promise<string>){
+ const chunks=options.preserveParagraphContext?paragraphTranslationChunks(text):splitTranslationText(text);
+ const output:string[]=[];
+ async function read(part:string){
+  options.signal?.throwIfAborted();
+  if(!hasLanguageContent(part))return part;
+  const prefix=options.preserveParagraphContext?(part.match(/^\s*(?:[●•▪◦]\s*|\d{1,3}[.)]\s+)/u)?.[0]||''):'';
+  const suffix=options.preserveParagraphContext?(part.match(/\s*\([A-Z]{1,8}\)\s*$/u)?.[0]||''):'';
+  const source=part.slice(prefix.length,suffix? -suffix.length:undefined);
+  if(!hasLanguageContent(source))return part;
+  const result=await infer(source);
+  options.signal?.throwIfAborted();
+  return typeof result==='string'&&result.trim()&&!result.includes('\uFFFD')?prefix+result+suffix:null;
+ }
+ for(const chunk of chunks){
+  const translated=await read(chunk);
+  if(translated!==null){output.push(translated);continue;}
+  const pieces=options.preserveParagraphContext?splitTranslationText(chunk):[];
+  if(pieces.length<2)throw Error('LOCAL_TRANSLATION_INCOMPLETE');
+  for(const part of pieces){
+   const recovered=await read(part);
+   if(recovered===null)throw Error('LOCAL_TRANSLATION_INCOMPLETE');
+   output.push(recovered);
+  }
+ }
+ return output.join(target==='zh'?'':' ');
 }
 
 async function detectSource(text:string,signal?:AbortSignal){
@@ -135,17 +200,18 @@ async function onnxTranslate(text:string,source:string,target:string,options:Loc
    cachedModel={id,pipe};
    options.onProgress?.('语言包已就绪，正在翻译…');
   }
-  const translated:string[]=[];
-  for(const piece of splitTranslationText(text)){
-   options.signal?.throwIfAborted();
-   if(!piece.trim()){translated.push(piece);continue}
-   const result=await cachedModel!.pipe(piece,{max_new_tokens:512,num_beams:4});
-   options.signal?.throwIfAborted();
-   const answer=result?.[0]?.translation_text;
-   if(typeof answer!=='string'||!answer.trim()||answer.includes('\uFFFD'))throw Error('LOCAL_TRANSLATION_INCOMPLETE');
-   translated.push(answer);
-  }
-  return translated.join(target==='zh'?'':' ');
+  return translateWithContext(text,target,options,async piece=>{
+   const infer=async (input:string,numBeams:number)=>{
+    const result=await cachedModel!.pipe(input,{max_new_tokens:256,num_beams:numBeams});
+    options.signal?.throwIfAborted();
+    const value=result?.[0]?.translation_text;
+    return typeof value==='string'&&value.trim()&&!value.includes('\uFFFD')?value:'';
+   };
+   const answer=await infer(piece,4)||await infer(piece,1);
+   if(answer)return answer;
+   const normalized=piece.normalize('NFKC').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[\u00AD\u200B\uFEFF]/g,'');
+   return normalized===piece?'':infer(normalized,4);
+  });
  };
  const result=modelQueue.then(run,run);modelQueue=result.catch(()=>{});return result;
 }
@@ -153,7 +219,10 @@ async function onnxTranslate(text:string,source:string,target:string,options:Loc
 export async function createLocalTranslator(source:string,target:string,sample:string,options:LocalTranslationOptions={}):Promise<Engine>{
  const from=source==='auto'?await detectSource(sample,options.signal):source;
  options.signal?.throwIfAborted();
- if(from===target)return {translate:async text=>text};
+ if(from===target){
+  if(options.requireDifferentLanguage)throw Error('TRANSLATION_SAME_LANGUAGE');
+  return {translate:async text=>text};
+ }
  const native=(globalThis as unknown as {Translator?:NativeFactory}).Translator;
  if(native?.create){
   options.onProgress?.('正在检查本机语言包…');
