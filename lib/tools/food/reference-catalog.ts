@@ -17,7 +17,7 @@ terms.set('heidelbeere','blueberries');terms.set('heidelbeeren','blueberries');
 for(const f of COMMON_FOOD_VOCABULARY){terms.set(normalizeAlias(f.zh),f.label);}
 for(const f of GLOBAL_FOOD_IDENTITIES)for(const a of f.aliases)if(!terms.has(normalizeAlias(a)))terms.set(normalizeAlias(a),f.names.en.split('/')[0].trim());
 const index=(records as Reference[]).map(food=>({food,text:normalizeReferenceQuery(food.name)}));
-const porkCuts = new Map<number,{zh:string;en:string;portionBasis?:'edible-ribs'}>([
+const namedReferences = new Map<number,{zh:string;en:string;portionBasis?:FoodChoice['portionBasis']}>([
  [168300,{zh:'烤猪背肋排',en:'Roasted pork back ribs',portionBasis:'edible-ribs'}],
  [169178,{zh:'烤猪腹肋排',en:'Roasted pork spare ribs',portionBasis:'edible-ribs'}],
  [167854,{zh:'炖猪腹肋排',en:'Braised pork spare ribs',portionBasis:'edible-ribs'}],
@@ -27,8 +27,18 @@ const porkCuts = new Map<number,{zh:string;en:string;portionBasis?:'edible-ribs'
  [172336,{zh:'菜籽油',en:'Canola oil'}],
  [169698,{zh:'玉米淀粉',en:'Cornstarch'}],
  [174523,{zh:'烧烤酱（通用参考）',en:'Barbecue sauce (generic reference)'}],
+ [172391,{zh:'炸鸡翅肉（去皮）',en:'Fried chicken wing meat, skin removed',portionBasis:'edible-wings'}],
+ [172393,{zh:'炖鸡翅肉（去皮）',en:'Stewed chicken wing meat, skin removed',portionBasis:'edible-wings'}],
+ [173628,{zh:'裹面糊炸鸡翅（带皮）',en:'Batter-fried chicken wings, with skin',portionBasis:'edible-wings'}],
+ [173629,{zh:'裹干粉炸鸡翅（带皮）',en:'Flour-coated fried chicken wings, with skin',portionBasis:'edible-wings'}],
+ [173630,{zh:'烤鸡翅（带皮）',en:'Roasted chicken wings, with skin',portionBasis:'edible-wings'}],
+ [172451,{zh:'炸豆腐',en:'Fried tofu'}],
+ [2706322,{zh:'炸罗非鱼',en:'Fried tilapia'}],
+ [2706320,{zh:'烤罗非鱼',en:'Grilled tilapia'}],
+ [173423,{zh:'煎鸡蛋',en:'Fried whole egg'}],
+ [173424,{zh:'水煮鸡蛋（全熟）',en:'Hard-boiled whole egg'}],
 ]);
-const porkQueries = [
+const preparedFoodQueries = [
  {aliases:['baby back ribs','baby back rib','back ribs','backribs','pork back ribs','猪背肋排','烤猪背肋排','烤猪肋排','豬背肋排'],ids:[168300]},
  {aliases:['pork ribs','pork rib','猪排骨','排骨','猪肋排','猪肋骨','豬排骨','豬肋排','豬肋骨'],ids:[2705894,168300,169178,167854]},
  {aliases:['spare ribs','spareribs','pork spare ribs','pork spareribs','猪腹肋排','豬腹肋排'],ids:[169178,167854]},
@@ -37,6 +47,15 @@ const porkQueries = [
  {aliases:['fried pork ribs','deep fried pork ribs','fried spare ribs','deep fried spare ribs','fried baby back ribs','fried ribs','炸排骨','油炸排骨','炸猪排骨','炸猪肋排','炸猪肋骨','炸豬排骨','炸豬肋排','蒜香炸排骨','蒜香排骨','椒盐排骨','椒鹽排骨'],ids:[2705894,168300,169178,167854],referenceOnly:true},
  {aliases:['pork chop','pork chops','pan fried pork chop','猪排','豬排','煎猪排','煎豬排'],ids:[168293,167892]},
  {aliases:['fried pork chop','deep fried pork chop','炸猪排','炸豬排'],ids:[168293,167892],referenceOnly:true},
+ {aliases:['fried chicken wing','fried chicken wings','deep fried chicken wings','炸鸡翅','炸雞翅','香酥鸡翅','香酥雞翅'],ids:[173628,173629,172391]},
+ {aliases:['chicken wing','chicken wings','鸡翅','雞翅'],ids:[173630,173628,173629,172391,172393]},
+ {aliases:['roasted chicken wings','baked chicken wings','烤鸡翅','烤雞翅'],ids:[173630]},
+ {aliases:['stewed chicken wings','炖鸡翅','燉雞翅'],ids:[172393]},
+ {aliases:['fried tofu','deep fried tofu','炸豆腐','油炸豆腐'],ids:[172451]},
+ {aliases:['fried tilapia','炸罗非鱼','炸吳郭魚','炸台灣鯛'],ids:[2706322]},
+ {aliases:['grilled tilapia','烤罗非鱼','烤吳郭魚','烤台灣鯛'],ids:[2706320]},
+ {aliases:['fried egg','fried eggs','煎鸡蛋','煎雞蛋','煎荷包蛋'],ids:[173423]},
+ {aliases:['hard boiled egg','hard boiled eggs','水煮鸡蛋','水煮雞蛋','水煮蛋'],ids:[173424]},
 ];
 const preparationKey=(s:string)=>normalizeAlias(s).replace(/[-‐‑–—]+/g,' ').replace(/\s+/g,' ');
 const pantryQueries = [
@@ -46,7 +65,7 @@ const pantryQueries = [
 ];
 export function searchSpecificReferences(raw:string):FoodChoice[]{
  const query=preparationKey(raw);
- const match=[...porkQueries,...pantryQueries].find(group=>group.aliases.includes(query));
+ const match=[...preparedFoodQueries,...pantryQueries].find(group=>group.aliases.includes(query));
  if(!match)return [];
  return match.ids.flatMap(id=>{
   const item=referenceFoodById(BASE+id);
@@ -57,7 +76,7 @@ export function referenceFoodById(id:number):FoodChoice|null{
  const regional=taiwan.find(f=>f.id===id);
  if(regional)return {food_id:id,name_zh:regional.name_zh,name_en:regional.name_en||regional.name_zh,source:'Taiwan FDA · Open Government Data License 1.0',source_url:'https://data.gov.tw/dataset/8543',per100:regional.n};
  const food=(records as Reference[]).find(f=>BASE+f.id===id);
- const cut=food&&porkCuts.get(food.id);
+ const cut=food&&namedReferences.get(food.id);
  return food?{food_id:id,name_zh:cut?.zh||food.name,name_en:cut?.en||food.name,displayNames:referenceNames(food.name),source:'USDA FoodData Central · CC0',source_url:`https://fdc.nal.usda.gov/food-details/${food.id}/nutrients`,per100:food.n,...(cut?.portionBasis?{portionBasis:cut.portionBasis}:{}),portions:cut?.portionBasis?[]:food.portions.slice(0,8)}:null;
 }
 export function referenceSearchTerm(raw:string){
