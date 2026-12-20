@@ -17,6 +17,7 @@ const field="min-w-0 rounded-xl border border-[var(--lx-line)] bg-[var(--lx-bg)]
 const button="rounded-xl border border-[var(--lx-line)] px-4 py-3 text-sm disabled:opacity-40";
 const FREE_ACCEPTANCE=process.env.NEXT_PUBLIC_TOOL_FREE_ACCEPTANCE==="true";
 const needsToolPass=(error:unknown)=>error instanceof ToolAccessError&&["DAILY_TOOL_FREE_USED","TOOL_PASS_REQUIRED"].includes(error.code);
+const needsLogin=(error:unknown)=>error instanceof ToolAccessError&&error.code==='LOGIN_REQUIRED';
 const primary=button+" bg-[var(--lx-ink)] text-[var(--lx-bg)]";
 type Selection={food:FoodChoice;grams:string};
 const name=(f:FoodChoice,l:LingxiLang)=>f.displayNames?.[l]||(l==="zh"?f.name_zh:(f.name_en||f.name_zh));
@@ -33,9 +34,26 @@ export default function FoodCalorieWorkbench(){
  const startClaimed=useRef(false);
  const startClaimRequestId=useRef("");
  const [passRequired,setPassRequired]=useState(false);
- async function load(input:File[]){setPassRequired(false);if(input.length>20||input.some(f=>!f.type.startsWith('image/')||f.size>15*1024*1024)){setError(t(lang,'fileError'));return;}const accepted=input.slice(0,mode==='single'?1:20);try{const ticket=await claimToolStart('food-calorie',accepted.length);startClaimRequestId.current=ticket.requestId||"";startClaimed.current=true;setError('');setFiles(accepted);setRevision(n=>n+1);}catch(e){setPassRequired(needsToolPass(e));setError(e instanceof ToolAccessError?toolAccessMessage(lang,e.code):t(lang,'fileError'));}}
- return <section dir={lang==='ar'?'rtl':'ltr'} className="space-y-5"><p className="text-sm leading-7 text-[var(--lx-muted)]">{FREE_ACCEPTANCE?t(lang,'drop2'):foodBillingText(lang,'pricing')}</p><RecoveredFoodAnalysis lang={lang}/><nav aria-label={t(lang,'custom')} className="grid grid-cols-3 gap-2">{(['single','batch','custom'] as const).map((m,i)=><button type="button" key={m} disabled={!hydrated} aria-pressed={mode===m} className={mode===m?primary:button} onClick={()=>{setMode(m);startClaimed.current=false;startClaimRequestId.current="";setFiles([]);setRevision(n=>n+1);setError('')}}>{t(lang,['upload','batch','custom'][i])}</button>)}</nav>
- {mode!=='custom'&&<label onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();void load(Array.from(e.dataTransfer.files))}} className="flex min-h-40 cursor-pointer flex-col items-center justify-center gap-3 rounded-3xl border border-dashed border-[var(--lx-line)] bg-[var(--lx-soft)] p-6 text-center"><span aria-hidden="true" className="text-3xl">＋</span><b>{t(lang,'drop')}</b><span className="text-sm text-[var(--lx-muted)]">{t(lang,'confirmed')}</span><input aria-label={t(lang,'upload')} type="file" accept="image/*" multiple={mode==='batch'} className="max-w-full text-sm" onChange={e=>{void load(Array.from(e.target.files||[]));e.target.value=''}}/></label>}
+ const [loginFiles,setLoginFiles]=useState<File[]>([]);
+ const [checkingAccess,setCheckingAccess]=useState(false);
+ async function load(input:File[]){
+  if(!hydrated||checkingAccess||!input.length)return;
+  setPassRequired(false);setLoginFiles([]);
+  if(input.length>20||input.some(f=>!f.type.startsWith('image/')||f.size>15*1024*1024)){setError(t(lang,'fileError'));return;}
+  const accepted=input.slice(0,mode==='single'?1:20);
+  setCheckingAccess(true);
+  try{
+   const ticket=await claimToolStart('food-calorie',accepted.length);
+   startClaimRequestId.current=ticket.requestId||"";startClaimed.current=true;
+   setError('');setFiles(accepted);setRevision(n=>n+1);
+  }catch(e){
+   if(needsLogin(e))setLoginFiles(accepted);
+   setPassRequired(needsToolPass(e));setError(e instanceof ToolAccessError?toolAccessMessage(lang,e.code):t(lang,'fileError'));
+  }finally{setCheckingAccess(false)}
+ }
+ return <section dir={lang==='ar'?'rtl':'ltr'} className="space-y-5"><p className="text-sm leading-7 text-[var(--lx-muted)]">{FREE_ACCEPTANCE?t(lang,'drop2'):foodBillingText(lang,'pricing')}</p><RecoveredFoodAnalysis lang={lang}/><nav aria-label={t(lang,'custom')} className="grid grid-cols-3 gap-2">{(['single','batch','custom'] as const).map((m,i)=><button type="button" key={m} disabled={!hydrated||checkingAccess} aria-pressed={mode===m} className={mode===m?primary:button} onClick={()=>{setMode(m);startClaimed.current=false;startClaimRequestId.current="";setFiles([]);setLoginFiles([]);setRevision(n=>n+1);setError('')}}>{t(lang,['upload','batch','custom'][i])}</button>)}</nav>
+ {mode!=='custom'&&<label onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();void load(Array.from(e.dataTransfer.files))}} className="flex min-h-40 cursor-pointer flex-col items-center justify-center gap-3 rounded-3xl border border-dashed border-[var(--lx-line)] bg-[var(--lx-soft)] p-6 text-center"><span aria-hidden="true" className="text-3xl">＋</span><b>{t(lang,'drop')}</b><span className="text-sm text-[var(--lx-muted)]">{t(lang,'confirmed')}</span><input aria-label={t(lang,'upload')} type="file" accept="image/*" multiple={mode==='batch'} disabled={!hydrated||checkingAccess} className="max-w-full text-sm" onChange={e=>{void load(Array.from(e.target.files||[]));e.target.value=''}}/></label>}
+ {loginFiles.length>0&&<div className="flex flex-wrap gap-2"><a className={button} href="/account?next=%2Ftools%2Ffood-calorie" target="_blank" rel="noopener noreferrer">{foodBillingText(lang,'photoSignIn')}</a><button type="button" className={button} onClick={()=>void load(loginFiles)}>{foodBillingText(lang,'photoRetry')}</button></div>}
  {error&&<p role="alert">{error}</p>}{passRequired&&error&&<ToolPassUpgradeLink/>}{(mode==='custom'||files.length>0)&&<MealWorkspace key={`${mode}-${revision}`} lang={lang} files={files} manual={mode==='custom'} hasUploadClaim={startClaimed.current} initialAccessRequestId={startClaimRequestId.current}/>}
  </section>;
 }
