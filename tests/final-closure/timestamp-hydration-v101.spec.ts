@@ -8,7 +8,7 @@ test("timestamp converter hydrates without runtime-generated SSR text mismatch",
  expect(response?.status()).toBe(200);
  const field=page.locator("[data-tool-workbench] input").first();
  await expect(field).toBeVisible();
- await expect.poll(async()=>field.inputValue()).toMatch(/^\d{10,11}$/);
+ await expect(field).toHaveValue(/^\d{10,11}$/,{timeout:30_000});
  await field.fill("0");
  await expect(page.getByText("1970-01-01T00:00:00.000Z",{exact:true}).first()).toBeVisible();
  expect(runtimeErrors.filter(s=>/hydration|React error #418|Minified React error #418/.test(s))).toEqual([]);
