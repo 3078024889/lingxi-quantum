@@ -66,3 +66,21 @@ test('adding retained oil and coating increases the estimate by their verified c
   assert.match(result.items[1].source_url,/172336/);
   assert.match(result.items[2].source_url,/169698/);
 });
+
+test('common cooked foods resolve to their distinct USDA food and preparation records', () => {
+  const cases = [
+    ['炸雞翅', 173628, 324], ['烤鸡翅', 173630, 254], ['stewed chicken wings', 172393, 181],
+    ['炸豆腐', 172451, 270], ['炸吳郭魚', 2706322, 237], ['grilled tilapia', 2706320, 142],
+    ['煎荷包蛋', 173423, 196], ['hard-boiled egg', 173424, 155],
+  ];
+  for (const [query, id, kcal] of cases) {
+    const [food] = searchReferenceFoods(query);
+    assert.equal(food.source_url, `https://fdc.nal.usda.gov/food-details/${id}/nutrients`);
+    assert.equal(food.per100.kcal, kcal);
+    assert.equal(food.preparationMatch, undefined);
+  }
+  for (const food of searchReferenceFoods('fried chicken wings')) {
+    assert.equal(food.portionBasis, 'edible-wings');
+    assert.equal(food.portions.length, 0);
+  }
+});

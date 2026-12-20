@@ -48,7 +48,22 @@ async function imageViews(file:File){
 }
 function mergeViews(viewRows:FoodVisionPrediction[][]){
  const m=new Map<string,{sum:number;max:number;views:Set<number>;sources:Set<string>}>();
- viewRows.forEach((rows,vi)=>rows.forEach(x=>{const k=alias(x.label),v=m.get(k)||{sum:0,max:0,views:new Set<number>(),sources:new Set<string>()};v.sum+=Math.min(1,x.score);v.max=Math.max(v.max,x.score);v.views.add(vi);v.sources.add(x.source);m.set(k,v)}));
+ viewRows.forEach((rows,vi)=>{
+  const view=new Map<string,number>();
+  for(const row of rows){
+   const key=alias(row.label);
+   const label=m.get(key)||{sum:0,max:0,views:new Set<number>(),sources:new Set<string>()};
+   label.sources.add(row.source);
+   m.set(key,label);
+   view.set(key,Math.max(view.get(key)||0,Math.min(1,row.score)));
+  }
+  for(const [key,score] of view){
+   const label=m.get(key)!;
+   label.sum+=score;
+   label.max=Math.max(label.max,score);
+   label.views.add(vi);
+  }
+ });
  const n=Math.max(1,viewRows.length);return[...m].map(([label,v])=>{const regionHits=v.views.size,evidence=v.sources.size+(regionHits>1?1:0),coverage=regionHits/n;const score=Math.min(.999,v.max*.66+(v.sum/regionHits)*.22+coverage*.12);return{label,score,source:"ensemble" as const,evidence,regionHits,viewCount:n,requiresConfirmation:evidence<2||score<.44}}).sort((a,b)=>b.score-a.score).slice(0,18)
 }
 async function classify(input:string,onBase?:(rows:FoodVisionPrediction[])=>void){
@@ -67,8 +82,14 @@ export async function recognizeFoodImage(file:File,country?:string|null,onPrevie
  if(!file.type.startsWith("image/"))throw new Error("IMAGE_REQUIRED");if(file.size>15*1024*1024)throw new Error("IMAGE_TOO_LARGE");
  const views=await imageViews(file),classified:FoodVisionPrediction[][]=[];
  for(const [index,view] of views.entries()){
-  classified.push(await classify(view,index===0&&onPreview?rows=>onPreview(rankViews([rows],country)):undefined));
+  try{
+   classified.push(await classify(view,index===0&&onPreview?rows=>onPreview(rankViews([rows],country)):undefined));
+  }catch{
+   // A crop can fail to decode while the original and other views remain usable.
+   continue;
+  }
  }
+ if(!classified.length)throw new Error('VISION_UNAVAILABLE');
  return rankViews(classified,country);
 }
 export async function foodVisionCapabilities(){const broadZeroShot=await hasClip();return{food101:true,broadZeroShot,multiViewCrops:true,regionalReranking:true,mixedMealContract:true,portionEvidenceContract:false,calibratedEnsemble:false,remoteModels:false,productionVisionReady:false,requiresConfirmation:true}}
