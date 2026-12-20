@@ -4,7 +4,7 @@ import {loadPdfJs,openPdf,renderPdfPage,canvasToBlob} from '@/lib/tools/pdf-rend
 import type {TranslationSegment} from '@/lib/tools/document-translation-contract';
 import {subtitleBlocks,rebuildSubtitles} from './subtitle-document';
 
-type PdfText={text:string;x:number;y:number;width:number;height:number;fontSize:number};
+type PdfText={text:string;x:number;y:number;width:number;height:number;fontSize:number;bodyX?:number};
 type PdfBlock=Omit<PdfText,'text'>&{id:string;literal:string};
 export type PdfTranslationLayout='flow'|'layout'|'bilingual';
 export type TranslationDocument={segments:TranslationSegment[];finish:(values:Map<string,string>,layout:PdfTranslationLayout,signal:AbortSignal)=>Promise<Blob>;dispose:()=>void;pages:number;ocrPages?:number[];ocrReviewPages?:number[]};
@@ -88,6 +88,7 @@ export async function prepareTranslationDocument(file:File,signal:AbortSignal,op
     if(previous&&Math.abs(previous.y-y)<size*.25&&x>=previous.x&&x-previous.x-previous.width<size*1.5){
      const gap=x-previous.x-previous.width;
      const join=flow&&gap<size*.12&&!/\s$/u.test(previous.text)&&!/^\s/u.test(item.str)?'':' ';
+     if(flow&&/^[●•▪◦]$/u.test(previous.text.trim()))previous.bodyX=x;
      previous.text+=join+item.str;previous.width=Math.max(previous.width,x+width-previous.x);previous.height=Math.max(previous.height,size*1.2);
     }
     else lines.push({text:item.str,x,y,width,height:size*1.2,fontSize:size});
@@ -95,7 +96,9 @@ export async function prepareTranslationDocument(file:File,signal:AbortSignal,op
    const groups:typeof lines=[];
    for(const line of lines){
     const previous=groups.at(-1),gap=previous?line.y-previous.y-previous.height:0;
-    if(previous&&Math.abs(previous.x-line.x)<line.fontSize&&gap>=-line.fontSize*.3&&gap<line.fontSize*.8&&Math.abs(previous.fontSize-line.fontSize)<1.5){previous.text+=(flow?' ':'\n')+line.text.trim();previous.width=Math.max(previous.width,line.width);previous.height=line.y+line.height-previous.y}
+    const sameParagraph=previous&&Math.abs((previous.bodyX??previous.x)-line.x)<line.fontSize&&
+     !line.bodyX&&gap>=-line.fontSize*.3&&gap<line.fontSize*.8&&Math.abs(previous.fontSize-line.fontSize)<1.5;
+    if(sameParagraph){previous.text+=(flow?' ':'\n')+line.text.trim();previous.width=Math.max(previous.width,line.x+line.width-previous.x);previous.height=line.y+line.height-previous.y}
     else groups.push({...line});
    }
    const nativeText=groups.map(group=>group.text).join(' ');

@@ -50,6 +50,28 @@ test('PDF cover OCR excludes low-confidence clutter and flags the source page fo
  document.dispose();
 });
 
+test('PDF text extraction keeps the continuation of a hanging bullet in the same translation segment',async()=>{
+ const text=(str,x,y,width)=>({str,width,transform:[11,0,0,11,x,y]});
+ const page={
+  getViewport:()=>({width:600,height:800,rotation:0}),
+  getTextContent:async()=>({items:[
+   text('●',55,420,8),text('Field Relevance: Clarifies the complementary roles of sovereign',73,420,300),
+   text('realization and relational emergence.',73,403,220),
+   text('●',55,386,8),text('Next statement.',73,386,95),
+  ]}),
+ };
+ const {prepareTranslationDocument}=compile('../lib/tools/shared/document-translation.ts',{
+  '@/lib/files/bounded-archive':{},'pdf-lib':{},'./subtitle-document':{},
+  '@/lib/tools/pdf-render-client':{openPdf:async()=>({numPages:1,getPage:async()=>page,destroy:async()=>{}})},
+ });
+ const document=await prepareTranslationDocument({name:'outline.pdf',size:100},new AbortController().signal,{layout:'flow'});
+ assert.deepEqual(Array.from(document.segments,segment=>segment.text),[
+  '● Field Relevance: Clarifies the complementary roles of sovereign realization and relational emergence.',
+  '● Next statement.',
+ ]);
+ document.dispose();
+});
+
 test('retired translation endpoint never invokes a model for old clients',async()=>{
  const {POST}=compile('../app/api/tools/document-translate/route.ts',{
   'next/server':{NextResponse:{json:(body,options)=>({body,...options})}},
