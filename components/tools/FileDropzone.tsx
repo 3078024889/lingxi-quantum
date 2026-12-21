@@ -1,6 +1,7 @@
 "use client";
 import {plainText,plainMessage} from "@/lib/tools/plain-copy";
 import Link from "next/link";
+import {usePathname} from "next/navigation";
 import LxText from "@/components/LxText";
 import {claimToolStart,TOOL_PASS_ENFORCED,ToolAccessError,toolAccessMessage} from "@/lib/tools/commerce/tool-start-client";
 import {toolSlugFromPathname} from "@/lib/tools/commerce/tool-route-slug";
@@ -29,10 +30,12 @@ export default function FileDropzone({
   const[hydrated,setHydrated]=useState(false);useEffect(()=>setHydrated(true),[]);
   const disabled=Boolean(disabledProp||!hydrated);
   const{lang}=useLingxiLang();
+  const pathname=usePathname();
   const inputRef=useRef<HTMLInputElement>(null);
   const[drag,setDrag]=useState(false);
   const[error,setError]=useState<string|null>(null);
   const[passRequired,setPassRequired]=useState(false);
+  const[loginFiles,setLoginFiles]=useState<File[]>([]);
   const[previews,setPreviews]=useState<Preview[]>([]);
   const[normalizing,setNormalizing]=useState(false);
   const[authorizing,setAuthorizing]=useState(false);
@@ -53,6 +56,7 @@ export default function FileDropzone({
     if(pendingRef.current)return;
     const incoming=Array.from(list);if(!incoming.length)return;
     setPassRequired(false);
+    setLoginFiles([]);
     const maxBytes=maxSizeMB*1024*1024;
     const tooBig=incoming.find(file=>file.size>maxBytes);
     if(tooBig){setError(uploadText(lang,"tooLarge",{name:tooBig.name,size:maxSizeMB}));return}
@@ -100,6 +104,7 @@ export default function FileDropzone({
       onChange(multiple?unique:unique.slice(0,1));
     }catch(e){
       setPassRequired(e instanceof ToolAccessError&&["DAILY_TOOL_FREE_USED","TOOL_PASS_REQUIRED"].includes(e.code));
+      if(e instanceof ToolAccessError&&e.code==='LOGIN_REQUIRED')setLoginFiles(incoming);
       setError(e instanceof ToolAccessError
         ?toolAccessMessage(lang,e.code)
         :documentIntakeError(lang,e));
@@ -137,6 +142,14 @@ export default function FileDropzone({
     </div>
 
     {error&&<p role="alert" className="mt-3 text-sm text-[var(--lx-danger)]">{error}</p>}
+    {loginFiles.length>0&&<div className="mt-3 flex flex-wrap gap-2 text-sm">
+      <Link className="rounded-xl border px-4 py-2" href={`/account?next=${encodeURIComponent(pathname||'/tools')}`} target="_blank" rel="noopener noreferrer">
+        <LxText zh="打开登录页" en="Open sign-in" ja="ログイン画面を開く" ko="로그인 페이지 열기" fr="Ouvrir la connexion" de="Anmeldung öffnen" es="Abrir inicio de sesión" pt="Abrir página de login" ar="افتح صفحة تسجيل الدخول" />
+      </Link>
+      <button type="button" className="rounded-xl border px-4 py-2" disabled={disabled||normalizing||authorizing} onClick={()=>void apply(loginFiles)}>
+        <LxText zh="继续使用已选文件" en="Continue with selected files" ja="選択したファイルで続ける" ko="선택한 파일로 계속" fr="Continuer avec les fichiers sélectionnés" de="Mit ausgewählten Dateien fortfahren" es="Continuar con los archivos seleccionados" pt="Continuar com os arquivos selecionados" ar="تابع باستخدام الملفات المحددة" />
+      </button>
+    </div>}
     {passRequired&&<Link href="/tools/pass" className="mt-3 inline-flex rounded-xl border border-[var(--lx-line)] px-4 py-2 text-sm font-semibold text-[var(--lx-ink)] underline underline-offset-4">{({
       zh:"查看7天、月、季、年全场工具包",en:"View 7-day, monthly, quarterly and annual tools passes",
       ja:"全ツール共通パスを見る",ko:"전체 도구 이용권 보기",fr:"Voir les forfaits outils",
