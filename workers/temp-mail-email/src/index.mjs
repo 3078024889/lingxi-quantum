@@ -2,6 +2,10 @@ import PostalMime from "postal-mime";
 
 export default {
   async email(message,env){
+    if(message.rawSize>2_000_000){
+      message.setReject("Message exceeds the temporary mailbox size limit");
+      return;
+    }
     const parsed=await PostalMime.parse(message.raw);
     const text=(parsed.text||String(parsed.html||"").replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim()).slice(0,200000);
     const response=await fetch(env.INGEST_URL,{
@@ -16,5 +20,11 @@ export default {
       }),
     });
     if(!response.ok)throw new Error(`LINGXIFIELD_INGEST_${response.status}`);
+    const result=await response.json();
+    if(result.accepted===false){
+      message.setReject("Temporary mailbox does not exist or has expired");
+      return;
+    }
+    if(result.accepted!==true)throw new Error("LINGXIFIELD_INGEST_UNCONFIRMED");
   }
 };

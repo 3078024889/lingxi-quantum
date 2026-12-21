@@ -51,13 +51,19 @@ export async function translateWithGlossary(engine:Engine,text:string,glossary:{
  const terms=[...money,...glossary.filter(term=>!money.some(amount=>term.source.includes(amount.source)))].filter(term=>term.source&&text.includes(term.source)).sort((a,b)=>b.source.length-a.source.length);
  if(!terms.length)return engine.translate(text);
  const escape=(value:string)=>value.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
- const pattern=new RegExp(terms.map(term=>escape(term.source)).join('|'),'gu');
+ const wordEdge='[\\p{Script=Latin}\\p{N}\\p{M}]';
+ const hasWordEdge=(character:string)=>/[\p{Script=Latin}\p{N}\p{M}]/u.test(character);
+ // Apply boundaries inside each alternative so a rejected longer term does not hide a shorter match.
+ const pattern=new RegExp(terms.map(({source})=>{
+  const points=Array.from(source);
+  const first=hasWordEdge(points[0])?`(?<!${wordEdge})`:'';
+  const last=hasWordEdge(points.at(-1)!)?`(?!${wordEdge})`:'';
+  return first+escape(source)+last;
+ }).join('|'),'gu');
  const spans:{index:number;length:number;replacement:string}[]=[];
  for(const match of text.matchAll(pattern)){
-  // Latin terms match complete word edges; Chinese terms may touch Chinese text.
-  const index=match.index!,term=match[0];
-  if((/^[A-Za-z0-9]/.test(term)&&/[A-Za-z0-9]/.test(text[index-1]||''))||(/[A-Za-z0-9]$/.test(term)&&/[A-Za-z0-9]/.test(text[index+term.length]||'')))continue;
-  spans.push({index,length:term.length,replacement:terms.find(entry=>entry.source===term)!.target});
+  const term=match[0];
+  spans.push({index:match.index!,length:term.length,replacement:terms.find(entry=>entry.source===term)!.target});
  }
  if(!spans.length)return engine.translate(text);
  // Preserve the whole context when the model returns every marker exactly once.

@@ -37,18 +37,20 @@ async function extractSpeechSegment(file:File):Promise<Float32Array>{
 }
 export default function OptionalAIVoiceAnalysis({file,lang}:{file:File;lang:LingxiLang}){
  const zh=lang==="zh";
- const [state,setState]=useState<"idle"|"busy"|"done"|"error">("idle");
- const [results,setResults]=useState<Prediction[]>([]);
+ const [state,setState]=useState<"idle"|"busy"|"done"|"silent"|"error">("idle");
+ const [syntheticIndicator,setSyntheticIndicator]=useState(false);
  const [message,setMessage]=useState("");
  async function run(){
-  setState("busy");setMessage("");setResults([]);
+  setState("busy");setMessage("");setSyntheticIndicator(false);
   try{
    const samples=await extractSpeechSegment(file);
+   if(!samples.some(value=>Math.abs(value)>1e-6)){setState("silent");return;}
    const model=await getModel();
    const raw=await model(samples);
    const list=(Array.isArray(raw)?raw:[raw]).filter(x=>x&&typeof x.label==="string"&&Number.isFinite(x.score)&&x.score>=0&&x.score<=1);
-   if(!list.length)throw Error("The model returned no valid classes");
-   setResults(list);setState("done");
+   const top=list.reduce<Prediction|undefined>((best,current)=>!best||current.score>best.score?current:best,undefined);
+   if(!top||!["fake","real"].includes(top.label.toLowerCase()))throw Error("The model returned no supported class");
+   setSyntheticIndicator(top.label.toLowerCase()==="fake");setState("done");
   }catch(e){setMessage(e instanceof Error?e.message:String(e));setState("error")}
  }
  return <div className="mt-3 space-y-2 border-t pt-3 text-sm">
@@ -56,9 +58,10 @@ export default function OptionalAIVoiceAnalysis({file,lang}:{file:File;lang:Ling
   <p className="opacity-80"><ToolUiText text={zh?"检查音频开头最多12秒的人声，寻找可能的 AI 合成痕迹。不适用于纯音乐。首次使用需要联网准备检测资源。":"Checks up to the first 12 seconds for synthesized-speech indicators. Not intended for music."} /></p>
   <button type="button" disabled={state==="busy"} onClick={()=>void run()} className="rounded-lg border px-3 py-2 disabled:opacity-60">{state==="busy"?(zh?"分析中…":"Analyzing…"):(zh?"分析人声":"Analyze speech")}</button>
   {state==="error"&&<p role="alert"><ToolUiText text={zh?"暂时无法分析：":"Analysis unavailable: "} />{message}</p>}
+  {state==="silent"&&<p role="status">{zh?"这段样本没有可分析的声音。":"This sample has no audible signal to analyze."}</p>}
   {state==="done"&&<div aria-live="polite">
-   {results.map((p,i)=><p key={i}>{p.label.toLowerCase()==="fake"?(zh?"发现 AI 合成人声特征":"Model label: synthetic speech"):p.label.toLowerCase()==="real"?(zh?"未发现明显 AI 合成人声特征":"Model label: natural speech"):p.label} — {(p.score*100).toFixed(1)}% <ToolUiText text={zh?"参考分数":"indicator score"} /></p>)}
-   <p className="opacity-75"><ToolUiText text={zh?"检测结果仅作参考。语音克隆、背景噪声和音频编辑可能影响判断。":"These indicators can be mistaken, especially with cloned voices, noise or edited audio."} /></p>
+   <p>{syntheticIndicator?(zh?"样本有疑似合成的人声特征。":"Possible signs of synthesized speech in this sample."):(zh?"结果不确定：这段样本不足以判断人声来源。":"Inconclusive: this sample does not establish the origin of the voice.")}</p>
+   <p className="opacity-75"><ToolUiText text={zh?"语音克隆、背景噪声和音频编辑可能影响判断。请结合来源信息核对。":"Voice cloning, noise and editing can affect this result. Check the recording’s provenance as well."} /></p>
   </div>}
  </div>;
 }
