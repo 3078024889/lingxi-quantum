@@ -187,7 +187,6 @@ export default function PdfEditorWorkbench({signingOnly=false}:{signingOnly?:boo
  useEffect(()=>{void fetch("/api/tools/document/capabilities",{cache:"no-store"}).then(r=>r.json()).then(d=>{const f=Array.isArray(d?.formats)?d.formats:["pdf"];setOfficeFormats(f);setOfficeReady(d?.officeReady===true)}).catch(()=>{setOfficeFormats(["pdf"]);setOfficeReady(false)})},[]);
  useEffect(()=>{const id=new URLSearchParams(location.search).get("resumeDraft")||"";if(!id)return;void(async()=>{const d=await loadPaidTaskDraft<any>(id);if(!d?.file)return;const tool=signingOnly?"e-sign-pdf":"pdf-editor";if(d.toolId!==tool)return;const st=d.state||{},f=new File([d.file],d.fileName||"document.pdf",{type:d.fileType||"application/pdf"});setDraftId(id);setFile(f);setPages(Number(st.pages||0));setOverlays(st.overlays||[]);setSelectedPage(Number(st.selectedPage||1));setSelectedPageInput(String(st.selectedPage||1));setPageRange(st.pageRange||"");setStamp(st.stamp||null);setSeamSide(st.seamSide||"right");await renderSourcePage(f,Number(st.selectedPage||1))})().catch(()=>setError("restoreError"))},[signingOnly,renderSourcePage]);
  useEffect(()=>{setDraftSaved(false);if(!file||!draftId)return;let active=true;const timer=setTimeout(()=>void savePaidTaskDraft({id:draftId,toolId:signingOnly?"e-sign-pdf":"pdf-editor",file,fileName:file.name,fileType:file.type,state:{pages,overlays,selectedPage,pageRange,stamp,seamSide}}).then(()=>{if(active)setDraftSaved(true)}).catch(()=>{if(active)setError(plainText(lang,"draftError"))}),250);return()=>{active=false;clearTimeout(timer)}},[file,draftId,pages,overlays,selectedPage,pageRange,stamp,seamSide,signingOnly,lang]);
-  async function normalizeInput(f:File){return normalizeDocumentFile(f)}
  async function recognizeScannedPage(){
   if(!file||!pageImage||busy||recognizingPage||signingOnly)return;
   const ticket=renderRevision.current,ctrl=new AbortController();recognitionAbort.current=ctrl;
@@ -264,11 +263,12 @@ export default function PdfEditorWorkbench({signingOnly=false}:{signingOnly?:boo
   loadingDocument.current=true;
   setBusy(true);
   try{
-   try{await claimToolStart(toolId,1)}catch(e){
+   let accessRequestId:string|undefined;
+   try{accessRequestId=(await claimToolStart(toolId,1)).requestId}catch(e){
     setError(toolAccessMessage(lang,e instanceof ToolAccessError?e.code:"TOOL_ACCESS_UNAVAILABLE"));
     return;
    }
-   const normalized=await normalizeInput(f);
+   const normalized=await normalizeDocumentFile(f,accessRequestId?{toolSlug:toolId,accessRequestId,operationId:accessRequestId}:undefined);
    const document=await PDFDocument.load(await normalized.arrayBuffer());
    const count=document.getPageCount();
    if(count<1)throw new Error("EMPTY_PDF");
@@ -279,7 +279,6 @@ export default function PdfEditorWorkbench({signingOnly=false}:{signingOnly?:boo
    setDraftId(id);setAuthorizedDraftId(id);setFile(normalized);setPages(count);
    setSelectedPage(1);setSelectedPageInput("1");setPageRange(`1-${count}`);
   }catch(e){
-   setFile(null);setAuthorizedDraftId("");setPages(0);setPageImage("");
    setError(e instanceof Error&&e.message.startsWith("DOCUMENT_")?documentIntakeError(lang,e):plainText(lang,"pdfError"));
   }finally{loadingDocument.current=false;setBusy(false)}
  }

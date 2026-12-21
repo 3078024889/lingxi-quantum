@@ -39,7 +39,7 @@ export async function POST(req:NextRequest){
  if(!Number.isSafeInteger(size)||size<1||size>MAX_DIRECT_BYTES)return NextResponse.json({error:"DOCUMENT_SIZE_UNSUPPORTED"},{status:413});
 
  const toolSlug=String(body?.toolSlug||"pdf-editor");
- const callers=["pdf-editor","document-translate","document-copy-layout","pptx-to-txt"];
+ const callers=["pdf-editor","e-sign-pdf","document-translate","document-copy-layout","pptx-to-txt"];
  if(!callers.includes(toolSlug))return NextResponse.json({error:"INVALID_TOOL"},{status:400});
  const stage=await authorizeToolPassStage({toolSlug,stage:"document-ticket",
    accessRequestId:body?.accessRequestId,operationId:body?.operationId});
