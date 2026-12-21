@@ -3,7 +3,7 @@ import {createFfmpegRuntime} from "@/lib/tools/media/runtime";
 import {fetchFile} from "@ffmpeg/util";
 
 export type LocalSegment={start:number;end:number;text:string};
-export type LocalTranscript={text:string;segments:LocalSegment[];model:string;backend:string};
+export type LocalTranscript={text:string;segments:LocalSegment[];durationSeconds:number;model:string;backend:string};
 
 let wasmPipe:any=null;
 let gpuPipe:any=null;
@@ -125,7 +125,7 @@ export async function transcribeLocal(file:File,onProgress?:(p:number,msg:string
    // case produce one full-clip cue instead of delivering empty subtitle files.
    if(!segments.length)segments.push({start:0,end:pcm.length/16000,text});
    onProgress?.(1,"识别完成");
-   return{text,segments,model:"onnx-community/whisper-tiny",backend:device};
+   return{text,segments,durationSeconds:duration,model:"onnx-community/whisper-tiny",backend:device};
   }catch(e){last=e}
  }
  throw new Error(`LOCAL_ASR_UNAVAILABLE:${last instanceof Error?last.message:String(last||"unknown")}`);

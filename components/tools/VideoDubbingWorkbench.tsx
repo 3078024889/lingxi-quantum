@@ -54,7 +54,7 @@ export default function VideoDubbingWorkbench(){
     const voice=await synthesizeLocal(translated,target);
     if(isLikelyVideoMediaFile(f)){
      setStage(`${i+1}/${files.length} · 正在合成视频…`);
-     const duration=await localMediaDuration(f);
+     const duration=(await localMediaDuration(f).catch(()=>0))||local.durationSeconds;
      const dubbed=await muxTranslatedVideo({
       video:f,subtitles:translatedSrt,language:"eng",duration,dubbedAudio:voice,
       onProgress:p=>setStage(`${i+1}/${files.length} · 正在合成 ${Math.round(p*100)}%`)
@@ -67,7 +67,13 @@ export default function VideoDubbingWorkbench(){
     subs.push({name:`${name}-${target}.srt`,blob:sb,mime:sb.type,size:sb.size});
    }
    setOutputs(media);setSubtitles(subs);setStage("处理完成");
-  }catch(e){setError(lang==="zh"?"本地处理未完成。首次使用需下载模型；当前本地配音仅支持英语，不会转用收费服务。": "Local processing did not finish. Download models first. Local dubbing currently supports English only; no paid fallback is used.");setStage("");throw e}
+  }catch(e){
+   if(e instanceof Error&&e.message.endsWith("TRANSCRIPT_EMPTY")){
+    setError(lang==="zh"?"未识别到语音，请选择含有清晰语音的文件。":"No speech was recognized. Choose a video or audio file with audible speech.");
+    setStage("");
+    return;
+   }
+   setError(lang==="zh"?"本地处理未完成。首次使用需下载模型；当前本地配音仅支持英语，不会转用收费服务。": "Local processing did not finish. Download models first. Local dubbing currently supports English only; no paid fallback is used.");setStage("");throw e}
   finally{setBusy(false)}
  }
 
@@ -75,7 +81,7 @@ export default function VideoDubbingWorkbench(){
   <FileDropzone accept="video/*,audio/*" multiple maxFiles={5} maxSizeMB={500} files={files} onChange={f=>{setAuthorizedInput(Boolean(f[0]));setFiles(f);setOutputs([]);setSubtitles([]);setError("");setDraftId("")}} disabled={busy} kind="media"/>
   <p className="text-sm">{lang==="zh"?"语音识别、翻译和配音都在你的设备上完成。首次使用需下载模型；目前本地配音支持英语。":"Speech recognition, translation and dubbing run on your device. Models download on first use; local dubbing currently supports English."}</p>
   <div className="grid gap-3 sm:grid-cols-2">
-   <label className="text-sm"><ToolUiText text="原始语言" /><select value={source} onChange={e=>setSource(e.target.value)} className="mt-1 w-full rounded-xl border border-[var(--lx-line)] bg-[var(--lx-panel)] px-3 py-2">{LANGS.map(([v,n])=><option key={v} value={v}>{n}</option>)}</select></label>
+   <label className="text-sm"><ToolUiText text="原始语言" /><select value={source} disabled={busy} onChange={e=>{setSource(e.target.value);setOutputs([]);setSubtitles([]);setError("")}} className="mt-1 w-full rounded-xl border border-[var(--lx-line)] bg-[var(--lx-panel)] px-3 py-2">{LANGS.map(([v,n])=><option key={v} value={v}>{n}</option>)}</select></label>
    <label className="text-sm"><ToolUiText text="配音语言" /><select value={target} onChange={e=>setTarget(e.target.value)} className="mt-1 w-full rounded-xl border border-[var(--lx-line)] bg-[var(--lx-panel)] px-3 py-2">{LANGS.map(([v,n])=><option key={v} value={v} disabled={v!=="en"}>{n}</option>)}</select></label>
   </div>
   {files.length>0&&((process.env.NEXT_PUBLIC_TOOL_FREE_ACCEPTANCE==="true"||(TOOL_PASS_ENFORCED&&authorizedInput))?<FreeMediaActionButton disabled={busy} onRun={run}/>: <PaidActionButton toolId="video-dubbing" quantity={quantity} draftId={draftId} draftReady={draftReady} metadata={{minutes:quantity,files:files.length,source,target,export:"dubbed-media"}} onPaid={run} label="查看本次配音成片价格"/>)}
