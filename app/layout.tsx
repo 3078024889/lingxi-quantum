@@ -29,6 +29,24 @@ const SITE=PRIMARY_SITE;
 const SHARE_IMAGE=SHARE_IMAGE_URL;
 
 const LINGXIFIELD_HTML_LOCALE_BOOTSTRAP=`(()=>{try{const locales=['en','ja','ko','fr','de','es','pt','ar'];const segments=location.pathname.split('/');const seg=segments[1]||'';const nested=seg==='siai'?segments[2]||'':'';const routeLang=locales.includes(nested)||nested==='zh'?nested:seg;const query=new URLSearchParams(location.search).get('lang');const key=(locales.includes(routeLang)||routeLang==='zh')?routeLang:(locales.includes(query)||query==='zh'?query:'zh');const root=document.documentElement;root.lang=key==='zh'?'zh-CN':key;root.dataset.lang=key;root.dir=key==='ar'?'rtl':'ltr';}catch{}})();`;
+// This runs before hydration because a failed startup script can prevent React from mounting.
+const STARTUP_SCRIPT_RECOVERY=`
+window.addEventListener("error", function (event) {
+  const script = event.target;
+  if (!(script instanceof HTMLScriptElement) || !script.src ||
+      document.readyState === "complete" || !navigator.onLine) return;
+  const url = new URL(script.src);
+  if (url.origin !== location.origin || !url.pathname.startsWith("/_next/static/chunks/")) return;
+  try {
+    const key = "lx-startup-script-retry";
+    const previous = JSON.parse(sessionStorage.getItem(key) || "null");
+    const now = Date.now();
+    if (previous?.path === location.pathname && now - previous.time < 900000) return;
+    sessionStorage.setItem(key, JSON.stringify({path: location.pathname, time: now}));
+    location.reload();
+  } catch {}
+}, true);
+`;
 
 export const metadata:Metadata={
  metadataBase:new URL(SITE),
@@ -81,7 +99,7 @@ export const metadata:Metadata={
 
 import SiteVisitTracker from "@/components/SiteVisitTracker";
 export default function RootLayout({children}:{children:React.ReactNode}){
- return <html lang="zh-CN" dir="ltr" suppressHydrationWarning><head><link rel="describedby" href="/llms.txt" type="text/markdown"/><script dangerouslySetInnerHTML={{__html:LINGXIFIELD_HTML_LOCALE_BOOTSTRAP}}/>
+ return <html lang="zh-CN" dir="ltr" suppressHydrationWarning><head><link rel="describedby" href="/llms.txt" type="text/markdown"/><script dangerouslySetInnerHTML={{__html:LINGXIFIELD_HTML_LOCALE_BOOTSTRAP+STARTUP_SCRIPT_RECOVERY}}/>
   <SiteStructuredData/>
   </head><body className="antialiased"><SiteVisitTracker/><MiniEmbedMode/><AdSenseLoader/><CurrencyPreferenceProvider><div className="lx-site-content">{children}</div></CurrencyPreferenceProvider><LingxifieldFeedback /><MainSiteReleaseNotice /></body></html>;
 }
