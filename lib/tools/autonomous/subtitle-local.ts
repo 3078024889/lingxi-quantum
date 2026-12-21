@@ -17,7 +17,8 @@ export async function translateSubtitleLocal(text:string,targetLanguage:string,s
     if(!/[\p{L}]/u.test(source))continue;
     let result=translated.get(source);
     if(result===undefined){
-     result=await translateWithGlossary(translator,source,[],signal?{signal}:undefined);
+     result=await translateWithGlossary(translator,source,[]);
+     signal?.throwIfAborted();
      translated.set(source,result);
     }
     const rendering=result;
