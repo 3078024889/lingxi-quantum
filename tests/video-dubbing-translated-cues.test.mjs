@@ -11,7 +11,7 @@ test("dubbing translates every subtitle cue and keeps its original time",async()
  const subtitles={};vm.runInNewContext(ts.transpileModule(readFileSync(new URL("../lib/tools/shared/subtitle-document.ts",import.meta.url),"utf8"),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText,{exports:subtitles});
  const outputs=[],spoken=[],muxed=[];
  const srt="1\n00:00:01,000 --> 00:00:02,500\n你好。\n\n2\n00:00:04,000 --> 00:00:06,000\n谢谢。";
- const runtime={Blob,Map,Array,Date,Error,lang:"en",source:"zh",target:"en",files:[{name:"speech.mp4"}],
+ const runtime={Blob,Map,Array,Date,Error,lang:"en",source:"zh",target:"en",sourceSubtitle:"",files:[{name:"speech.mp4"}],
   setBusy(){},setError(){},setOutputs(){},setSubtitles:items=>outputs.push(...items),setStage(){},
   transcribeLocal:async()=>({text:"你好。 谢谢。",segments:[]}),toSrt:()=>srt,
   createLocalTranslator:async()=>({destroy(){}}),
