@@ -103,6 +103,10 @@ test('rotated cropped PDF preview and reopened export contain the positioned sig
   await page.locator('label').filter({ hasText: 'Add stamp' }).locator('input[type=file]').setInputFiles({ name: 'stamp.png', mimeType: 'image/png', buffer: Buffer.from(stamp,'base64') });
   const overlays = page.getByTestId('pdf-overlay');
   await expect(overlays).toHaveCount(2);
+  const [inkBounds, stampBounds] = await Promise.all([overlays.first().boundingBox(), overlays.last().boundingBox()]);
+  expect(inkBounds).toBeTruthy();
+  expect(stampBounds).toBeTruthy();
+  expect(stampBounds!.x + stampBounds!.width).toBeLessThan(inkBounds!.x);
   await overlays.last().scrollIntoViewIfNeeded();
   const image = (await overlays.last().boundingBox())!, canvas = (await stage.boundingBox())!;
   await page.mouse.move(image.x + image.width/2, image.y + image.height/2);
