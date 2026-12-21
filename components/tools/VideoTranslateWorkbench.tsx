@@ -15,6 +15,7 @@ import ResultPanel from "@/components/tools/ResultPanel";
 import type {ToolResultFile} from "@/lib/tools/types";
 import {localMediaDuration,transcribeLocal} from "@/lib/tools/autonomous/transcribe-local";
 import {muxTranslatedVideo,toSrtTimed,toVttTimed,type TimedText} from "@/lib/tools/media/video-translate-client";
+import {parseSubtitleWorkspace} from "@/lib/tools/shared/subtitle-workspace";
 import {newPaidTaskDraftId,savePaidTaskDraft} from "@/lib/tools/workspace/paid-task-draft";
 
 const LANGS=[
@@ -61,6 +62,8 @@ export default function VideoTranslateWorkbench(){
   setVideos([]);setSubs([]);setError("");
  }
  const [remotePassRequired,setRemotePassRequired]=useState(false);
+ const [sourceSubtitle,setSourceSubtitle]=useState("");
+ const subtitleReview=lang==="zh"?{label:"使用已校对的原文字幕（可选）",hint:"粘贴与这个视频对应的纯文本 SRT，保留已有时码并跳过语音识别。",invalid:"请检查 SRT 的文字、时间顺序及视频时长。"}:{label:"Use a reviewed source transcript (optional)",hint:"Paste plain-text SRT for this video to keep its timecodes and skip speech recognition.",invalid:"Check the SRT text, cue times and video duration."};
  async function addRemote(file:File){
   setRemotePassRequired(false);
   try{await claimToolStart("video-translate")}
@@ -71,7 +74,7 @@ export default function VideoTranslateWorkbench(){
    }
    throw error;
   }
-  setFiles(cur=>[...cur,file].slice(0,20));setVideos([]);setSubs([]);setError("");
+  setFiles(cur=>[...cur,file].slice(0,20));setSourceSubtitle("");setVideos([]);setSubs([]);setError("");
  }
  async function saveDraft(){
   if(!draftId)return;
@@ -85,11 +88,25 @@ export default function VideoTranslateWorkbench(){
    for(let fi=0;fi<files.length;fi++){
     const file=files[fi],stem=file.name.replace(/\.[^.]+$/,"");
     const containerDuration=localMediaDuration(file).catch(()=>0);
-    setStage(`${fi+1}/${files.length} · 正在识别语音…`);
-    const local=await transcribeLocal(file,(p,m)=>setStage(`${fi+1}/${files.length} · ${m} ${Math.round(p*100)}%`),source);
-    const duration=(await containerDuration)||local.durationSeconds;
-    const original=local.segments;
-    if(!original.length)throw new Error("TRANSCRIPT_EMPTY");
+    let duration:number;
+    let original:TimedText[];
+    if(files.length===1&&sourceSubtitle.trim()){
+      try{
+        const cues=parseSubtitleWorkspace(sourceSubtitle);
+        duration=await containerDuration;
+        if(!duration||!cues.length||cues.some((cue,index)=>cue.end<=cue.start||cue.end>duration+.05||cue.text.includes("\uFFFD")||/[<>]/.test(cue.text)||(index>0&&cue.start<cues[index-1].start)))throw Error("INVALID_SUBTITLE");
+        original=cues.map(({start,end,text})=>({start,end:Math.min(end,duration),text:text.trim()}));
+      }catch{
+        setError(subtitleReview.invalid);
+        return;
+      }
+    }else{
+      setStage(`${fi+1}/${files.length} · 正在识别语音…`);
+      const local=await transcribeLocal(file,(p,m)=>setStage(`${fi+1}/${files.length} · ${m} ${Math.round(p*100)}%`),source);
+      duration=(await containerDuration)||local.durationSeconds;
+      original=local.segments;
+      if(!original.length)throw new Error("TRANSCRIPT_EMPTY");
+    }
 
     for(let ti=0;ti<targets.length;ti++){
       const target=targets[ti];
@@ -121,7 +138,7 @@ export default function VideoTranslateWorkbench(){
   finally{setBusy(false)}
  }
  return <div className="space-y-5">
-  <FileDropzone accept="video/*" multiple append maxFiles={20} maxSizeMB={500} files={files} onChange={f=>{setFiles(f);setVideos([]);setSubs([]);setError("")}} disabled={busy} kind="media"/>
+  <FileDropzone accept="video/*" multiple append maxFiles={20} maxSizeMB={500} files={files} onChange={f=>{setFiles(f);setSourceSubtitle("");setVideos([]);setSubs([]);setError("")}} disabled={busy} kind="media"/>
   <RemoteMediaImporter acceptKind="video" onImported={addRemote} disabled={busy}/>
   {remotePassRequired&&<ToolPassUpgradeLink/>}
   <p className="text-xs leading-5 text-[var(--lx-faint)]"><ToolUiText text="支持本地视频、直接公开 HTTPS 媒体地址，以及当前解析器支持的抖音、TikTok、小红书、快手公开分享链接。不会绕过登录、DRM、私有权限或平台访问控制。" /></p>
@@ -150,6 +167,12 @@ export default function VideoTranslateWorkbench(){
    <p className="mt-1 text-[var(--lx-muted)]"><ToolUiText text="处理时长：" />{startedMinutes} × {targets.length} = {quantity} <ToolUiText text="分钟。文件在本设备处理。" /></p>
    {!persistFiles&&<p className="mt-2 text-xs text-[var(--lx-faint)]"><ToolUiText text="这批视频较大，为避免浏览器数据库保存超大文件，处理期间请保持当前页面打开。" /></p>}
   </section>}
+
+  {files.length===1&&<details className="rounded-2xl border border-[var(--lx-line)] p-4">
+   <summary className="cursor-pointer text-sm font-medium">{subtitleReview.label}</summary>
+   <p className="mt-2 text-xs text-[var(--lx-muted)]">{subtitleReview.hint}</p>
+   <textarea aria-label={subtitleReview.label} value={sourceSubtitle} maxLength={300000} disabled={busy} rows={5} className="mt-2 w-full rounded-xl border border-[var(--lx-line)] bg-[var(--lx-panel)] p-3 text-sm" onChange={e=>{setSourceSubtitle(e.target.value);setVideos([]);setSubs([]);setError("")}}/>
+  </details>}
 
   {files.length>0&&targets.length>0&&((TOOL_PASS_ENFORCED||process.env.NEXT_PUBLIC_TOOL_FREE_ACCEPTANCE==="true")?<FreeMediaActionButton disabled={busy} onRun={()=>run("")}/>: <PaidActionButton toolId="video-translate" quantity={quantity} draftId={persistFiles?draftId:undefined} draftReady={true} beforePayment={persistFiles?saveDraft:undefined} metadata={{startedMinutes,targetCount:targets.length,mode,files:files.length}} onPaid={run} label="查看本次视频翻译价格"/>)}
   {busy&&<p className="text-sm text-[var(--lx-muted)]"><ToolUiText text={stage||"正在处理…"}/></p>}
