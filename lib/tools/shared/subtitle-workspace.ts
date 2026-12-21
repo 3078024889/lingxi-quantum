@@ -21,6 +21,11 @@ export function parseSubtitleWorkspace(raw:string):SubtitleCue[]{
  }
  return cues;
 }
+export function parseReviewedSpeech(raw:string,duration:number){
+ const cues=parseSubtitleWorkspace(raw);
+ if(!Number.isFinite(duration)||duration<=0||!cues.length||cues.some((cue,index)=>cue.end<=cue.start||cue.start>=duration||cue.end>duration+.05||cue.text.includes('\uFFFD')||/[<>]/.test(cue.text)||(index>0&&cue.start<cues[index-1].start)))throw Error('INVALID_SUBTITLE');
+ return cues.map(({start,end,text})=>({start,end:Math.min(end,duration),text:text.trim()}));
+}
 function formatTime(seconds:number,vtt=false){
  const ms=Math.round(Math.max(0,seconds)*1000);
  const h=Math.floor(ms/3600000),m=Math.floor(ms/60000)%60,s=Math.floor(ms/1000)%60;

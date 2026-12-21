@@ -115,12 +115,13 @@ function AnalysisCheckout({lang,prepared}:{lang:LingxiLang;prepared:Prepared}){
  </>}</div>;
 }
 function FoodEntry({lang,file,selected,setSelected,disabled}:{lang:LingxiLang;file?:File;selected:Selection[];setSelected:(v:Selection[])=>void;disabled:boolean}){
- const[q,setQ]=useState(''),[grams,setGrams]=useState(file?'':'100'),[hits,setHits]=useState<FoodChoice[]>([]),[message,setMessage]=useState(''),[searching,setSearching]=useState(false),[preview,setPreview]=useState(''),[predictions,setPredictions]=useState<string[]>([]),[recognizing,setRecognizing]=useState(Boolean(file));const request=useRef<AbortController|null>(null);
+ const[q,setQ]=useState(''),[grams,setGrams]=useState(file?'':'100'),[hits,setHits]=useState<FoodChoice[]>([]),[message,setMessage]=useState(''),[searching,setSearching]=useState(false),[preview,setPreview]=useState(''),[predictions,setPredictions]=useState<string[]>([]),[recognizing,setRecognizing]=useState(Boolean(file)),[visionSlow,setVisionSlow]=useState(false);const request=useRef<AbortController|null>(null);
  useEffect(()=>{
   if(!file)return;
   let live=true;
   const url=URL.createObjectURL(file);
-  setPreview(url);setRecognizing(true);setPredictions([]);
+  setPreview(url);setRecognizing(true);setVisionSlow(false);setPredictions([]);
+  const timer=window.setTimeout(()=>setVisionSlow(true),12_000);
   const show=(rows:FoodVisionPrediction[])=>{
    const candidates=rows.filter(row=>row.score>=.08).slice(0,8).map(row=>row.label);
    if(live&&candidates.length)setPredictions(candidates);
@@ -152,7 +153,7 @@ function FoodEntry({lang,file,selected,setSelected,disabled}:{lang:LingxiLang;fi
   ?'没有这道炸菜的直接营养记录。下方为可选参考，裹粉、吸油和酱汁请按实际用量分别加入。'
   :'No direct nutrition record for this fried dish. These are reference cuts. Add the actual breading, retained oil and sauce separately.';
  const ediblePortionNote=lang==='zh'?'请填实际吃下的可食重量，扣除骨头。':'Use the edible weight you ate, excluding bones.';
- return <div className="space-y-4">{file&&<><img src={preview||undefined} alt={file.name} className="max-h-72 w-full rounded-2xl object-contain bg-[var(--lx-soft)]"/><p role="status" className="text-sm text-[var(--lx-muted)]">{predictions.length?reviewCandidates:t(lang,recognizing?'checking':'visionFail')}</p><div className="flex flex-wrap gap-2">{predictions.map(p=><button type="button" key={p} className={button} disabled={disabled} onClick={()=>{setQ(p);void find(p)}}>{foodLabel(p,lang)}</button>)}{ribsCandidate&&<button type="button" className={button} disabled={disabled} onClick={()=>{const query=lang==='zh'?'炸猪排骨':'fried pork ribs';setQ(query);void find(query)}}>{relatedPreparation}</button>}</div></>}
+ return <div className="space-y-4">{file&&<><img src={preview||undefined} alt={file.name} className="max-h-72 w-full rounded-2xl object-contain bg-[var(--lx-soft)]"/><p role="status" className="text-sm text-[var(--lx-muted)]">{predictions.length?reviewCandidates:t(lang,recognizing?(visionSlow?'visionSlow':'checking'):'visionFail')}</p><div className="flex flex-wrap gap-2">{predictions.map(p=><button type="button" key={p} className={button} disabled={disabled} onClick={()=>{setQ(p);void find(p)}}>{foodLabel(p,lang)}</button>)}{ribsCandidate&&<button type="button" className={button} disabled={disabled} onClick={()=>{const query=lang==='zh'?'炸猪排骨':'fried pork ribs';setQ(query);void find(query)}}>{relatedPreparation}</button>}</div></>}
  <form onSubmit={e=>{e.preventDefault();void find()}} className="space-y-2"><label className="block text-sm font-medium">{t(lang,'search')}<input value={q} maxLength={120} onChange={e=>{setQ(e.target.value);request.current?.abort();setSearching(false);setHits([]);setMessage('')}} placeholder={t(lang,'input')} className={field+' mt-2 w-full'} disabled={disabled}/></label><p className="text-xs text-[var(--lx-muted)]">{t(lang,'searchHint')}</p><div className="flex items-end gap-2"><label className="min-w-0 flex-1 text-xs">{t(lang,'portion')}<input type="text" inputMode="decimal" autoComplete="off" value={grams} onChange={e=>setGrams(e.target.value)} className={field+' mt-1 w-full'} disabled={disabled}/></label><button className={button} disabled={searching||disabled||!q.trim()}>{t(lang,searching?'working':'search')}</button></div></form>
  {message&&<p role="status" className="text-sm leading-6">{message}</p>}{hits.some(food=>food.preparationMatch==='reference-only')&&<p role="status" className="text-sm text-[var(--lx-muted)]">{preparationNote}</p>}
  {hits.some(food=>food.portionBasis)&&<p className="text-xs text-[var(--lx-muted)]">{ediblePortionNote}</p>}

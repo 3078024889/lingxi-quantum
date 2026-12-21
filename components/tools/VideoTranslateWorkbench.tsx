@@ -15,7 +15,7 @@ import ResultPanel from "@/components/tools/ResultPanel";
 import type {ToolResultFile} from "@/lib/tools/types";
 import {localMediaDuration,transcribeLocal} from "@/lib/tools/autonomous/transcribe-local";
 import {muxTranslatedVideo,toSrtTimed,toVttTimed,type TimedText} from "@/lib/tools/media/video-translate-client";
-import {parseSubtitleWorkspace} from "@/lib/tools/shared/subtitle-workspace";
+import {parseReviewedSpeech} from "@/lib/tools/shared/subtitle-workspace";
 import {newPaidTaskDraftId,savePaidTaskDraft} from "@/lib/tools/workspace/paid-task-draft";
 
 const LANGS=[
@@ -92,10 +92,8 @@ export default function VideoTranslateWorkbench(){
     let original:TimedText[];
     if(files.length===1&&sourceSubtitle.trim()){
       try{
-        const cues=parseSubtitleWorkspace(sourceSubtitle);
         duration=await containerDuration;
-        if(!duration||!cues.length||cues.some((cue,index)=>cue.end<=cue.start||cue.start>=duration||cue.end>duration+.05||cue.text.includes("\uFFFD")||/[<>]/.test(cue.text)||(index>0&&cue.start<cues[index-1].start)))throw Error("INVALID_SUBTITLE");
-        original=cues.map(({start,end,text})=>({start,end:Math.min(end,duration),text:text.trim()}));
+        original=parseReviewedSpeech(sourceSubtitle,duration);
       }catch{
         setError(subtitleReview.invalid);
         return;
