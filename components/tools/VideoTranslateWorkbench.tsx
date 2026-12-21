@@ -28,7 +28,11 @@ async function translateTimed(input:TimedText[],source:string,target:string,_quo
  const engine=await createLocalTranslator(source,target,input.map(cue=>cue.text).join(' '));
  try{
   const output:TimedText[]=[];
-  for(const cue of input)output.push({...cue,text:await translateWithGlossary(engine,cue.text,[])});
+  for(const cue of input){
+   const text=(await translateWithGlossary(engine,cue.text,[])).trim();
+   if(!text)throw new Error("EMPTY_TRANSLATION_RESULT");
+   output.push({...cue,text});
+  }
   return output;
  }finally{engine.destroy?.()}
 }
@@ -49,7 +53,13 @@ export default function VideoTranslateWorkbench(){
  const persistFiles=totalBytes<=250*1024*1024;
  useEffect(()=>{if(!files.length){setDraftId("");return}if(!draftId)setDraftId(newPaidTaskDraftId())},[files.length,draftId]);
 
- function addTarget(v:Target){setTargets(cur=>cur.includes(v)?cur.filter(x=>x!==v):(cur.length>=3?cur:[...cur,v]))}
+ function addTarget(v:Target){
+  const next=targets.includes(v)?targets.filter(x=>x!==v):[...targets,v];
+  if(next.length>3)return;
+  setTargets(next);
+  if(next.some(target=>target!=="en"))setMode("subtitle");
+  setVideos([]);setSubs([]);setError("");
+ }
  const [remotePassRequired,setRemotePassRequired]=useState(false);
  async function addRemote(file:File){
   setRemotePassRequired(false);
@@ -73,15 +83,12 @@ export default function VideoTranslateWorkbench(){
   const vo:ToolResultFile[]=[],so:ToolResultFile[]=[];
   try{
    for(let fi=0;fi<files.length;fi++){
-    const file=files[fi],duration=await localMediaDuration(file).catch(()=>0),stem=file.name.replace(/\.[^.]+$/,"");
-    if(mode==="dub"&&duration<=0)throw new Error("VIDEO_DURATION_UNAVAILABLE");
+    const file=files[fi],stem=file.name.replace(/\.[^.]+$/,"");
+    const containerDuration=localMediaDuration(file).catch(()=>0);
     setStage(`${fi+1}/${files.length} · 正在识别语音…`);
-    let original:TimedText[]=[];
-    try{
-      const local=await transcribeLocal(file,(p,m)=>setStage(`${fi+1}/${files.length} · ${m} ${Math.round(p*100)}%`),source);
-      original=local.segments.map(x=>({start:x.start,end:x.end,text:x.text}));
-      if(!original.length&&local.text&&duration>0)original=[{start:0,end:duration,text:local.text}];
-    }catch(error){throw error}
+    const local=await transcribeLocal(file,(p,m)=>setStage(`${fi+1}/${files.length} · ${m} ${Math.round(p*100)}%`),source);
+    const duration=(await containerDuration)||local.durationSeconds;
+    const original=local.segments;
     if(!original.length)throw new Error("TRANSCRIPT_EMPTY");
 
     for(let ti=0;ti<targets.length;ti++){
@@ -104,7 +111,13 @@ export default function VideoTranslateWorkbench(){
     }
    }
    setVideos(vo);setSubs(so);setStage("全部视频翻译完成");
-  }catch(e){setError(lang==="zh"?"本地处理未完成。首次使用需下载模型；当前本地配音仅支持英语，不会转用收费服务。": "Local processing did not finish. Download models first. Local dubbing currently supports English only; no paid fallback is used.");setStage("");throw e}
+  }catch(e){
+   if(e instanceof Error&&e.message.endsWith("TRANSCRIPT_EMPTY")){
+    setError(lang==="zh"?"未识别到语音，请选择含有清晰语音的文件。":"No speech was recognized. Choose a video with audible speech.");
+    setStage("");
+    return;
+   }
+   setError(lang==="zh"?"本地处理未完成。首次使用需下载模型；当前本地配音仅支持英语，不会转用收费服务。": "Local processing did not finish. Download models first. Local dubbing currently supports English only; no paid fallback is used.");setStage("");throw e}
   finally{setBusy(false)}
  }
  return <div className="space-y-5">
@@ -115,12 +128,12 @@ export default function VideoTranslateWorkbench(){
 
   <div className="grid gap-3 sm:grid-cols-2">
    <label className="text-sm"><ToolUiText text="原始语言" />
-    <select value={source} onChange={e=>setSource(e.target.value)} className="mt-1 w-full rounded-xl border border-[var(--lx-line)] bg-[var(--lx-panel)] px-3 py-2">
+    <select value={source} disabled={busy} onChange={e=>{setSource(e.target.value);setVideos([]);setSubs([]);setError("")}} className="mt-1 w-full rounded-xl border border-[var(--lx-line)] bg-[var(--lx-panel)] px-3 py-2">
      <option value="auto"><ToolUiText text="自动识别" /></option>{LANGS.map(([v,n])=><option key={v} value={v}><ToolUiText text={n}/></option>)}
     </select>
    </label>
    <label className="text-sm"><ToolUiText text="输出方式" />
-    <select value={mode} onChange={e=>setMode(e.target.value as Mode)} className="mt-1 w-full rounded-xl border border-[var(--lx-line)] bg-[var(--lx-panel)] px-3 py-2">
+    <select value={mode} disabled={busy} onChange={e=>{setMode(e.target.value as Mode);setVideos([]);setSubs([]);setError("")}} className="mt-1 w-full rounded-xl border border-[var(--lx-line)] bg-[var(--lx-panel)] px-3 py-2">
      <option value="subtitle"><ToolUiText text="翻译字幕 + 原音高质量 MP4" /></option>
      <option value="dub" disabled={targets.some(target=>target!=="en")}><ToolUiText text="翻译字幕 + 英语本地配音 MP4" /></option>
     </select>
@@ -129,7 +142,7 @@ export default function VideoTranslateWorkbench(){
 
   <section className="rounded-2xl border border-[var(--lx-line)] p-4">
    <div className="text-sm font-medium"><ToolUiText text="目标语言" /> <span className="text-xs font-normal text-[var(--lx-faint)]"><ToolUiText text="最多同时 3 种。在设备上处理，不调用收费翻译服务。" /></span></div>
-   <div className="mt-3 flex flex-wrap gap-2">{LANGS.map(([v,n])=><button type="button" key={v} onClick={()=>addTarget(v)} className={`rounded-full border px-4 py-2 text-sm ${targets.includes(v)?"bg-[var(--lx-ink)] text-[var(--lx-bg)]":"border-[var(--lx-line)]"}`}><ToolUiText text={n}/></button>)}</div>
+   <div className="mt-3 flex flex-wrap gap-2">{LANGS.map(([v,n])=><button type="button" key={v} aria-pressed={targets.includes(v)} disabled={busy||(!targets.includes(v)&&targets.length>=3)} onClick={()=>addTarget(v)} className={`rounded-full border px-4 py-2 text-sm ${targets.includes(v)?"bg-[var(--lx-ink)] text-[var(--lx-bg)]":"border-[var(--lx-line)]"}`}><ToolUiText text={n}/></button>)}</div>
   </section>
 
   {files.length>0&&<section className="rounded-2xl border border-[var(--lx-line)] bg-[var(--lx-soft)] p-4 text-sm">
