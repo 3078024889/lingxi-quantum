@@ -1,6 +1,6 @@
 import {authorizeToolPassStage} from "@/lib/tools/commerce/tool-stage-gate";
 import {toolPassCutoverRequested} from "@/lib/tools/commerce/tool-server-receipt";
-import{createHmac,randomUUID}from"node:crypto";
+import { documentGatewayConfig, issueDocumentGatewayTicket } from "@/lib/tools/document/gateway-ticket";
 import{NextRequest,NextResponse}from"next/server";
 import {isSameOriginWithInternationalBackup} from "@/lib/sasi/request-security";
 export const runtime="nodejs";
@@ -13,18 +13,7 @@ const OFFICE_EXTENSIONS=new Set([
  "ppt","pptx","pptm","pot","potx","odp"
 ]);
 
-function str(v?:string){return(v||"").trim()}
 function extOf(name:string){return(name.split(".").pop()||"").toLowerCase()}
-function sign(secret:string,payload:string){return createHmac("sha256",secret).update(payload).digest("base64url")}
-function safeGateway(raw:string){
- try{
-  const u=new URL(raw);
-  const local=["127.0.0.1","localhost","::1"].includes(u.hostname);
-  if(u.protocol!=="https:"&&!local)return"";
-  u.username="";u.password="";u.hash="";u.search="";
-  return u.toString().replace(/\/+$/,"");
- }catch{return""}
-}
 
 export async function POST(req:NextRequest){
  if(!isSameOriginWithInternationalBackup(req))return NextResponse.json({error:"INVALID_REQUEST_ORIGIN"},{status:403});
@@ -44,19 +33,14 @@ export async function POST(req:NextRequest){
  const stage=await authorizeToolPassStage({toolSlug,stage:"document-ticket",
    accessRequestId:body?.accessRequestId,operationId:body?.operationId});
  if(!stage.ok)return NextResponse.json({error:stage.error},{status:stage.status});
- const gateway=safeGateway(str(process.env.LINGXIFIELD_DOCUMENT_GATEWAY_PUBLIC_URL));
- const secret=str(process.env.LINGXIFIELD_DOCUMENT_GATEWAY_SECRET);
+ const gateway=documentGatewayConfig();
  // The direct gateway's nonce replay cache is process-local, not durable.
  // A restart or second gateway replica could replay a 5-minute signed ticket.
  // Unified paid mode uses the same-origin one-time conversion stage until
  // shared durable gateway redemption is implemented and verified.
- if(!toolPassCutoverRequested()&&gateway&&secret.length>=32){
-  const exp=Math.floor(Date.now()/1000)+300;
-  const nonce=randomUUID();
-  const version="v1";
-  const payload=[version,exp,nonce,size,name,type].join("\n");
-  const token=sign(secret,payload);
-  return NextResponse.json({mode:"direct",version,url:gateway+"/convert",exp,nonce,token,maxBytes:MAX_DIRECT_BYTES},{headers:{"cache-control":"no-store, max-age=0"}});
+ if(!toolPassCutoverRequested()&&gateway){
+  const ticket=issueDocumentGatewayTicket(gateway,{name,size,type});
+  return NextResponse.json({mode:"direct",...ticket,maxBytes:MAX_DIRECT_BYTES},{headers:{"cache-control":"no-store, max-age=0"}});
  }
 
  const maxBytes=process.env.VERCEL?SAFE_VERCEL_BYTES:MAX_DIRECT_BYTES;

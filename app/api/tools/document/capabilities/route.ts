@@ -1,16 +1,15 @@
 import{NextResponse}from"next/server";
 import{DOCUMENT_INPUT_FORMATS,documentConverterReadiness}from"@/lib/tools/document/converter";
+import { documentGatewayConfig } from "@/lib/tools/document/gateway-ticket";
 export const runtime="nodejs";
 
 async function gatewayReady(){
- const raw=(process.env.LINGXIFIELD_DOCUMENT_GATEWAY_PUBLIC_URL||"").trim();
- const secret=(process.env.LINGXIFIELD_DOCUMENT_GATEWAY_SECRET||"").trim();
- if(!raw||secret.length<32)return false;
+ const gateway=documentGatewayConfig();
+ if(!gateway)return false;
  try{
-  const u=new URL(raw);
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),1500);
   try{
-   const r=await fetch(new URL("/health",u),{cache:"no-store",signal:controller.signal});
+   const r=await fetch(gateway.base+"/health",{cache:"no-store",redirect:"error",signal:controller.signal});
    return r.ok;
   }finally{clearTimeout(timer)}
  }catch{return false}

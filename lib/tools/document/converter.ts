@@ -1,4 +1,5 @@
 import "server-only";
+import { documentGatewayConfig, issueDocumentGatewayTicket } from "./gateway-ticket";
 
 const COMMON_OFFICE_EXTENSIONS=[
  "doc","docx","docm","dot","dotm","dotx","odt","fodt","ott","rtf","txt",
@@ -63,6 +64,33 @@ export async function documentConverterReadiness(){
  }
  return{ready:gotenberg||custom||convertApi,formats:DOCUMENT_INPUT_FORMATS,families:["PDF","Word","PowerPoint","Excel","OpenDocument"],localPdf:true};
 }
+
+async function viaDocumentGateway(file:File,ext:string,signal:AbortSignal){
+ const gateway=documentGatewayConfig();
+ if(!gateway)return null;
+ const name=`document.${ext}`;
+ const type="application/octet-stream";
+ const ticket=issueDocumentGatewayTicket(gateway,{name,size:file.size,type});
+ // Keep the gateway ticket server-side after the application has redeemed the
+ // user's conversion stage. The original filename stays in the application.
+ const response=await fetch(ticket.url,{
+  method:"POST",cache:"no-store",redirect:"error",signal,body:file,
+  headers:{
+   "content-type":type,
+   "x-lingxifield-ticket-version":ticket.version,
+   "x-lingxifield-filename":name,
+   "x-lingxifield-size":String(file.size),
+   "x-lingxifield-exp":String(ticket.exp),
+   "x-lingxifield-nonce":ticket.nonce,
+   "x-lingxifield-token":ticket.token
+  }
+ });
+ if(response.status===413)throw new Error("DOCUMENT_SIZE_UNSUPPORTED");
+ if(response.status===400||response.status===415)throw new Error("DOCUMENT_INPUT_INVALID");
+ if(response.status===504)throw new Error("DOCUMENT_CONVERSION_TIMEOUT");
+ if(!response.ok)throw new Error(`DOCUMENT_CONVERTER_${response.status}`);
+ return await limitedBody(response);
+}
 async function viaGotenberg(file:File,signal:AbortSignal){
  const base=gotenbergBase();if(!base)return null;
  const fd=new FormData();fd.set("files",file,file.name);
@@ -126,6 +154,16 @@ export async function convertDocumentToPdf(file:File){
    if(controller.signal.aborted)throw new Error("DOCUMENT_CONVERSION_TIMEOUT");
    if(last.message.startsWith("DOCUMENT_INPUT_INVALID")||last.message==="DOCUMENT_SIZE_UNSUPPORTED")throw last;
   }
+ }
+ try{
+  const bytes=await viaDocumentGateway(file,ext,controller.signal);
+  if(bytes){
+   if(!validPdf(bytes))throw new Error("DOCUMENT_CONVERSION_INVALID");
+   return bytes;
+  }
+ }catch(e){
+  if(controller.signal.aborted)throw new Error("DOCUMENT_CONVERSION_TIMEOUT");
+  throw e;
  }
  if(last)throw last;
  throw new Error("DOCUMENT_CONVERSION_UNAVAILABLE");
