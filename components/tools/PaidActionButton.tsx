@@ -64,9 +64,7 @@ export default function PaidActionButton({toolId,quantity,metadata,onPaid,label,
 
  async function preparePayment(){try{await beforePayment?.();return true}catch{setMsg(deliveryText(lang,"draftSaveFailed"));return false}}
  async function makeQuote(){
-  if(TOOL_PASS_ENFORCED&&!toolId.startsWith("sasi-")&&!legacyResume)
-  return <ToolPassUpgradeLink/>;
- if(completed)return;setBusy(true);setMsg("");setLoginRequired(false);
+  if(completed)return;setBusy(true);setMsg("");setLoginRequired(false);
   try{
    if(!await preparePayment())return;
    const r=await fetch("/api/tools/quote",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({toolId,quantity,currency,metadata:{...(metadata||{}),draftId:draftId||undefined,returnPath:location.pathname}})});
@@ -99,6 +97,7 @@ export default function PaidActionButton({toolId,quantity,metadata,onPaid,label,
  useEffect(()=>{const query=new URLSearchParams(location.search);let stored=false;try{stored=Boolean(localStorage.getItem(storageKey(toolId)))}catch{}setLegacyResume(Boolean(query.get("resumeQuote")||query.get("quoteId")||stored));},[toolId]);
  const changed=quote&&(Number(quote.quantity)!==Number(quantity)||(quote.currency!==currency&&(toolId!=='food-calorie'||quote.status==='quoted')));
  if(completed)return <div className="rounded-xl border border-[var(--lx-line)] bg-[var(--lx-soft)] px-4 py-3 text-sm"><b>{deliveryText(lang,"complete")}</b><p className="mt-1 text-xs text-[var(--lx-muted)]">{deliveryText(lang,"existing")}</p></div>;
+ if(TOOL_PASS_ENFORCED&&!toolId.startsWith("sasi-")&&(!legacyResume||changed))return <ToolPassUpgradeLink/>;
  return <div>{!quote||changed
   ?<button onClick={makeQuote} disabled={busy||quantity<=0||!draftReady} className="rounded-xl bg-[var(--lx-ink)] px-5 py-2.5 text-sm font-medium text-[var(--lx-bg)] disabled:opacity-40">{busy?t(UI.pricing):(label?toolRuntimeText(lang,label,label):t(UI.defaultLabel))}</button>
   :<div className="flex flex-wrap items-center gap-3"><div className="rounded-2xl border border-[var(--lx-line)] bg-[var(--lx-soft)] px-4 py-2.5 text-sm">{t(UI.thisTime)} {quote.quantity} {toolId==="food-calorie"?foodBillingText(lang,quote.unit_name==="food"?"foodUnit":"imageUnit"):unitLabel(quote.unit_name,zh)} · <b className="text-lg">{price(quote)}</b></div><button onClick={pay} disabled={busy||running||!draftReady} className="rounded-xl bg-[var(--lx-ink)] px-5 py-2.5 text-sm font-medium text-[var(--lx-bg)] disabled:opacity-40">{paidId?deliveryText(lang,"retry"):t(UI.confirm)}</button><button disabled={!!paidId||running} onClick={()=>{stop();clearStoredQuote(toolId);setQuote(null);setMsg("")}} className="rounded-xl border border-[var(--lx-line)] px-4 py-2.5 text-sm text-[var(--lx-muted)]">{t(UI.recalc)}</button></div>}

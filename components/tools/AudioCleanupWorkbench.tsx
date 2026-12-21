@@ -10,11 +10,12 @@ import { localMediaDuration } from "@/lib/tools/autonomous/transcribe-local";
 import type { ToolResultFile } from "@/lib/tools/types";
 import { createFfmpegRuntime } from "@/lib/tools/media/runtime";
 import { isFreeLocalAcceptanceTool } from "@/lib/tools/commerce/free-acceptance";
+import {TOOL_PASS_ENFORCED} from "@/lib/tools/commerce/tool-start-client";
 import {useLingxiLang} from "@/lib/lingxi-i18n";
 import {plainText} from "@/lib/tools/plain-copy";
 import {useToolUiCopy} from "@/components/tools/ToolUiText";
 
-const FREE_ACCEPTANCE = isFreeLocalAcceptanceTool("audio-cleanup");
+const PROCESS_AUTHORIZED_INPUT = TOOL_PASS_ENFORCED || isFreeLocalAcceptanceTool("audio-cleanup");
 
 type Preset = "voice" | "noise" | "normalize" | "hum";
 
@@ -170,7 +171,7 @@ export default function AudioCleanupWorkbench() {
           className="rounded-xl border border-[var(--lx-line)] px-5 py-2.5 text-sm disabled:opacity-40">
           <ToolUiText text="免费试听前 30 秒" />
         </button>
-        {FREE_ACCEPTANCE
+        {PROCESS_AUTHORIZED_INPUT
           ? <button type="button" disabled={!files.length||busy} onClick={()=>void run().catch(()=>{})}
               data-testid="audio-cleanup-process"
               className="rounded-xl bg-[var(--lx-ink)] px-5 py-2.5 text-sm text-[var(--lx-bg)] disabled:opacity-40">
