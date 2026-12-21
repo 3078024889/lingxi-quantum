@@ -65,7 +65,7 @@ export const ADVANCED_TOOLS: AdvancedToolCard[] = [
   { href:"/tools/pdf-page-numbers", title:"PDF 加页码", description:"给 PDF 所有页面添加连续页码。", keywords:["PDF页码","加页码"], category:"pdf", localOnly:true },
   { href:"/tools/pdf-crop", title:"PDF 裁边", description:"统一裁剪 PDF 页面边距。", keywords:["PDF裁边","裁剪PDF","PDF边距"], category:"pdf", localOnly:true },
   { href:"/tools/pdf-flatten", title:"PDF 扁平化", description:"将表单字段写入页面，生成更适合提交与归档的 PDF。", keywords:["PDF扁平化","flatten PDF","PDF表单"], category:"pdf", localOnly:true },
-  { href:"/tools/pdf-compare", title:"PDF 比较", description:"比较两个 PDF 文本层并按页面导出差异。", keywords:["PDF比较","PDF差异"], category:"pdf", localOnly:true },
+  { href:"/tools/pdf-compare", title:"PDF 比较", description:"逐页比较两个 PDF 的文字和画面，导出差异报告。", keywords:["PDF比较","PDF差异"], category:"pdf", localOnly:true },
   { href:"/tools/pdf-to-text", title:"PDF 转 TXT", description:"提取 PDF 文本层为纯文本。", keywords:["PDF转TXT","PDF转文本"], category:"pdf", localOnly:true },
   { href:"/tools/pdf-to-markdown", title:"PDF 转 Markdown", description:"按页面提取 PDF 文本并生成 Markdown。", keywords:["PDF转Markdown","PDF转MD"], category:"pdf", localOnly:true },
   { href:"/tools/handwriting-ocr", title:"手写文字识别", description:"英文手写使用 TrOCR 本地模型；多语言文字和工整手写可用本地 OCR，并导出 TXT / Word。", keywords:["手写文字识别","手写OCR","笔记转文字","图片转文字"], category:"image", badge:"AI", popular:true, localOnly:true },
