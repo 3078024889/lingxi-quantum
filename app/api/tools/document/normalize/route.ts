@@ -13,7 +13,7 @@ export async function POST(request:NextRequest){
  if(file.size<1||file.size>MAX_BYTES)return NextResponse.json({error:"FILE_SIZE_UNSUPPORTED"},{status:413});
  if(!documentInputSupported(file.name)&&file.type!=="application/pdf")return NextResponse.json({error:"DOCUMENT_TYPE_UNSUPPORTED"},{status:415});
  const toolSlug=String(form?.get("toolSlug")||"pdf-editor");
- const callers=["pdf-editor","document-translate","document-copy-layout","pptx-to-txt"];
+ const callers=["pdf-editor","e-sign-pdf","document-translate","document-copy-layout","pptx-to-txt"];
  if(!callers.includes(toolSlug))return NextResponse.json({error:"INVALID_TOOL"},{status:400});
  const stage=await authorizeToolPassStage({toolSlug,stage:"document-normalize",
   accessRequestId:form?.get("accessRequestId"),operationId:form?.get("operationId")});

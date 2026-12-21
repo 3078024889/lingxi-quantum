@@ -15,8 +15,9 @@ export function isOfficeDocument(file:File){return OFFICE_EXT.has(extOf(file.nam
 export function confirmDocumentUpload(files:File[],lang:LingxiLang){return !files.some(isOfficeDocument)||(typeof window!=='undefined'&&window.confirm(documentUploadDisclosure(lang).confirm))}
 
 type Ticket={mode:"direct"|"same-origin";version?:"v1";url?:string;exp?:number;nonce?:string;token?:string;maxBytes:number};
-async function ticketFor(file:File):Promise<Ticket>{
- const r=await fetch("/api/tools/document/ticket",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name:file.name,size:file.size,type:file.type||"application/octet-stream"}),cache:"no-store"});
+type ConversionReceipt={toolSlug:string;accessRequestId:string;operationId:string};
+async function ticketFor(file:File,receipt?:ConversionReceipt):Promise<Ticket>{
+ const r=await fetch("/api/tools/document/ticket",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name:file.name,size:file.size,type:file.type||"application/octet-stream",...receipt}),cache:"no-store"});
  if(!r.ok)throw new Error(r.status===413?"DOCUMENT_SIZE_UNSUPPORTED":r.status===415?"DOCUMENT_TYPE_UNSUPPORTED":"DOCUMENT_CONVERSION_UNAVAILABLE");
  return await r.json() as Ticket;
 }
@@ -41,8 +42,9 @@ async function viaDirectGateway(file:File,t:Ticket){
   return await r.blob();
  }finally{clearTimeout(timer)}
 }
-async function viaSameOrigin(file:File){
+async function viaSameOrigin(file:File,receipt?:ConversionReceipt){
  const fd=new FormData();fd.set("file",file,file.name);
+ if(receipt)for(const [key,value] of Object.entries(receipt))fd.set(key,value);
  const r=await fetch("/api/tools/document/normalize",{method:"POST",body:fd});
  if(!r.ok){
   let code="DOCUMENT_CONVERSION_FAILED";
@@ -51,11 +53,11 @@ async function viaSameOrigin(file:File){
  }
  return await r.blob();
 }
-export async function normalizeDocumentFile(file:File){
+export async function normalizeDocumentFile(file:File,receipt?:ConversionReceipt){
  if(!isOfficeDocument(file))return file;
- const ticket=await ticketFor(file);
+ const ticket=await ticketFor(file,receipt);
  if(file.size>ticket.maxBytes)throw new Error("DOCUMENT_DIRECT_GATEWAY_REQUIRED");
- const blob=ticket.mode==="direct"?await viaDirectGateway(file,ticket):await viaSameOrigin(file);
+ const blob=ticket.mode==="direct"?await viaDirectGateway(file,ticket):await viaSameOrigin(file,receipt);
  const head=new Uint8Array(await blob.slice(0,5).arrayBuffer());
  if(head.length<5||head[0]!==0x25||head[1]!==0x50||head[2]!==0x44||head[3]!==0x46||head[4]!==0x2d)throw new Error("DOCUMENT_CONVERSION_INVALID");
  const base=file.name.replace(/\.[^.]+$/,"")||"document";
