@@ -1,0 +1,542 @@
+{
+  "schema": "sia_global_company_leads_v1",
+  "date": "2026-12-21",
+  "source": "huggingface_hub_api",
+  "scope": "unverified_organization_leads_not_legal_companies",
+  "maxCandidates": 20,
+  "candidates": [
+    {
+      "namespace": "Atlas3D",
+      "displayName": "Atlas3D",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-21",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/Atlas3D",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/Atlas3D/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/Atlas3D/platonic-dit-vit-laces",
+        "https://huggingface.co/Atlas3D/platonic-music-vae",
+        "https://huggingface.co/Atlas3D/platonic-tts-voices",
+        "https://huggingface.co/Atlas3D/atlas-tts"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "ngiemboon",
+      "displayName": "ngiemboon",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-21",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/ngiemboon",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/ngiemboon/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/ngiemboon/xlsr-orthographic-asr-ngiemboon",
+        "https://huggingface.co/ngiemboon/tts-ngiemboon-bib01",
+        "https://huggingface.co/ngiemboon/kenlm-ngiemboon"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "ameno-tech",
+      "displayName": "ameno-tech",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-21",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/ameno-tech",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/ameno-tech/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/ameno-tech/enhance"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "surogate",
+      "displayName": "surogate",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-21",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/surogate",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/surogate/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/surogate/Surogate3.9-Uncensored"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "Zyrax-ai",
+      "displayName": "Zyrax-ai",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-21",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/Zyrax-ai",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/Zyrax-ai/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/Zyrax-ai/ZYRAX1.0-3B"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "SummonGovernance",
+      "displayName": "SummonGovernance",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-21",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/SummonGovernance",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/SummonGovernance/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/SummonGovernance/Mistral-5-Nano-95B-A7B-abliterated-short-thinking-GGUF"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "hyu-nlp-eva-team-35",
+      "displayName": "hyu-nlp-eva-team-35",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-21",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/hyu-nlp-eva-team-35",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/hyu-nlp-eva-team-35/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/hyu-nlp-eva-team-35/20261219_pow3r_lr2e-6-warmup10_healthbench4500-nonneg_qwen3-4b_s42_0to420"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "hyu-nlp-eva-team-36",
+      "displayName": "hyu-nlp-eva-team-36",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-21",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/hyu-nlp-eva-team-36",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/hyu-nlp-eva-team-36/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/hyu-nlp-eva-team-36/20261217_adaptive-gamma-p50_lr2e-6-warmup10_healthbench4500-nonneg_qwen3-4b_s42_0to420",
+        "https://huggingface.co/hyu-nlp-eva-team-36/20261217_adaptive-gamma-p50_lr2e-6-warmup10_rar-med4314-nonneg_qwen3-4b_s42_0to420"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "ApocalypseParty",
+      "displayName": "ApocalypseParty",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-21",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/ApocalypseParty",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/ApocalypseParty/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/ApocalypseParty/Muse-Glimmer-1.5-30B-Heretic-t44-DPO"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "YoozLabs",
+      "displayName": "YoozLabs",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-21",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/YoozLabs",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/YoozLabs/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/YoozLabs/Nava-Structure-v1-Adapter-Qwen3.5-4B"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "Samsung-300K-Tools",
+      "displayName": "Samsung-300K-Tools",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-21",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/Samsung-300K-Tools",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/Samsung-300K-Tools/overview",
+      "exampleModelUrls": [],
+      "exampleSpaceUrls": [
+        "https://huggingface.co/spaces/Samsung-300K-Tools/huggingface"
+      ],
+      "sourceFeeds": [
+        "latest_spaces"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    }
+  ],
+  "reviewGroups": [
+    {
+      "name": "group_a",
+      "candidates": [
+        "Atlas3D",
+        "ngiemboon",
+        "ameno-tech",
+        "surogate",
+        "Zyrax-ai",
+        "SummonGovernance",
+        "hyu-nlp-eva-team-35",
+        "hyu-nlp-eva-team-36",
+        "ApocalypseParty",
+        "YoozLabs"
+      ]
+    },
+    {
+      "name": "group_b",
+      "candidates": [
+        "Samsung-300K-Tools"
+      ]
+    }
+  ],
+  "stats": {
+    "discovered": 11,
+    "probed": 90,
+    "profileMisses": 79,
+    "lookupErrors": 0,
+    "excludedKnown": 295
+  },
+  "errors": [],
+  "productionPublishAllowed": false
+}
