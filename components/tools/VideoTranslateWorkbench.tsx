@@ -94,7 +94,7 @@ export default function VideoTranslateWorkbench(){
       try{
         const cues=parseSubtitleWorkspace(sourceSubtitle);
         duration=await containerDuration;
-        if(!duration||!cues.length||cues.some((cue,index)=>cue.end<=cue.start||cue.end>duration+.05||cue.text.includes("\uFFFD")||/[<>]/.test(cue.text)||(index>0&&cue.start<cues[index-1].start)))throw Error("INVALID_SUBTITLE");
+        if(!duration||!cues.length||cues.some((cue,index)=>cue.end<=cue.start||cue.start>=duration||cue.end>duration+.05||cue.text.includes("\uFFFD")||/[<>]/.test(cue.text)||(index>0&&cue.start<cues[index-1].start)))throw Error("INVALID_SUBTITLE");
         original=cues.map(({start,end,text})=>({start,end:Math.min(end,duration),text:text.trim()}));
       }catch{
         setError(subtitleReview.invalid);
