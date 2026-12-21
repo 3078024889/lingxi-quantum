@@ -2,13 +2,15 @@
 import {createOcrWorker} from '@/lib/tools/shared/ocr-runtime';
 
 import ToolUiText from "@/components/tools/ToolUiText";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import FileDropzone from "@/components/tools/FileDropzone";
 import ResultPanel from "@/components/tools/ResultPanel";
 import {downloadBlob} from "@/lib/tools/shared/download";
 import ResultFileActions from './ResultFileActions';
 import PaidActionButton from "@/components/tools/PaidActionButton";
 import {isFreeLocalAcceptanceTool} from "@/lib/tools/commerce/free-acceptance";
+import {TOOL_PASS_ENFORCED} from "@/lib/tools/commerce/tool-start-client";
+import {useLingxiLang} from "@/lib/lingxi-i18n";
 import type { ToolResultFile } from "@/lib/tools/types";
 import { buildEditableDocx } from "@/lib/tools/shared/docx-builder";
 
@@ -134,7 +136,11 @@ async function segmentLines(file: File) {
 }
 
 export default function HandwritingOcrWorkbench() {
+  const {lang:uiLanguage}=useLingxiLang();
   const [files, setFiles] = useState<File[]>([]);
+  const approvedFiles=useRef(new WeakSet<File>());
+  const processAuthorizedInput=isFreeLocalAcceptanceTool("handwriting-ocr")||
+    (TOOL_PASS_ENFORCED&&files.length>0&&files.every(file=>approvedFiles.current.has(file)));
   const [mode, setMode] = useState<Mode>("english-handwriting");
   const [lang, setLang] = useState("chi_sim+eng");
   const [busy, setBusy] = useState(false);
@@ -147,7 +153,7 @@ export default function HandwritingOcrWorkbench() {
 
   const exports = useMemo<ToolResultFile[]>(
     () =>
-      texts.map((result) => {
+      texts.filter(result=>result.text.trim()).map((result) => {
         const blob = new Blob([result.text], {
           type: "text/plain;charset=utf-8",
         });
@@ -183,34 +189,38 @@ export default function HandwritingOcrWorkbench() {
           { dtype: "q8" },
         );
 
-        for (let fileIndex = 0; fileIndex < files.length; fileIndex++) {
-          const lines = await segmentLines(files[fileIndex]);
-          const parts: string[] = [];
+        try {
+          for (let fileIndex = 0; fileIndex < files.length; fileIndex++) {
+            const lines = await segmentLines(files[fileIndex]);
+            const parts: string[] = [];
 
-          for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
-            setStage(
-              `${fileIndex + 1}/${files.length} · line ${lineIndex + 1}/${lines.length}`,
-            );
+            for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
+              setStage(
+                `${fileIndex + 1}/${files.length} · line ${lineIndex + 1}/${lines.length}`,
+              );
 
-            const url = URL.createObjectURL(lines[lineIndex]);
-            try {
-              const result: any = await pipeline(url);
-              const text = String(
-                Array.isArray(result)
-                  ? result[0]?.generated_text
-                  : result?.generated_text || "",
-              ).trim();
+              const url = URL.createObjectURL(lines[lineIndex]);
+              try {
+                const result: any = await pipeline(url);
+                const text = String(
+                  Array.isArray(result)
+                    ? result[0]?.generated_text
+                    : result?.generated_text || "",
+                ).trim();
 
-              if (text) parts.push(text);
-            } finally {
-              URL.revokeObjectURL(url);
+                if (text) parts.push(text);
+              } finally {
+                URL.revokeObjectURL(url);
+              }
             }
-          }
 
-          output.push({
-            name: files[fileIndex].name,
-            text: parts.join("\n"),
-          });
+            output.push({
+              name: files[fileIndex].name,
+              text: parts.join("\n"),
+            });
+          }
+        } finally {
+          await pipeline.dispose?.();
         }
       } else {
         const worker = await createOcrWorker(lang, {
@@ -240,6 +250,11 @@ export default function HandwritingOcrWorkbench() {
         }
       }
 
+      if(output.every(item=>!item.text.trim())){
+        setStage("");
+        setError(uiLanguage==="zh"?"没有识别到清晰文字。请换一张清晰的图片或调整识别模式后重试。":"No clear text found. Try a sharper image or a different recognition mode.");
+        return false;
+      }
       setTexts(output);
       setStage("识别完成");
     } catch (cause) {
@@ -252,7 +267,7 @@ export default function HandwritingOcrWorkbench() {
   }
 
   async function downloadDocx() {
-    if (!texts.length||preparingDocx) return;
+    if (!texts.some(item=>item.text.trim())||preparingDocx) return;
     setPreparingDocx(true);
     try{
       const docxResult = docx||await buildEditableDocx(texts.map((item) => `${item.name}\n${item.text}`),"handwriting-ocr.docx");
@@ -272,6 +287,7 @@ export default function HandwritingOcrWorkbench() {
         maxSizeMB={30}
         files={files}
         onChange={(next) => {
+          for(const file of next){if(!files.includes(file))approvedFiles.current.add(file)}
           setFiles(next);
           setTexts([]);
           setError("");
@@ -322,7 +338,7 @@ export default function HandwritingOcrWorkbench() {
           : "多语言模式适合印刷体和较工整手写。潦草手写尤其中文/日文仍可能误识别，重要内容请核对；这一模式不冒充专业多语言手写模型。"} />
       </div>
 
-      {files.length > 0 && (isFreeLocalAcceptanceTool("handwriting-ocr")
+      {files.length > 0 && (processAuthorizedInput
         ? <button type="button" data-testid="acceptance-read-handwriting" disabled={busy} onClick={()=>void run().catch(()=>{})} className="min-h-11 rounded-xl bg-[var(--lx-ink)] px-5 py-2.5 text-[var(--lx-bg)] disabled:opacity-40"><ToolUiText text="开始识别" /></button>
         : <PaidActionButton toolId="handwriting-ocr" quantity={files.length} draftReady={!busy} metadata={{pages:files.length,mode}} onPaid={run} label="查看本次手写识别价格" />)}
 
