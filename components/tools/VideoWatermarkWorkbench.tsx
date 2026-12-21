@@ -4,6 +4,7 @@ import FileDropzone from "@/components/tools/FileDropzone";
 import {PRESERVE_VIDEO_FRAME_TIMING} from "@/lib/tools/media/video-frame-timing";
 import PaidActionButton from "@/components/tools/PaidActionButton";
 import {isFreeLocalAcceptanceTool} from "@/lib/tools/commerce/free-acceptance";
+import {claimToolStart, TOOL_PASS_ENFORCED, ToolAccessError, toolAccessMessage} from "@/lib/tools/commerce/tool-start-client";
 
 import RemoteMediaImporter from "@/components/tools/RemoteMediaImporter";
 import {useLingxiLang,type LingxiLang} from "@/lib/lingxi-i18n";
@@ -31,8 +32,12 @@ const D:Record<LingxiLang,C>={
 function mediaMetaOf(file:File,msg:string,formatMsg:string){return new Promise<{duration:number;width:number;height:number}>((resolve,reject)=>{const el=document.createElement("video"),u=URL.createObjectURL(file),cleanup=()=>{clearTimeout(timer);URL.revokeObjectURL(u);el.removeAttribute("src");el.load()},timer=setTimeout(()=>{cleanup();reject(new Error(msg))},15000);el.preload="metadata";el.onloadedmetadata=()=>{const duration=el.duration,width=el.videoWidth,height=el.videoHeight;cleanup();Number.isFinite(duration)&&duration>0&&width>0&&height>0?resolve({duration,width,height}):reject(new Error(msg))};el.onerror=()=>{cleanup();reject(new Error(formatMsg))};el.src=u})}
 export default function VideoWatermarkWorkbench(){
  const{lang}=useLingxiLang();const c=D[lang]??D.en;
- const freeAcceptance=isFreeLocalAcceptanceTool("video-watermark-remover");
+ const toolId="video-watermark-remover";
  const[items,setItems]=useState<MediaItem[]>([]),[preview,setPreview]=useState(""),[box,setBox]=useState<Box>({x:72,y:78,w:24,h:14}),[busy,setBusy]=useState(false),[progress,setProgress]=useState(""),[results,setResults]=useState<Output[]>([]),[failures,setFailures]=useState<Failure[]>([]),[error,setError]=useState(""),[draftId,setDraftId]=useState(""),[draftReady,setDraftReady]=useState(false);
+ const approvedFiles=useRef(new WeakSet<File>());
+ const currentItems=useRef<MediaItem[]>([]);
+ const processAuthorizedInput=isFreeLocalAcceptanceTool(toolId)||
+   (TOOL_PASS_ENFORCED&&items.length>0&&items.every(({file})=>approvedFiles.current.has(file)));
  const ff=useRef<FfmpegHandle|null>(null),resultUrls=useRef<string[]>([]),cancelled=useRef(false);
  const drag=useRef<Drag|null>(null);
  const previewVideo=useRef<HTMLVideoElement|null>(null);
@@ -66,8 +71,40 @@ export default function VideoWatermarkWorkbench(){
  }
  useEffect(()=>()=>{if(preview)URL.revokeObjectURL(preview);for(const u of resultUrls.current)URL.revokeObjectURL(u);try{ff.current?.terminate()}catch{}},[preview]);
  function clearResults(){for(const u of resultUrls.current)URL.revokeObjectURL(u);resultUrls.current=[];setResults([]);setFailures([])}
- async function hydrate(files:File[]){setError("");const next:MediaItem[]=[];for(const file of files.slice(0,10)){try{const m=await mediaMetaOf(file,c.metaFail,c.formatFail);next.push({file,duration:m.duration,width:m.width,height:m.height,key:`${file.name}-${file.size}-${file.lastModified}`})}catch(e){setError(e instanceof Error?e.message:String(e))}}setItems(next);clearResults();if(preview)URL.revokeObjectURL(preview);setPreview(next[0]?URL.createObjectURL(next[0].file):"")}
- async function addRemote(file:File){await hydrate([...items.map(x=>x.file),file])}
+ async function inspectFile(file:File):Promise<MediaItem>{
+  const metadata=await mediaMetaOf(file,c.metaFail,c.formatFail);
+  return {file,...metadata,key:`${file.name}-${file.size}-${file.lastModified}`};
+ }
+ function replaceItems(next:MediaItem[]){
+  const oldFirst=currentItems.current[0]?.file;
+  currentItems.current=next;
+  setItems(next);
+  clearResults();
+  const first=next[0]?.file;
+  if(first!==oldFirst)setPreview(first?URL.createObjectURL(first):"");
+ }
+ async function hydrate(files:File[]){
+  setError("");
+  const next:MediaItem[]=[];
+  for(const file of files.slice(0,10)){
+   try{next.push(await inspectFile(file))}
+   catch(error){setError(error instanceof Error?error.message:String(error))}
+  }
+  replaceItems(next);
+ }
+ async function addRemote(file:File){
+  if(currentItems.current.length>=10)throw new Error("VIDEO_FILE_LIMIT");
+  try{
+   const item=await inspectFile(file);
+   await claimToolStart(toolId);
+   approvedFiles.current.add(file);
+   setError("");
+   replaceItems([...currentItems.current,item]);
+  }catch(error){
+   if(error instanceof ToolAccessError)setError(toolAccessMessage(lang,error.code));
+   throw error;
+  }
+ }
  const units=useMemo(()=>items.reduce((n,x)=>n+Math.max(1,Math.ceil(x.duration/60)),0),[items]);
  // VIDEO_WATERMARK_PAID_DRAFT_V23
  useEffect(()=>{const id=new URLSearchParams(location.search).get("resumeDraft")||"";if(!id){setDraftReady(true);return}void(async()=>{const d=await loadPaidTaskDraft<any>(id),files=draftFiles(d);if(d?.toolId==="video-watermark-remover"&&files.length){setDraftId(id);if(d.state?.box)setBox(d.state.box);await hydrate(files)}setDraftReady(true)})()},[]);
@@ -99,7 +136,10 @@ export default function VideoWatermarkWorkbench(){
  function cancel(){cancelled.current=true;try{ff.current?.terminate()}catch{}ff.current=null;setProgress(c.cancel)}
  return <div className="space-y-5">
   <div className="rounded-2xl border border-[var(--lx-line)] bg-[var(--lx-panel)] p-5"><div className="text-lg font-semibold text-[var(--lx-ink)]">{c.hero}</div><p className="mt-2 text-sm leading-6 text-[var(--lx-muted)]">{c.lead}</p></div>
-  <FileDropzone accept="video/*,.mp4,.mov,.m4v,.webm,.mkv" multiple maxFiles={10} maxSizeMB={500} files={items.map(x=>x.file)} onChange={hydrate} disabled={busy} kind="media"/>
+  <FileDropzone accept="video/*,.mp4,.mov,.m4v,.webm,.mkv" multiple maxFiles={10} maxSizeMB={500} files={items.map(x=>x.file)} onChange={files=>{
+   for(const file of files){if(!items.some(item=>item.file===file))approvedFiles.current.add(file)}
+   return hydrate(files);
+  }} disabled={busy} kind="media"/>
   <RemoteMediaImporter acceptKind="video" onImported={addRemote} disabled={busy}/>
   <p className="text-xs leading-5 text-[var(--lx-muted)]">{c.rights}</p>
   {preview&&<>
@@ -126,7 +166,7 @@ export default function VideoWatermarkWorkbench(){
   {items.length>0&&<details><summary className="cursor-pointer text-sm">{lang==="zh"?"精确调整区域":"Fine-tune selection"}</summary><div className="mt-2 grid gap-3 sm:grid-cols-4">{([[c.x,"x"],[c.y,"y"],[c.w,"w"],[c.h,"h"]] as const).map(([name,key])=>{const isSize=key==="w"||key==="h";const max=Math.floor(100-({x:box.w,y:box.h,w:box.x,h:box.y}[key]));return <label key={key} className="text-sm text-[var(--lx-muted)]">{name} %<input type="range" min={isSize?2:0} max={max} value={Math.round(box[key])} disabled={busy} onChange={e=>setBox(value=>({...value,[key]:Number(e.target.value)}))} className="mt-2 w-full"/></label>})}</div></details>}
   <div className="flex flex-wrap gap-3">
     {busy?<button onClick={cancel} className="rounded-xl border border-[var(--lx-danger)] px-5 py-2.5 text-sm text-[var(--lx-danger)]">{c.cancel}</button>:null}
-    {units>0&&draftReady&&(freeAcceptance
+    {units>0&&draftReady&&(processAuthorizedInput
       ?<button type="button" disabled={busy} onClick={()=>void run().catch(()=>{})} className="rounded-xl bg-[var(--lx-ink)] px-5 py-2.5 text-sm text-[var(--lx-bg)] disabled:opacity-50">{lang==="zh"?"清理选中区域":"Clean selected area"}</button>
       :<PaidActionButton toolId="video-watermark-remover" quantity={units} draftId={draftId} draftReady={!busy&&draftReady} metadata={{minutes:units,files:items.length,box}} onPaid={run} label={c.price}/>)}
   </div>

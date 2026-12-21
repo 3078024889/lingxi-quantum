@@ -3,6 +3,7 @@ import{PointerEvent,useEffect,useRef,useState,type Dispatch,type SetStateAction}
 import ToolUiText from "@/components/tools/ToolUiText";
 import FileDropzone from"@/components/tools/FileDropzone";
 import PaidActionButton from"@/components/tools/PaidActionButton";
+import {TOOL_PASS_ENFORCED} from "@/lib/tools/commerce/tool-start-client";
 import{localInpaint,localInpaintMask,type NormalizedBox,type NormalizedPoint,type NormalizedStroke}from"@/lib/tools/autonomous/image-local";
 import ResultFileActions from './ResultFileActions';
 import{draftFiles,loadPaidTaskDraft,newPaidTaskDraftId,savePaidTaskDraft}from"@/lib/tools/workspace/paid-task-draft";
@@ -46,8 +47,10 @@ function BrushSelector({file,strokes,onChange}:{file:File;strokes:NormalizedStro
 export default function ImageWatermarkWorkbench({batch=false}:{batch?:boolean}){
  const{lang}=useLingxiLang(),t=(zh:string,en:string)=>toolRuntimeText(lang,zh,en);
  const toolId=batch?"batch-image-watermark-remover":"image-watermark-remover";
- const freeAcceptance=isFreeLocalAcceptanceTool(toolId);
  const[files,setFiles]=useState<File[]>([]),[box,setBox]=useState(initial),[strokes,setStrokes]=useState<NormalizedStroke[]>([]);
+ const approvedFiles=useRef(new WeakSet<File>());
+ const processAuthorizedInput=isFreeLocalAcceptanceTool(toolId)||
+   (TOOL_PASS_ENFORCED&&files.length>0&&files.every(file=>approvedFiles.current.has(file)));
  const[mode,setMode]=useState<"brush"|"box">(batch?"box":"brush"),[busy,setBusy]=useState(false),[error,setError]=useState("");
  const[results,setResults]=useState<Array<{name:string;blob:Blob}>>([]),[draftId,setDraftId]=useState(""),[draftReady,setDraftReady]=useState(false);
 
@@ -71,7 +74,10 @@ export default function ImageWatermarkWorkbench({batch=false}:{batch?:boolean}){
  }
 
  return <div className="space-y-4">
-  <FileDropzone accept="image/*" multiple={batch} maxFiles={batch?20:1} maxSizeMB={30} files={files} onChange={rows=>{setFiles(rows);setResults([]);setDraftId("");setStrokes([])}} disabled={busy} kind="image"/>
+  <FileDropzone accept="image/*" multiple={batch} maxFiles={batch?20:1} maxSizeMB={30} files={files} onChange={rows=>{
+   for(const file of rows){if(!files.includes(file))approvedFiles.current.add(file)}
+   setFiles(rows);setResults([]);setDraftId("");setStrokes([])
+  }} disabled={busy} kind="image"/>
   {files[0]&&<>
    {!batch&&<div className="flex flex-wrap gap-2"><button type="button" disabled={busy} onClick={()=>{setMode("brush");setResults([])}} className={`rounded-xl border px-4 py-2 text-sm ${mode==="brush"?"bg-[var(--lx-soft)]":""}`}>{t("精细画笔","Precision brush")}</button><button type="button" disabled={busy} onClick={()=>{setMode("box");setResults([])}} className={`rounded-xl border px-4 py-2 text-sm ${mode==="box"?"bg-[var(--lx-soft)]":""}`}>{t("快速框选","Quick box")}</button></div>}
    <p className="text-sm text-[var(--lx-muted)]">{mode==="brush"?t("用画笔只涂住水印本身，可撤销或分多笔选择；选区越准确，修复越自然。","Paint only over the watermark. Smaller, precise masks usually produce cleaner repairs."):t(batch?"在第一张图上框出水印区域，相同位置会用于整批图片。":"拖动框出要移除的区域；适合纯色或简单背景。",batch?"Draw the watermark area on the first image; the same position is used for the batch.":"Draw a box around the area to remove; best for simple backgrounds.")}</p>
@@ -80,7 +86,7 @@ export default function ImageWatermarkWorkbench({batch=false}:{batch?:boolean}){
      :<BoxSelector file={files[0]} box={box} onChange={next=>{setBox(next);setResults([])}}/>}
    </fieldset>
   </>}
-  {files.length>0&&draftReady&&(freeAcceptance
+  {files.length>0&&draftReady&&(processAuthorizedInput
    ?<button type="button" disabled={!selectionReady||busy} data-testid="acceptance-image-cleanup"
      onClick={()=>void run().catch(()=>{})} className="min-h-[44px] rounded-xl bg-[var(--lx-ink)] px-5 py-2.5 text-[var(--lx-bg)] disabled:opacity-40">{t("修复选中区域","Repair selection")}</button>
    :selectionReady&&<PaidActionButton toolId={toolId} quantity={files.length} draftId={draftId} draftReady={draftReady} metadata={{mode:"local",selectionMode:mode,box,strokes:mode==="brush"?strokes.length:0}} onPaid={run} label={t("查看本次价格","See price")}/>)}
