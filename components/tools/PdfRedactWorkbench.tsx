@@ -1,6 +1,7 @@
 "use client";
 
 import {isFreeLocalAcceptanceTool} from "@/lib/tools/commerce/free-acceptance";
+import {TOOL_PASS_ENFORCED} from "@/lib/tools/commerce/tool-start-client";
 import EditableNumberInput from "@/components/ui/EditableNumberInput";
 import NextImage from "next/image";
 import {PointerEvent,useEffect,useRef,useState} from "react";
@@ -38,7 +39,7 @@ const D:Record<LingxiLang,C>={
  ar:{page:"الصفحة",one:"هذه الصفحة فقط",all:"المنطقة نفسها في كل الصفحات",warning:"يعيد الإخفاء الآمن إنشاء الصفحات المصدّرة كصور. لا يمكن استرجاع النص الموجود تحت المنطقة المخفية بالنسخ واللصق، لكن النص القابل للبحث والتحديد سيزول أيضًا.",export:"إنشاء PDF بإخفاء آمن",busy:"جارٍ الإنشاء…",ready:"ملف PDF الآمن جاهز. راجعه قبل التنزيل.",error:"تعذر إكمال الإخفاء"}
 };
 
-const FREE_ACCEPTANCE=isFreeLocalAcceptanceTool("pdf-redact");
+const PROCESS_AUTHORIZED_INPUT=TOOL_PASS_ENFORCED||isFreeLocalAcceptanceTool("pdf-redact");
 
 export default function PdfRedactWorkbench(){
  const{lang}=useLingxiLang();const c=D[lang]??D.en;
@@ -95,8 +96,8 @@ export default function PdfRedactWorkbench(){
   </div></>}
   {loading&&<p role="status">{ui[7]}</p>}
   <div className="rounded-xl border border-[var(--lx-line)] bg-[var(--lx-soft)] p-3 text-xs leading-5 text-[var(--lx-muted)]">{c.warning}</div>
-  {!FREE_ACCEPTANCE&&<p className="text-sm text-[var(--lx-muted)]">{ui[6]}{pages>0&&<> · {pages} {c.page}: ¥{pages} / ${pages}</>}</p>}
-  {file&&count>0&&(FREE_ACCEPTANCE
+  {!PROCESS_AUTHORIZED_INPUT&&<p className="text-sm text-[var(--lx-muted)]">{ui[6]}{pages>0&&<> · {pages} {c.page}: ¥{pages} / ${pages}</>}</p>}
+  {file&&count>0&&(PROCESS_AUTHORIZED_INPUT
     ?<button type="button" data-testid="acceptance-create-redacted" disabled={busy||loading}
        onClick={()=>void exportRedacted().catch(()=>{})} className="min-h-[44px] rounded-xl bg-[var(--lx-ink)] px-5 py-2.5 text-[var(--lx-bg)] disabled:opacity-40">{c.export}</button>
     :<PaidActionButton toolId="pdf-redact" quantity={pages} draftId={draftId} draftReady={!busy&&!loading} metadata={{pages,scope,regions:count}} onPaid={exportRedacted} label={c.export}/>)}
