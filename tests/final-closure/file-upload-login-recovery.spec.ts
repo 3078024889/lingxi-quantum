@@ -27,3 +27,23 @@ test('a selected PDF stays available when tool access asks the user to sign in',
   await expect(signIn).toHaveCount(0);
   expect(requests).toBe(2);
 });
+
+test('a temporarily unavailable PDF search script is retried on the same page', async ({page}) => {
+  test.setTimeout(90_000);
+  let failed = false;
+  let documentLoads = 0;
+  await page.route(url => /\/_next\/static\/chunks\/app\/tools\/pdf-search\/page(?:-[a-f0-9]+)?\.js$/.test(url.pathname), route => {
+    if (failed) return route.continue();
+    failed = true;
+    return route.abort('connectionclosed');
+  });
+  await page.route(url => url.pathname === '/tools/pdf-search', route => {
+    if (route.request().isNavigationRequest()) documentLoads++;
+    return route.continue();
+  });
+  await page.goto('/tools/pdf-search?lang=en', {waitUntil: 'commit'});
+  await expect(page.locator('[data-tool-workbench] input[type=file]')).toBeEnabled({timeout: 75_000});
+  expect(failed).toBe(true);
+  expect(documentLoads).toBe(2);
+  await expect(page).toHaveURL(/\/tools\/pdf-search\?lang=en$/);
+});

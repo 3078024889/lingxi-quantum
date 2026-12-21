@@ -3,6 +3,11 @@
 import { useEffect } from "react";
 import Link from "next/link";
 
+function isScriptLoadError(error: Error) {
+  return error.name === "ChunkLoadError" ||
+    /Loading chunk .* failed|Failed to fetch dynamically imported module|Importing a module script failed/i.test(error.message);
+}
+
 export default function ErrorBoundary({
   error,
   reset,
@@ -10,6 +15,7 @@ export default function ErrorBoundary({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const scriptLoadError = isScriptLoadError(error);
   useEffect(() => {
     console.error("[LINGXIFIELD route error]", error);
   }, [error]);
@@ -33,7 +39,7 @@ export default function ErrorBoundary({
         <div style={{ display: "flex", justifyContent: "center", gap: 10, marginTop: 22, flexWrap: "wrap" }}>
           <button
             type="button"
-            onClick={() => reset()}
+            onClick={() => scriptLoadError ? location.reload() : reset()}
             style={{ border: 0, borderRadius: 10, padding: "11px 16px", background: "#171717", color: "#fff", cursor: "pointer" }}
           >
             重新加载
