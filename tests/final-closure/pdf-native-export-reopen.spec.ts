@@ -18,7 +18,9 @@ test("native PDF text edit strips the original drawn glyphs from a downloaded, r
  p.drawText("ORIGINAL SECRET AMOUNT 123",{x:72,y:680,size:18,font});
  const original=Buffer.from(await doc.save());
  await page.goto("/tools/pdf-editor?lang=en");
- await page.locator('input[type=file]').first().setInputFiles({name:"native-source.pdf",mimeType:"application/pdf",buffer:original});
+ const picker=page.locator('input[type=file]').first();
+ await expect(picker).toBeEnabled({timeout:30000});
+ await picker.setInputFiles({name:"native-source.pdf",mimeType:"application/pdf",buffer:original});
  await expect(page.getByTestId("pdf-source-page-count")).toBeVisible({timeout:30000});
  const region=page.locator('[data-testid="pdf-source-text-region"][data-source="pdf"]').first();
  await expect(region).toBeVisible({timeout:30000});
@@ -28,12 +30,12 @@ test("native PDF text edit strips the original drawn glyphs from a downloaded, r
  await editing.fill("UPDATED AMOUNT 456");await editing.press("Enter");
  await expect(page.locator('[data-testid="pdf-overlay"][data-native="true"]')).toBeVisible();
  const pending=page.waitForEvent("download",{timeout:90000});
- await page.getByTestId("paid-export-start").click();
+ await page.getByTestId("save-authorized-pdf").or(page.getByTestId("paid-export-start")).click();
  const dl=await pending,bytes=await fs.readFile((await dl.path())!);
  expect(bytes.length).toBeGreaterThan(1000);
  const reopened=await PDFDocument.load(bytes);
  expect(reopened.getPageCount()).toBe(1);
- await page.locator('input[type=file]').first().setInputFiles({name:"native-reopened.pdf",mimeType:"application/pdf",buffer:bytes});
+ await picker.setInputFiles({name:"native-reopened.pdf",mimeType:"application/pdf",buffer:bytes});
  await expect(page.getByTestId("pdf-source-page-count")).toBeVisible({timeout:30000});
  await expect(page.getByTestId("pdf-source-text-region")).toHaveCount(0,{timeout:30000});
  await expect(page.getByTestId("pdf-stage").locator("img")).toBeVisible();

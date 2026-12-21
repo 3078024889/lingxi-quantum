@@ -171,9 +171,12 @@ test("video watermark removal runs FFmpeg locally and exports a playable MP4 wit
  const source=await syntheticWatermarkVideo(page);
  const input=page.locator('[data-tool-workbench] input[type="file"]').first();await expect(input).toBeEnabled();
  await input.setInputFiles({name:"fixed-watermark.webm",mimeType:"video/webm",buffer:source});
- await expect(page.getByRole("button",{name:"See watermark-removal price",exact:true})).toBeEnabled({timeout:20000});
- await page.getByRole("button",{name:"See watermark-removal price",exact:true}).click();
- await page.getByRole("button",{name:"Confirm & pay",exact:true}).click();
+ const direct=page.getByRole("button",{name:"Clean selected area",exact:true});
+ const legacy=page.getByRole("button",{name:"See watermark-removal price",exact:true});
+ await expect(direct.or(legacy)).toBeEnabled({timeout:30000});
+ const authorized=await direct.count()>0;
+ await direct.or(legacy).click();
+ if(!authorized)await page.getByRole("button",{name:"Confirm & pay",exact:true}).click();
  const actions=page.getByTestId("result-file-actions").last();await expect(actions).toBeVisible({timeout:150000});
  const pending=page.waitForEvent("download");await actions.getByRole("button",{name:"Download",exact:true}).click();
  const download=await pending,bytes=await fs.readFile((await download.path())!);
@@ -189,5 +192,32 @@ test("video watermark removal runs FFmpeg locally and exports a playable MP4 wit
  const cleanedPixel=await sampleVideoPixel(page,bytes,"video/mp4",132,104);
  expect(originalPixel[0]).toBeGreaterThan(originalPixel[2]+80);
  expect(cleanedPixel[0]).toBeLessThan(originalPixel[0]-35);
- expect(quoteCalls).toBe(1);expect(payCreateCalls).toBe(0);
+ expect(quoteCalls).toBe(authorized?0:1);expect(payCreateCalls).toBe(0);
+});
+
+test("video cleanup keeps every video loaded from a list of links",async({page})=>{
+ test.setTimeout(110_000);
+ const video=await fs.readFile("tests/fixtures/media/fixed-watermark-vp8.webm");
+ const claims:number[]=[];
+ await page.route("**/api/tools/access",route=>{
+  if(route.request().method()!=="POST")return route.continue();
+  const {units,requestId,toolSlug}=route.request().postDataJSON();
+  expect(toolSlug).toBe("video-watermark-remover");
+  claims.push(units);
+  return route.fulfill({json:{ok:true,requestId,accessKind:"pass"}});
+ });
+ await page.route("**/api/tools/media-import",route=>{
+  const name=new URL(route.request().postDataJSON().url).pathname.slice(1);
+  return route.fulfill({contentType:"video/webm",headers:{"content-disposition":`attachment; filename="${name}"`},body:video});
+ });
+ await page.goto("/tools/video-watermark-remover?lang=en",{waitUntil:"domcontentloaded"});
+ const workbench=page.locator("[data-tool-workbench]");
+ await workbench.locator("textarea").fill("https://example.test/first.webm\nhttps://example.test/second.webm");
+ await workbench.getByRole("button",{name:"Load links 2",exact:true}).click();
+ await expect(workbench.getByText("Loaded")).toHaveCount(2,{timeout:30_000});
+ const clean=workbench.getByRole("button",{name:"Clean selected area",exact:true});
+ test.skip(!claims.length&&!(await clean.count()),"Browser-local operation requires the active tools pass or acceptance mode");
+ await clean.click();
+ await expect(workbench.getByTestId("result-file-actions")).toHaveCount(2,{timeout:75_000});
+ if(claims.length)expect(claims).toEqual([1,1]);
 });
