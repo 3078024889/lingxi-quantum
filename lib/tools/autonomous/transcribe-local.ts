@@ -95,6 +95,8 @@ async function pipelineFor(device:"webgpu"|"wasm",onProgress?:(p:number,msg:stri
 
 export async function transcribeLocal(file:File,onProgress?:(p:number,msg:string)=>void,sourceLanguage="auto"):Promise<LocalTranscript>{
  const pcm=await audio(file);
+ // Digital silence can otherwise produce plausible but invented subtitles.
+ if(!pcm.some(value=>Number.isFinite(value)&&Math.abs(value)>1e-6))throw Error("TRANSCRIPT_EMPTY");
  onProgress?.(.08,"正在准备语音识别…");
  const preferred:(("webgpu"|"wasm"))[]=Boolean((navigator as any).gpu)?["webgpu","wasm"]:["wasm"];
  let last:unknown=null;

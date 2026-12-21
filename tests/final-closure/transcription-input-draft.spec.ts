@@ -25,6 +25,25 @@ for(const slug of ["audio-transcription","video-transcription"] as const){
   // No paid action issued; this is not a claim of paid model inference.
   await expect(page.getByRole("textbox",{name:"Result"})).toHaveCount(0);
  });
+
+ test(slug + ": a silent file does not produce an invented transcript",async({page})=>{
+  test.setTimeout(90_000);
+  const modelRequests:string[]=[];
+  page.on("request",request=>{
+   if(/whisper-tiny/i.test(request.url()))modelRequests.push(request.url());
+  });
+  await page.goto("/tools/"+slug+"?lang=en",{waitUntil:"domcontentloaded"});
+  const input=page.locator('[data-tool-workbench] input[type="file"]').first();
+  await expect(input).toBeEnabled({timeout:30_000});
+  await input.setInputFiles({name:"silence.wav",mimeType:"audio/wav",buffer:wavFixture()});
+  const start=page.getByRole("button",{name:"Transcribe",exact:true});
+  await expect(page.getByTestId("draft-saved")).toBeVisible({timeout:30_000});
+  test.skip(!(await start.count()),"The browser transcription button requires tool-pass mode");
+  await start.click();
+  await expect(page.locator("[data-tool-workbench]").getByRole("alert")).toContainText("No speech was recognized");
+  await expect(page.getByRole("textbox",{name:/Subtitle \d+/})).toHaveCount(0);
+  expect(modelRequests).toEqual([]);
+ });
 }
 
 test("audio transcription rejects a non-media input before metering",async({page})=>{
