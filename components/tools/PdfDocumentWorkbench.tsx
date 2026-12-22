@@ -1,7 +1,7 @@
 "use client";
 
 import {useEffect,useMemo,useState} from "react";
-import {PDFDocument} from "pdf-lib";
+import {PDFDocument,degrees} from "pdf-lib";
 import {removePdfComments} from "@/lib/tools/shared/pdf-annotations";
 import FileDropzone from "@/components/tools/FileDropzone";
 import ResultPanel from "@/components/tools/ResultPanel";
@@ -30,20 +30,69 @@ function tagged(name:string,tag:string){return `${name.replace(/\.pdf$/i,"")}-${
 export default function PdfDocumentWorkbench({mode}:{mode:PdfDocumentMode}){
   const {lang}=useLingxiLang();const t=C[lang];
   const [files,setFiles]=useState<File[]>([]),[busy,setBusy]=useState(false),[error,setError]=useState(""),[result,setResult]=useState<ToolResultFile[]>([]);
-  const [size,setSize]=useState<keyof typeof SIZES>("A4"),[loadingInfo,setLoadingInfo]=useState(false);
+  const [size,setSize]=useState<keyof typeof SIZES>("A4");
+  const [inspection,setInspection]=useState<{file:File;valid:boolean}|null>(null);
   const [title,setTitle]=useState(""),[author,setAuthor]=useState(""),[subject,setSubject]=useState(""),[keywords,setKeywords]=useState("");
-  const file=files[0]||null;const ready=useMemo(()=>Boolean(file)&&!busy&&!loadingInfo,[file,busy,loadingInfo]);
+  const file=files[0]||null;
+  const inspecting=mode==="metadata"&&Boolean(file)&&inspection?.file!==file;
+  const invalidMetadata=mode==="metadata"&&inspection?.file===file&&inspection?.valid===false;
+  const loadingInfo=inspecting||invalidMetadata;
+  const ready=useMemo(()=>Boolean(file)&&!busy&&!loadingInfo,[file,busy,loadingInfo]);
   function clearResult(){setResult([]);setError("");}
 
-  useEffect(()=>{let live=true;if(mode!=="metadata"||!file)return;setLoadingInfo(true);void (async()=>{try{const d=await PDFDocument.load(await file.arrayBuffer(),{ignoreEncryption:false});if(!live)return;setTitle(d.getTitle()||"");setAuthor(d.getAuthor()||"");setSubject(d.getSubject()||"");setKeywords((d.getKeywords()||"").replace(/^\s+|\s+$/g,""));}catch{}finally{if(live)setLoadingInfo(false)}})();return()=>{live=false};},[file,mode]);
+  useEffect(()=>{
+    if(mode!=="metadata"||!file)return;
+    let live=true;
+    void (async()=>{
+      try{
+        const d=await PDFDocument.load(await file.arrayBuffer(),{ignoreEncryption:false,updateMetadata:false});
+        if(d.getPageCount()===0)throw new Error("EMPTY_PDF");
+        const fields=[d.getTitle(),d.getAuthor(),d.getSubject(),d.getKeywords()];
+        if(!live)return;
+        setTitle(fields[0]||"");setAuthor(fields[1]||"");setSubject(fields[2]||"");setKeywords(fields[3]?.trim()||"");
+        setInspection({file,valid:true});
+      }catch{
+        if(live)setInspection({file,valid:false});
+      }
+    })();
+    return()=>{live=false};
+  },[file,mode]);
 
   async function run(){if(!file||busy||loadingInfo)return;setBusy(true);setError("");setResult([]);try{
     if(mode==="remove-annotations"){
       const bytes=await removePdfComments(await file.arrayBuffer());setResult([outFile(tagged(file.name,"no-annotations"),bytes)]);
     }else if(mode==="metadata"){
-      const d=await PDFDocument.load(await file.arrayBuffer(),{ignoreEncryption:false});d.setTitle(title.trim());d.setAuthor(author.trim());d.setSubject(subject.trim());d.setKeywords(keywords.split(/[,，;；\n]/).map(x=>x.trim()).filter(Boolean));const bytes=await d.save();setResult([outFile(tagged(file.name,"metadata"),bytes)]);
+      const d=await PDFDocument.load(await file.arrayBuffer(),{ignoreEncryption:false,updateMetadata:false});d.setTitle(title.trim());d.setAuthor(author.trim());d.setSubject(subject.trim());d.setKeywords(keywords.split(/[,，;；\n]/).map(x=>x.trim()).filter(Boolean));const bytes=await d.save();setResult([outFile(tagged(file.name,"metadata"),bytes)]);
     }else if(mode==="page-size"){
-      const src=await PDFDocument.load(await file.arrayBuffer(),{ignoreEncryption:false});const out=await PDFDocument.create();const [tw,th]=SIZES[size];for(const p of src.getPages()){const {width,height}=p.getSize();const embedded=await out.embedPage(p);const scale=Math.min(tw/width,th/height),w=width*scale,h=height*scale;const np=out.addPage([tw,th]);np.drawPage(embedded,{x:(tw-w)/2,y:(th-h)/2,width:w,height:h});}const bytes=await out.save();setResult([outFile(tagged(file.name,size.toLowerCase()),bytes)]);
+      const src=await PDFDocument.load(await file.arrayBuffer(),{ignoreEncryption:false,updateMetadata:false});
+      const out=await PDFDocument.create();
+      const [targetWidth,targetHeight]=SIZES[size];
+      for(const page of src.getPages()){
+        const target=out.addPage([targetWidth,targetHeight]);
+        if(!page.node.Contents())continue;
+        const media=page.getMediaBox(),crop=page.getCropBox();
+        const left=Math.max(media.x,crop.x),bottom=Math.max(media.y,crop.y);
+        const right=Math.min(media.x+media.width,crop.x+crop.width);
+        const top=Math.min(media.y+media.height,crop.y+crop.height);
+        const box=right>left&&top>bottom?{left,bottom,right,top}:{
+          left:media.x,bottom:media.y,right:media.x+media.width,top:media.y+media.height,
+        };
+        const embedded=await out.embedPage(page,box);
+        const rotation=((page.getRotation().angle%360)+360)%360;
+        const sideways=rotation===90||rotation===270;
+        const visibleWidth=sideways?embedded.height:embedded.width;
+        const visibleHeight=sideways?embedded.width:embedded.height;
+        const scale=Math.min(targetWidth/visibleWidth,targetHeight/visibleHeight);
+        const width=embedded.width*scale,height=embedded.height*scale;
+        const x=(targetWidth-visibleWidth*scale)/2;
+        const y=(targetHeight-visibleHeight*scale)/2;
+        target.drawPage(embedded,{
+          x:x+(rotation===180?width:rotation===270?height:0),
+          y:y+(rotation===90?width:rotation===180?height:0),
+          width,height,rotate:degrees(-rotation),
+        });
+      }
+      setResult([outFile(tagged(file.name,size.toLowerCase()),await out.save())]);
     }else{
       const pdf=await openPdf(file);const out=await PDFDocument.create();try{for(let n=1;n<=pdf.numPages;n++){const srcPage=await pdf.getPage(n),vp=srcPage.getViewport({scale:1}),r=await renderPdfPage(pdf,n,1.55);const ctx=r.canvas.getContext("2d");if(!ctx)throw new Error("CANVAS_UNAVAILABLE");const img=ctx.getImageData(0,0,r.canvas.width,r.canvas.height),data=img.data;for(let i=0;i<data.length;i+=4){const g=Math.round(data[i]*0.299+data[i+1]*0.587+data[i+2]*0.114);data[i]=g;data[i+1]=g;data[i+2]=g;}ctx.putImageData(img,0,0);const jpg=await canvasToBlob(r.canvas,"image/jpeg",.92),embedded=await out.embedJpg(await jpg.arrayBuffer()),p=out.addPage([vp.width,vp.height]);p.drawImage(embedded,{x:0,y:0,width:vp.width,height:vp.height});r.canvas.width=r.canvas.height=1;}const bytes=await out.save();setResult([outFile(tagged(file.name,"grayscale"),bytes)]);}finally{pdf.destroy?.();}
     }
@@ -53,6 +102,6 @@ export default function PdfDocumentWorkbench({mode}:{mode:PdfDocumentMode}){
     {mode==="remove-annotations"&&<p className="rounded-xl border border-[var(--lx-line)] p-4 text-sm text-[var(--lx-muted)]">{t.removed}</p>}
     {mode==="grayscale"&&<p className="rounded-xl border border-[var(--lx-line)] p-4 text-sm text-[var(--lx-muted)]">{t.grayscaleNote}</p>}
     {mode==="page-size"&&<div className="grid gap-3 md:grid-cols-2"><label className="text-sm">{t.size}<select value={size} disabled={busy} onChange={e=>{setSize(e.target.value as keyof typeof SIZES);clearResult()}} className="mt-2 w-full rounded-xl border border-[var(--lx-line)] bg-[var(--lx-panel)] p-3"><option value="A4">A4</option><option value="A3">A3</option><option value="Letter">Letter</option><option value="Legal">Legal</option></select></label><div className="flex items-end text-sm text-[var(--lx-muted)]">{t.fit}</div></div>}
-    {mode==="metadata"&&<div className="grid gap-3 md:grid-cols-2">{loadingInfo&&<p className="md:col-span-2 text-sm text-[var(--lx-muted)]">{t.loadInfo}</p>}<label className="text-sm">{t.title}<input value={title} disabled={busy||loadingInfo} onChange={e=>{setTitle(e.target.value);clearResult()}} className="mt-2 w-full rounded-xl border border-[var(--lx-line)] bg-[var(--lx-panel)] p-3"/></label><label className="text-sm">{t.author}<input value={author} disabled={busy||loadingInfo} onChange={e=>{setAuthor(e.target.value);clearResult()}} className="mt-2 w-full rounded-xl border border-[var(--lx-line)] bg-[var(--lx-panel)] p-3"/></label><label className="text-sm">{t.subject}<input value={subject} disabled={busy||loadingInfo} onChange={e=>{setSubject(e.target.value);clearResult()}} className="mt-2 w-full rounded-xl border border-[var(--lx-line)] bg-[var(--lx-panel)] p-3"/></label><label className="text-sm">{t.keywords}<input value={keywords} disabled={busy||loadingInfo} onChange={e=>{setKeywords(e.target.value);clearResult()}} placeholder="PDF, contract, archive" className="mt-2 w-full rounded-xl border border-[var(--lx-line)] bg-[var(--lx-panel)] p-3"/></label></div>}
+    {inspecting&&<p role="status" className="text-sm text-[var(--lx-muted)]">{t.loadInfo}</p>}{invalidMetadata&&<p role="alert" className="text-sm text-[var(--lx-danger)]">{t.invalid}</p>}{mode==="metadata"&&file&&!loadingInfo&&<div className="grid gap-3 md:grid-cols-2"><label className="text-sm">{t.title}<input value={title} disabled={busy||loadingInfo} onChange={e=>{setTitle(e.target.value);clearResult()}} className="mt-2 w-full rounded-xl border border-[var(--lx-line)] bg-[var(--lx-panel)] p-3"/></label><label className="text-sm">{t.author}<input value={author} disabled={busy||loadingInfo} onChange={e=>{setAuthor(e.target.value);clearResult()}} className="mt-2 w-full rounded-xl border border-[var(--lx-line)] bg-[var(--lx-panel)] p-3"/></label><label className="text-sm">{t.subject}<input value={subject} disabled={busy||loadingInfo} onChange={e=>{setSubject(e.target.value);clearResult()}} className="mt-2 w-full rounded-xl border border-[var(--lx-line)] bg-[var(--lx-panel)] p-3"/></label><label className="text-sm">{t.keywords}<input value={keywords} disabled={busy||loadingInfo} onChange={e=>{setKeywords(e.target.value);clearResult()}} placeholder="PDF, contract, archive" className="mt-2 w-full rounded-xl border border-[var(--lx-line)] bg-[var(--lx-panel)] p-3"/></label></div>}
     {ready&&<button type="button" onClick={run} className="rounded-xl bg-[var(--lx-ink)] px-5 py-3 text-sm font-medium text-[var(--lx-bg)]">{busy?t.working:t.run}</button>}{busy&&<p className="text-sm text-[var(--lx-muted)]">{t.working}</p>}{error&&<p className="text-sm text-[var(--lx-danger)]">{error}</p>}{result.length>0&&<ResultPanel sourceSlug={`pdf-${mode}`} files={result} messageZh="处理完成，可直接下载。" messageEn="Done. Your PDF is ready to download."/>}</div>;
 }

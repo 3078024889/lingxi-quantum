@@ -16,6 +16,24 @@ test('pdf-halve-pages: both directions and both orders preserve half-page geomet
 test('pdf-metadata-editor: Unicode fields and keyword separators survive actual output readback',async({page})=>{
  await page.goto('/tools/pdf-metadata-editor?lang=en');await upload(page,'source.pdf',await source());await expect(page.getByLabel('Title',{exact:true})).toHaveValue('Private title');for(const [label,value]of [['Title','中文标题 🌍'],['Author','作者 Ada'],['Subject','Subject'],['Keywords','one，二; three']])await page.getByLabel(label,{exact:true}).fill(value);await page.getByRole('button',{name:'Process',exact:true}).click();const d=await PDFDocument.load(await download(page),{updateMetadata:false});expect(d.getTitle()).toBe('中文标题 🌍');expect(d.getAuthor()).toBe('作者 Ada');expect(d.getSubject()).toBe('Subject');expect(d.getKeywords()).toContain('二');expect(d.getPageCount()).toBe(2);
 });
+test('pdf-metadata-editor: damaged replacement never exposes the prior document fields',async({page})=>{
+ await page.goto('/tools/pdf-metadata-editor?lang=en');
+ await upload(page,'source.pdf',await source());
+ const title=page.getByLabel('Title',{exact:true});
+ await expect(title).toHaveValue('Private title');
+ await upload(page,'damaged.pdf',Buffer.from('%PDF-1.7 incomplete'));
+ await expect(page.locator('[data-tool-workbench]').getByRole('alert')).toBeVisible();
+ await expect(title).toHaveCount(0);
+ await expect(page.getByRole('button',{name:'Process',exact:true})).toHaveCount(0);
+ const clean=await PDFDocument.create({updateMetadata:false});
+ clean.addPage().drawText('Replacement document body');
+ await upload(page,'replacement.pdf',Buffer.from(await clean.save()));
+ await expect(title).toHaveValue('');
+ await page.getByRole('button',{name:'Process',exact:true}).click();
+ const result=await PDFDocument.load(await download(page),{updateMetadata:false});
+ expect(result.getTitle()).toBe('');
+ expect(result.getPageCount()).toBe(1);
+});
 test('pdf-page-numbers: original page boxes and content survive at two selected margins',async({page})=>{
  await page.goto('/tools/pdf-page-numbers?lang=en');await upload(page,'source.pdf',await source());for(const margin of ['20','45']){await page.locator('[data-tool-workbench] input[type=number]').fill(margin);await page.getByRole('button',{name:'Add PDF page numbers',exact:true}).click();const d=await PDFDocument.load(await download(page));expect(d.getPages().map(p=>p.getWidth())).toEqual([400,420]);expect(d.getPages().every(p=>!!p.node.Contents())).toBe(true)}
 });
