@@ -40,7 +40,7 @@ test('English and Chinese aliases resolve to the same source and scale edible ri
 });
 
 test('deep-fried searches return clearly marked cooked references without inventing measurements', () => {
-  for (const query of ['炸猪排骨', '炸豬肋排', 'deep-fried pork ribs', 'fried spare ribs']) {
+  for (const query of ['炸猪排骨', '炸豬肋排', 'deep-fried pork ribs', 'fried spare ribs', '椒盐扇骨', '椒鹽扇骨', 'salt-and-pepper pork ribs']) {
     const results = searchReferenceFoods(query);
     assert.equal(results.length, 4);
     for (const food of results) {

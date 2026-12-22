@@ -44,7 +44,7 @@ const preparedFoodQueries = [
  {aliases:['spare ribs','spareribs','pork spare ribs','pork spareribs','猪腹肋排','豬腹肋排'],ids:[169178,167854]},
  {aliases:['roasted pork spare ribs','烤猪腹肋排','烤豬腹肋排'],ids:[169178]},
  {aliases:['braised pork spare ribs','炖猪腹肋排','燉豬腹肋排'],ids:[167854]},
- {aliases:['fried pork ribs','deep fried pork ribs','fried spare ribs','deep fried spare ribs','fried baby back ribs','fried ribs','炸排骨','油炸排骨','炸猪排骨','炸猪肋排','炸猪肋骨','炸豬排骨','炸豬肋排','蒜香炸排骨','蒜香排骨','椒盐排骨','椒鹽排骨'],ids:[2705894,168300,169178,167854],referenceOnly:true},
+ {aliases:['fried pork ribs','deep fried pork ribs','fried spare ribs','deep fried spare ribs','fried baby back ribs','fried ribs','炸排骨','油炸排骨','炸猪排骨','炸猪肋排','炸猪肋骨','炸豬排骨','炸豬肋排','蒜香炸排骨','蒜香排骨','椒盐排骨','椒鹽排骨','椒盐扇骨','椒鹽扇骨','salt and pepper pork ribs','salt and pepper spare ribs'],ids:[2705894,168300,169178,167854],referenceOnly:true},
  {aliases:['pork chop','pork chops','pan fried pork chop','猪排','豬排','煎猪排','煎豬排'],ids:[168293,167892]},
  {aliases:['fried pork chop','deep fried pork chop','炸猪排','炸豬排'],ids:[168293,167892],referenceOnly:true},
  {aliases:['fried chicken wing','fried chicken wings','deep fried chicken wings','炸鸡翅','炸雞翅','香酥鸡翅','香酥雞翅'],ids:[173628,173629,172391]},

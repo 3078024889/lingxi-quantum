@@ -6,7 +6,19 @@ let food101Promise:Promise<any>|null=null,clipPromise:Promise<any>|null=null,cli
 const alias=(s:string)=>s.toLowerCase().replaceAll("_"," ").trim().replace(/^tacos$/,"taco").replace(/^donuts$/,"donut");
 function toDataUrl(file:File){return new Promise<string>((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result||""));r.onerror=()=>reject(new Error("IMAGE_READ_FAILED"));r.readAsDataURL(file)})}
 async function runtime(){const m:any=await import('@huggingface/transformers');if(!m?.env||!m?.pipeline)throw new Error('VISION_RUNTIME_UNAVAILABLE');m.env.allowLocalModels=true;m.env.localModelPath='/models/';if(m.env.backends?.onnx?.wasm){m.env.backends.onnx.wasm.numThreads=1;m.env.backends.onnx.wasm.wasmPaths={mjs:'/runtime/food-onnx/ort-wasm-simd-threaded.asyncify.mjs',wasm:'/runtime/food-onnx/ort-wasm-simd-threaded.asyncify.wasm'};}return m}
-async function food101(){if(food101Promise)return food101Promise;food101Promise=(async()=>{const m=await runtime();return m.pipeline("image-classification","onnx-community/swin-finetuned-food101-ONNX",{dtype:"q4f16",device:"wasm",local_files_only:true})})().catch(e=>{food101Promise=null;throw e});return food101Promise}
+async function food101(){
+ if(food101Promise)return food101Promise;
+ food101Promise=(async()=>{
+  const m=await runtime();
+  const id='onnx-community/swin-finetuned-food101-ONNX';
+  const options={dtype:'q4f16',device:'wasm',local_files_only:true};
+  // The Swin classifier only consumes image pixels. Load its two components directly.
+  const processor=await m.AutoProcessor.from_pretrained(id,options);
+  const model=await m.AutoModelForImageClassification.from_pretrained(id,options);
+  return new m.ImageClassificationPipeline({task:'image-classification',model,processor});
+ })().catch(e=>{food101Promise=null;throw e});
+ return food101Promise;
+}
 async function hasClip(){if(clipAvailable)return clipAvailable;clipAvailable=fetch("/models/Xenova/clip-vit-base-patch32/lingxifield-manifest.json",{cache:"force-cache"}).then(async r=>{if(!r.ok)return false;const m:any=await r.json().catch(()=>null);return Boolean(m?.installed&&m?.variant==="q8-split"&&m?.remoteModels===false)}).catch(()=>false);return clipAvailable}
 async function clip(){
  if(clipPromise)return clipPromise;

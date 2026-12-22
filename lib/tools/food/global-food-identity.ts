@@ -22,7 +22,7 @@ export const GLOBAL_FOOD_IDENTITIES:FoodIdentity[]=[
  F("luosifen","螺蛳粉","Luosifen",["CN"],"noodle",["螺螄粉","luo si fen","river snail rice noodles"]),
  F("hulatang","胡辣汤","Hulatang / pepper soup",["CN"],"soup",["胡辣湯","hot pepper soup"]),
  F("char-siu","叉烧","Char siu / Chinese BBQ pork",["CN","HK","SG","MY"],"meat",["叉燒","char siew","bbq pork"]),
- F("fried-pork-ribs","炸猪排骨","Fried pork ribs",["CN","HK","TW","SG","MY"],"meat",["炸排骨","炸豬排骨","炸猪肋排","deep-fried pork ribs","fried spare ribs"],["pork ribs","breading","oil","sauce"]),
+ F("fried-pork-ribs","炸猪排骨","Fried pork ribs",["CN","HK","TW","SG","MY"],"meat",["炸排骨","炸豬排骨","炸猪肋排","deep-fried pork ribs","fried spare ribs","椒盐排骨","椒鹽排骨","椒盐扇骨","椒鹽扇骨","salt and pepper pork ribs","salt and pepper spare ribs"],["pork ribs","breading","oil","sauce"]),
  F("pork-back-ribs","猪背肋排","Pork back ribs",["CN","US","CA","GB"],"meat",["猪背肋排","豬背肋排","baby back ribs","backribs"]),
  F("wonton-noodles","云吞面","Wonton noodles",["CN","HK","SG","MY"],"noodle",["雲吞麵","馄饨面","餛飩麵"]),
  F("hainanese-chicken-rice","海南鸡饭","Hainanese chicken rice",["SG","MY","CN"],"rice-dish",["海南雞飯","chicken rice"]),
