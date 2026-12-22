@@ -11,14 +11,50 @@ export function latestConfirmedToolClaim(toolSlug:string){
  return lastClaimBySlug.get(quotaToolSlug(toolSlug))||null;
 }
 export class ToolAccessError extends Error{constructor(public code:string){super(code);this.name="ToolAccessError";}}
+export async function checkToolBatchAllowance(toolSlug:string,units:number){
+ if(!TOOL_PASS_ENFORCED||isFreeLocalAcceptanceTool(toolSlug)||isFreeTranslationAcceptanceTool(toolSlug))return;
+ const query=new URLSearchParams({toolSlug:quotaToolSlug(toolSlug)});
+ try{
+  const response=await fetch(`/api/tools/access?${query}`,{cache:"no-store",signal:AbortSignal.timeout(12000)});
+  const result=await response.json();
+  if(!response.ok||!result.ok)throw new ToolAccessError(response.status===401?"LOGIN_REQUIRED":"TOOL_ACCESS_UNAVAILABLE");
+  if(result.passExpiresAt)return;
+  if(units>Number(result.dailyFreeLimit))throw new ToolAccessError("TOOL_PASS_REQUIRED");
+  if(units>Number(result.dailyFreeRemaining))throw new ToolAccessError("DAILY_TOOL_FREE_USED");
+ }catch(error){
+  if(error instanceof ToolAccessError)throw error;
+  throw new ToolAccessError("TOOL_ACCESS_UNAVAILABLE");
+ }
+}
 export async function claimToolStart(toolSlug:string,units=1,requestId=crypto.randomUUID()):Promise<ToolAccessResult>{
  if(!TOOL_PASS_ENFORCED||isFreeTranslationAcceptanceTool(toolSlug)||isFreeLocalAcceptanceTool(toolSlug))return {ok:true,requestId};
  const body=JSON.stringify({toolSlug:quotaToolSlug(toolSlug),units,requestId});
- const send=()=>fetch("/api/tools/access",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",cache:"no-store",body});
- let response=await send();let data=await response.json().catch(()=>({}));
+ async function send(){
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),12000);
+  try{
+   const response=await fetch("/api/tools/access",{
+    method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",
+    cache:"no-store",body,signal:controller.signal,
+   });
+   const data=await response.json().catch(error=>{
+    if(controller.signal.aborted)throw error;
+    return {};
+   }) as ToolAccessResult;
+   return {response,data};
+  }finally{clearTimeout(timer)}
+ }
+ async function sendWithRetry(){
+  try{return await send()}catch{
+   // The same request ID lets the server return an existing claim if the
+   // first attempt succeeded but the browser never received its response.
+   try{return await send()}catch{throw new ToolAccessError("TOOL_ACCESS_UNAVAILABLE")}
+  }
+ }
+ let {response,data}=await sendWithRetry();
  // The first response installs a signed, HttpOnly browser identifier, but does
  // not consume a free use. Retry the same id only after the cookie is installed.
- if(response.status===409&&data.error==='DEVICE_SESSION_READY'){response=await send();data=await response.json().catch(()=>({}));}
+ if(response.status===409&&data.error==='DEVICE_SESSION_READY')({response,data}=await sendWithRetry());
  if(!response.ok||!data.ok)throw new ToolAccessError(String(data.error||"TOOL_ACCESS_UNAVAILABLE"));
  if(data.ok && data.requestId===requestId || data.ok && !data.requestId)
    lastClaimBySlug.set(quotaToolSlug(toolSlug),{requestId});

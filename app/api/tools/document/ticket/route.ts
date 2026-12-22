@@ -1,6 +1,7 @@
 import {authorizeToolPassStage} from "@/lib/tools/commerce/tool-stage-gate";
 import {toolPassCutoverRequested} from "@/lib/tools/commerce/tool-server-receipt";
 import { documentGatewayConfig, issueDocumentGatewayTicket } from "@/lib/tools/document/gateway-ticket";
+import { acceptsOfficeConversion } from "@/lib/tools/document/conversion-tools";
 import{NextRequest,NextResponse}from"next/server";
 import {isSameOriginWithInternationalBackup} from "@/lib/sasi/request-security";
 export const runtime="nodejs";
@@ -28,8 +29,7 @@ export async function POST(req:NextRequest){
  if(!Number.isSafeInteger(size)||size<1||size>MAX_DIRECT_BYTES)return NextResponse.json({error:"DOCUMENT_SIZE_UNSUPPORTED"},{status:413});
 
  const toolSlug=String(body?.toolSlug||"pdf-editor");
- const callers=["pdf-editor","e-sign-pdf","document-translate","document-copy-layout","pptx-to-txt"];
- if(!callers.includes(toolSlug))return NextResponse.json({error:"INVALID_TOOL"},{status:400});
+ if(!acceptsOfficeConversion(toolSlug))return NextResponse.json({error:"INVALID_TOOL"},{status:400});
  const stage=await authorizeToolPassStage({toolSlug,stage:"document-ticket",
    accessRequestId:body?.accessRequestId,operationId:body?.operationId});
  if(!stage.ok)return NextResponse.json({error:stage.error},{status:stage.status});

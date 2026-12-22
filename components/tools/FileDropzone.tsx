@@ -3,14 +3,17 @@ import {plainText,plainMessage} from "@/lib/tools/plain-copy";
 import Link from "next/link";
 import {usePathname} from "next/navigation";
 import LxText from "@/components/LxText";
-import {claimToolStart,TOOL_PASS_ENFORCED,ToolAccessError,toolAccessMessage} from "@/lib/tools/commerce/tool-start-client";
+import {claimToolStart,checkToolBatchAllowance,TOOL_PASS_ENFORCED,ToolAccessError,toolAccessMessage} from "@/lib/tools/commerce/tool-start-client";
 import {toolSlugFromPathname} from "@/lib/tools/commerce/tool-route-slug";
 
 
 import {useCallback,useEffect,useRef,useState,type ReactNode} from "react";
 import {useLingxiLang} from "@/lib/lingxi-i18n";
 import {uploadText} from "@/lib/upload-ui-i18n";
-import {DOCUMENT_INPUT_ACCEPT,documentIntakeError,documentIntakeText,confirmDocumentUpload,normalizeDocumentFiles} from "@/lib/tools/document/intake-client";
+import {
+  DOCUMENT_INPUT_ACCEPT, confirmDocumentUpload, documentConversionReceipt,
+  documentIntakeError, documentIntakeText, isOfficeDocument, normalizeDocumentFile,
+} from "@/lib/tools/document/intake-client";
 
 
 function normalizeExt(name:string){const i=name.lastIndexOf(".");return i>=0?name.slice(i).toLowerCase():""}
@@ -71,8 +74,11 @@ export default function FileDropzone({
 
     pendingRef.current=true;
     try{
+      const officeFiles=pdfDocumentMode?incoming.filter(isOfficeDocument):[];
+      const uniqueOfficeFiles=[...new Map(officeFiles.map(file=>[fileIdentity(file),file])).values()];
+      let toolSlug:string|null=null;
       if(TOOL_PASS_ENFORCED&&authorize){
-        const toolSlug=toolSlugFromPathname(location.pathname);
+        toolSlug=toolSlugFromPathname(location.pathname);
         if(!toolSlug)throw new ToolAccessError("INVALID_TOOL_USE");
         if(toolSlug&&toolSlug!=="pay"&&toolSlug!=="pass"){
           setAuthorizing(true);
@@ -85,15 +91,25 @@ export default function FileDropzone({
             for(const f of distinct){const k=fileIdentity(f),n=previous.get(k)||0;
               if(n>0)previous.set(k,n-1);else newUnits++}
           }
-          if(newUnits>0)await claimToolStart(toolSlug,newUnits);
+          const officeUnits=multiple&&append?uniqueOfficeFiles.length:officeFiles.length;
+          const localUnits=newUnits-officeUnits;
+          if(officeUnits>0&&newUnits>1)await checkToolBatchAllowance(toolSlug,newUnits);
+          if(localUnits>0)await claimToolStart(toolSlug,localUnits);
           setAuthorizing(false);
         }
       }
       let prepared=incoming;
-      if(pdfDocumentMode){
+      if(officeFiles.length){
         setNormalizing(true);
-        prepared=await Promise.all(incoming.map(async file=>
-          file.type.startsWith("image/")?file:(await normalizeDocumentFiles([file]))[0]));
+        const converted=new Map<string,File>();
+        // Each server-side conversion redeems its own use. Process them in order
+        // because the conversion gateway handles one document at a time.
+        for(const file of uniqueOfficeFiles){
+          const use=toolSlug?await claimToolStart(toolSlug,1):undefined;
+          converted.set(fileIdentity(file),await normalizeDocumentFile(file,
+            toolSlug?documentConversionReceipt(toolSlug,use?.requestId):undefined));
+        }
+        prepared=incoming.map(file=>converted.get(fileIdentity(file))??file);
         setNormalizing(false);
       }
       const merged=multiple&&append?[...files,...prepared]:prepared;

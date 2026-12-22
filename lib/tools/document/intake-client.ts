@@ -1,5 +1,6 @@
 import type{LingxiLang}from"@/lib/lingxi-i18n";
 import {documentUploadDisclosure} from './upload-disclosure';
+import { ToolAccessError } from '../commerce/tool-start-client';
 
 export const DOCUMENT_INPUT_ACCEPT=[
  "application/pdf",".pdf",
@@ -15,10 +16,24 @@ export function isOfficeDocument(file:File){return OFFICE_EXT.has(extOf(file.nam
 export function confirmDocumentUpload(files:File[],lang:LingxiLang){return !files.some(isOfficeDocument)||(typeof window!=='undefined'&&window.confirm(documentUploadDisclosure(lang).confirm))}
 
 type Ticket={mode:"direct"|"same-origin";version?:"v1";url?:string;exp?:number;nonce?:string;token?:string;maxBytes:number};
-type ConversionReceipt={toolSlug:string;accessRequestId:string;operationId:string};
+export type ConversionReceipt={toolSlug:string;accessRequestId:string;operationId:string};
+export function documentConversionReceipt(toolSlug:string,requestId:string|undefined):ConversionReceipt|undefined{
+ return requestId?{toolSlug,accessRequestId:requestId,operationId:requestId}:undefined;
+}
+
+async function rejectConversion(response:Response):Promise<never>{
+ let code="";
+ try{code=String((await response.json())?.error||"")}catch{}
+ if(response.status===401||code==="LOGIN_REQUIRED")throw new ToolAccessError("LOGIN_REQUIRED");
+ if(response.status===413)throw new Error("DOCUMENT_SIZE_UNSUPPORTED");
+ if(response.status===408||response.status===504)throw new Error("DOCUMENT_CONVERSION_TIMEOUT");
+ if(code.startsWith("DOCUMENT_"))throw new Error(code);
+ if(response.status===415)throw new Error("DOCUMENT_TYPE_UNSUPPORTED");
+ throw new Error("DOCUMENT_CONVERSION_UNAVAILABLE");
+}
 async function ticketFor(file:File,receipt?:ConversionReceipt):Promise<Ticket>{
  const r=await fetch("/api/tools/document/ticket",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name:file.name,size:file.size,type:file.type||"application/octet-stream",...receipt}),cache:"no-store"});
- if(!r.ok)throw new Error(r.status===413?"DOCUMENT_SIZE_UNSUPPORTED":r.status===415?"DOCUMENT_TYPE_UNSUPPORTED":"DOCUMENT_CONVERSION_UNAVAILABLE");
+ if(!r.ok)await rejectConversion(r);
  return await r.json() as Ticket;
 }
 async function viaDirectGateway(file:File,t:Ticket){
@@ -46,11 +61,7 @@ async function viaSameOrigin(file:File,receipt?:ConversionReceipt){
  const fd=new FormData();fd.set("file",file,file.name);
  if(receipt)for(const [key,value] of Object.entries(receipt))fd.set(key,value);
  const r=await fetch("/api/tools/document/normalize",{method:"POST",body:fd});
- if(!r.ok){
-  let code="DOCUMENT_CONVERSION_FAILED";
-  try{code=String((await r.json())?.error||code)}catch{}
-  throw new Error(code);
- }
+ if(!r.ok)await rejectConversion(r);
  return await r.blob();
 }
 export async function normalizeDocumentFile(file:File,receipt?:ConversionReceipt){
@@ -62,9 +73,6 @@ export async function normalizeDocumentFile(file:File,receipt?:ConversionReceipt
  if(head.length<5||head[0]!==0x25||head[1]!==0x50||head[2]!==0x44||head[3]!==0x46||head[4]!==0x2d)throw new Error("DOCUMENT_CONVERSION_INVALID");
  const base=file.name.replace(/\.[^.]+$/,"")||"document";
  return new File([blob],`${base}.pdf`,{type:"application/pdf",lastModified:Date.now()});
-}
-export async function normalizeDocumentFiles(files:File[]){
- const out:File[]=[];for(const file of files)out.push(await normalizeDocumentFile(file));return out;
 }
 
 const copy:Record<LingxiLang,{hint:string;busy:string;unavailable:string;unsupported:string;size:string}>={
@@ -79,9 +87,21 @@ const copy:Record<LingxiLang,{hint:string;busy:string;unavailable:string;unsuppo
  ar:{hint:"يدعم PDF وWord وPowerPoint وExcel. يتم تحويل الملفات غير PDF قبل المعالجة.",busy:"جارٍ تجهيز المستند…",unavailable:"تحويل المستندات غير متاح مؤقتًا. حاول لاحقًا أو ارفع ملف PDF.",unsupported:"تنسيق المستند هذا غير مدعوم.",size:"الملف كبير جداً. اختر ملفاً أصغر أو قلّل الصور في المستند."}
 };
 export function documentIntakeText(lang:LingxiLang,key:keyof(typeof copy.zh)){return key==='hint'?documentUploadDisclosure(lang).notice:(copy[lang]||copy.en)[key]}
+const unreadableDocument:Record<LingxiLang,string>={
+ zh:"无法读取这份文档。请在 Word 或相应应用中打开，检查是否损坏或设有打开密码。",
+ en:"This document could not be read. Open it in its original app to check for damage or an opening password.",
+ ja:"文書を読み込めませんでした。元のアプリで開き、破損や開くためのパスワードがないか確認してください。",
+ ko:"문서를 읽을 수 없습니다. 원래 앱에서 열어 손상 여부나 열기 암호를 확인하세요.",
+ fr:"Ce document est illisible. Ouvrez-le dans son application d’origine pour vérifier son état ou son mot de passe.",
+ de:"Das Dokument konnte nicht gelesen werden. Öffnen Sie es im ursprünglichen Programm und prüfen Sie Datei und Kennwort.",
+ es:"No se pudo leer el documento. Ábrelo en su aplicación original y comprueba si está dañado o requiere contraseña.",
+ pt:"Não foi possível ler o documento. Abra-o no aplicativo original e verifique se está danificado ou protegido por senha.",
+ ar:"تعذرت قراءة المستند. افتحه في تطبيقه الأصلي للتحقق من سلامته أو من طلب كلمة مرور للفتح.",
+};
 export function documentIntakeError(lang:LingxiLang,error:unknown){
  const code=error instanceof Error?error.message:String(error);
- if(code.includes("SIZE_UNSUPPORTED"))return documentIntakeText(lang,"size");
+ if(code.includes("SIZE_UNSUPPORTED")||code==="DOCUMENT_DIRECT_GATEWAY_REQUIRED")return documentIntakeText(lang,"size");
+ if(code==="DOCUMENT_INPUT_INVALID")return unreadableDocument[lang]||unreadableDocument.en;
  if(code.includes("UNSUPPORTED"))return documentIntakeText(lang,"unsupported");
  return documentIntakeText(lang,"unavailable");
 }

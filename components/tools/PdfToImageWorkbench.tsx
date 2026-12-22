@@ -2,7 +2,7 @@
 import{useEffect,useRef,useState}from"react";
 import {claimToolStart,ToolAccessError,toolAccessMessage} from "@/lib/tools/commerce/tool-start-client";
 import{openPdf,renderPdfPage,canvasToBlob}from"@/lib/tools/pdf-render-client";
-import{DOCUMENT_INPUT_ACCEPT,documentIntakeError,documentIntakeText,normalizeDocumentFile,confirmDocumentUpload}from"@/lib/tools/document/intake-client";
+import{DOCUMENT_INPUT_ACCEPT,documentConversionReceipt,documentIntakeError,documentIntakeText,normalizeDocumentFile,confirmDocumentUpload}from"@/lib/tools/document/intake-client";
 import{useLingxiLang,type LingxiLang}from"@/lib/lingxi-i18n";
 import ResultPanel from "./ResultPanel";
 import type {ToolResultFile} from "@/lib/tools/types";
@@ -32,6 +32,8 @@ function parseRange(raw:string,max:number){
 }
 export default function PdfToImageWorkbench(){
  const{lang}=useLingxiLang(),c=C[lang]||C.en;
+ const [hydrated,setHydrated]=useState(false);
+ useEffect(()=>setHydrated(true),[]);
  const[file,setFile]=useState<File|null>(null),[pages,setPages]=useState(0),[range,setRange]=useState(""),[format,setFormat]=useState<"jpeg"|"png">("jpeg"),[quality,setQuality]=useState(.9),[scale,setScale]=useState(1.5),[busy,setBusy]=useState(false),[stage,setStage]=useState(""),[error,setError]=useState("");
  const abort=useRef(false);
  const upload=useRef<HTMLInputElement>(null);
@@ -71,12 +73,19 @@ export default function PdfToImageWorkbench(){
   return()=>{current=false};
  },[file,pages,firstVisible,lastVisible]);
  async function choose(input:File){
-  if(busy||!confirmDocumentUpload([input],lang))return;
+  if(!hydrated||busy||!confirmDocumentUpload([input],lang))return;
   setBusy(true);
-  try{await claimToolStart("pdf-to-jpg",1)}catch(e){setError(toolAccessMessage(lang,e instanceof ToolAccessError?e.code:"TOOL_ACCESS_UNAVAILABLE"));setBusy(false);return;}
-  setError("");setResult([]);setFile(null);setPages(0);setPreviewGroup(0);setThumbs({});setRange("");
-  try{const f=await normalizeDocumentFile(input);const pdf=await openPdf(f);const count=pdf.numPages;await pdf.destroy?.();setFile(f);setPages(count)}
-  catch(e){setFile(null);setPages(0);setError(documentIntakeError(lang,e))}
+  setError("");
+  try{
+   const {requestId}=await claimToolStart("pdf-to-jpg",1);
+   const f=await normalizeDocumentFile(input,documentConversionReceipt("pdf-to-jpg",requestId));
+   const pdf=await openPdf(f);
+   const count=pdf.numPages;
+   await pdf.destroy?.();
+   setResult([]);setFile(f);setPages(count);setPreviewGroup(0);setThumbs({});setRange("");
+  }catch(e){
+   setError(e instanceof ToolAccessError?toolAccessMessage(lang,e.code):documentIntakeError(lang,e));
+  }
   finally{setBusy(false)}
  }
  async function run(){
@@ -88,8 +97,8 @@ export default function PdfToImageWorkbench(){
  }
  return <div className="space-y-4">
   <div onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();const f=e.dataTransfer.files?.[0];if(f)void choose(f)}} className="rounded-2xl border border-dashed border-[var(--lx-line)] bg-[var(--lx-soft)] p-7 text-center">
-   <input ref={upload} type="file" aria-label={lang==="zh"?"选择文档":"Choose a document"} accept={DOCUMENT_INPUT_ACCEPT} disabled={busy} className="hidden" onChange={e=>{const f=e.target.files?.[0];e.target.value="";if(f)void choose(f)}}/>
-   <button type="button" disabled={busy} onClick={()=>upload.current?.click()} className="min-h-[44px] rounded-xl bg-[var(--lx-ink)] px-5 py-3 font-semibold text-[var(--lx-bg)] disabled:opacity-40">
+   <input ref={upload} type="file" aria-label={lang==="zh"?"选择文档":"Choose a document"} accept={DOCUMENT_INPUT_ACCEPT} disabled={!hydrated||busy} className="hidden" onChange={e=>{const f=e.target.files?.[0];e.target.value="";if(f)void choose(f)}}/>
+   <button type="button" disabled={!hydrated||busy} onClick={()=>upload.current?.click()} className="min-h-[44px] rounded-xl bg-[var(--lx-ink)] px-5 py-3 font-semibold text-[var(--lx-bg)] disabled:opacity-40">
     {busy?documentIntakeText(lang,"busy"):lang==="zh"?"选择文件，或拖到这里":"Choose a file, or drop it here"}
    </button>
    <p className="mt-3 text-sm text-[var(--lx-muted)]">{documentIntakeText(lang,"hint")}</p>

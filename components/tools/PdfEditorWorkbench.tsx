@@ -25,7 +25,7 @@ import HandwrittenSignatureCleanup from "@/components/tools/HandwrittenSignature
 import SignatureDrawPad from "@/components/tools/SignatureDrawPad";
 import {useLingxiLang} from "@/lib/lingxi-i18n";
 import {deletePaidTaskDraft,loadPaidTaskDraft,newPaidTaskDraftId,savePaidTaskDraft} from "@/lib/tools/workspace/paid-task-draft";
-import {DOCUMENT_INPUT_ACCEPT,documentIntakeError,isDocumentInputFile,normalizeDocumentFile,confirmDocumentUpload} from "@/lib/tools/document/intake-client";
+import {DOCUMENT_INPUT_ACCEPT,documentConversionReceipt,documentIntakeError,isDocumentInputFile,normalizeDocumentFile,confirmDocumentUpload} from "@/lib/tools/document/intake-client";
 
 const DRAW_SIGN:Record<string,string>={zh:"直接手写签名",en:"Draw signature",ja:"署名を直接書く",ko:"서명 직접 쓰기",fr:"Dessiner ma signature",de:"Unterschrift zeichnen",es:"Dibujar mi firma",pt:"Desenhar assinatura",ar:"رسم التوقيع"};
 const SOURCE_UI:Record<string,{scan:string;scanning:string;ready:string;empty:string;failure:string;hint:string;warning:string}>={
@@ -268,7 +268,7 @@ export default function PdfEditorWorkbench({signingOnly=false}:{signingOnly?:boo
     setError(toolAccessMessage(lang,e instanceof ToolAccessError?e.code:"TOOL_ACCESS_UNAVAILABLE"));
     return;
    }
-   const normalized=await normalizeDocumentFile(f,accessRequestId?{toolSlug:toolId,accessRequestId,operationId:accessRequestId}:undefined);
+   const normalized=await normalizeDocumentFile(f,documentConversionReceipt(toolId,accessRequestId));
    const document=await PDFDocument.load(await normalized.arrayBuffer());
    const count=document.getPageCount();
    if(count<1)throw new Error("EMPTY_PDF");
@@ -279,7 +279,8 @@ export default function PdfEditorWorkbench({signingOnly=false}:{signingOnly?:boo
    setDraftId(id);setAuthorizedDraftId(id);setFile(normalized);setPages(count);
    setSelectedPage(1);setSelectedPageInput("1");setPageRange(`1-${count}`);
   }catch(e){
-   setError(e instanceof Error&&e.message.startsWith("DOCUMENT_")?documentIntakeError(lang,e):plainText(lang,"pdfError"));
+   setError(e instanceof ToolAccessError?toolAccessMessage(lang,e.code):
+    e instanceof Error&&e.message.startsWith("DOCUMENT_")?documentIntakeError(lang,e):plainText(lang,"pdfError"));
   }finally{loadingDocument.current=false;setBusy(false)}
  }
  useEffect(()=>{if(file)void renderSourcePage(file,selectedPage)},[file,selectedPage,renderSourcePage]);
@@ -326,8 +327,13 @@ export default function PdfEditorWorkbench({signingOnly=false}:{signingOnly?:boo
    setInkError("");
    const prepared=await prepareSignatureOrStamp(inkPreview.file,"signature",inkSensitivity);
    const ratio=prepared.width/prepared.height;
+   const pageAspect=stageRef.current?stageRef.current.clientWidth/Math.max(1,stageRef.current.clientHeight):.707;
    setInkPreview(v=>v?{...v,data:prepared.dataUrl}:v);
-   setOverlays(v=>v.map(o=>o.id===inkPreview.id?{...o,data:prepared.dataUrl,ratio,w:Math.min(o.w,Math.max(.5,o.h*ratio))}:o));
+   setOverlays(v=>v.map(o=>{
+    if(o.id!==inkPreview.id)return o;
+    const h=Math.min(30,o.w*pageAspect/ratio);
+    return {...o,data:prepared.dataUrl,ratio,h,y:Math.min(o.y,100-h)};
+   }));
   }catch{setInkError(sw.failure)}
  }
 
@@ -484,8 +490,11 @@ export default function PdfEditorWorkbench({signingOnly=false}:{signingOnly?:boo
   // scrolling. Keep an accessible finger-sized capture zone around the grip.
   const corner=host.querySelector<HTMLElement>('[data-testid="pdf-grip-se"]');
   if(corner&&corner.getClientRects().length){
-   const r=host.getBoundingClientRect(),radius=40;
-   if(x>=r.right-radius&&x<=r.right+radius&&y>=r.bottom-radius&&y<=r.bottom+radius)return "se";
+   const r=host.getBoundingClientRect();
+   // Expand outside the overlay, leaving its center available for moving even
+   // when a wide signature appears only a few pixels high on a phone.
+   const insetX=Math.min(12,r.width/4),insetY=Math.min(12,r.height/4);
+   if(x>=r.right-insetX&&x<=r.right+40&&y>=r.bottom-insetY&&y<=r.bottom+40)return "se";
   }
   return null;
  }
@@ -642,9 +651,9 @@ function cancelPointer(){if(activeTouchRef.current===null)gestureRef.current=nul
     aria-label={(RESIZE_LABEL[lang]||RESIZE_LABEL.en)+" "+grip}
     onPointerDown={e=>startGesture(e,o.id,grip)} onTouchStart={e=>startTouchGesture(e,o.id,grip)} onPointerMove={handlePointerMove}
     className={grip==="se"
-     ?"absolute z-30 flex h-11 w-11 items-center justify-center rounded-full bg-transparent touch-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-700 sm:h-4 sm:w-4 sm:border-2 sm:border-sky-600 sm:bg-white sm:shadow-sm"
+     ?"absolute z-30 flex h-11 w-11 -translate-x-1/4 -translate-y-1/4 items-start justify-start rounded-full bg-transparent touch-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-700 sm:h-4 sm:w-4 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:border-2 sm:border-sky-600 sm:bg-white sm:shadow-sm"
      :"absolute z-30 hidden h-4 w-4 rounded-full border-2 border-sky-600 bg-white shadow-sm touch-none sm:block"}
-    style={{left:grip.includes("w")?"0%":grip.includes("e")?"100%":"50%",top:grip.includes("n")?"0%":grip.includes("s")?"100%":"50%",transform:"translate(-50%,-50%)"}}>
+    style={{left:grip.includes("w")?"0%":grip.includes("e")?"100%":"50%",top:grip.includes("n")?"0%":grip.includes("s")?"100%":"50%",transform:grip==="se"?undefined:"translate(-50%,-50%)"}}>
     {grip==="se"&&<span aria-hidden="true" className="pointer-events-none h-5 w-5 rounded-full border-2 border-sky-600 bg-white shadow-sm sm:hidden"/>}
    </button>)}
   {!o.nativeImageTarget&&<button type="button" data-testid="pdf-grip-rotate" aria-label={lang==="zh"?"自由旋转":"Rotate freely"}

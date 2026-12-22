@@ -136,8 +136,13 @@ async function viaConvertApi(file:File,ext:string,signal:AbortSignal){
 export async function convertDocumentToPdf(file:File){
  if(file.size<1||file.size>MAX_INPUT_BYTES)throw new Error("DOCUMENT_SIZE_UNSUPPORTED");
  const ext=extOf(file.name);
- if(ext==="pdf"||file.type==="application/pdf")return await file.arrayBuffer();
- if(!COMMON_OFFICE_EXTENSIONS.includes(ext as any))throw new Error("DOCUMENT_TYPE_UNSUPPORTED");
+ const office=isOfficeInputName(file.name);
+ if(ext==="pdf"||(!office&&file.type==="application/pdf")){
+  const bytes=await file.arrayBuffer();
+  if(!validPdf(bytes))throw new Error("DOCUMENT_INPUT_INVALID");
+  return bytes;
+ }
+ if(!office)throw new Error("DOCUMENT_TYPE_UNSUPPORTED");
  const providers:Provider[]=["gotenberg","custom","convertapi"];
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),45_000);
  try{

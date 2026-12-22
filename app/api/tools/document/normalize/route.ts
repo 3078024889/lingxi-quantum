@@ -2,6 +2,7 @@ import {authorizeToolPassStage} from "@/lib/tools/commerce/tool-stage-gate";
 import{NextRequest,NextResponse}from"next/server";
 import {isSameOriginWithInternationalBackup} from "@/lib/sasi/request-security";
 import{convertDocumentToPdf,documentInputSupported}from"@/lib/tools/document/converter";
+import { acceptsOfficeConversion } from "@/lib/tools/document/conversion-tools";
 export const runtime="nodejs";
 export const maxDuration=60;
 const MAX_BYTES=process.env.VERCEL?3_500_000:50*1024*1024;
@@ -13,8 +14,7 @@ export async function POST(request:NextRequest){
  if(file.size<1||file.size>MAX_BYTES)return NextResponse.json({error:"FILE_SIZE_UNSUPPORTED"},{status:413});
  if(!documentInputSupported(file.name)&&file.type!=="application/pdf")return NextResponse.json({error:"DOCUMENT_TYPE_UNSUPPORTED"},{status:415});
  const toolSlug=String(form?.get("toolSlug")||"pdf-editor");
- const callers=["pdf-editor","e-sign-pdf","document-translate","document-copy-layout","pptx-to-txt"];
- if(!callers.includes(toolSlug))return NextResponse.json({error:"INVALID_TOOL"},{status:400});
+ if(!acceptsOfficeConversion(toolSlug))return NextResponse.json({error:"INVALID_TOOL"},{status:400});
  const stage=await authorizeToolPassStage({toolSlug,stage:"document-normalize",
   accessRequestId:form?.get("accessRequestId"),operationId:form?.get("operationId")});
  if(!stage.ok)return NextResponse.json({error:stage.error},{status:stage.status});
