@@ -48,7 +48,10 @@ export async function translateWithGlossary(engine:Engine,text:string,glossary:{
  const money=Array.from(text.matchAll(/(?:人民币\s*)?([0-9]+(?:,[0-9]{3})*(?:\.[0-9]+)?)\s*(美元|人民币|元|欧元|英镑|日元)/gu),match=>({
   source:match[0],target:`${match[1]} ${currencyCodes[match[2]]}`,
  }));
- const terms=[...money,...glossary.filter(term=>!money.some(amount=>term.source.includes(amount.source)))].filter(term=>term.source&&text.includes(term.source)).sort((a,b)=>b.source.length-a.source.length);
+ const explicit=glossary.filter(term=>!money.some(amount=>term.source.includes(amount.source)));
+ const pairedAcronyms=Array.from(text.matchAll(/\b[A-Z]{2,8}(?:[-–/][A-Z]{2,8})+\b/g),([term])=>({source:term,target:term}))
+  .filter(term=>!explicit.some(entry=>entry.source&&term.source.includes(entry.source)));
+ const terms=[...money,...explicit,...pairedAcronyms].filter(term=>term.source&&text.includes(term.source)).sort((a,b)=>b.source.length-a.source.length);
  if(!terms.length)return engine.translate(text);
  const escape=(value:string)=>value.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
  const wordEdge='[\\p{Script=Latin}\\p{N}\\p{M}]';
@@ -142,6 +145,12 @@ export function paragraphTranslationChunks(text:string,limit=320):string[]{
 }
 
 function hasRepeatedPhrase(text:string){
+ // Quantized translation can emit spaced copies such as “A A A” in a fragment.
+ if(/(?:^|[^\p{L}])([A-Za-z]{1,2})(?:[ \t]+\1){2,}(?![\p{L}])/iu.test(text))return true;
+ // Some loops repeat short Chinese terms without spaces.
+ if(/(\p{Script=Han})(?:[ \t]*\1){2,}/u.test(text))return true;
+ if(/([\p{Script=Han}]{2,6})(?:[ \t]*\1){2,}/u.test(text))return true;
+ if(/^\s*([\p{Script=Han}]{2,8})[ \t]*\1[.!?。！？]?\s*$/u.test(text))return true;
  return Array.from(text.matchAll(/(.{1,16}?)\1{5,}/gu)).some(match=>hasLanguageContent(match[1]));
 }
 
@@ -155,6 +164,10 @@ async function translateWithContext(text:string,target:string,options:LocalTrans
   const suffix=options.preserveParagraphContext?(part.match(/\s*\([A-Z]{1,8}\)\s*$/u)?.[0]||''):'';
   const source=part.slice(prefix.length,suffix? -suffix.length:undefined);
   if(!hasLanguageContent(source))return part;
+  if(options.preserveParagraphContext&&target==='zh'){
+   const page=source.trim().match(/^Page\s+(\d+)(?:\s+of\s+(\d+))?(?:\s+Page\s+\1(?:\s+of\s+\2)?)?$/iu);
+   if(page)return prefix+(page[2]?'第'+page[1]+'页，共'+page[2]+'页':'第'+page[1]+'页')+suffix;
+  }
   const result=await infer(source);
   options.signal?.throwIfAborted();
   const readable=typeof result==='string'&&result.trim()&&!result.includes('\uFFFD');
@@ -203,7 +216,15 @@ async function onnxTranslate(text:string,source:string,target:string,options:Loc
    const mod:any=await import('@huggingface/transformers');
    mod.env.allowLocalModels=true;mod.env.allowRemoteModels=true;
    mod.env.localModelPath='/models/';mod.env.useBrowserCache=true;
-   if(mod.env.backends?.onnx?.wasm)mod.env.backends.onnx.wasm.numThreads=1;
+   const wasm=mod.env.backends?.onnx?.wasm;
+   if(wasm){
+    // Use the pinned runtime already shipped for on-device speech and vision.
+    wasm.numThreads=1;
+    wasm.wasmPaths={
+     mjs:'/runtime/food-onnx/ort-wasm-simd-threaded.asyncify.mjs',
+     wasm:'/runtime/food-onnx/ort-wasm-simd-threaded.asyncify.wasm',
+    };
+   }
    await cachedModel?.pipe.dispose?.();cachedModel=undefined;
    const pipe=await mod.pipeline('translation',id,{device:'wasm',dtype:'q8',revision:revisions[id],progress_callback:(event:any)=>{
     if(options.signal?.aborted)return;
@@ -214,7 +235,7 @@ async function onnxTranslate(text:string,source:string,target:string,options:Loc
   }
   return translateWithContext(text,target,options,async piece=>{
    const infer=async (input:string,numBeams:number,avoidRepetition=false)=>{
-    const result=await cachedModel!.pipe(input,{max_new_tokens:256,num_beams:numBeams,...(avoidRepetition?{no_repeat_ngram_size:4}:{})});
+    const result=await cachedModel!.pipe(input,{max_new_tokens:256,num_beams:numBeams,...(avoidRepetition?{no_repeat_ngram_size:3}:{})});
     options.signal?.throwIfAborted();
     const value=result?.[0]?.translation_text;
     return typeof value==='string'&&value.trim()&&!value.includes('\uFFFD')?value:'';
@@ -222,7 +243,17 @@ async function onnxTranslate(text:string,source:string,target:string,options:Loc
    const answer=await infer(piece,4)||await infer(piece,1);
    if(answer){
     if(!options.preserveParagraphContext||!hasRepeatedPhrase(answer)||hasRepeatedPhrase(piece))return answer;
-    return infer(piece,4,true);
+    const restrained=await infer(piece,4,true);
+    if(restrained&&!hasRepeatedPhrase(restrained))return restrained;
+    const greedy=await infer(piece,1,true);
+    if(greedy&&!hasRepeatedPhrase(greedy))return greedy;
+    // Bare table cells and headings can loop while the punctuated form ends
+    // cleanly. Remove only the punctuation added for that retry.
+    if(source==='en'&&piece.trim().length<=60&&/^[\p{L}\p{N}][\p{L}\p{N} \t–\-’']*$/u.test(piece.trim())){
+     const punctuated=await infer(piece.trim()+'.',4,true);
+     return punctuated.trim().replace(/[.。]$/u,'');
+    }
+    return greedy;
    }
    const normalized=piece.normalize('NFKC').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[\u00AD\u200B\uFEFF]/g,'');
    return normalized===piece?'':infer(normalized,4);

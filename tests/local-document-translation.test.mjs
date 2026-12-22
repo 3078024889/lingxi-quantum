@@ -158,6 +158,21 @@ test('Latin glossary terms do not corrupt longer words, while adjacent Chinese r
  assert(!result.includes('carbonurrent'));
 });
 
+test('paired identifiers and source page numbers survive document translation',async()=>{
+ const calls=[];
+ const {translateWithGlossary,translateTextLocal}=load('lib/tools/autonomous/translation-local.ts',{
+  Translator:{availability:async()=> 'available',create:async()=>({
+   translate:async text=>{calls.push(text);return '轴线';},
+  })},
+ });
+ const result=await translateWithGlossary({translate:async text=>{calls.push(text);return '轴线';}},'Axis of FSF–SFS',[]);
+ assert.equal(result.trim(),'轴线 FSF–SFS');
+ assert.deepEqual(calls,['Axis of ']);
+ assert.equal(await translateTextLocal('Page 5 Page 5','en','zh',{preserveParagraphContext:true}),'第5页');
+ assert.equal(await translateTextLocal('Page 4 of 8','en','zh',{preserveParagraphContext:true}),'第4页，共8页');
+ assert.deepEqual(calls,['Axis of ']);
+});
+
 test('explicit currencies and amounts never enter a model that may substitute dollars',async()=>{
  const {translateWithGlossary}=load('lib/tools/autonomous/translation-local.ts');
  const inputs=[];
