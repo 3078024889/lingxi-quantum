@@ -37,11 +37,13 @@ export default function PdfOcrWorkbench(){
  const[tableFile,setTableFile]=useState<ToolResultFile|null>(null),[tableNote,setTableNote]=useState(""),[handoffSource,setHandoffSource]=useState("");
  const stop=useRef(false),file=files[0]||null;
  const controller=useRef<AbortController|null>(null);
+ const pendingHandoff=useRef<{id:string;payload:ReturnType<typeof consumeToolHandoff>}|null>(null);
  useEffect(()=>()=>controller.current?.abort(),[]);
 
  useEffect(()=>{
   let alive=true;const id=new URL(window.location.href).searchParams.get("handoff");if(!id)return;
-  void consumeToolHandoff(id).then(payload=>{
+  if(pendingHandoff.current?.id!==id)pendingHandoff.current={id,payload:consumeToolHandoff(id)};
+  void pendingHandoff.current.payload.then(payload=>{
    if(!alive||!payload?.files?.length)return;
    setFiles(payload.files.slice(0,1));setHandoffSource(payload.sourceSlug);
    const clean=new URL(window.location.href);clean.searchParams.delete("handoff");
