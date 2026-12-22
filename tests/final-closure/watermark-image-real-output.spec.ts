@@ -3,7 +3,7 @@ import sharp from "sharp";
 import {expect, test} from "./export-test";
 
 for (const mode of ["brush", "box", "batch"] as const) {
-  test(`image watermark repair exports the selected area with ${mode}`, async ({page}) => {
+  test(`image watermark repair exports the selected area with ${mode}`, async ({page,isMobile}) => {
     test.setTimeout(120_000);
     await page.goto(`/tools/${mode === "batch" ? "batch-" : ""}image-watermark-remover?lang=en`, {waitUntil: "domcontentloaded"});
     const picker = page.locator('[data-tool-workbench] input[type="file"]');
@@ -22,10 +22,22 @@ for (const mode of ["brush", "box", "batch"] as const) {
     if (mode === "brush") await page.getByRole("slider", {name: "Brush size"}).fill("60");
     await surface.scrollIntoViewIfNeeded();
     const rect = (await surface.boundingBox())!;
-    await page.mouse.move(rect.x + rect.width * .39, rect.y + rect.height * (mode === "brush" ? .5 : .41));
-    await page.mouse.down();
-    await page.mouse.move(rect.x + rect.width * .61, rect.y + rect.height * (mode === "brush" ? .5 : .59), {steps: 8});
-    await page.mouse.up();
+    const start={x:rect.x+rect.width*.39,y:rect.y+rect.height*(mode==='brush'?.5:.41)};
+    const end={x:rect.x+rect.width*.61,y:rect.y+rect.height*(mode==='brush'?.5:.59)};
+    if(isMobile){
+      const client=await page.context().newCDPSession(page);
+      await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[start]});
+      for(let step=1;step<=8;step++){
+        const point={x:start.x+(end.x-start.x)*step/8,y:start.y+(end.y-start.y)*step/8};
+        await client.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[point]});
+      }
+      await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    }else{
+      await page.mouse.move(start.x,start.y);
+      await page.mouse.down();
+      await page.mouse.move(end.x,end.y,{steps:8});
+      await page.mouse.up();
+    }
     await page.getByTestId("acceptance-image-cleanup").click();
     const save = page.getByRole("button", {name: "Save result", exact: true});
     await expect(save).toHaveCount(files.length);
