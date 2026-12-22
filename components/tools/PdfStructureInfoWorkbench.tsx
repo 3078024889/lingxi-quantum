@@ -1,6 +1,6 @@
 "use client";
 
-import {useState} from "react";
+import {useRef,useState} from "react";
 import {getQpdfRuntime} from '@/lib/tools/shared/qpdf-runtime';
 import {readPdfStructure} from '@/lib/tools/shared/pdf-structure';
 import FileDropzone from "@/components/tools/FileDropzone";
@@ -36,11 +36,12 @@ function countOutlines(x:any):number{if(!Array.isArray(x))return 0;return x.redu
 function flattenOutlines(x:any[],depth=0,out:{title:string;page:string;depth:number}[]=[]){for(const v of x||[]){out.push({title:String(v?.title||"—"),page:String(v?.destpageposfrom1??v?.page??"—"),depth});if(Array.isArray(v?.kids))flattenOutlines(v.kids,depth+1,out)}return out}
 export default function PdfStructureInfoWorkbench({mode}:{mode:PdfStructureInfoMode}){
  const {lang}=useLingxiLang(),t=C[lang];const[files,setFiles]=useState<File[]>([]);const[file]=files;const[busy,setBusy]=useState(false);const[error,setError]=useState("");const[summary,setSummary]=useState<any>(null);const[result,setResult]=useState<ToolResultFile[]>([]);const[extra,setExtra]=useState<File|null>(null);
+ const attachmentPicker=useRef<HTMLInputElement>(null);
  const ready=!!file&&!busy;
  async function readSummary(input:File){const data=await readPdfStructure(await asBytes(input));return {...data,outlineRows:flattenOutlines(data.outlines)}}
- async function inspect(){if(!file)return;setBusy(true);setError("");setResult([]);try{setSummary(await readSummary(file))}catch(e){console.error(e);setError(t.invalid)}finally{setBusy(false)}}
+ async function inspect(){if(!file)return;setBusy(true);setError("");try{setSummary(await readSummary(file))}catch(e){console.error(e);setError(t.invalid)}finally{setBusy(false)}}
  async function updateAttachment(remove:boolean,attachmentKey=""){
-  if(!file||(remove?!attachmentKey:!extra)||busy)return;setBusy(true);setError("");setResult([]);
+  if(!file||(remove?!attachmentKey:!extra)||busy)return;setBusy(true);setError("");
   try{
    const q=await getRunner(),pdf=await asBytes(file);
    const inputs:Record<string,Uint8Array>={"input.pdf":pdf};
@@ -51,14 +52,14 @@ export default function PdfStructureInfoWorkbench({mode}:{mode:PdfStructureInfoM
    const updated=new File([asOwnedArrayBuffer(bytes)],file.name,{type:'application/pdf'});
    const summary=await readSummary(updated);
    setFiles([updated]);setSummary(summary);setResult([download(file.name.replace(/\.pdf$/i,"")+(remove?"-attachments-updated.pdf":"-with-attachment.pdf"),bytes)]);
-   if(!remove)setExtra(null);
+   if(!remove){setExtra(null);if(attachmentPicker.current)attachmentPicker.current.value=""}
   }catch(e){console.error(e);setError(t.invalid)}finally{setBusy(false)}
  }
  async function addAttachment(){await updateAttachment(false)}
  const hint=mode==="inspect"?t.inspectHint:mode==="attachments"?t.attachHint:t.bookHint;
- return <div className="space-y-4"><p className="text-sm text-[var(--lx-muted)]">{t.local}</p><FileDropzone accept="application/pdf,.pdf" maxFiles={1} maxSizeMB={100} files={files} onChange={n=>{setFiles(n.slice(0,1));setSummary(null);setResult([]);setExtra(null);setError("")}} disabled={busy} kind="pdf"/><p className="rounded-xl border border-[var(--lx-line)] p-4 text-sm text-[var(--lx-muted)]">{hint}</p>{ready&&<button type="button" onClick={inspect} className="rounded-xl bg-[var(--lx-ink)] px-5 py-3 text-sm font-medium text-[var(--lx-bg)]">{busy?t.working:(summary?t.refresh:t.run)}</button>}{busy&&<p className="text-sm text-[var(--lx-muted)]">{t.working}</p>}{error&&<p role="alert" className="text-sm text-[var(--lx-danger)]">{error}</p>}
+ return <div className="space-y-4"><p className="text-sm text-[var(--lx-muted)]">{t.local}</p><FileDropzone accept="application/pdf,.pdf" maxFiles={1} maxSizeMB={100} files={files} onChange={n=>{setFiles(n.slice(0,1));setSummary(null);setResult([]);setExtra(null);if(attachmentPicker.current)attachmentPicker.current.value="";setError("")}} disabled={busy} kind="pdf"/><p className="rounded-xl border border-[var(--lx-line)] p-4 text-sm text-[var(--lx-muted)]">{hint}</p>{ready&&<button type="button" onClick={inspect} className="rounded-xl bg-[var(--lx-ink)] px-5 py-3 text-sm font-medium text-[var(--lx-bg)]">{busy?t.working:(summary?t.refresh:t.run)}</button>}{busy&&<p className="text-sm text-[var(--lx-muted)]">{t.working}</p>}{error&&<p role="alert" className="text-sm text-[var(--lx-danger)]">{error}</p>}
  {summary&&mode==="inspect"&&<div className="grid gap-3 md:grid-cols-3"><div className="rounded-xl border border-[var(--lx-line)] p-4"><b>{t.pages}</b><div className="mt-2 text-2xl">{summary.pages}</div></div><div className="rounded-xl border border-[var(--lx-line)] p-4"><b>{t.attachments}</b><div className="mt-2 text-2xl">{summary.attachments.length}</div></div><div className="rounded-xl border border-[var(--lx-line)] p-4"><b>{t.bookmarks}</b><div className="mt-2 text-2xl">{countOutlines(summary.outlines)}</div></div><div className="md:col-span-3 rounded-xl border border-[var(--lx-line)] p-4"><b>{t.warnings}</b><pre className="mt-2 whitespace-pre-wrap text-xs text-[var(--lx-muted)]">{summary.warnings.length?summary.warnings.join("\n"):t.none}</pre></div></div>}
- {mode==="attachments"&&<div className="space-y-3"><div className="rounded-xl border border-[var(--lx-line)] p-4"><b>{t.attachments}</b><div className="mt-2 text-sm text-[var(--lx-muted)]">{summary?.attachments?.length?<ul className="space-y-2">{summary.attachments.map((key:string)=><li key={key} className="flex flex-wrap items-center justify-between gap-3"><span className="min-w-0 break-all">{key}</span><button type="button" disabled={busy} aria-label={`${t.remove}: ${key}`} onClick={()=>void updateAttachment(true,key)} className="min-h-11 rounded-xl border border-[var(--lx-line)] px-4 py-2 text-sm disabled:opacity-50">{t.remove}</button></li>)}</ul>:t.none}</div></div><label className="block text-sm">{t.addFile}<input type="file" disabled={busy} onChange={e=>setExtra(e.target.files?.[0]||null)} className="mt-2 block w-full"/></label><button type="button" disabled={!file||!extra||busy} onClick={addAttachment} className="rounded-xl border border-[var(--lx-line)] px-4 py-2 text-sm disabled:opacity-50">{t.add}</button></div>}
+ {mode==="attachments"&&<div className="space-y-3"><div className="rounded-xl border border-[var(--lx-line)] p-4"><b>{t.attachments}</b><div className="mt-2 text-sm text-[var(--lx-muted)]">{summary?.attachments?.length?<ul className="space-y-2">{summary.attachments.map((key:string)=><li key={key} className="flex flex-wrap items-center justify-between gap-3"><span className="min-w-0 break-all">{key}</span><button type="button" disabled={busy} aria-label={`${t.remove}: ${key}`} onClick={()=>void updateAttachment(true,key)} className="min-h-11 rounded-xl border border-[var(--lx-line)] px-4 py-2 text-sm disabled:opacity-50">{t.remove}</button></li>)}</ul>:t.none}</div></div><label className="block text-sm">{t.addFile}<input ref={attachmentPicker} type="file" disabled={busy} onChange={e=>setExtra(e.target.files?.[0]||null)} className="mt-2 block w-full"/></label><button type="button" disabled={!file||!extra||busy} onClick={addAttachment} className="rounded-xl border border-[var(--lx-line)] px-4 py-2 text-sm disabled:opacity-50">{t.add}</button></div>}
  {mode==="bookmarks"&&summary&&<div className="rounded-xl border border-[var(--lx-line)] p-4"><b>{t.bookmarks}</b><div className="mt-3 space-y-1 text-sm">{summary.outlineRows.length?summary.outlineRows.map((r:any,i:number)=><div key={i} style={{paddingInlineStart:`${r.depth*16}px`}}>{r.title} <span className="text-[var(--lx-muted)]">· {r.page}</span></div>):<span className="text-[var(--lx-muted)]">{t.none}</span>}</div></div>}
  {result.length>0&&<ResultPanel sourceSlug={`pdf-${mode}`} files={result} messageZh="处理完成，可直接下载。" messageEn="Done. Your PDF is ready to download."/>}</div>
 }

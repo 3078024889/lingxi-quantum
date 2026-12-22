@@ -27,7 +27,7 @@ async function loadOutputText(bytes:Buffer){
  }finally{await task.destroy()}
 }
 async function upload(page:Page,slug:string,source:Buffer,filename="source.pdf"){
- await page.goto("/tools/"+slug+"?lang=en");
+ await page.goto("/tools/"+slug+"?lang=en",{waitUntil:"domcontentloaded"});
  const input=page.locator('input[type="file"]').first();
  await expect(input).toBeEnabled({timeout:15000});
  await input.setInputFiles({name:filename,mimeType:"application/pdf",buffer:source});
