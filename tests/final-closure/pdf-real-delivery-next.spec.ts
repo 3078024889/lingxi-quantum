@@ -22,7 +22,10 @@ test("PDF overlay export downloads a real file and opens again in the PDF editor
  const edit=page.getByRole("textbox",{name:"Edit added text"});await expect(edit).toBeVisible();
  await edit.press("Enter");
  const downloadPending=page.waitForEvent("download",{timeout:100000});
- await page.getByTestId("paid-export-start").click();
+ const save=page.getByTestId("save-authorized-pdf")
+  .or(page.getByTestId("acceptance-save-pdf"))
+  .or(page.getByTestId("paid-export-start"));
+ await save.click();
  const downloaded=await downloadPending;
  const bytes=await fs.readFile((await downloaded.path())!);
  expect(bytes.byteLength).toBeGreaterThan(1000);
@@ -35,8 +38,7 @@ test("PDF overlay export downloads a real file and opens again in the PDF editor
  await expect(page.getByTestId("pdf-stage").locator("img")).toBeVisible({timeout:30000});
 });
 
-test("scanned PDF OCR finds actual text positions that can be double-click edited",async({page},testInfo)=>{
- test.skip(testInfo.project.name!=="desktop-chromium","OCR worker validated once per commit to conserve CI resources");
+test("scanned PDF OCR finds actual text positions that can be edited by mouse or touch",async({page})=>{
  test.setTimeout(240000);
  await page.goto("/tools/pdf-editor?lang=en");
  const base64=await page.evaluate(()=>{
@@ -56,7 +58,11 @@ test("scanned PDF OCR finds actual text positions that can be double-click edite
  await expect(result).toBeVisible({timeout:220000});
  // A scanned PDF is one large original image. Its image-selection surface must not intercept OCR text edits.
  await expect(page.getByTestId("pdf-source-image-region").first()).toBeVisible();
- await result.dblclick({timeout:15000});
+ if(await page.evaluate(()=>navigator.maxTouchPoints>0)){
+  await result.tap();
+ }else{
+  await result.dblclick({timeout:15000});
+ }
  const editing=page.getByRole("textbox",{name:"Edit added text"});
  await expect(editing).toBeVisible();await editing.fill("Replaced OCR text");await editing.press("Enter");
  await expect(page.getByTestId("pdf-overlay").filter({hasText:"Replaced OCR text"})).toBeVisible();
