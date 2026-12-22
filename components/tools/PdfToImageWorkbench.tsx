@@ -5,6 +5,7 @@ import{openPdf,renderPdfPage,canvasToBlob}from"@/lib/tools/pdf-render-client";
 import{DOCUMENT_INPUT_ACCEPT,documentConversionReceipt,documentIntakeError,documentIntakeText,normalizeDocumentFile,confirmDocumentUpload}from"@/lib/tools/document/intake-client";
 import{useLingxiLang,type LingxiLang}from"@/lib/lingxi-i18n";
 import ResultPanel from "./ResultPanel";
+import ContinueDocumentAfterSignIn from "./ContinueDocumentAfterSignIn";
 import type {ToolResultFile} from "@/lib/tools/types";
 import {registerExportBundle} from '@/lib/tools/commerce/export-access-client';
 
@@ -33,6 +34,7 @@ function parseRange(raw:string,max:number){
 export default function PdfToImageWorkbench(){
  const{lang}=useLingxiLang(),c=C[lang]||C.en;
  const [hydrated,setHydrated]=useState(false);
+ const [signInFile,setSignInFile]=useState<File|null>(null);
  useEffect(()=>setHydrated(true),[]);
  const[file,setFile]=useState<File|null>(null),[pages,setPages]=useState(0),[range,setRange]=useState(""),[format,setFormat]=useState<"jpeg"|"png">("jpeg"),[quality,setQuality]=useState(.9),[scale,setScale]=useState(1.5),[busy,setBusy]=useState(false),[stage,setStage]=useState(""),[error,setError]=useState("");
  const abort=useRef(false);
@@ -72,8 +74,9 @@ export default function PdfToImageWorkbench(){
   })();
   return()=>{current=false};
  },[file,pages,firstVisible,lastVisible]);
- async function choose(input:File){
-  if(!hydrated||busy||!confirmDocumentUpload([input],lang))return;
+ async function choose(input:File,uploadConfirmed=false){
+  if(!hydrated||busy||(!uploadConfirmed&&!confirmDocumentUpload([input],lang)))return;
+  setSignInFile(null);
   setBusy(true);
   setError("");
   try{
@@ -84,6 +87,7 @@ export default function PdfToImageWorkbench(){
    await pdf.destroy?.();
    setResult([]);setFile(f);setPages(count);setPreviewGroup(0);setThumbs({});setRange("");
   }catch(e){
+   if(e instanceof ToolAccessError&&e.code==="LOGIN_REQUIRED")setSignInFile(input);
    setError(e instanceof ToolAccessError?toolAccessMessage(lang,e.code):documentIntakeError(lang,e));
   }
   finally{setBusy(false)}
@@ -103,6 +107,7 @@ export default function PdfToImageWorkbench(){
    </button>
    <p className="mt-3 text-sm text-[var(--lx-muted)]">{documentIntakeText(lang,"hint")}</p>
   </div>
+  {signInFile&&<ContinueDocumentAfterSignIn disabled={busy} onContinue={()=>void choose(signInFile,true)}/>}
   {file&&<div className="rounded-xl border border-[var(--lx-line)] bg-[var(--lx-soft)] p-3 text-sm text-[var(--lx-ink)]">{file.name} · {pages}</div>}
   {pages>0&&<section aria-label={lang==="zh"?"选取 PDF 页面":"Choose PDF pages"} className="space-y-3">
    <div className="flex flex-wrap items-center justify-between gap-2">

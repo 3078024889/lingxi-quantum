@@ -1,7 +1,7 @@
 import { expect, test } from './export-test';
 import { PDFDocument } from 'pdf-lib';
 
-test('a selected PDF stays available when tool access asks the user to sign in', async ({ page }) => {
+for(const slug of ['pdf-search','e-sign-pdf','pdf-to-jpg'])test(`${slug}: a selected PDF stays available when tool access asks the user to sign in`, async ({ page }) => {
   const pdf = await PDFDocument.create();
   pdf.addPage().drawText('Upload recovery fixture');
   let requests = 0;
@@ -14,18 +14,45 @@ test('a selected PDF stays available when tool access asks the user to sign in',
       : route.fulfill({ json: { ok: true, accessKind: 'daily_free', requestId } });
   });
 
-  await page.goto('/tools/pdf-search?lang=en', { waitUntil: 'domcontentloaded' });
+  await page.goto(`/tools/${slug}?lang=en`, { waitUntil: 'domcontentloaded' });
   const workbench = page.locator('[data-tool-workbench]');
   const picker = workbench.locator('input[type=file]');
   await expect(picker).toBeEnabled({ timeout: 45_000 });
   await picker.setInputFiles({ name: 'recovery.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await pdf.save()) });
   const signIn = workbench.getByRole('link', { name: 'Open sign-in' });
-  await expect(signIn).toHaveAttribute('href', '/account?next=%2Ftools%2Fpdf-search');
+  await expect(signIn).toHaveAttribute('href', `/account?next=%2Ftools%2F${slug}`);
   await expect(signIn).toHaveAttribute('target', '_blank');
   await workbench.getByRole('button', { name: 'Continue with selected files' }).click();
-  await expect(workbench.getByText(/recovery\.pdf/)).toBeVisible();
+  if(slug==='e-sign-pdf'){
+    await expect(workbench.getByTestId('pdf-stage').locator(':scope > img')).toBeVisible({timeout:45000});
+    await workbench.getByRole('button',{name:'Draw signature'}).click();
+    await expect(workbench.getByTestId('signature-draw-pad')).toBeVisible();
+  } else {
+    await expect(workbench.getByText(/recovery\.pdf/)).toBeVisible({timeout:45000});
+  }
   await expect(signIn).toHaveCount(0);
   expect(requests).toBe(2);
+});
+
+test('e-sign-pdf retries a lost access response without claiming a second use', async ({page}) => {
+  const source=await PDFDocument.create();
+  source.addPage().drawText('Upload receipt fixture');
+  const ids:string[]=[];
+  await page.route('**/api/tools/access',route=>{
+    if(route.request().method()!=='POST')return route.continue();
+    const {requestId}=route.request().postDataJSON();
+    ids.push(requestId);
+    return ids.length===1?route.abort('connectionclosed'):
+      route.fulfill({json:{ok:true,accessKind:'daily_free',requestId}});
+  });
+  await page.goto('/tools/e-sign-pdf?lang=en',{waitUntil:'domcontentloaded'});
+  const picker=page.locator('[data-tool-workbench] input[type=file]').first();
+  await expect(picker).toBeEnabled({timeout:45000});
+  await picker.setInputFiles({name:'connection.pdf',mimeType:'application/pdf',buffer:Buffer.from(await source.save())});
+  await expect(page.getByTestId('pdf-stage').locator(':scope > img')).toBeVisible({timeout:45000});
+  expect(ids).toHaveLength(2);
+  expect(ids[0]).toBeTruthy();
+  expect(ids[1]).toBe(ids[0]);
 });
 
 test('a temporarily unavailable PDF search script is retried on the same page', async ({page}) => {

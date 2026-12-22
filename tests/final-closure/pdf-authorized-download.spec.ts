@@ -61,7 +61,7 @@ test('a metered signing session retains its work and downloads the signed PDF', 
   expect(pdf.getPage(0).node.Resources()?.toString()).toContain('/XObject');
   expect(attempts).toHaveLength(2);
 
-  await page.reload();
+  await page.reload({waitUntil:'domcontentloaded'});
   await expect(input).toBeEnabled({ timeout: 30_000 });
   await input.setInputFiles(file);
   await expect(page.locator('main').getByRole('alert')).toContainText("Today's free use is complete");
