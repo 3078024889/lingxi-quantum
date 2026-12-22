@@ -1,7 +1,7 @@
 import { expect, test } from './export-test';
 import { PDFDocument } from 'pdf-lib';
 
-for(const slug of ['pdf-search','e-sign-pdf','pdf-to-jpg'])test(`${slug}: a selected PDF stays available when tool access asks the user to sign in`, async ({ page }) => {
+for(const slug of ['pdf-search','pdf-editor','e-sign-pdf','pdf-to-jpg'])test(`${slug}: a selected PDF stays available when tool access asks the user to sign in`, async ({ page }) => {
   const pdf = await PDFDocument.create();
   pdf.addPage().drawText('Upload recovery fixture');
   let requests = 0;
@@ -23,7 +23,7 @@ for(const slug of ['pdf-search','e-sign-pdf','pdf-to-jpg'])test(`${slug}: a sele
   await expect(signIn).toHaveAttribute('href', `/account?next=%2Ftools%2F${slug}`);
   await expect(signIn).toHaveAttribute('target', '_blank');
   await workbench.getByRole('button', { name: 'Continue with selected files' }).click();
-  if(slug==='e-sign-pdf'){
+  if(slug==='e-sign-pdf'||slug==='pdf-editor'){
     await expect(workbench.getByTestId('pdf-stage').locator(':scope > img')).toBeVisible({timeout:45000});
     await workbench.getByRole('button',{name:'Draw signature'}).click();
     await expect(workbench.getByTestId('signature-draw-pad')).toBeVisible();
