@@ -44,25 +44,34 @@ test('a processed image passes directly into image-to-PDF without uploading agai
  expect(exported.getPageCount()).toBe(1);
 });
 
-test('Image compression preset exports a decodable JPEG within the selected size', async ({ page }) => {
+test('Image compression meets the selected size and preserves an original already below target', async ({ page }) => {
+  test.setTimeout(120000);
   await page.goto('/tools/compress-image?lang=en');
   const source = await page.evaluate(() => {
     const canvas = document.createElement('canvas');
     canvas.width = 500;
     canvas.height = 400;
     const paint = canvas.getContext('2d')!;
-    for (let row = 0; row < 40; row++) {
-      for (let col = 0; col < 50; col++) {
-        paint.fillStyle = `hsl(${(col * 17 + row * 23) % 360} 70% 55%)`;
-        paint.fillRect(col * 10, row * 10, 10, 10);
+    const pixels=paint.createImageData(canvas.width,canvas.height);
+    let seed=41;
+    for(let offset=0;offset<pixels.data.length;offset+=4){
+      for(let channel=0;channel<3;channel++){
+        seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+        pixels.data[offset+channel]=seed>>>24;
       }
+      pixels.data[offset+3]=255;
     }
+    paint.putImageData(pixels,0,0);
     return canvas.toDataURL('image/png').split(',')[1];
   });
-  await page.locator('main input[type=file]').first().setInputFiles({
+  const picker=page.locator('main input[type=file]').first();
+  await expect(picker).toBeEnabled({timeout:45000});
+  const original=Buffer.from(source,'base64');
+  expect(original.length).toBeGreaterThan(50*1024);
+  await picker.setInputFiles({
     name: 'color-tile.png',
     mimeType: 'image/png',
-    buffer: Buffer.from(source, 'base64'),
+    buffer: original,
   });
   const preset = page.getByRole('button', { name: '50 KB', exact: true });
   await preset.click();
@@ -93,6 +102,11 @@ test('Image compression preset exports a decodable JPEG within the selected size
   await page.getByRole('button', { name: 'Clear', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Save file', exact: true })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Process now', exact: true })).toBeDisabled();
+  const tiny=await sharp({create:{width:35,height:22,channels:4,background:'#deff9080'}}).png().toBuffer();
+  await picker.setInputFiles({name:'tiny.png',mimeType:'image/png',buffer:tiny});
+  await page.getByRole('button',{name:'Process now',exact:true}).click();
+  expect(await saveOutput(page)).toEqual(tiny);
+  await expect(page.getByText('Your original already meets this size and has been preserved.')).toBeVisible();
 });
 
 test('PDF compression preserves the physical dimensions of each exported page', async ({ page }) => {
