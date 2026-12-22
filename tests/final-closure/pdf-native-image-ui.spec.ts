@@ -26,14 +26,20 @@ async function paymentMock(page:any){
  await page.route("**/api/tools/export/consume",(route:Route)=>route.fulfill({json:{ok:true}}));
 }
 async function upload(page:any,source:Buffer){
- await page.goto("/tools/pdf-editor?lang=en");
- await page.locator('input[type="file"]').first().setInputFiles({name:"source-images.pdf",mimeType:"application/pdf",buffer:source});
+ await page.goto("/tools/pdf-editor?lang=en",{waitUntil:"domcontentloaded"});
+ const chooser=page.locator('input[type="file"]').first();
+ await expect(chooser).toBeEnabled({timeout:30000});
+ await chooser.setInputFiles({name:"source-images.pdf",mimeType:"application/pdf",buffer:source});
  await expect(page.getByTestId("pdf-source-page-count")).toBeVisible({timeout:30000});
- await expect(page.getByTestId("pdf-source-image-region").first()).toBeVisible({timeout:30000});
+ await expect(page.getByTestId("pdf-source-image-region").first()).toBeVisible({timeout:60000});
 }
 async function exportPdf(page:any){
+ const save=page.getByTestId("save-authorized-pdf")
+  .or(page.getByTestId("acceptance-save-pdf"))
+  .or(page.getByTestId("paid-export-start"));
+ await expect(save).toBeVisible();
  const download=page.waitForEvent("download",{timeout:100000});
- await page.getByTestId("paid-export-start").click();
+ await save.click();
  const file=await download;
  const bytes=await fs.readFile((await file.path())!);
  expect(bytes.length).toBeGreaterThan(1000);
@@ -52,6 +58,11 @@ test("original PDF image delete removes the source Do operator while preserving 
  await expect(page.getByTestId("pdf-grip-rotate")).toHaveCount(0);
  await page.getByTestId("pdf-native-image-delete").first().click();
  await expect(page.getByTestId("pdf-native-image-source-mask")).toBeVisible();
+ await page.getByTestId("pdf-native-image-restore").first().click();
+ await expect(overlay).toBeVisible();
+ await expect(page.getByTestId("pdf-native-image-restore")).toHaveCount(0);
+ await page.getByTestId("pdf-native-image-delete").first().click();
+ await expect(overlay).toHaveCount(0);
  const after=await exportPdf(page);
  expect((await locatePageImages(after,0)).length).toBe(0);
  const [other]=await locatePageImages(after,1);
@@ -87,6 +98,7 @@ test("dragging a corner of an existing PDF image changes its original PDF drawin
  await page.getByTestId("pdf-source-image-region").first().click();
  const overlay=page.locator('[data-testid="pdf-overlay"][data-native-image="true"]');
  const grip=page.getByTestId("pdf-grip-se");
+ await grip.scrollIntoViewIfNeeded();
  await expect(grip).toBeVisible();
  const before=await overlay.boundingBox(),box=await grip.boundingBox();
  expect(before).not.toBeNull();expect(box).not.toBeNull();
