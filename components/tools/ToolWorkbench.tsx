@@ -351,13 +351,24 @@ async function runFileTool(
   }
 
   if (tool.slug === "qr-code-reader") {
-    const decoded=await readQrCode(file);
-    return {
-      ok:true,
-      messageZh:"二维码已识别。",
-      messageEn:"QR code decoded.",
-      details:{content:decoded.text,width:decoded.width,height:decoded.height},
-    };
+    try {
+      const decoded=await readQrCode(file);
+      return {
+        ok:true,
+        messageZh:"二维码已识别。",
+        messageEn:"QR code decoded.",
+        details:{content:decoded.text,width:decoded.width,height:decoded.height},
+      };
+    } catch(error) {
+      if(error instanceof Error&&error.message==='QR_NOT_FOUND')return {
+        ok:false,
+        reasonZh:'没有识别到二维码。',
+        reasonEn:'No QR code found.',
+        hintZh:'请选择清晰、完整的二维码图片。',
+        hintEn:'Choose a clear image that shows the whole QR code.',
+      };
+      throw error;
+    }
   }
 
   if (tool.slug === "merge-pdf") {
