@@ -1,0 +1,542 @@
+{
+  "schema": "sia_global_company_leads_v1",
+  "date": "2026-12-22",
+  "source": "huggingface_hub_api",
+  "scope": "unverified_organization_leads_not_legal_companies",
+  "maxCandidates": 20,
+  "candidates": [
+    {
+      "namespace": "aegean-ai",
+      "displayName": "aegean-ai",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-22",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/aegean-ai",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/aegean-ai/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/aegean-ai/picovla-d-clawgrab-v6-grpo-g4",
+        "https://huggingface.co/aegean-ai/picovla-d-clawgrab-v6-grpo-g16",
+        "https://huggingface.co/aegean-ai/picovla-d-clawgrab-v6-ppo-400k",
+        "https://huggingface.co/aegean-ai/picovla-d-clawgrab-v6-ppo"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "model-extension-packs",
+      "displayName": "model-extension-packs",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-22",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/model-extension-packs",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/model-extension-packs/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/model-extension-packs/english-speech-base"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "hyu-nlp-eva-team-39",
+      "displayName": "hyu-nlp-eva-team-39",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-22",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/hyu-nlp-eva-team-39",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/hyu-nlp-eva-team-39/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/hyu-nlp-eva-team-39/20261220_gamma-selective_lr2e-6-warmup10_healthbench4500-nonneg_qwen3-4b_s42_0to400"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "hyu-nlp-eva-team-40",
+      "displayName": "hyu-nlp-eva-team-40",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-22",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/hyu-nlp-eva-team-40",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/hyu-nlp-eva-team-40/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/hyu-nlp-eva-team-40/20261221_state-gamma-1.5_lr2e-6-warmup10_rar-med4314-nonneg_qwen3-4b_s42_0to400"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "inferdyne",
+      "displayName": "inferdyne",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-22",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/inferdyne",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/inferdyne/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/inferdyne/Qwen4-35B-A3B-INT8"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "arbo-team",
+      "displayName": "arbo-team",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-22",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/arbo-team",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/arbo-team/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/arbo-team/arbotts-nina-v3"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "kjarni-ai",
+      "displayName": "kjarni-ai",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-22",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/kjarni-ai",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/kjarni-ai/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/kjarni-ai/madlad400-3b-mt"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "Earlychildhoodeducation",
+      "displayName": "Earlychildhoodeducation",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-22",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/Earlychildhoodeducation",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/Earlychildhoodeducation/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/Earlychildhoodeducation/EleMo-V4-Mini"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "saraswatisystems",
+      "displayName": "saraswatisystems",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-22",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/saraswatisystems",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/saraswatisystems/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/saraswatisystems/gpt2-small-wiki-1024",
+        "https://huggingface.co/saraswatisystems/gpt2-medium-wiki-1024",
+        "https://huggingface.co/saraswatisystems/gpt2-large-wiki-1024"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "PaddlePaddle",
+      "displayName": "PaddlePaddle",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-22",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/PaddlePaddle",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/PaddlePaddle/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/PaddlePaddle/UVDoc_grid_v1_onnx",
+        "https://huggingface.co/PaddlePaddle/UVDoc_grid_v1"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "GIZ",
+      "displayName": "GIZ",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-22",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/GIZ",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/GIZ/overview",
+      "exampleModelUrls": [],
+      "exampleSpaceUrls": [
+        "https://huggingface.co/spaces/GIZ/deforestation-free-supply-chains-chatbot"
+      ],
+      "sourceFeeds": [
+        "latest_spaces"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    }
+  ],
+  "reviewGroups": [
+    {
+      "name": "group_a",
+      "candidates": [
+        "aegean-ai",
+        "model-extension-packs",
+        "hyu-nlp-eva-team-39",
+        "hyu-nlp-eva-team-40",
+        "inferdyne",
+        "arbo-team",
+        "kjarni-ai",
+        "Earlychildhoodeducation",
+        "saraswatisystems",
+        "PaddlePaddle"
+      ]
+    },
+    {
+      "name": "group_b",
+      "candidates": [
+        "GIZ"
+      ]
+    }
+  ],
+  "stats": {
+    "discovered": 11,
+    "probed": 90,
+    "profileMisses": 79,
+    "lookupErrors": 0,
+    "excludedKnown": 306
+  },
+  "errors": [],
+  "productionPublishAllowed": false
+}
