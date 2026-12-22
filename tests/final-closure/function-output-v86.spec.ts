@@ -35,7 +35,25 @@ for(const same of [true,false])test(`file-compare: actual byte comparison ${same
  await page.goto('/tools/file-compare?lang=en');await page.locator('input[type=file]').first().setInputFiles([{name:'a.txt',mimeType:'text/plain',buffer:Buffer.from('abc')},{name:'b.txt',mimeType:'text/plain',buffer:Buffer.from(same?'abc':'abd')}]);await page.getByRole('button',{name:'Process now',exact:true}).click();await expect(page.getByText(same?'The two files are identical.':'The two files differ.',{exact:true})).toBeVisible();
 });
 for(const size of [20,50,100,200,500])test(`compress-image-to-${size}kb: output really decodes and meets the target`,async({page})=>{
- await page.goto(`/tools/compress-image-to-${size}kb?lang=en`);await upload(page,'photo.png',await sharp({create:{width:600,height:400,channels:3,background:'#cc2266'}}).png().toBuffer());await page.getByRole('button',{name:'Process now',exact:true}).click();const output=await download(page);expect(output.length).toBeLessThanOrEqual(size*1024);const info=await sharp(output).metadata();expect(info.width).toBeGreaterThan(0);expect(info.height).toBeGreaterThan(0);
+ test.setTimeout(120000);
+ const width=600,height=400;
+ const pixels=Buffer.alloc(width*height*3);
+ let seed=710;
+ for(let i=0;i<pixels.length;i++){
+  seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+  pixels[i]=seed>>>24;
+ }
+ const source=await sharp(pixels,{raw:{width,height,channels:3}}).png().toBuffer();
+ expect(source.length).toBeGreaterThan(size*1024);
+ await page.goto(`/tools/compress-image-to-${size}kb?lang=en`);
+ await upload(page,'photo.png',source);
+ await page.getByRole('button',{name:'Process now',exact:true}).click();
+ const output=await download(page);
+ expect(output.length).toBeLessThanOrEqual(size*1024);
+ const info=await sharp(output).metadata();
+ expect(info.width).toBeGreaterThan(0);
+ expect(info.height).toBeGreaterThan(0);
+ expect(info.format).toBe('jpeg');
 });
 for(const [slug,extension,format]of [['avif-to-jpg','avif','avif'],['jfif-to-jpg','jfif','jpeg'],['gif-to-jpg','gif','gif']] as const)test(`${slug}: real source format and three selectable export formats`,async({page})=>{
  test.setTimeout(60000);await page.goto(`/tools/${slug}?lang=en`);const source=await sharp({create:{width:19,height:13,channels:4,background:'#e0206080'}}).toFormat(format).toBuffer();await upload(page,'source.'+extension,source);
