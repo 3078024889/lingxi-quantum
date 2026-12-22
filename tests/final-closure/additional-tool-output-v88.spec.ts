@@ -2,6 +2,7 @@ import {test,expect,type Page} from './export-test';
 import {PDFDocument,PDFName,PDFDict,rgb} from 'pdf-lib';
 import fs from 'node:fs/promises';
 import sharp from 'sharp';
+import {getDocument} from 'pdfjs-dist/legacy/build/pdf.mjs';
 async function source(){const d=await PDFDocument.create();d.setAuthor('Private author');d.setTitle('Private title');for(const [i,width]of [400,420].entries()){const p=d.addPage([width,300]);p.drawText('Hello page '+(i+1),{x:40,y:180,size:18});p.drawRectangle({x:20,y:20,width:30,height:30,color:rgb(1,0,0)})}return Buffer.from(await d.save())}
 async function upload(page:Page,name:string,buffer:Buffer,index=0){const input=page.locator('[data-tool-workbench] input[type=file]').nth(index);await expect(input).toBeEnabled();await input.setInputFiles({name,mimeType:name.endsWith('.pdf')?'application/pdf':name.endsWith('.svg')?'image/svg+xml':'image/png',buffer})}
 async function download(page:Page){const button=page.getByRole('button',{name:'Save file',exact:true}).first();await expect(button).toBeVisible();const pending=page.waitForEvent('download');await button.click();return fs.readFile((await (await pending).path())!)}
@@ -35,7 +36,27 @@ test('pdf-metadata-editor: damaged replacement never exposes the prior document 
  expect(result.getPageCount()).toBe(1);
 });
 test('pdf-page-numbers: original page boxes and content survive at two selected margins',async({page})=>{
- await page.goto('/tools/pdf-page-numbers?lang=en');await upload(page,'source.pdf',await source());for(const margin of ['20','45']){await page.locator('[data-tool-workbench] input[type=number]').fill(margin);await page.getByRole('button',{name:'Add PDF page numbers',exact:true}).click();const d=await PDFDocument.load(await download(page));expect(d.getPages().map(p=>p.getWidth())).toEqual([400,420]);expect(d.getPages().every(p=>!!p.node.Contents())).toBe(true)}
+ await page.goto('/tools/pdf-page-numbers?lang=en',{waitUntil:'domcontentloaded'});
+ await upload(page,'source.pdf',await source());
+ for(const margin of ['20','45']){
+  await page.locator('[data-tool-workbench] input[type=number]').fill(margin);
+  await page.getByRole('button',{name:'Add PDF page numbers',exact:true}).click();
+  const bytes=await download(page);
+  const d=await PDFDocument.load(bytes);
+  expect(d.getPages().map(p=>p.getWidth())).toEqual([400,420]);
+  const pdf=await getDocument({data:new Uint8Array(bytes)}).promise;
+  try{
+   for(let pageNumber=1;pageNumber<=2;pageNumber++){
+    const rendered=await pdf.getPage(pageNumber);
+    const text=(await rendered.getTextContent()).items;
+    expect(text.some(item=>'str' in item&&item.str===`Hello page ${pageNumber}`)).toBe(true);
+    const number=text.find(item=>'str' in item&&item.str===String(pageNumber));
+    if(!number||!('transform' in number))throw new Error('Page number missing from PDF');
+    expect(number.transform[5]).toBeCloseTo(Number(margin),1);
+    expect(number.transform[4]+number.width/2).toBeCloseTo(d.getPage(pageNumber-1).getWidth()/2,1);
+   }
+  }finally{await pdf.destroy();}
+ }
 });
 test('privacy-cleaner: scan and downloaded PDF cleanup remove all properties without a replacement producer',async({page})=>{
  await page.goto('/tools/privacy-cleaner?lang=en');await upload(page,'source.pdf',await source());await page.getByRole('button',{name:'Scan metadata',exact:true}).click();await expect(page.locator('[data-tool-workbench]')).toContainText('Author');await page.getByRole('button',{name:'Clean & export',exact:true}).click();const d=await PDFDocument.load(await download(page),{updateMetadata:false});expect(d.context.trailerInfo.Info).toBeUndefined();expect(d.getPageCount()).toBe(2);

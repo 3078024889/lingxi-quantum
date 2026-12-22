@@ -11,15 +11,34 @@ import type {ToolResultFile} from "@/lib/tools/types";
 import {openPdf} from "@/lib/tools/pdf-render-client";
 import {useLingxiLang} from "@/lib/lingxi-i18n";
 type Mode="watermark"|"page-numbers"|"crop"|"flatten"|"compare"|"text"|"markdown";
-async function extract(file:File){const pdf=await openPdf(file),pages:string[]=[];for(let p=1;p<=pdf.numPages;p++){const page=await pdf.getPage(p),c=await page.getTextContent();pages.push((c.items||[]).map((x:any)=>String(x.str||"")).join(" "))}pdf.destroy?.();return pages}
+async function extract(file:File){
+ const pdf=await openPdf(file),pages:string[]=[];
+ try{
+  for(let index=1;index<=pdf.numPages;index++){
+   const page=await pdf.getPage(index);
+   const content=await page.getTextContent();
+   const lines:string[]=[];
+   let fragments:string[]=[];
+   for(const item of content.items){
+    if(!('str' in item))continue;
+    if(item.str)fragments.push(item.str);
+    if(item.hasEOL){lines.push(fragments.join(' ').trim());fragments=[];}
+   }
+   lines.push(fragments.join(' ').trim());
+   pages.push(lines.join('\n').trim());
+  }
+  return pages;
+ }finally{await pdf.destroy();}
+}
 const blob=(bytes:Uint8Array)=>new Blob([new Uint8Array(bytes)],{type:"application/pdf"});
 export default function PdfExtraWorkbench({mode}:{mode:Mode}){
  const {lang}=useLingxiLang();
  const zh=lang==="zh";
  const[files,setFiles]=useState<File[]>([]),[busy,setBusy]=useState(false),[error,setError]=useState(""),[results,setResults]=useState<ToolResultFile[]>([]),[text,setText]=useState("CONFIDENTIAL"),[opacity,setOpacity]=useState(.35),[size,setSize]=useState(42),[margin,setMargin]=useState(20),[crop,setCrop]=useState(10);
  const [comparisonSummary,setComparisonSummary]=useState("");
+ const [pagesWithoutText,setPagesWithoutText]=useState<number[]>([]);
  const multi=mode==="compare";
- async function run(){setBusy(true);setError("");setResults([]);setComparisonSummary("");try{
+ async function run(){setBusy(true);setError("");setResults([]);setComparisonSummary("");setPagesWithoutText([]);try{
   if((mode==="compare"&&files.length<2)||(!multi&&!files[0]))throw new Error("FILE_REQUIRED");
   if(mode==="watermark"){const d=await PDFDocument.load(await files[0].arrayBuffer()),label=await preparePdfLabel(d,text,size,rgb(.35,.35,.35));for(const p of d.getPages()){const{width,height}=p.getSize();label.draw(p,{x:width*.18,y:height*.48,opacity,rotate:degrees(-30)})}const b=blob(await d.save());setResults([{name:"watermarked-"+files[0].name,blob:b,mime:"application/pdf",size:b.size}])}
   if(mode==="page-numbers"){const d=await PDFDocument.load(await files[0].arrayBuffer()),font=await d.embedFont(StandardFonts.Helvetica),ps=d.getPages();ps.forEach((p,i)=>{const{width}=p.getSize(),s=String(i+1),w=font.widthOfTextAtSize(s,10);p.drawText(s,{x:(width-w)/2,y:Math.max(8,margin),size:10,font,color:rgb(.2,.2,.2)})});const b=blob(await d.save());setResults([{name:"numbered-"+files[0].name,blob:b,mime:"application/pdf",size:b.size}])}
@@ -43,10 +62,19 @@ export default function PdfExtraWorkbench({mode}:{mode:Mode}){
    setResults([{name:"pdf-compare.md",blob:report,mime:"text/markdown",size:report.size}]);
    setComparisonSummary(summary);
   }
-  if(mode==="text"||mode==="markdown"){const pages=await extract(files[0]),content=mode==="markdown"?pages.map((p,i)=>`# Page ${i+1}\n\n${p}`).join("\n\n"):pages.map((p,i)=>`--- Page ${i+1} ---\n${p}`).join("\n\n"),ext=mode==="markdown"?"md":"txt",mime=mode==="markdown"?"text/markdown":"text/plain";const bl=new Blob([content],{type:mime+";charset=utf-8"});setResults([{name:files[0].name.replace(/\.pdf$/i,"")+"."+ext,blob:bl,mime,size:bl.size}])}
+  if(mode==="text"||mode==="markdown"){
+   const pages=await extract(files[0]);
+   if(!pages.some(Boolean)){setError('PDF_NO_SELECTABLE_TEXT');return;}
+   setPagesWithoutText(pages.flatMap((page,index)=>page?[]:[index+1]));
+   const markdown=mode==='markdown';
+   const content=pages.map((page,index)=>markdown?`# Page ${index+1}\n\n${page}`:`--- Page ${index+1} ---\n${page}`).join('\n\n');
+   const ext=markdown?'md':'txt',mime=markdown?'text/markdown':'text/plain';
+   const output=new Blob([content],{type:`${mime};charset=utf-8`});
+   setResults([{name:`${files[0].name.replace(/\.pdf$/i,'')}.${ext}`,blob:output,mime,size:output.size}]);
+  }
  }catch(e){setError(e instanceof Error?e.message:String(e))}finally{setBusy(false)}}
  const title={watermark:"PDF 加水印","page-numbers":"PDF 加页码",crop:"PDF 裁边",flatten:"PDF 扁平化",compare:"PDF 比较",text:"PDF 转 TXT",markdown:"PDF 转 Markdown"}[mode];
- return <div className="space-y-4"><FileDropzone accept="application/pdf,.pdf" multiple={multi} append={multi} maxFiles={multi?2:1} maxSizeMB={200} files={files} onChange={f=>{setFiles(multi?f.slice(0,2):f.slice(0,1));setResults([]);setError("");setComparisonSummary("")}} disabled={busy} kind="pdf"/>
+ return <div className="space-y-4"><FileDropzone accept="application/pdf,.pdf" multiple={multi} append={multi} maxFiles={multi?2:1} maxSizeMB={200} files={files} onChange={f=>{setFiles(multi?f.slice(0,2):f.slice(0,1));setResults([]);setError("");setComparisonSummary("");setPagesWithoutText([])}} disabled={busy} kind="pdf"/>
  {mode==="watermark"&&<div className="grid gap-3 sm:grid-cols-3"><label className="text-sm"><ToolUiText text="水印文字" /><input value={text} onChange={e=>setText(e.target.value)} className="mt-1 w-full rounded-xl border p-2"/></label><label className="text-sm"><ToolUiText text="字号" /><EditableNumberInput type="number" min={8} max={120} value={size} onChange={e=>setSize(Number(e.target.value))} className="mt-1 w-full rounded-xl border p-2"/></label><label className="text-sm"><ToolUiText text="透明度" /> {Math.round(opacity*100)}%<input type="range" min=".05" max=".8" step=".01" value={opacity} onChange={e=>setOpacity(Number(e.target.value))} className="mt-3 w-full"/></label></div>}
  {mode==="page-numbers"&&<label className="block text-sm"><ToolUiText text="距页面底部 pt" /><EditableNumberInput type="number" min={8} max={200} value={margin} onChange={e=>setMargin(Number(e.target.value))} className="ml-3 rounded-lg border p-2"/></label>}
  {mode==="crop"&&<label className="block text-sm"><ToolUiText text="四边裁掉 pt" /><EditableNumberInput type="number" min={0} max={300} value={crop} onChange={e=>setCrop(Number(e.target.value))} className="ml-3 rounded-lg border p-2"/></label>}
@@ -54,5 +82,7 @@ export default function PdfExtraWorkbench({mode}:{mode:Mode}){
  {mode==="compare"&&<p className="text-sm text-[var(--lx-muted)]"><ToolUiText text="按页比较文字和画面，扫描件也能比较画面。" /></p>}
  {(mode==="text"||mode==="markdown")&&<p className="text-sm text-[var(--lx-muted)]"><ToolUiText text="提取已有文本层；扫描 PDF 请先使用 PDF OCR 或 PDF 转 Word 的自动 OCR。" /></p>}
  {comparisonSummary&&<p role="status">{comparisonSummary}</p>}
- <button disabled={busy||files.length<(multi?2:1)} onClick={run} className="rounded-xl bg-[var(--lx-ink)] px-5 py-2.5 text-sm text-[var(--lx-bg)] disabled:opacity-40"><ToolUiText text={busy?"处理中…":title} /></button>{results.length>0&&<ResultPanel files={results} messageZh={`${title}完成。`} messageEn="Done."/>}{error&&<p role="alert" className="text-sm text-[var(--lx-danger)]"><ToolUiText text={error==='CROP_MARGIN_EXCEEDS_PAGE'?'裁边距必须小于每页宽度和高度的一半。':error}/></p>}</div>
+ <button disabled={busy||files.length<(multi?2:1)} onClick={run} className="rounded-xl bg-[var(--lx-ink)] px-5 py-2.5 text-sm text-[var(--lx-bg)] disabled:opacity-40"><ToolUiText text={busy?"处理中…":title} /></button>{results.length>0&&<ResultPanel files={results} messageZh={`${title}完成。`} messageEn="Done."/>}
+ {pagesWithoutText.length>0&&<p role="status" className="text-sm text-[var(--lx-muted)]"><ToolUiText text="没有可选文字的页码"/> · {pagesWithoutText.join(', ')} · <a href="/tools/pdf-ocr" className="underline">PDF OCR</a></p>}
+ {error==='PDF_NO_SELECTABLE_TEXT'?<p role="alert" className="text-sm text-[var(--lx-danger)]"><ToolUiText text="此文件没有可选文字。请先识别扫描文字。"/> <a href="/tools/pdf-ocr" className="underline">PDF OCR</a></p>:error&&<p role="alert" className="text-sm text-[var(--lx-danger)]"><ToolUiText text={error==='CROP_MARGIN_EXCEEDS_PAGE'?'裁边距必须小于每页宽度和高度的一半。':error}/></p>}</div>
 }

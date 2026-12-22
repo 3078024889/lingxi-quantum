@@ -69,9 +69,10 @@ export default function PdfSearchWorkbench() {
   const [busy, setBusy] = useState(false);
   const [stage, setStage] = useState("");
   const [error, setError] = useState("");
+  const [unreadable, setUnreadable] = useState<string[]>([]);
   const [hits, setHits] = useState<Hit[]>([]);
   const [searched, setSearched] = useState(false);
-  function clearSearch() { setHits([]); setError(""); setStage(""); setSearched(false); }
+  function clearSearch() { setHits([]); setError(""); setStage(""); setSearched(false); setUnreadable([]); }
 
   const totalMatches = useMemo(
     () => hits.reduce((sum, hit) => sum + hit.count, 0),
@@ -96,13 +97,20 @@ export default function PdfSearchWorkbench() {
     setError("");
     setHits([]);
     setSearched(false);
+    setUnreadable([]);
 
     try {
       if (regexMode) new RegExp(query, caseSensitive ? "g" : "gi");
       const output: Hit[] = [];
+      const skipped: string[] = [];
 
       for (let fileIndex = 0; fileIndex < files.length; fileIndex++) {
-        const pdf = await openPdf(files[fileIndex]);
+        const file = files[fileIndex];
+        const pdf = await openPdf(file).catch(() => null);
+        if (!pdf) {
+          skipped.push(file.name);
+          continue;
+        }
 
         try {
           for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
@@ -118,7 +126,7 @@ export default function PdfSearchWorkbench() {
             const result = await findHits(text, query, caseSensitive, regexMode);
             if (result.count > 0) {
               output.push({
-                file: files[fileIndex].name,
+                file: file.name,
                 page: pageNumber,
                 count: result.count,
                 snippet: snippetAround(text, result.index, query.length),
@@ -126,12 +134,13 @@ export default function PdfSearchWorkbench() {
             }
           }
         } finally {
-          pdf.destroy?.();
+          await pdf.destroy();
         }
       }
 
       setHits(output);
-      setSearched(true);
+      setUnreadable(skipped);
+      setSearched(skipped.length < files.length);
       setStage("");
     } catch {
       setStage("");
@@ -200,6 +209,7 @@ export default function PdfSearchWorkbench() {
       </button>
 
       {stage && <p className="text-sm text-[var(--lx-muted)]">{stage}</p>}
+      {unreadable.length>0&&<p role="status" className="break-words text-sm text-[var(--lx-danger)]"><ToolUiText text="未能读取以下 PDF" /> · {unreadable.join(', ')}</p>}
 
       {hits.length > 0 && (
         <>
