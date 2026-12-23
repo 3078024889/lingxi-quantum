@@ -1,0 +1,352 @@
+{
+  "schema": "sia_global_company_leads_v1",
+  "date": "2026-12-23",
+  "source": "huggingface_hub_api",
+  "scope": "unverified_organization_leads_not_legal_companies",
+  "maxCandidates": 20,
+  "candidates": [
+    {
+      "namespace": "xxvoidsxx",
+      "displayName": "xxvoidsxx",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-23",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/xxvoidsxx",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/xxvoidsxx/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/xxvoidsxx/LFM3-1.7B-Heretic-Abliterated-GGUF"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "thinking-friends",
+      "displayName": "thinking-friends",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-23",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/thinking-friends",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/thinking-friends/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/thinking-friends/tf-decision-1.0"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "LoyalAI",
+      "displayName": "LoyalAI",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-23",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/LoyalAI",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/LoyalAI/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/LoyalAI/Loyal-Puli-30B-MLX"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "inclusionAI",
+      "displayName": "inclusionAI",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-23",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/inclusionAI",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/inclusionAI/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/inclusionAI/Realtime-Venus-Omni-1.5"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "Scicom-intl",
+      "displayName": "Scicom-intl",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-23",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/Scicom-intl",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/Scicom-intl/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/Scicom-intl/robotic-contour"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "ai2power",
+      "displayName": "ai2power",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-23",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/ai2power",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/ai2power/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/ai2power/qwen3.5-2b-lora-adapter-alpaca"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "finvector",
+      "displayName": "finvector",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-23",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/finvector",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/finvector/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/finvector/sbert_lora_edgartools2025_tri_merged",
+        "https://huggingface.co/finvector/sbert_lora_edgartools2025_tri_adapter"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    }
+  ],
+  "reviewGroups": [
+    {
+      "name": "group_a",
+      "candidates": [
+        "xxvoidsxx",
+        "thinking-friends",
+        "LoyalAI",
+        "inclusionAI",
+        "Scicom-intl",
+        "ai2power",
+        "finvector"
+      ]
+    },
+    {
+      "name": "group_b",
+      "candidates": []
+    }
+  ],
+  "stats": {
+    "discovered": 7,
+    "probed": 90,
+    "profileMisses": 83,
+    "lookupErrors": 0,
+    "excludedKnown": 317
+  },
+  "errors": [],
+  "productionPublishAllowed": false
+}
