@@ -30,6 +30,7 @@ import TimestampProWorkbench from "./TimestampProWorkbench";
 import QrProWorkbench from "./QrProWorkbench";
 import JsonProWorkbench from "./JsonProWorkbench";
 import WordCounterWorkbench from "./WordCounterWorkbench";
+import TableConvertWorkbench from "./TableConvertWorkbench";
 import { convertImage, compressImageToTarget, stripImageMetadata } from "@/lib/tools/shared/image-canvas";
 import { detectFileType, extensionMismatch } from "@/lib/tools/shared/magic-bytes";
 import { md5Hex, sha256Hex, buffersEqual } from "@/lib/tools/shared/hash";
@@ -63,6 +64,7 @@ export default function ToolWorkbench({ tool }: Props) {
   if (tool.slug === "image-to-pdf") return <ImageToPdfWorkbench />;
   if (tool.slug === "merge-pdf") return <MergePdfWorkbench toolId="merge-pdf" />;
   if (tool.slug === "pdf-to-xlsx") return <PdfToXlsxWorkbench />;
+  if (tool.slug === "xlsx-to-csv" || tool.slug === "csv-to-xlsx") return <TableConvertWorkbench tool={tool} />;
 
   return <FileToolWorkbench tool={tool} />;
 }
