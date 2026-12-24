@@ -48,6 +48,15 @@ const registeredCapital:Readonly<Partial<Record<string,SiaiCapitalFact>>> = {
  photoroom:{metric:"registeredCapital",entity:"PHOTOROOM SAS",amount:21_400_630.82,currency:"EUR",date:"2026-12-13",source:"https://www.pappers.fr/entreprise/photoroom-853059384"},
 };
 
+// Private-market valuations for unlisted frontier labs. Without this, a
+// trillion-dollar private company (OpenAI) ranked below registered-capital
+// microcaps and effectively disappeared from the Top 100 front page.
+// Labelled "private valuation" in the UI; never presented as market cap.
+const privateValuations:Readonly<Partial<Record<string,SiaiCapitalFact>>> = {
+ chatgpt:{metric:"privateValuation",entity:"OpenAI Group PBC",amount:1.25e12,currency:"USD",date:"2026-11-06",source:"https://www.coindesk.com/markets/2026/12/01/openai-struggles-to-close-usd20-billion-round-after-cutting-valuation"},
+ "openai-python":{metric:"privateValuation",entity:"OpenAI Group PBC",amount:1.25e12,currency:"USD",date:"2026-11-06",source:"https://www.coindesk.com/markets/2026/12/01/openai-struggles-to-close-usd20-billion-round-after-cutting-valuation"},
+};
+
 // ECB reference rates for 2026-12-11. Divide by currency units per euro to compare.
 const perEuro = {EUR:1,USD:1.0820,CNY:7.2284,HKD:8.4751,GBP:0.83505} as const;
 const financialRows = new Map<string,SiaiCapitalFact>(
@@ -62,9 +71,9 @@ const financialRows = new Map<string,SiaiCapitalFact>(
 
 export function rankSiaiDirectoryRows(rows:readonly SiaiHomeRow[]):SiaiHomeRow[] {
  const entries=rows.map(row=>{
-  const capital=row.kind==="company"?(financialRows.get(row.id)??registeredCapital[row.id]):undefined;
+  const capital=row.kind==="company"?(financialRows.get(row.id)??privateValuations[row.id]??registeredCapital[row.id]):undefined;
   const listed=capital?.metric==="marketCap"||row.listing==="listed_parent"||row.listing==="listed_company";
-  const tier=listed?(capital?.metric==="marketCap"?0:1):capital?2:3;
+  const tier=capital?.metric==="marketCap"||capital?.metric==="privateValuation"?0:listed?1:capital?2:3;
   return {row,capital,tier,normalized:capital?capital.amount/perEuro[capital.currency]:0};
  });
  entries.sort((a,b)=>a.tier-b.tier||b.normalized-a.normalized);
@@ -77,6 +86,7 @@ export function rankSiaiDirectoryRows(rows:readonly SiaiHomeRow[]):SiaiHomeRow[]
   lastSubject=subject;
   const listing=capital.metric==="marketCap"
    ? capital.scope==="parent"?"listed_parent":"listed_company"
+   : capital.metric==="privateValuation"?row.listing
    : "unconfirmed";
   const updatedLegal=capital.metric==="registeredCapital"&&capital.relationshipSource
    ? {legal:capital.entity,legalScope:"service_operator" as const,legalSource:capital.relationshipSource}

@@ -232,6 +232,7 @@ export default function SiaiRankingHome({rows}:{rows:SiaiHomeRow[]}){
  const publisherSourceLabel=lang==="zh"?"资料来源":"Source";
  const capitalLabel=(fact:SiaiCapitalFact)=>fact.metric==="registeredCapital"
   ? (lang==="zh"?"注册资本":"Registered capital")
+  : fact.metric==="privateValuation"?(lang==="zh"?"一级市场估值":"Private valuation")
   : fact.scope==="parent"?(lang==="zh"?"母公司市值":"Parent market cap"):(lang==="zh"?"市值":"Market cap");
  const capitalFacts=(fact:SiaiCapitalFact,compact=false)=><div className="siai-capital-fact">
   <dt>{capitalLabel(fact)}</dt><dd>
