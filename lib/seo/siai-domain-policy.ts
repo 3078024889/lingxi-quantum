@@ -1,5 +1,5 @@
 import {CHINA_HOST,CHINA_SITE,PRIMARY_HOST,PRIMARY_SITE} from "./site-domains";
-import {languageAlternates} from "./global-seo";
+import {languageAlternates,localePath,SEO_LOCALES,type SeoLocale} from "./global-seo";
 
 /** Only known production hosts can select an SEO origin. Never echo arbitrary Host headers. */
 function knownHost(value:string|null|undefined):string|null {
@@ -22,21 +22,29 @@ export function seoSiteForBuild(publicSiteUrl?:string):string {
   try { return seoSiteForRequest(null,null,new URL(publicSiteUrl).host); }
   catch { return PRIMARY_SITE; }
 }
-/** /siai is the verified China-language regional entry; other languages stay on .com. */
-export function siaiLanguageAlternates():Record<string,string> {
-  const alternatives=languageAlternates("/siai");
+/**
+ * Dual-site hreflang: zh-CN is the China site (.cn), zh and every other
+ * locale stay on the international site (.com), x-default is .com.
+ * Both hosts are independently indexable; each page self-canonicalizes
+ * on the host that serves it (see canonicalUrlForSite).
+ */
+export function dualSiteLanguageAlternates(path:string):Record<string,string> {
   const urls:Record<string,string>={};
-  for(const [lang,path] of Object.entries(alternatives))urls[lang]=PRIMARY_SITE+path;
-  urls["zh-CN"]=CHINA_SITE+"/siai";
-  urls["zh"]=PRIMARY_SITE+"/siai";
-  urls["x-default"]=PRIMARY_SITE+"/siai";
+  for(const locale of Object.keys(SEO_LOCALES) as SeoLocale[]){
+    urls[SEO_LOCALES[locale].hreflang]=PRIMARY_SITE+localePath(locale,path);
+  }
+  urls["zh"]=PRIMARY_SITE+path;
+  urls["zh-CN"]=CHINA_SITE+path;
+  urls["x-default"]=PRIMARY_SITE+path;
   return urls;
 }
-
+/** Absolute self-canonical for a page served by `site`; non-zh locales only exist on .com. */
+export function canonicalUrlForSite(site:string,locale:SeoLocale,path:string):string {
+  return locale==="zh"&&site===CHINA_SITE?CHINA_SITE+path:PRIMARY_SITE+localePath(locale,path);
+}
+export function siaiLanguageAlternates():Record<string,string> {
+  return dualSiteLanguageAlternates("/siai");
+}
 export function homeLanguageAlternates():Record<string,string> {
-  return {
-    ...Object.fromEntries(Object.entries(languageAlternates("/")).map(([lang,path])=>[lang,PRIMARY_SITE+path])),
-    "zh-CN":CHINA_SITE+"/",
-    zh:PRIMARY_SITE+"/",
-  };
+  return dualSiteLanguageAlternates("/");
 }
