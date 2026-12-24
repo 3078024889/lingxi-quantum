@@ -34,6 +34,7 @@ const SEO:Record<string,SeoEntry>={
  "audio-transcription":{title:"音频转文字｜录音转文字",description:"把录音、采访、会议等音频内容转成可编辑文字。",keywords:["音频转文字","录音转文字","语音转文字"]},
  "subtitle-translate":{title:"字幕翻译｜SRT/VTT/ASS双语字幕九语言互译",description:"翻译 SRT、VTT、ASS、SSA、SBV 字幕并保留时间轴，可输出双语字幕、批量处理，本地翻译不上传。",keywords:["字幕翻译","SRT翻译","VTT翻译","ASS字幕翻译","双语字幕","视频字幕翻译"]},
  "subtitle-tools":{title:"字幕校对｜SRT/VTT/ASS/SBV互转与时间轴调整",description:"字幕格式互转、时间整体偏移、帧率转换与逐条校对，批量处理，本地完成不上传。",keywords:["SRT工具","VTT转SRT","ASS转SRT","字幕时间轴","字幕校对"]},
+ "audio-editor":{title:"音频剪辑与格式转换｜裁剪拼接、变速变调、MP3/WAV/FLAC互转",description:"在线音频剪辑：波形拖拽裁剪、多段拼接、变速变调、音量淡入淡出、降噪强度可调，MP3、WAV、AAC、FLAC、OGG 互转与批量转换，浏览器本地处理不上传。",keywords:["音频剪辑","音频裁剪","音频拼接","音频格式转换","MP3转WAV","变速变调","音频降噪"]},
  "video-toolkit":{title:"在线视频工具｜压缩、裁剪、提取音频",description:"处理常见视频任务：压缩、裁剪、提取音频并保存结果。",keywords:["视频压缩","视频裁剪","视频提取音频"]},
  "video-dubbing":{title:"视频翻译配音｜生成英语配音和字幕",description:"将视频或音频转成英语配音，保存为 MP4 或 WAV，另可下载字幕。语音识别、翻译和配音在设备上完成。",keywords:["视频配音","视频翻译","翻译配音"]},
  "image-watermark-remover":{title:"图片去水印｜修复选中区域",description:"框选图片中需要移除的水印或覆盖区域并修复背景。仅处理有权使用的内容。",keywords:["图片去水印","去水印","图片修复"]},

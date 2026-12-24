@@ -299,8 +299,8 @@ export default function ImageWatermarkWorkbench({batch=false}:{batch?:boolean}){
   return (
     <div className="space-y-4">
       <div role="note" className="rounded-2xl border border-amber-300 bg-amber-50 p-3 text-sm leading-6 text-amber-900">
-        {t("请仅处理你自己拥有或已获授权使用的图片。移除他人作品的水印可能侵犯著作权。",
-           "Only process images you own or are licensed to use. Removing watermarks from others' work may infringe copyright.")}
+        {t("仅处理你拥有权利或已获授权的原图、平台官方导出文件。移除他人作品的水印可能侵犯著作权；本工具不会绕过平台访问控制，需要登录或授权的内容请使用原始文件。",
+           "Only process originals or official platform exports you have rights to use. Removing watermarks from others' work may infringe copyright. This tool does not bypass platform access controls; for login- or permission-gated content, use your original file.")}
       </div>
       <p className="text-sm leading-6 text-[var(--lx-muted)]">
         {t("免费规则：每个工具每账户每 IP 免费 1 次，管理员每天每工具免费 10 次；超出后开通工具包更划算，100+ 工具一次畅用。",

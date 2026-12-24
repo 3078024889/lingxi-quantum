@@ -167,6 +167,7 @@ export const GLOBAL_TOOL_CATALOG=[
   {slug:"number-base-converter",zh:"进制转换",en:"Number Base Converter",mode:"local" as const},
   {slug:"text-to-speech",zh:"文字转语音 / 配音朗读",en:"Text to Speech",mode:"local" as const},
   {slug:"audio-cleanup",zh:"音频降噪 / 人声增强",en:"Audio Cleanup",mode:"local" as const},
+  {slug:"audio-editor",zh:"音频剪辑与格式转换",en:"Audio Editor & Converter",mode:"local" as const},
   {slug:"cron-parser",zh:"Cron 表达式解析器",en:"Cron Parser",mode:"local" as const},
   {slug:"batch-pdf",zh:"批量处理 PDF",en:"Batch PDF",mode:"local" as const},
   {slug:"pdf-to-jpg",zh:"PDF 转 JPG",en:"PDF to JPG",mode:"local" as const},

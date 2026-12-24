@@ -80,6 +80,7 @@ const TITLES:Record<string,Partial<T>>={
 "subtitle-tools":L("字幕 SRT / VTT 工具","Subtitle SRT / VTT Tools","字幕 SRT / VTT ツール","자막 SRT / VTT 도구","Outils SRT / VTT","SRT / VTT Werkzeuge","Herramientas SRT / VTT","Ferramentas SRT / VTT","أدوات SRT / VTT"),
 "video-transcription":L("视频转文字","Video Transcription","動画文字起こし","영상 음성 텍스트 변환","Transcription vidéo","Video-Transkription","Transcripción de vídeo","Transcrição de vídeo","تفريغ الفيديو"),
 "text-to-speech":L("文字转语音 / 配音朗读","Text to Speech","テキスト読み上げ","텍스트 음성 변환","Synthèse vocale","Text zu Sprache","Texto a voz","Texto para fala","تحويل النص إلى كلام"),
+"audio-editor":L("音频剪辑与格式转换","Audio Editor & Converter","音声編集・形式変換","오디오 편집 및 형식 변환","Éditeur et convertisseur audio","Audio-Editor & Konverter","Editor y conversor de audio","Editor e conversor de áudio","محرر ومحول الصوت"),
 "audio-transcription":L("音频转文字","Audio Transcription","音声文字起こし","오디오 텍스트 변환","Transcription audio","Audio-Transkription","Transcripción de audio","Transcrição de áudio","تفريغ الصوت"),
 "subtitle-translate":L("字幕翻译","Subtitle Translation","字幕翻訳","자막 번역","Traduction de sous-titres","Untertitel übersetzen","Traducir subtítulos","Traduzir legendas","ترجمة الترجمة النصية"),
 "video-dubbing":L("视频配音","Video Dubbing","動画吹き替え","영상 더빙","Doublage vidéo","Video-Synchronisation","Doblaje de vídeo","Dobragem de vídeo","دبلجة الفيديو"),

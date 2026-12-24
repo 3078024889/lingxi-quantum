@@ -19,7 +19,7 @@ const TABLE=new Set([
  "xlsx-to-csv","csv-to-xlsx","csv-json","ics-to-csv","vcf-to-csv","json-formatter"
 ]);
 const MEDIA=new Set([
- "video-toolkit","rotate-video","video-watermark-remover","reverse-video","loop-video","stop-motion-video","audio-cleanup","ai-video-audio-check"
+ "video-toolkit","rotate-video","video-watermark-remover","reverse-video","loop-video","stop-motion-video","audio-cleanup","audio-editor","ai-video-audio-check"
 ]);
 const TEXT=new Set([
  "text-counter","zh-convert","json-formatter","remove-duplicate-lines","remove-empty-lines","url-encode-decode","base64-encode-decode",
