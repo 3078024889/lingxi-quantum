@@ -17,7 +17,7 @@ export function tutorialCopy(locale:SeoLocale,freeAcceptance=false):readonly str
 }
 
 
-type GuideGroup = "file"|"compress"|"pdf"|"pdfEditor"|"pdfSign"|"pdfMerge"|"pdfSplit"|"image"|"audio"|"audioCleanup"|"video"|"text"|"qr"|"ocr"|"privacy"|"tempMail"|"translate"|"web";
+type GuideGroup = "file"|"compress"|"pdf"|"pdfEditor"|"pdfSign"|"pdfMerge"|"pdfSplit"|"image"|"audio"|"audioCleanup"|"video"|"text"|"qr"|"ocr"|"privacy"|"translate"|"web";
 const GUIDE_GROUP_BY_SLUG:Record<string,GuideGroup>={
  "pdf-editor":"pdfEditor","e-sign-pdf":"pdfSign","pdf-pages":"pdf","pdf-merge-split":"pdfMerge","merge-pdf":"pdfMerge","split-pdf":"pdfSplit","compress-pdf":"pdf","pdf-compress":"pdf","pdf-crop":"pdf","pdf-redact":"pdf","pdf-to-jpg":"pdf","pdf-to-xlsx":"pdf","pdf-watermark":"pdf","pdf-metadata-editor":"pdf","pdf-compare":"pdf","pdf-flatten":"pdf","pdf-permissions":"pdf","pdf-protect":"pdf","pdf-unlock":"pdf","pdf-overlay":"pdf","pdf-page-numbers":"pdf","pdf-pages-per-sheet":"pdf","pdf-search":"pdf","pdf-to-text":"pdf","pdf-to-word":"pdf","pdf-to-markdown":"pdf","pdf-web-optimize":"pdf","pdf-inspect":"pdf","pdf-attachments":"pdf","pdf-bates-numbering":"pdf","pdf-bookmarks":"pdf","pdf-rasterize":"pdf","pdf-grayscale":"pdf","pdf-halve-pages":"pdf","pdf-remove-metadata":"pdf","pdf-remove-annotations":"pdf","pdf-viewer-preferences":"pdf","pdf-page-size":"pdf",
  "png-to-jpg":"image","jpg-to-png":"image","webp-to-jpg":"image","compress-image":"compress","compress-image-to-20kb":"compress","compress-image-to-50kb":"compress","compress-image-to-100kb":"compress","compress-image-to-200kb":"compress","compress-image-to-500kb":"compress","resize-image":"image","remove-exif":"image","heic-to-jpg":"image","heic-local":"image","avif-to-jpg":"image","bmp-to-png":"image","gif-to-jpg":"image","ico-to-png":"image","jfif-to-jpg":"image","svg-to-png":"image","long-image":"image","image-to-pdf":"image","image-to-pdf-pro":"image","batch-image":"image","image-watermark-remover":"image","batch-image-watermark-remover":"image","screenshot-redact":"image","handwriting-ocr":"image","id-photo-ai":"image",
@@ -26,7 +26,7 @@ const GUIDE_GROUP_BY_SLUG:Record<string,GuideGroup>={
  "text-counter":"text","remove-duplicate-lines":"text","remove-empty-lines":"text","url-encode-decode":"text","base64-encode-decode":"text","json-formatter":"text","timestamp-converter":"text","csv-json":"text","text-diff":"text","regex-tester":"text","url-parser":"text","jwt-decoder":"text","number-base-converter":"text","uuid-generator":"text","cron-parser":"text","md5-sha256":"file","xml-formatter":"text",
  "qr-code-generator":"qr","qr-code-reader":"qr","qr-safe-reader":"qr",
  "ocr":"ocr","pdf-ocr":"ocr",
- "privacy-cleaner":"privacy","burn-after-read":"privacy","temp-mail":"tempMail",
+ "privacy-cleaner":"privacy","burn-after-read":"privacy","temp-mail":"privacy",
  "document-translate":"translate","image-translator":"translate","subtitle-translate":"translate","video-translate":"translate",
 };
 const TASK_GUIDES:Record<SeoLocale,Record<GuideGroup,readonly [string,string,string]>>={
@@ -44,9 +44,8 @@ const TASK_GUIDES:Record<SeoLocale,Record<GuideGroup,readonly [string,string,str
   video:["上传视频文件。","选择本页面提供的视频处理功能和对应参数。","预览后导出，检查画面、声音和播放是否正常。"],
   text:["输入或粘贴要处理的文本。","选择编码、格式或转换方向。","执行后核对结果，再复制或下载。"],
   qr:["输入网址、文本，或选择二维码内容类型。","填写对应内容，例如网址、Wi‑Fi 或联系人信息。","生成后用手机扫码核验，再保存二维码图片。"],
-  ocr:["上传图片或扫描版 PDF。","选择图片或文档所使用的识别语言。","开始识别，校对提取文字，再保存 TXT。"],
+  ocr:["上传图片或扫描版 PDF（最多 30 个），文件只在浏览器本地识别。","选择识别语言和场景模式（通用/扫描件/证件/发票/车牌），系统自动优化参数。","逐行对照原图校对标红的低置信度文字，复制或导出 TXT、Markdown、Word，表格可导出 Excel，批量可打包 ZIP。"],
   privacy:["选择需要清理或保护的内容。","先查看检测到的信息及本次将执行的操作。","确认后处理，下载结果并复查隐私信息。"],
-  tempMail:["选域名与有效期，生成临时邮箱并复制地址（每天免费1次，管理员10次）。","把地址填到注册页面，回到收件箱等验证码大字出现，一键复制。","用完一键换号或销毁；到期邮箱与邮件自动删除，重要账号请用长期邮箱。"],
   translate:["上传需要翻译的文件，或选择待翻译内容。","选择源语言和目标语言；如页面提示上传或费用确认，先核对再继续。","检查人名、数字、术语和排版，再导出译文。"],
   web:["输入公开网页的网址。","读取后检查网页标题和提取内容是否正确。","确认素材无误后，再继续交给 SASI 制作视频。"]
  },
@@ -64,9 +63,8 @@ const TASK_GUIDES:Record<SeoLocale,Record<GuideGroup,readonly [string,string,str
   video:["Upload the video file.","Choose the video operation and settings available on this page.","Preview and export the result, then check the picture, audio and playback."],
   text:["Enter or paste the text to process.","Choose the encoding, format or conversion direction.","Run the tool, check the result, then copy or download it."],
   qr:["Enter a URL or text, or choose a QR content type.","Fill in the details required for that type, such as Wi-Fi or contact information.","Generate the QR code, scan it with a phone to verify, then save the image."],
-  ocr:["Upload an image or scanned PDF.","Choose the language used in the image or document.","Run text recognition, review the extracted text, then save it."],
+  ocr:["Upload images or scanned PDFs (up to 30); recognition runs locally in your browser.","Pick the language and scene mode (general, scan, ID, invoice, plate) for auto-tuned parameters.","Proofread low-confidence lines against the original, then copy or export TXT, Markdown or Word; tables export to Excel and batches zip together."],
   privacy:["Choose the content or file you want to protect or clean.","Review the information detected and the action that will be applied.","Confirm the action, then download and check the result."],
-  tempMail:["Pick a domain and lifetime, create the inbox and copy the address (1 free/day, admins 10).","Use it on the sign-up page; codes appear large in the inbox with one-tap copy.","Rotate to a new address or destroy it; expiry deletes mailbox and mail."],
   translate:["Choose the document or media you want to translate.","Select the source and target languages; review any upload or price confirmation before continuing.","Check names, numbers, terminology and layout, then export the translation."],
   web:["Enter the URL of a public webpage.","Read the page title and extracted content to confirm it is the intended source.","Continue to SASI only after checking the source information."]
  },
@@ -86,7 +84,6 @@ const TASK_GUIDES:Record<SeoLocale,Record<GuideGroup,readonly [string,string,str
   qr:["URLやテキストを入力するか、QRの種類を選びます。","Wi-Fiや連絡先など、必要な情報を入力します。","QRを生成し、スマートフォンで読み取って確認してから保存します。"],
   ocr:["画像またはスキャンPDFをアップロードします。","文書で使われている認識言語を選びます。","文字認識を実行し、抽出結果を確認して保存します。"],
   privacy:["保護または整理したい内容・ファイルを選びます。","検出された情報と実行する処理を確認します。","処理を確定し、結果をダウンロードして確認します。"],
-  tempMail:["Pick a domain and lifetime, create the inbox and copy the address (1 free/day, admins 10).","Use it on the sign-up page; codes appear large in the inbox with one-tap copy.","Rotate to a new address or destroy it; expiry deletes mailbox and mail."],
   translate:["翻訳する文書またはメディアを選びます。","原文と翻訳先の言語を選び、アップロードや料金の確認があれば確認します。","名前、数字、用語、レイアウトを確認して翻訳結果を書き出します。"],
   web:["公開ウェブページのURLを入力します。","読み取ったページ名と内容が正しいか確認します。","内容を確認してからSASIで動画制作へ進みます。"]
  },
@@ -106,7 +103,6 @@ const TASK_GUIDES:Record<SeoLocale,Record<GuideGroup,readonly [string,string,str
   qr:["URL이나 텍스트를 입력하거나 QR 콘텐츠 유형을 선택하세요.","Wi-Fi 또는 연락처 정보 등 필요한 내용을 입력하세요.","QR을 생성하고 휴대전화로 스캔해 확인한 뒤 저장하세요."],
   ocr:["이미지 또는 스캔 PDF를 업로드하세요.","문서에 사용된 인식 언어를 선택하세요.","문자 인식을 실행하고 추출된 텍스트를 확인한 뒤 저장하세요."],
   privacy:["보호하거나 정리할 내용 또는 파일을 선택하세요.","감지된 정보와 적용될 작업을 확인하세요.","작업을 확정하고 결과를 다운로드해 다시 확인하세요."],
-  tempMail:["Pick a domain and lifetime, create the inbox and copy the address (1 free/day, admins 10).","Use it on the sign-up page; codes appear large in the inbox with one-tap copy.","Rotate to a new address or destroy it; expiry deletes mailbox and mail."],
   translate:["번역할 문서나 미디어를 선택하세요.","원본 언어와 대상 언어를 선택하고 업로드·요금 확인이 있으면 검토하세요.","이름, 숫자, 용어와 레이아웃을 확인한 뒤 번역 결과를 내보내세요."],
   web:["공개 웹페이지 URL을 입력하세요.","읽어 온 페이지 제목과 내용이 올바른지 확인하세요.","출처 정보를 확인한 뒤 SASI에서 영상 제작을 계속하세요."]
  },
@@ -126,7 +122,6 @@ const TASK_GUIDES:Record<SeoLocale,Record<GuideGroup,readonly [string,string,str
   qr:["Saisissez une URL ou un texte, ou choisissez le type de QR.","Renseignez les informations requises, comme le Wi-Fi ou un contact.","Générez le QR, scannez-le avec un téléphone pour le vérifier, puis enregistrez l’image."],
   ocr:["Importez une image ou un PDF numérisé.","Choisissez la langue utilisée dans le document.","Lancez la reconnaissance, vérifiez le texte extrait puis enregistrez-le."],
   privacy:["Choisissez le contenu ou le fichier à protéger ou nettoyer.","Vérifiez les informations détectées et l’action prévue.","Confirmez, téléchargez le résultat et contrôlez-le."],
-  tempMail:["Pick a domain and lifetime, create the inbox and copy the address (1 free/day, admins 10).","Use it on the sign-up page; codes appear large in the inbox with one-tap copy.","Rotate to a new address or destroy it; expiry deletes mailbox and mail."],
   translate:["Choisissez le document ou le média à traduire.","Sélectionnez les langues source et cible ; vérifiez toute confirmation d’envoi ou de tarif.","Contrôlez les noms, nombres, termes et la mise en page, puis exportez la traduction."],
   web:["Saisissez l’URL d’une page web publique.","Vérifiez le titre et le contenu extraits pour confirmer la bonne source.","Après vérification, poursuivez dans SASI pour créer la vidéo."]
  },
@@ -146,7 +141,6 @@ const TASK_GUIDES:Record<SeoLocale,Record<GuideGroup,readonly [string,string,str
   qr:["Geben Sie eine URL oder einen Text ein oder wählen Sie einen QR-Inhaltstyp.","Ergänzen Sie die erforderlichen Angaben, etwa WLAN- oder Kontaktdaten.","Erstellen Sie den QR-Code, prüfen Sie ihn mit dem Smartphone und speichern Sie das Bild."],
   ocr:["Laden Sie ein Bild oder ein gescanntes PDF hoch.","Wählen Sie die im Dokument verwendete Erkennungssprache.","Starten Sie OCR, prüfen Sie den erkannten Text und speichern Sie ihn."],
   privacy:["Wählen Sie den Inhalt oder die Datei, die geschützt oder bereinigt werden soll.","Prüfen Sie die erkannten Informationen und die vorgesehene Aktion.","Bestätigen Sie, laden Sie das Ergebnis herunter und kontrollieren Sie es."],
-  tempMail:["Pick a domain and lifetime, create the inbox and copy the address (1 free/day, admins 10).","Use it on the sign-up page; codes appear large in the inbox with one-tap copy.","Rotate to a new address or destroy it; expiry deletes mailbox and mail."],
   translate:["Wählen Sie das zu übersetzende Dokument oder Medium.","Wählen Sie Quell- und Zielsprache und prüfen Sie Upload- oder Preisbestätigungen.","Kontrollieren Sie Namen, Zahlen, Fachbegriffe und Layout und exportieren Sie die Übersetzung."],
   web:["Geben Sie die URL einer öffentlichen Webseite ein.","Prüfen Sie Seitentitel und extrahierte Inhalte auf Richtigkeit.","Fahren Sie erst nach Prüfung der Quelle in SASI mit der Videoerstellung fort."]
  },
@@ -166,7 +160,6 @@ const TASK_GUIDES:Record<SeoLocale,Record<GuideGroup,readonly [string,string,str
   qr:["Introduce una URL o texto, o elige el tipo de contenido QR.","Completa los datos necesarios, como Wi-Fi o información de contacto.","Genera el QR, escanéalo con el móvil para verificarlo y guarda la imagen."],
   ocr:["Sube una imagen o un PDF escaneado.","Elige el idioma utilizado en el documento.","Ejecuta el reconocimiento, revisa el texto extraído y guárdalo."],
   privacy:["Elige el contenido o archivo que quieres proteger o limpiar.","Revisa la información detectada y la acción que se aplicará.","Confirma, descarga el resultado y vuelve a comprobarlo."],
-  tempMail:["Pick a domain and lifetime, create the inbox and copy the address (1 free/day, admins 10).","Use it on the sign-up page; codes appear large in the inbox with one-tap copy.","Rotate to a new address or destroy it; expiry deletes mailbox and mail."],
   translate:["Elige el documento o medio que quieres traducir.","Selecciona los idiomas de origen y destino; revisa cualquier confirmación de carga o precio.","Comprueba nombres, números, términos y formato y exporta la traducción."],
   web:["Introduce la URL de una página web pública.","Comprueba el título y el contenido extraído para confirmar la fuente.","Tras verificar la información, continúa en SASI para crear el vídeo."]
  },
@@ -186,7 +179,6 @@ const TASK_GUIDES:Record<SeoLocale,Record<GuideGroup,readonly [string,string,str
   qr:["Digite uma URL ou texto, ou escolha o tipo de conteúdo do QR.","Preencha os dados necessários, como Wi-Fi ou contato.","Gere o QR, leia com o celular para conferir e salve a imagem."],
   ocr:["Envie uma imagem ou PDF digitalizado.","Escolha o idioma usado no documento.","Execute o reconhecimento, revise o texto extraído e salve."],
   privacy:["Escolha o conteúdo ou arquivo que deseja proteger ou limpar.","Confira as informações detectadas e a ação que será aplicada.","Confirme, baixe o resultado e verifique novamente."],
-  tempMail:["Pick a domain and lifetime, create the inbox and copy the address (1 free/day, admins 10).","Use it on the sign-up page; codes appear large in the inbox with one-tap copy.","Rotate to a new address or destroy it; expiry deletes mailbox and mail."],
   translate:["Escolha o documento ou mídia que deseja traduzir.","Selecione os idiomas de origem e destino; confira qualquer confirmação de envio ou preço.","Revise nomes, números, termos e formatação e exporte a tradução."],
   web:["Digite a URL de uma página pública.","Confira o título e o conteúdo extraído para confirmar a fonte.","Depois de verificar as informações, continue no SASI para criar o vídeo."]
  },
@@ -206,7 +198,6 @@ const TASK_GUIDES:Record<SeoLocale,Record<GuideGroup,readonly [string,string,str
   qr:["أدخل رابطًا أو نصًا أو اختر نوع محتوى رمز QR.","أكمل البيانات المطلوبة مثل معلومات Wi-Fi أو جهة الاتصال.","أنشئ الرمز وامسحه بالهاتف للتحقق ثم احفظ الصورة."],
   ocr:["ارفع صورة أو ملف PDF ممسوحًا ضوئيًا.","اختر لغة النص الموجود في المستند.","ابدأ التعرف على النص وراجعه ثم احفظه."],
   privacy:["اختر المحتوى أو الملف الذي تريد حمايته أو تنظيفه.","راجع المعلومات المكتشفة والإجراء الذي سيتم تطبيقه.","أكد العملية ونزّل النتيجة ثم تحقق منها."],
-  tempMail:["Pick a domain and lifetime, create the inbox and copy the address (1 free/day, admins 10).","Use it on the sign-up page; codes appear large in the inbox with one-tap copy.","Rotate to a new address or destroy it; expiry deletes mailbox and mail."],
   translate:["اختر المستند أو الوسائط التي تريد ترجمتها.","حدد لغة المصدر واللغة المستهدفة، وراجع أي تأكيد للرفع أو السعر.","تحقق من الأسماء والأرقام والمصطلحات والتنسيق ثم صدّر الترجمة."],
   web:["أدخل عنوان صفحة ويب عامة.","تحقق من عنوان الصفحة والمحتوى المستخرج للتأكد من المصدر.","بعد مراجعة المعلومات، تابع إلى SASI لإنشاء الفيديو."]
  }
