@@ -27,6 +27,73 @@ const COPY:Record<Language,{
  pt:{title:"Passe para todas as ferramentas",subtitle:"Um passe para ferramentas atuais e futuras.",free:"Uma utilização grátis por conta, IP e ferramenta ao dia. Enviar e iniciar conta mesmo sem exportar.",new:"Novas ferramentas incluídas",week:"7 dias",month:"30 dias",quarter:"90 dias",year:"365 dias",days:"dias",buy:"Escolher plano",processing:"Confirmando compra…",success:"Compra concluída",login:"Entre na sua conta",insufficient:"Saldo insuficiente",unavailable:"Compra indisponível",balance:"Saldo único",currency:"Moeda",wallet:"Adicionar saldo",scope:"Inclui mais de 100 ferramentas. O SASI continua por tarefa. Uso manual normal ilimitado; abuso automatizado proibido.",existing:"Válido até",refresh:"Atualizar estado",confirmation:"O saldo da moeda escolhida será debitado e a duração será ampliada."},
  ar:{title:"باقة جميع الأدوات",subtitle:"باقة واحدة لجميع الأدوات الحالية والقادمة.",free:"استخدام مجاني واحد يومياً لكل حساب وعنوان IP وأداة. يُحسب رفع الملف وبدء معالجته حتى دون تصدير.",new:"تشمل الأدوات الجديدة",week:"7 أيام",month:"30 يوماً",quarter:"90 يوماً",year:"365 يوماً",days:"يوم",buy:"اختر الباقة",processing:"جارٍ تأكيد الشراء…",success:"تم الشراء بنجاح",login:"سجّل الدخول أولاً",insufficient:"الرصيد غير كافٍ",unavailable:"الشراء غير متاح الآن",balance:"الرصيد الموحد",currency:"العملة",wallet:"شحن الرصيد",scope:"تشمل أكثر من 100 أداة عملية. تظل مهام SASI مدفوعة على حدة. الاستخدام اليدوي المعتاد غير محدود ويُمنع الاستخدام الآلي المسيء.",existing:"صالحة حتى",refresh:"تحديث الحالة",confirmation:"سيُخصم الرصيد بالعملة المختارة وستُمدد مدة الباقة."}
 };
+
+// Free vs ToolPass comparison, plain language, nine languages. Prices unchanged.
+const COMPARE:Record<Language,{heading:string;freeCol:string;passCol:string;rows:Array<[string,string,string]>}> = {
+ zh:{heading:"免费和工具包，差在哪？",freeCol:"免费",passCol:"工具包",rows:[
+  ["每天能用几次","每个工具每天免费 1 次","不限次，正常使用随便用"],
+  ["能用哪些工具","100+ 工具都能试","100+ 工具全开，新工具自动加入"],
+  ["批量处理","整批算 1 次","整批不限次"],
+  ["文件隐私","多数工具本地处理不上传","同左"],
+  ["到期怎么办","第二天免费次数恢复","不自动续费，到期不扣款；再买可叠加时长"],
+  ["适合谁","偶尔处理一两个文件","每天办公、批量处理、赶工期"]]},
+ en:{heading:"Free vs ToolPass",freeCol:"Free",passCol:"ToolPass",rows:[
+  ["Uses per day","1 free use per tool","Unlimited ordinary use"],
+  ["Tools included","Try all 100+ tools","All 100+ tools, new ones included"],
+  ["Batch jobs","A whole batch counts once","Unlimited batches"],
+  ["File privacy","Most tools run locally, no upload","Same"],
+  ["When it ends","Free uses reset next day","No auto-renewal, no charge at expiry; renewals stack"],
+  ["Best for","An occasional file or two","Daily work, batches and deadlines"]]},
+ ja:{heading:"無料とToolPassの違い",freeCol:"無料",passCol:"ToolPass",rows:[
+  ["1日の利用回数","各ツール毎日1回無料","通常利用は無制限"],
+  ["対象ツール","100以上のツールを試せる","100以上すべて＋新ツールも対象"],
+  ["一括処理","一括で1回分","一括も無制限"],
+  ["ファイルのプライバシー","多くはローカル処理で送信なし","同じ"],
+  ["期限後","翌日に無料回数が回復","自動更新なし、期限で課金なし。追加購入で延長"],
+  ["向いている人","たまに1〜2ファイル","毎日・一括・急ぎの作業"]]},
+ ko:{heading:"무료와 ToolPass 차이",freeCol:"무료",passCol:"ToolPass",rows:[
+  ["하루 이용 횟수","도구마다 하루 1회 무료","일반 사용 무제한"],
+  ["이용 도구","100개 이상 도구 체험","100개 이상 전부, 신규 도구 포함"],
+  ["일괄 처리","전체 묶음이 1회","일괄도 무제한"],
+  ["파일 개인정보","대부분 로컬 처리, 업로드 없음","동일"],
+  ["만료 후","다음 날 무료 횟수 복구","자동 갱신 없음, 만료 시 과금 없음. 재구매 시 기간 누적"],
+  ["추천 대상","가끔 파일 한두 개","매일 업무, 일괄, 마감 작업"]]},
+ fr:{heading:"Gratuit ou ToolPass ?",freeCol:"Gratuit",passCol:"ToolPass",rows:[
+  ["Usages par jour","1 usage gratuit par outil","Usage ordinaire illimité"],
+  ["Outils inclus","Essayez les 100+ outils","Les 100+ outils, nouveautés incluses"],
+  ["Traitement par lot","Un lot compte pour un usage","Lots illimités"],
+  ["Confidentialité","La plupart traitent localement, sans envoi","Identique"],
+  ["À l'expiration","Les usages gratuits reviennent le lendemain","Pas de renouvellement auto, aucun débit ; les achats se cumulent"],
+  ["Pour qui","Un fichier de temps en temps","Travail quotidien, lots et délais"]]},
+ de:{heading:"Gratis oder ToolPass?",freeCol:"Gratis",passCol:"ToolPass",rows:[
+  ["Nutzungen pro Tag","1 Gratis-Nutzung pro Tool","Gewöhnliche Nutzung unbegrenzt"],
+  ["Tools","Alle 100+ Tools testen","Alle 100+ Tools, neue inklusive"],
+  ["Stapelverarbeitung","Ein Stapel zählt einmal","Unbegrenzte Stapel"],
+  ["Datei-Privatsphäre","Meist lokal, ohne Upload","Gleich"],
+  ["Nach Ablauf","Gratis-Nutzungen am nächsten Tag zurück","Keine Auto-Verlängerung, keine Abbuchung; Verlängerungen addieren sich"],
+  ["Für wen","Gelegentlich eine Datei","Tägliche Arbeit, Stapel und Fristen"]]},
+ es:{heading:"Gratis o ToolPass",freeCol:"Gratis",passCol:"ToolPass",rows:[
+  ["Usos al día","1 uso gratis por herramienta","Uso habitual ilimitado"],
+  ["Herramientas","Prueba las más de 100 herramientas","Todas, incluidas las nuevas"],
+  ["Lotes","Un lote cuenta como un uso","Lotes ilimitados"],
+  ["Privacidad","La mayoría procesa localmente, sin subir","Igual"],
+  ["Al vencer","Los usos gratis vuelven al día siguiente","Sin renovación automática ni cargos; las compras se suman"],
+  ["Para quién","Un archivo de vez en cuando","Trabajo diario, lotes y plazos"]]},
+ pt:{heading:"Grátis ou ToolPass",freeCol:"Grátis",passCol:"ToolPass",rows:[
+  ["Usos por dia","1 uso grátis por ferramenta","Uso normal ilimitado"],
+  ["Ferramentas","Teste as mais de 100 ferramentas","Todas, incluindo as novas"],
+  ["Lotes","Um lote conta como um uso","Lotes ilimitados"],
+  ["Privacidade","A maioria processa localmente, sem enviar","Igual"],
+  ["Ao expirar","Os usos grátis voltam no dia seguinte","Sem renovação automática nem cobrança; compras acumulam"],
+  ["Para quem","Um arquivo de vez em quando","Trabalho diário, lotes e prazos"]]},
+ ar:{heading:"المجاني مقابل الباقة",freeCol:"مجاني",passCol:"الباقة",rows:[
+  ["مرات الاستخدام يومياً","مرة مجانية لكل أداة","استخدام عادي غير محدود"],
+  ["الأدوات","جرّب أكثر من 100 أداة","كل الأدوات والأدوات الجديدة"],
+  ["المعالجة الجماعية","الدفعة كلها تُحسب مرة","دفعات غير محدودة"],
+  ["خصوصية الملفات","معظم الأدوات تعمل محلياً دون رفع","نفس الشيء"],
+  ["بعد الانتهاء","تعود المرات المجانية في اليوم التالي","لا تجديد تلقائي ولا خصم؛ المشتريات تتراكم"],
+  ["من يناسبه","ملف أو ملفان أحياناً","العمل اليومي والدفعات والمواعيد"]]}
+};
 type Currency="CNY"|"USD";
 type PaymentChoice="wallet"|"wechat"|"alipay"|"paypal";
 type Offer=(typeof ALL_TOOLS_PASS_CATALOG)[number];
@@ -106,6 +173,7 @@ export default function AllToolsPassPage(){
  },[]);
  useEffect(()=>{void refresh()},[currency]);
  useEffect(()=>{paymentBusyRef.current=busy},[busy]);
+
  useEffect(()=>{
   if(!selected)return;
   const prior=document.activeElement instanceof HTMLElement?document.activeElement:null;
@@ -144,6 +212,15 @@ export default function AllToolsPassPage(){
   {id:"paypal" as const,label:"PayPal",ready:paymentReady&&providers.paypal}
  ]).filter(choice=>inMiniProgram===false||choice.id==="wallet");
  const selectedChoice=choices.find(x=>x.id===method);
+ // Default to direct payment (WeChat/Alipay/PayPal) so buying is one step, no top-up first.
+ useEffect(()=>{
+  if(!selected||method)return;
+  const direct=choices.find(choice=>choice.id!=="wallet"&&choice.ready);
+  const fallback=choices.find(choice=>choice.ready);
+  const pick=direct||fallback;
+  if(pick)setMethod(pick.id);
+ },[selected?.sku,method,paymentReady,providers.wechat,providers.alipay,providers.paypal,inMiniProgram,currency]);
+
  function openOffer(offer:Offer){
   setSelected(offer);setMethod(null);setMessage("");setRequest(null);
   void refresh();
@@ -196,6 +273,7 @@ export default function AllToolsPassPage(){
 
      <h1 className={premium.title} id="toolpass-membership-title">{zh?"工具包会员":c.title}<span>ToolPass</span></h1>
      <p className={premium.lead}>{toolPassUiText(lang,"畅享 100+ 实用工具，划算又高效","Unlock 100+ practical tools. One membership, more possibilities.")}</p>
+     <p className={premium.lead}>{c.free}</p>
      <ul className={premium.benefits}>
       <li><span className={premium.check} aria-hidden="true">✓</span><b>{toolPassUiText(lang,"全站 100+ 工具","100+ practical tools")}</b><span>{toolPassUiText(lang,"一站畅用","All in one place")}</span></li>
       <li><span className={premium.check} aria-hidden="true">✓</span><b>{toolPassUiText(lang,"持续更新","Always evolving")}</b><span>{toolPassUiText(lang,"新工具同步加入","New tools included")}</span></li>
@@ -233,6 +311,11 @@ export default function AllToolsPassPage(){
     <span><b>⟳</b>{toolPassUiText(lang,"新增工具持续更新","New tools always included")}</span>
     <span><b>ϟ</b>{toolPassUiText(lang,"即买即用 · 高效省心","Instant access after verified purchase")}</span>
    </div>
+   <section className={premium.compare} aria-label={COMPARE[(lang in COMPARE?lang:"en") as Language].heading}>
+    <h2>{COMPARE[(lang in COMPARE?lang:"en") as Language].heading}</h2>
+    <table><thead><tr><th scope="col"></th><th scope="col">{COMPARE[(lang in COMPARE?lang:"en") as Language].freeCol}</th><th scope="col">{COMPARE[(lang in COMPARE?lang:"en") as Language].passCol}</th></tr></thead>
+    <tbody>{COMPARE[(lang in COMPARE?lang:"en") as Language].rows.map(row=><tr key={row[0]}><th scope="row">{row[0]}</th><td>{row[1]}</td><td>{row[2]}</td></tr>)}</tbody></table>
+   </section>
   </div>
   <h2 className={premium.sectionHeading}><LxText zh="账户余额与购买" en="Balance and purchase" ja="残高と購入" ko="잔액 및 구매" fr="Solde et achat" de="Guthaben und Kauf" es="Saldo y compra" pt="Saldo e compra" ar="الرصيد والشراء"/></h2>
   <section className={premium.lowerPanels}>
@@ -260,15 +343,18 @@ export default function AllToolsPassPage(){
   <h2 className={premium.sectionHeading}><LxText zh="开通流程" en="How to activate" ja="利用開始の流れ" ko="활성화 절차" fr="Étapes d’activation" de="Aktivierung" es="Cómo activar" pt="Como ativar" ar="خطوات التفعيل"/></h2>
   <ol className={premium.steps}>
    <li><span aria-hidden="true">01</span><div><h3><LxText zh="选择方案" en="Choose a plan" ja="プランを選ぶ" ko="요금제 선택" fr="Choisir un forfait" de="Pass auswählen" es="Elegir un plan" pt="Escolher um plano" ar="اختر خطة"/></h3><p><LxText zh="确认使用周期和计价币种。" en="Choose the term and billing currency." ja="利用期間と請求通貨を選びます。" ko="이용 기간과 결제 통화를 선택하세요." fr="Choisissez la durée et la devise de facturation." de="Laufzeit und Abrechnungswährung auswählen." es="Elige la duración y la moneda de pago." pt="Escolha a duração e a moeda de pagamento." ar="اختر المدة وعملة الفوترة."/></p></div></li>
-   <li><span aria-hidden="true">02</span><div><h3><LxText zh="确认订单" en="Confirm the order" ja="注文を確認" ko="주문 확인" fr="Confirmer la commande" de="Bestellung bestätigen" es="Confirmar el pedido" pt="Confirmar a encomenda" ar="أكد الطلب"/></h3><p><LxText zh="选择可用的支付方式，余额不足时可按需充值。" en="Select an available payment method or top up the wallet if needed." ja="使える支払方法を選び、必要に応じてチャージします。" ko="결제 수단을 선택하고 필요한 경우 잔액을 충전하세요." fr="Sélectionnez un moyen de paiement disponible ou rechargez le solde." de="Verfügbare Zahlungsart wählen oder bei Bedarf aufladen." es="Elige un medio de pago disponible o recarga el saldo." pt="Escolha um meio de pagamento disponível ou carregue o saldo." ar="اختر طريقة دفع متاحة أو اشحن الرصيد عند الحاجة."/></p></div></li>
-   <li><span aria-hidden="true">03</span><div><h3><LxText zh="开通成功" en="Activate access" ja="利用権を有効化" ko="이용권 활성화" fr="Activer l’accès" de="Zugang aktivieren" es="Activar el acceso" pt="Ativar o acesso" ar="فعّل الوصول"/></h3><p><LxText zh="购买确认后，返回工具继续使用。" en="Return to the tools once purchase is confirmed." ja="購入確認後、ツールに戻って利用できます。" ko="구매가 확인되면 도구로 돌아가세요." fr="Retrouvez vos outils une fois l’achat confirmé." de="Nach der Kaufbestätigung zu den Werkzeugen zurückkehren." es="Vuelve a las herramientas cuando se confirme la compra." pt="Volte às ferramentas após a confirmação da compra." ar="عد إلى الأدوات بعد تأكيد الشراء."/></p></div></li>
+   <li><span aria-hidden="true">02</span><div><h3><LxText zh="确认订单" en="Confirm the order" ja="注文を確認" ko="주문 확인" fr="Confirmer la commande" de="Bestellung bestätigen" es="Confirmar el pedido" pt="Confirmar a encomenda" ar="أكد الطلب"/></h3><p><LxText zh="微信、支付宝或 PayPal 直接支付开通，无须先充值；也可用账户余额。" en="Pay directly with WeChat, Alipay or PayPal — no top-up needed first. Wallet balance also works." ja="使える支払方法を選び、必要に応じてチャージします。" ko="결제 수단을 선택하고 필요한 경우 잔액을 충전하세요." fr="Sélectionnez un moyen de paiement disponible ou rechargez le solde." de="Verfügbare Zahlungsart wählen oder bei Bedarf aufladen." es="Elige un medio de pago disponible o recarga el saldo." pt="Escolha um meio de pagamento disponível ou carregue o saldo." ar="اختر طريقة دفع متاحة أو اشحن الرصيد عند الحاجة."/></p></div></li>
+   <li><span aria-hidden="true">03</span><div><h3><LxText zh="权益激活" en="Activate access" ja="利用権を有効化" ko="이용권 활성화" fr="Activer l’accès" de="Zugang aktivieren" es="Activar el acceso" pt="Ativar o acesso" ar="فعّل الوصول"/></h3><p><LxText zh="购买确认后，返回工具继续使用。" en="Return to the tools once purchase is confirmed." ja="購入確認後、ツールに戻って利用できます。" ko="구매가 확인되면 도구로 돌아가세요." fr="Retrouvez vos outils une fois l’achat confirmé." de="Nach der Kaufbestätigung zu den Werkzeugen zurückkehren." es="Vuelve a las herramientas cuando se confirme la compra." pt="Volte às ferramentas após a confirmação da compra." ar="عد إلى الأدوات بعد تأكيد الشراء."/></p></div></li>
   </ol>
   <section className={premium.lowerPanels} aria-label={toolPassUiText(lang,"使用帮助与公告","Help and announcements")}>
    <section className={premium.lowerCard}>
     <h2><LxText zh="常见问题" en="Frequently asked questions" ja="よくある質問" ko="자주 묻는 질문" fr="Questions fréquentes" de="Häufige Fragen" es="Preguntas frecuentes" pt="Perguntas frequentes" ar="الأسئلة الشائعة"/></h2>
     <dl className={premium.faq}>
-     <div><dt><LxText zh="充值后是否已开通工具包？" en="Does a top-up activate ToolPass?" ja="チャージだけでToolPassは有効になりますか？" ko="충전하면 ToolPass가 활성화되나요?" fr="Une recharge active-t-elle ToolPass ?" de="Aktiviert eine Aufladung den ToolPass?" es="¿Una recarga activa ToolPass?" pt="Uma recarga ativa o ToolPass?" ar="هل يؤدي شحن الرصيد إلى تفعيل الباقة؟"/></dt><dd><LxText zh="需要完成工具包购买，工具包会马上开通。" en="Complete your ToolPass purchase to activate the membership." ja="ToolPassの購入を完了すると利用権が有効になります。" ko="ToolPass 구매를 완료하면 이용권이 활성화됩니다." fr="L’abonnement s’active une fois l’achat ToolPass terminé." de="Der ToolPass wird nach abgeschlossenem Kauf aktiviert." es="Completa la compra de ToolPass para activar la membresía." pt="Conclua a compra do ToolPass para ativar a licença." ar="أكمل شراء الباقة لتفعيل العضوية."/></dd></div>
-     <div><dt><LxText zh="如何查看剩余会员时间？" en="Where can I check my remaining time?" ja="残りの利用期間はどこで確認できますか？" ko="남은 이용 기간은 어디서 확인하나요?" fr="Où consulter la durée restante ?" de="Wo sehe ich die verbleibende Laufzeit?" es="¿Dónde consulto el tiempo restante?" pt="Onde consulto o tempo restante?" ar="أين يمكنني معرفة المدة المتبقية؟"/></dt><dd><Link href="/account"><LxText zh="在账户里查看工具包和到期时间。" en="See your current membership and expiration date in your account." ja="アカウントで利用権と有効期限を確認できます。" ko="계정에서 이용권과 만료일을 확인하세요." fr="Consultez votre abonnement et sa date d’expiration dans votre compte." de="Laufzeit und Ablaufdatum stehen in Ihrem Konto." es="Consulta tu membresía y fecha de vencimiento en tu cuenta." pt="Consulte a licença e a data de expiração na sua conta." ar="راجع العضوية وتاريخ انتهائها في حسابك."/></Link></dd></div>
+     <div><dt><LxText zh="充值后是否已开通工具包？" en="Does a top-up activate ToolPass?" ja="チャージだけでToolPassは有効になりますか？" ko="충전하면 ToolPass가 활성화되나요?" fr="Une recharge active-t-elle ToolPass ?" de="Aktiviert eine Aufladung den ToolPass?" es="¿Una recarga activa ToolPass?" pt="Uma recarga ativa o ToolPass?" ar="هل يؤدي شحن الرصيد إلى تفعيل الباقة؟"/></dt><dd><LxText zh="需要完成工具包购买，系统确认后会激活对应权益。" en="Complete your ToolPass purchase to activate the membership." ja="ToolPassの購入を完了すると利用権が有効になります。" ko="ToolPass 구매를 완료하면 이용권이 활성화됩니다." fr="L’abonnement s’active une fois l’achat ToolPass terminé." de="Der ToolPass wird nach abgeschlossenem Kauf aktiviert." es="Completa la compra de ToolPass para activar la membresía." pt="Conclua a compra do ToolPass para ativar a licença." ar="أكمل شراء الباقة لتفعيل العضوية."/></dd></div>
+     <div><dt><LxText zh="如何查看剩余会员时间？" en="Where can I check my remaining time?" ja="残りの利用期間はどこで確認できますか？" ko="남은 이용 기간은 어디서 확인하나요?" fr="Où consulter la durée restante ?" de="Wo sehe ich die verbleibende Laufzeit?" es="¿Dónde consulto el tiempo restante?" pt="Onde consulto o tempo restante?" ar="أين يمكنني معرفة المدة المتبقية؟"/></dt><dd><Link href="/account"><LxText zh="在账户内查看实际权益和有效期。" en="See your current membership and expiration date in your account." ja="アカウントで利用権と有効期限を確認できます。" ko="계정에서 이용권과 만료일을 확인하세요." fr="Consultez votre abonnement et sa date d’expiration dans votre compte." de="Laufzeit und Ablaufdatum stehen in Ihrem Konto." es="Consulta tu membresía y fecha de vencimiento en tu cuenta." pt="Consulte a licença e a data de expiração na sua conta." ar="راجع العضوية وتاريخ انتهائها في حسابك."/></Link></dd></div>
+    <div><dt><LxText zh="会不会自动续费？" en="Does it auto-renew?" ja="自動更新されますか？" ko="자동 갱신되나요?" fr="Renouvellement automatique ?" de="Automatische Verlängerung?" es="¿Se renueva automáticamente?" pt="Renova automaticamente?" ar="هل يتجدد تلقائياً؟"/></dt><dd><LxText zh="不会。到期不扣款，想继续再买一次，时长可以叠加。" en="No. Nothing is charged at expiry. Buy again to extend; durations stack." ja="されません。期限で課金はなく、再購入で延長できます。" ko="아니요. 만료 시 과금되지 않으며 재구매하면 기간이 누적됩니다." fr="Non. Aucun débit à l'expiration ; rachetez pour prolonger, les durées se cumulent." de="Nein. Keine Abbuchung bei Ablauf; erneuter Kauf verlängert die Laufzeit." es="No. No se cobra al vencer; compra de nuevo para ampliar, las duraciones se suman." pt="Não. Nada é cobrado ao expirar; compre de novo para prolongar, as durações acumulam." ar="لا. لا يُخصم شيء عند الانتهاء؛ اشترِ مجدداً للتمديد وتتراكم المدد."/></dd></div>
+     <div><dt><LxText zh="可以退款吗？" en="Can I get a refund?" ja="返金できますか？" ko="환불이 가능한가요?" fr="Remboursement possible ?" de="Rückerstattung möglich?" es="¿Puedo pedir un reembolso?" pt="Posso pedir reembolso?" ar="هل يمكن استرداد المبلغ؟"/></dt><dd><LxText zh="未消耗的充值本金可申请退回原支付方式；重复扣款或权益未到账请联系客服。" en="Unused top-up principal can be returned to the original payment method. For duplicate charges or missing access, contact support." ja="未使用のチャージ本金は元の支払方法へ返金申請できます。重複請求や利用権未反映はサポートへ。" ko="미사용 충전 원금은 원래 결제 수단으로 환불 신청할 수 있습니다. 중복 결제나 이용권 미반영은 고객지원에 문의하세요." fr="Le solde non utilisé peut être remboursé sur le moyen d'origine. Pour un double débit ou un accès manquant, contactez le support." de="Nicht verbrauchtes Guthaben kann auf die ursprüngliche Zahlungsart zurückerstattet werden. Bei Doppelabbuchung oder fehlendem Zugang hilft der Support." es="El saldo no usado puede devolverse al medio de pago original. Para cargos duplicados o acceso no activado, contacta con soporte." pt="O saldo não usado pode voltar ao meio de pagamento original. Para cobrança duplicada ou acesso não ativado, fale com o suporte." ar="يمكن إعادة الرصيد غير المستخدم إلى طريقة الدفع الأصلية. للخصم المكرر أو عدم تفعيل الوصول تواصل مع الدعم."/> <Link href="/refunds"><LxText zh="查看退款说明" en="Refund policy" ja="返金ポリシー" ko="환불 정책" fr="Politique de remboursement" de="Rückerstattungsrichtlinie" es="Política de reembolsos" pt="Política de reembolso" ar="سياسة الاسترداد"/></Link></dd></div>
+     <div><dt><LxText zh="需要发票怎么办？" en="How do I get an invoice or receipt?" ja="領収書が必要な場合は？" ko="영수증이 필요하면?" fr="Besoin d'une facture ?" de="Rechnung benötigt?" es="¿Necesitas factura?" pt="Precisa de fatura?" ar="تحتاج إلى فاتورة؟"/></dt><dd><LxText zh="请把订单号发到 support@lingxifield.com，客服会协助处理。" en="Email your order number to support@lingxifield.com and support will help." ja="注文番号を support@lingxifield.com へ送ってください。" ko="주문 번호를 support@lingxifield.com 으로 보내주세요." fr="Envoyez votre numéro de commande à support@lingxifield.com." de="Senden Sie Ihre Bestellnummer an support@lingxifield.com." es="Envía tu número de pedido a support@lingxifield.com." pt="Envie o número do pedido para support@lingxifield.com." ar="أرسل رقم الطلب إلى support@lingxifield.com."/></dd></div>
     </dl>
    </section>
    <div className={premium.lowerCard}>
