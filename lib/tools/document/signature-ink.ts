@@ -36,7 +36,10 @@ export function extractHandwritingPixels(source:Uint8ClampedArray,width:number,h
   const L=Math.max(0,x-broadRadius),R=Math.min(width,x+broadRadius+1),T=Math.max(0,y-broadRadius),B=Math.min(height,y+broadRadius+1);
   const broad=(integral[B*stride+R]-integral[T*stride+R]-integral[B*stride+L]+integral[T*stride+L])/((R-L)*(B-T));
   const contrast=Math.max(avg,broad)-lum[idx];
-  const alpha=Math.round(255*Math.max(0,Math.min(1,(contrast-threshold)/feather)))*(source[k+3]/255);
+  // Gamma-lift the alpha ramp: faint pencil/fine-pen strokes sit just above
+  // the threshold and a linear ramp renders them nearly invisible on the page.
+  const ramp=Math.max(0,Math.min(1,(contrast-threshold)/feather));
+  const alpha=Math.round(255*Math.pow(ramp,.6))*(source[k+3]/255);
   if(alpha>=18){mask[idx]=alpha;counted++;minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y)}
  }
  // Refuse ambiguous, blank or overwhelmingly dark photos, rather than exporting a dirty rectangle.
@@ -62,8 +65,13 @@ export function extractHandwritingPixels(source:Uint8ClampedArray,width:number,h
   const margin=Math.max(2,Math.round(Math.min(width,height)*.035));
   const touchesBorder=componentMinX<=margin||componentMaxX>=width-1-margin||componentMinY<=margin||componentMaxY>=height-1-margin;
   const bw=componentMaxX-componentMinX+1,bh=componentMaxY-componentMinY+1;
-  const elongated=bw>=width*.33||bh>=height*.33;
-  if(tail<minComponent||(touchesBorder&&elongated))for(let j=0;j<tail;j++)mask[queue[j]]=0;
+  // Only a dense, thin strip is a paper edge. A handwritten signature is one
+  // sparse connected component that often touches the photo border and spans
+  // most of the width; deleting every elongated border component erased the
+  // signature itself and left it invisible on the page.
+  const density=tail/Math.max(1,bw*bh);
+  const thinStrip=(bw>=width*.33&&bh<=Math.max(6,height*.03))||(bh>=height*.33&&bw<=Math.max(6,width*.03));
+  if(tail<minComponent||(touchesBorder&&thinStrip&&density>.45))for(let j=0;j<tail;j++)mask[queue[j]]=0;
  }
  minX=width;minY=height;maxX=-1;maxY=-1;counted=0;
  for(let i=0;i<n;i++)if(mask[i]){

@@ -25,7 +25,7 @@ import HandwrittenSignatureCleanup from "@/components/tools/HandwrittenSignature
 import SignatureDrawPad from "@/components/tools/SignatureDrawPad";
 import {useLingxiLang} from "@/lib/lingxi-i18n";
 import {deletePaidTaskDraft,loadPaidTaskDraft,newPaidTaskDraftId,savePaidTaskDraft} from "@/lib/tools/workspace/paid-task-draft";
-import {DOCUMENT_INPUT_ACCEPT,documentIntakeError,isDocumentInputFile,normalizeDocumentFile,confirmDocumentUpload} from "@/lib/tools/document/intake-client";
+import {DOCUMENT_INPUT_ACCEPT,documentIntakeError,documentIntakeText,isDocumentInputFile,isOfficeDocument,normalizeDocumentFile,confirmDocumentUpload} from "@/lib/tools/document/intake-client";
 
 const DRAW_SIGN:Record<string,string>={zh:"直接手写签名",en:"Draw signature",ja:"署名を直接書く",ko:"서명 직접 쓰기",fr:"Dessiner ma signature",de:"Unterschrift zeichnen",es:"Dibujar mi firma",pt:"Desenhar assinatura",ar:"رسم التوقيع"};
 const SOURCE_UI:Record<string,{scan:string;scanning:string;ready:string;empty:string;failure:string;hint:string;warning:string}>={
@@ -101,7 +101,7 @@ export default function PdfEditorWorkbench({signingOnly=false}:{signingOnly?:boo
  const [inkSensitivity,setInkSensitivity]=useState(60);
  const [showDrawPad,setShowDrawPad]=useState(false);
  const [inkError,setInkError]=useState("");
- const[file,setFile]=useState<File|null>(null),[pages,setPages]=useState(0),[draftId,setDraftId]=useState(""),[officeReady,setOfficeReady]=useState(false),[officeFormats,setOfficeFormats]=useState<string[]>(["pdf"]),[overlays,setOverlays]=useState<Overlay[]>([]),[selectedPageInput,setSelectedPageInput]=useState("1"),[selectedPage,setSelectedPage]=useState(1),[text,setText]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState(""),[pageRange,setPageRange]=useState(""),[stamp,setStamp]=useState<StampSource|null>(null),[seamSide,setSeamSide]=useState<"right"|"left"|"top"|"bottom">("right"),[pageImage,setPageImage]=useState(""),[previewImages,setPreviewImages]=useState<string[]>([]),[previewNote,setPreviewNote]=useState(""),[rendering,setRendering]=useState(false),[seamNote,setSeamNote]=useState(""),[doneNote,setDoneNote]=useState("");
+ const[file,setFile]=useState<File|null>(null),[pages,setPages]=useState(0),[draftId,setDraftId]=useState(""),[officeReady,setOfficeReady]=useState(false),[officeChecked,setOfficeChecked]=useState(false),[officeFormats,setOfficeFormats]=useState<string[]>(["pdf"]),[overlays,setOverlays]=useState<Overlay[]>([]),[selectedPageInput,setSelectedPageInput]=useState("1"),[selectedPage,setSelectedPage]=useState(1),[text,setText]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState(""),[pageRange,setPageRange]=useState(""),[stamp,setStamp]=useState<StampSource|null>(null),[seamSide,setSeamSide]=useState<"right"|"left"|"top"|"bottom">("right"),[pageImage,setPageImage]=useState(""),[previewImages,setPreviewImages]=useState<string[]>([]),[previewNote,setPreviewNote]=useState(""),[rendering,setRendering]=useState(false),[seamNote,setSeamNote]=useState(""),[doneNote,setDoneNote]=useState("");
  const [authorizedDraftId,setAuthorizedDraftId]=useState("");
  const localExportAllowed=freeAcceptance||(TOOL_PASS_ENFORCED&&!!draftId&&draftId===authorizedDraftId);
  const loadingDocument=useRef(false);
@@ -149,6 +149,17 @@ export default function PdfEditorWorkbench({signingOnly=false}:{signingOnly?:boo
   };
  },[]);
  const renderRevision=useRef(0);
+ // Clicking anywhere blank (outside an overlay and outside controls) hides
+ // the selection handles, like Smallpdf/Acrobat; clicking an element reselects.
+ useEffect(()=>{
+  const onPointerDown=(e:PointerEvent)=>{
+   const target=e.target instanceof Element?e.target:null;
+   if(!target||target.closest('[data-testid="pdf-overlay"],button,input,select,textarea,a,label'))return;
+   setSelectedOverlayId(null);setEditingTextId(null);
+  };
+  document.addEventListener("pointerdown",onPointerDown);
+  return()=>document.removeEventListener("pointerdown",onPointerDown);
+ },[]);
  const [hydrated,setHydrated]=useState(false);
  const [draftSaved,setDraftSaved]=useState(false);
  useEffect(()=>setHydrated(true),[]);
@@ -184,7 +195,7 @@ export default function PdfEditorWorkbench({signingOnly=false}:{signingOnly?:boo
 
  async function persistDraft(){setDraftSaved(false);if(!file||!draftId)throw new Error(deliveryText(lang,"draftSaveFailed"));try{await savePaidTaskDraft({id:draftId,toolId:signingOnly?"e-sign-pdf":"pdf-editor",file,fileName:file.name,fileType:file.type,state:{pages,overlays,selectedPage,pageRange,stamp,seamSide}});setDraftSaved(true)}catch{throw new Error(deliveryText(lang,"draftSaveFailed"))}}
  // PDF_EDITOR_DRAFT_V22
- useEffect(()=>{void fetch("/api/tools/document/capabilities",{cache:"no-store"}).then(r=>r.json()).then(d=>{const f=Array.isArray(d?.formats)?d.formats:["pdf"];setOfficeFormats(f);setOfficeReady(d?.officeReady===true)}).catch(()=>{setOfficeFormats(["pdf"]);setOfficeReady(false)})},[]);
+ useEffect(()=>{void fetch("/api/tools/document/capabilities",{cache:"no-store"}).then(r=>r.json()).then(d=>{const f=Array.isArray(d?.formats)?d.formats:["pdf"];setOfficeFormats(f);setOfficeReady(d?.officeReady===true)}).catch(()=>{setOfficeFormats(["pdf"]);setOfficeReady(false)}).finally(()=>setOfficeChecked(true))},[]);
  useEffect(()=>{const id=new URLSearchParams(location.search).get("resumeDraft")||"";if(!id)return;void(async()=>{const d=await loadPaidTaskDraft<any>(id);if(!d?.file)return;const tool=signingOnly?"e-sign-pdf":"pdf-editor";if(d.toolId!==tool)return;const st=d.state||{},f=new File([d.file],d.fileName||"document.pdf",{type:d.fileType||"application/pdf"});setDraftId(id);setFile(f);setPages(Number(st.pages||0));setOverlays(st.overlays||[]);setSelectedPage(Number(st.selectedPage||1));setSelectedPageInput(String(st.selectedPage||1));setPageRange(st.pageRange||"");setStamp(st.stamp||null);setSeamSide(st.seamSide||"right");await renderSourcePage(f,Number(st.selectedPage||1))})().catch(()=>setError("restoreError"))},[signingOnly,renderSourcePage]);
  useEffect(()=>{setDraftSaved(false);if(!file||!draftId)return;let active=true;const timer=setTimeout(()=>void savePaidTaskDraft({id:draftId,toolId:signingOnly?"e-sign-pdf":"pdf-editor",file,fileName:file.name,fileType:file.type,state:{pages,overlays,selectedPage,pageRange,stamp,seamSide}}).then(()=>{if(active)setDraftSaved(true)}).catch(()=>{if(active)setError(plainText(lang,"draftError"))}),250);return()=>{active=false;clearTimeout(timer)}},[file,draftId,pages,overlays,selectedPage,pageRange,stamp,seamSide,signingOnly,lang]);
  async function recognizeScannedPage(){
@@ -257,7 +268,11 @@ export default function PdfEditorWorkbench({signingOnly=false}:{signingOnly?:boo
  }
  function deleteNativeImage(o:Overlay){setOverlays(items=>items.map(v=>v.id===o.id?{...v,nativeImageDeleted:true}:v));setSelectedOverlayId(null)}
  async function load(f:File){
-  if(loadingDocument.current||!confirmDocumentUpload([f],lang))return;
+  if(loadingDocument.current)return;
+  // Honest gating: when no conversion provider is configured, say so before
+  // the user confirms an upload that is guaranteed to fail.
+  if(isOfficeDocument(f)&&officeChecked&&!officeReady){setError(documentIntakeText(lang,"unavailable"));return}
+  if(!confirmDocumentUpload([f],lang))return;
   setDoneNote("");setError("");
   if(!isDocumentInputFile(f)){setError(c.unsupported);return}
   loadingDocument.current=true;
@@ -306,8 +321,8 @@ export default function PdfEditorWorkbench({signingOnly=false}:{signingOnly?:boo
     const ratio=prepared.width/prepared.height;
     const id=Date.now();
     if(kind==="stamp")setStamp({data:prepared.dataUrl,ratio,overlayId:id});
-    const w=22,pageAspect=stageRef.current?stageRef.current.clientWidth/Math.max(1,stageRef.current.clientHeight):.707,h=Math.min(30,w*pageAspect/ratio);
-    placeImage({id,kind:"image",page:selectedPage,x:50,y:58,w,h,ratio,data:prepared.dataUrl});
+    const w=kind==="signature"?32:22,pageAspect=stageRef.current?stageRef.current.clientWidth/Math.max(1,stageRef.current.clientHeight):.707,h=Math.min(30,w*pageAspect/ratio);
+    placeImage({id,kind:"image",page:selectedPage,x:kind==="signature"?58:50,y:58,w,h,ratio,data:prepared.dataUrl});
     if(kind==="signature")setInkPreview({file:f,id,data:prepared.dataUrl});
    }else{
     const data=await new Promise<string>((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result));r.onerror=()=>rej(new Error("IMAGE_READ_FAILED"));r.readAsDataURL(f)});
@@ -327,7 +342,8 @@ export default function PdfEditorWorkbench({signingOnly=false}:{signingOnly?:boo
    const prepared=await prepareSignatureOrStamp(inkPreview.file,"signature",inkSensitivity);
    const ratio=prepared.width/prepared.height;
    setInkPreview(v=>v?{...v,data:prepared.dataUrl}:v);
-   setOverlays(v=>v.map(o=>o.id===inkPreview.id?{...o,data:prepared.dataUrl,ratio,w:Math.min(o.w,Math.max(.5,o.h*ratio))}:o));
+   const pageAspect=stageRef.current?stageRef.current.clientWidth/Math.max(1,stageRef.current.clientHeight):.707;
+   setOverlays(v=>v.map(o=>o.id===inkPreview.id?{...o,data:prepared.dataUrl,ratio,h:Math.max(.7,Math.min(30,o.w*pageAspect/ratio))}:o));
   }catch{setInkError(sw.failure)}
  }
 
@@ -560,7 +576,7 @@ function stopPointer(e:React.PointerEvent){
  if(activeTouchRef.current===null)gestureRef.current=null;
 }
 function cancelPointer(){if(activeTouchRef.current===null)gestureRef.current=null}
- return <div className="space-y-5">{output&&<section data-testid="paid-export-result" className="rounded-2xl border p-5 space-y-3"><h2 className="font-semibold">{deliveryText(lang,"complete")}</h2><p className="break-all">{output.name}</p><p className="text-sm">{deliveryText(lang,"ready")}</p><div className="flex flex-wrap gap-3"><ResultFileActions blob={output.blob} name={output.name}/><button className="rounded-xl border px-4 py-3" onClick={()=>{setOutput(null);setDoneNote("");void deletePaidTaskDraft(resultKey);void resetPaidTask()}}>{deliveryText(lang,"fresh")}</button></div></section>}{!output&&doneNote&&<div role="status" className="rounded-2xl border border-[var(--lx-line)] bg-[var(--lx-soft)] px-4 py-3 text-sm"><b>{doneNote}</b></div>}<label onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();const f=e.dataTransfer.files?.[0];if(f)void load(f)}} className="block cursor-pointer rounded-2xl border border-dashed border-[var(--lx-line)] bg-[var(--lx-soft)] p-7 text-center"><input type="file" accept={DOCUMENT_INPUT_ACCEPT} disabled={!hydrated||busy} className="hidden" onChange={e=>{const f=e.target.files?.[0];e.target.value="";if(f)void load(f)}}/><b>{busy&&!file?c.opening:c.upload}</b></label>{file&&<><div className="flex flex-wrap items-center gap-2 text-sm"><span data-testid="pdf-source-page-count" className="rounded-full bg-[var(--lx-soft)] px-3 py-2">{plainText(lang,"pageCount",{count:pages})}</span><button disabled={selectedPage<=1} onClick={()=>{const n=Math.max(1,selectedPage-1);setSelectedPage(n);setSelectedPageInput(String(n))}} className="rounded-full border px-3 py-2">{c.prev}</button><label className="rounded-full border px-3 py-2">{c.page} <input data-testid="pdf-page-number-input" aria-label={c.page} inputMode="numeric" value={selectedPageInput} onChange={e=>setSelectedPageInput(e.target.value)} onBlur={commitPageInput} onKeyDown={e=>{if(e.key==="Enter")commitPageInput()}} className="w-12 bg-transparent text-center"/></label><button disabled={selectedPage>=pages} onClick={()=>{const n=Math.min(pages,selectedPage+1);setSelectedPage(n);setSelectedPageInput(String(n))}} className="rounded-full border px-3 py-2">{c.next}</button><button disabled={busy||visible.length>0} aria-describedby={visible.length>0?"pdf-rotate-before-edit":undefined} onClick={()=>void rotateCurrent()} className="rounded-full border px-3 py-2 disabled:opacity-40">{c.rotate}</button>{visible.length>0&&<p id="pdf-rotate-before-edit" className="basis-full text-xs text-[var(--lx-muted)]">{ROTATE_BEFORE_EDIT[lang]||ROTATE_BEFORE_EDIT.en}</p>}{!signingOnly&&<button type="button" disabled={!pageImage||busy||recognizingPage} onClick={()=>void recognizeScannedPage()} className="rounded-full border px-3 py-2 disabled:opacity-40">{recognizingPage?sourceUi.scanning:sourceUi.scan}</button>}</div>{!signingOnly&&sourceTextRegions.length>0&&<p className="text-xs text-[var(--lx-muted)]">{sourceUi.hint} · {nativeCopy.explain}</p>}{recognitionMessage&&<p role="status" className="text-xs text-[var(--lx-muted)]">{recognitionMessage}</p>}<section className="rounded-2xl border bg-[var(--lx-soft)] p-3 sm:p-5"
+ return <div className="space-y-5">{output&&<section data-testid="paid-export-result" className="rounded-2xl border p-5 space-y-3"><h2 className="font-semibold">{deliveryText(lang,"complete")}</h2><p className="break-all">{output.name}</p><p className="text-sm">{deliveryText(lang,"ready")}</p><div className="flex flex-wrap gap-3"><ResultFileActions blob={output.blob} name={output.name}/><button className="rounded-xl border px-4 py-3" onClick={()=>{setOutput(null);setDoneNote("");void deletePaidTaskDraft(resultKey);void resetPaidTask()}}>{deliveryText(lang,"fresh")}</button></div></section>}{!output&&doneNote&&<div role="status" className="rounded-2xl border border-[var(--lx-line)] bg-[var(--lx-soft)] px-4 py-3 text-sm"><b>{doneNote}</b></div>}<label onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();const f=e.dataTransfer.files?.[0];if(f)void load(f)}} className="block cursor-pointer rounded-2xl border border-dashed border-[var(--lx-line)] bg-[var(--lx-soft)] p-7 text-center"><input type="file" accept={officeChecked&&!officeReady?"application/pdf,.pdf":DOCUMENT_INPUT_ACCEPT} disabled={!hydrated||busy} className="hidden" onChange={e=>{const f=e.target.files?.[0];e.target.value="";if(f)void load(f)}}/><b>{busy&&!file?c.opening:c.upload}</b><span className="mt-2 block text-xs text-[var(--lx-muted)]">{officeChecked&&!officeReady?documentIntakeText(lang,"unavailable"):documentIntakeText(lang,"hint")}</span></label>{file&&<><div className="flex flex-wrap items-center gap-2 text-sm"><span data-testid="pdf-source-page-count" className="rounded-full bg-[var(--lx-soft)] px-3 py-2">{plainText(lang,"pageCount",{count:pages})}</span><button disabled={selectedPage<=1} onClick={()=>{const n=Math.max(1,selectedPage-1);setSelectedPage(n);setSelectedPageInput(String(n))}} className="rounded-full border px-3 py-2">{c.prev}</button><label className="rounded-full border px-3 py-2">{c.page} <input data-testid="pdf-page-number-input" aria-label={c.page} inputMode="numeric" value={selectedPageInput} onChange={e=>setSelectedPageInput(e.target.value)} onBlur={commitPageInput} onKeyDown={e=>{if(e.key==="Enter")commitPageInput()}} className="w-12 bg-transparent text-center"/></label><button disabled={selectedPage>=pages} onClick={()=>{const n=Math.min(pages,selectedPage+1);setSelectedPage(n);setSelectedPageInput(String(n))}} className="rounded-full border px-3 py-2">{c.next}</button><button disabled={busy||visible.length>0} aria-describedby={visible.length>0?"pdf-rotate-before-edit":undefined} onClick={()=>void rotateCurrent()} className="rounded-full border px-3 py-2 disabled:opacity-40">{c.rotate}</button>{visible.length>0&&<p id="pdf-rotate-before-edit" className="basis-full text-xs text-[var(--lx-muted)]">{ROTATE_BEFORE_EDIT[lang]||ROTATE_BEFORE_EDIT.en}</p>}{!signingOnly&&<button type="button" disabled={!pageImage||busy||recognizingPage} onClick={()=>void recognizeScannedPage()} className="rounded-full border px-3 py-2 disabled:opacity-40">{recognizingPage?sourceUi.scanning:sourceUi.scan}</button>}</div>{!signingOnly&&sourceTextRegions.length>0&&<p className="text-xs text-[var(--lx-muted)]">{sourceUi.hint} · {nativeCopy.explain}</p>}{recognitionMessage&&<p role="status" className="text-xs text-[var(--lx-muted)]">{recognitionMessage}</p>}<section className="rounded-2xl border bg-[var(--lx-soft)] p-3 sm:p-5"
  onPointerDown={e=>{
   if(e.target instanceof Element&&e.target.closest('button, [role="group"]'))return;
   setSelectedOverlayId(null);setEditingTextId(null);
