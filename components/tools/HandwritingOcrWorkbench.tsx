@@ -2,12 +2,15 @@
 import {createOcrWorker} from '@/lib/tools/shared/ocr-runtime';
 
 import ToolUiText from "@/components/tools/ToolUiText";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import FileDropzone from "@/components/tools/FileDropzone";
 import ResultPanel from "@/components/tools/ResultPanel";
 import {downloadBlob} from "@/lib/tools/shared/download";
 import ResultFileActions from './ResultFileActions';
 import PaidActionButton from "@/components/tools/PaidActionButton";
+import {isFreeLocalAcceptanceTool} from "@/lib/tools/commerce/free-acceptance";
+import {TOOL_PASS_ENFORCED} from "@/lib/tools/commerce/tool-start-client";
+import {useLingxiLang} from "@/lib/lingxi-i18n";
 import type { ToolResultFile } from "@/lib/tools/types";
 import { buildEditableDocx } from "@/lib/tools/shared/docx-builder";
 
@@ -43,6 +46,8 @@ async function segmentLines(file: File) {
 
     const pixels = context.getImageData(0, 0, width, height).data;
     const darkPixelsPerRow = new Array<number>(height).fill(0);
+    const inkLeft = new Int32Array(height).fill(width);
+    const inkRight = new Int32Array(height);
 
     for (let y = 0; y < height; y++) {
       let dark = 0;
@@ -52,7 +57,11 @@ async function segmentLines(file: File) {
           0.2126 * pixels[index] +
           0.7152 * pixels[index + 1] +
           0.0722 * pixels[index + 2];
-        if (luminance < 190) dark++;
+        if (luminance < 190) {
+          dark++;
+          inkLeft[y] = Math.min(inkLeft[y], x);
+          inkRight[y] = x + 2;
+        }
       }
       darkPixelsPerRow[y] = dark;
     }
@@ -78,23 +87,39 @@ async function segmentLines(file: File) {
     }
 
     const blobs: Blob[] = [];
-    for (const [top, bottom] of bands.slice(0, 120)) {
+    for (const [index, [bandTop, bandBottom]] of bands.slice(0, 120).entries()) {
+      const linePadding = Math.max(6, Math.round((bandBottom - bandTop) * 0.35));
+      const prevBand = bands[index - 1];
+      const nextBand = bands[index + 1];
+      const top = Math.max(0, bandTop - linePadding, prevBand ? Math.floor((prevBand[1] + bandTop) / 2) : 0);
+      const bottom = Math.min(height, bandBottom + linePadding, nextBand ? Math.floor((bandBottom + nextBand[0]) / 2) : height);
+      let left = width;
+      let right = 0;
+      for (let y = top; y < bottom; y++) {
+        left = Math.min(left, inkLeft[y]);
+        right = Math.max(right, inkRight[y]);
+      }
+      if (right <= left) continue;
+      const padding = Math.max(6, Math.round((bandBottom - bandTop) * 0.18));
+      left = Math.max(0, left - padding);
+      right = Math.min(width, right + padding);
       const line = document.createElement("canvas");
-      line.width = width;
+      line.width = right - left;
       line.height = bottom - top;
 
       const lineContext = line.getContext("2d");
       if (!lineContext) continue;
 
+      lineContext.filter = "grayscale(1)";
       lineContext.drawImage(
         canvas,
-        0,
+        left,
         top,
-        width,
+        line.width,
         bottom - top,
         0,
         0,
-        width,
+        line.width,
         bottom - top,
       );
       blobs.push(await canvasToPng(line));
@@ -111,8 +136,12 @@ async function segmentLines(file: File) {
 }
 
 export default function HandwritingOcrWorkbench() {
+  const {lang:uiLanguage}=useLingxiLang();
   const [files, setFiles] = useState<File[]>([]);
-  const [mode, setMode] = useState<Mode>("english-handwriting");
+  const approvedFiles=useRef(new WeakSet<File>());
+  const processAuthorizedInput=isFreeLocalAcceptanceTool("handwriting-ocr")||
+    (TOOL_PASS_ENFORCED&&files.length>0&&files.every(file=>approvedFiles.current.has(file)));
+  const [mode, setMode] = useState<Mode>(uiLanguage==="en"?"english-handwriting":"multilingual");
   const [lang, setLang] = useState("chi_sim+eng");
   const [busy, setBusy] = useState(false);
   const [stage, setStage] = useState("");
@@ -124,7 +153,7 @@ export default function HandwritingOcrWorkbench() {
 
   const exports = useMemo<ToolResultFile[]>(
     () =>
-      texts.map((result) => {
+      texts.filter(result=>result.text.trim()).map((result) => {
         const blob = new Blob([result.text], {
           type: "text/plain;charset=utf-8",
         });
@@ -160,34 +189,38 @@ export default function HandwritingOcrWorkbench() {
           { dtype: "q8" },
         );
 
-        for (let fileIndex = 0; fileIndex < files.length; fileIndex++) {
-          const lines = await segmentLines(files[fileIndex]);
-          const parts: string[] = [];
+        try {
+          for (let fileIndex = 0; fileIndex < files.length; fileIndex++) {
+            const lines = await segmentLines(files[fileIndex]);
+            const parts: string[] = [];
 
-          for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
-            setStage(
-              `${fileIndex + 1}/${files.length} · line ${lineIndex + 1}/${lines.length}`,
-            );
+            for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
+              setStage(
+                `${fileIndex + 1}/${files.length} · line ${lineIndex + 1}/${lines.length}`,
+              );
 
-            const url = URL.createObjectURL(lines[lineIndex]);
-            try {
-              const result: any = await pipeline(url);
-              const text = String(
-                Array.isArray(result)
-                  ? result[0]?.generated_text
-                  : result?.generated_text || "",
-              ).trim();
+              const url = URL.createObjectURL(lines[lineIndex]);
+              try {
+                const result: any = await pipeline(url);
+                const text = String(
+                  Array.isArray(result)
+                    ? result[0]?.generated_text
+                    : result?.generated_text || "",
+                ).trim();
 
-              if (text) parts.push(text);
-            } finally {
-              URL.revokeObjectURL(url);
+                if (text) parts.push(text);
+              } finally {
+                URL.revokeObjectURL(url);
+              }
             }
-          }
 
-          output.push({
-            name: files[fileIndex].name,
-            text: parts.join("\n"),
-          });
+            output.push({
+              name: files[fileIndex].name,
+              text: parts.join("\n"),
+            });
+          }
+        } finally {
+          await pipeline.dispose?.();
         }
       } else {
         const worker = await createOcrWorker(lang, {
@@ -217,6 +250,11 @@ export default function HandwritingOcrWorkbench() {
         }
       }
 
+      if(output.every(item=>!item.text.trim())){
+        setStage("");
+        setError(uiLanguage==="zh"?"没有识别到清晰文字。请换一张清晰的图片或调整识别模式后重试。":"No clear text found. Try a sharper image or a different recognition mode.");
+        return false;
+      }
       setTexts(output);
       setStage("识别完成");
     } catch (cause) {
@@ -229,7 +267,7 @@ export default function HandwritingOcrWorkbench() {
   }
 
   async function downloadDocx() {
-    if (!texts.length||preparingDocx) return;
+    if (!texts.some(item=>item.text.trim())||preparingDocx) return;
     setPreparingDocx(true);
     try{
       const docxResult = docx||await buildEditableDocx(texts.map((item) => `${item.name}\n${item.text}`),"handwriting-ocr.docx");
@@ -239,8 +277,12 @@ export default function HandwritingOcrWorkbench() {
     finally{setPreparingDocx(false)}
   }
 
+  const banner = uiLanguage==="zh"
+    ? "图片只在你的浏览器里识别，不上传。每日免费限额内可用，超出开通工具包，有效期内无限使用全场100+实用工具，超级划算。说清楚边界：英文手写有专用模型；中文手写没有专用模型，工整的笔记可以试，潦草连笔很容易认错，重要内容请逐字核对。"
+    : "Images are recognized in your browser and never uploaded. Free within the daily limit. Beyond that, get a ToolPass for unlimited use of 100+ tools during its validity — great value. Honest limits: English handwriting has a dedicated model; other languages use print-oriented OCR, so neat writing works best and cursive will contain errors — please proofread.";
   return (
     <div className="space-y-4">
+      <div className="rounded-2xl bg-[var(--lx-soft)] p-4 text-sm leading-6 text-[var(--lx-ink)]">{banner}</div>
       <FileDropzone
         accept="image/*"
         multiple
@@ -249,6 +291,7 @@ export default function HandwritingOcrWorkbench() {
         maxSizeMB={30}
         files={files}
         onChange={(next) => {
+          for(const file of next){if(!files.includes(file))approvedFiles.current.add(file)}
           setFiles(next);
           setTexts([]);
           setError("");
@@ -299,7 +342,9 @@ export default function HandwritingOcrWorkbench() {
           : "多语言模式适合印刷体和较工整手写。潦草手写尤其中文/日文仍可能误识别，重要内容请核对；这一模式不冒充专业多语言手写模型。"} />
       </div>
 
-      {files.length > 0 && (<PaidActionButton toolId="handwriting-ocr" quantity={files.length} draftReady={!busy} metadata={{pages:files.length,mode}} onPaid={run} label="查看本次手写识别价格" />)}
+      {files.length > 0 && (processAuthorizedInput
+        ? <button type="button" data-testid="acceptance-read-handwriting" disabled={busy} onClick={()=>void run().catch(()=>{})} className="min-h-11 rounded-xl bg-[var(--lx-ink)] px-5 py-2.5 text-[var(--lx-bg)] disabled:opacity-40"><ToolUiText text="开始识别" /></button>
+        : <PaidActionButton toolId="handwriting-ocr" quantity={files.length} draftReady={!busy} metadata={{pages:files.length,mode}} onPaid={run} label="开始识别" />)}
 
       {stage && <p className="text-sm text-[var(--lx-muted)]">{stage}</p>}
 
@@ -334,6 +379,12 @@ export default function HandwritingOcrWorkbench() {
             messageZh="识别完成；可以修改文字后复制或导出。"
             messageEn="Recognition complete. Review/edit before export."
           />
+          <button
+            onClick={()=>void navigator.clipboard.writeText(texts.map(item=>item.text).join("\n\n"))}
+            className="rounded-xl border border-[var(--lx-line)] px-4 py-2 text-sm"
+          >
+            <ToolUiText text="复制全部文字" />
+          </button>
           <button
             onClick={downloadDocx}
             disabled={preparingDocx}

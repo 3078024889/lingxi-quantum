@@ -1,46 +1,247 @@
 "use client";
-import {useEffect,useRef,useState} from 'react';
-import Link from 'next/link';
-import ToolUiText from './ToolUiText';
-import FileDropzone from './FileDropzone';
-import PaidActionButton from './PaidActionButton';
-import ResultFileActions from './ResultFileActions';
-import {useLingxiLang} from '@/lib/lingxi-i18n';
-import {plainText} from '@/lib/tools/plain-copy';
-import {translateSubtitleLocal} from '@/lib/tools/autonomous/subtitle-local';
-import {translateSubtitleOnline} from '@/lib/tools/autonomous/subtitle-online';
-import {downloadBlob} from '@/lib/tools/shared/download';
-import {draftFiles,loadPaidTaskDraft,newPaidTaskDraftId,savePaidTaskDraft} from '@/lib/tools/workspace/paid-task-draft';
-const COPY={
- zh:['在线生成翻译预览','在线预览使用账户体验额度，额度不足会停止；仅发送字幕文字。','翻译尚未完成，请检查字幕或稍后重试。','请登录后重试，字幕文件仍保留在本页。','登录账户','使用在线翻译'],
- en:['Create online translation preview','Online previews use your account trial allowance and stop when it is exhausted. Only subtitle text is sent.','Translation is incomplete. Check the subtitles or retry later.','Sign in and retry. Your subtitle file stays on this page.','Sign in','Use online translation'],
- ja:['オンライン翻訳をプレビュー','アカウントの体験枠を利用し、枠がなくなると停止します。字幕の文字だけを送信します。','翻訳が未完了です。字幕を確認するか再試行してください。','ログインして再試行してください。字幕はこのページに保持されます。','ログイン','オンライン翻訳を使う'],
- ko:['온라인 번역 미리 보기','계정 체험 한도를 사용하며 소진되면 중단합니다. 자막 텍스트만 전송됩니다.','번역이 미완료입니다. 자막을 확인하거나 다시 시도하세요.','로그인 후 재시도하세요. 자막 파일은 이 페이지에 유지됩니다.','로그인','온라인 번역 사용'],
- fr:['Créer un aperçu en ligne','L’aperçu utilise votre quota d’essai et s’arrête à son épuisement. Seul le texte des sous-titres est envoyé.','Traduction incomplète. Vérifiez les sous-titres ou réessayez.','Connectez-vous puis réessayez. Le fichier reste sur cette page.','Se connecter','Utiliser la traduction en ligne'],
- de:['Online-Übersetzung ansehen','Die Vorschau nutzt das Testkontingent und stoppt bei dessen Ende. Nur Untertiteltext wird gesendet.','Übersetzung unvollständig. Untertitel prüfen oder erneut versuchen.','Anmelden und erneut versuchen. Die Datei bleibt auf dieser Seite.','Anmelden','Online übersetzen'],
- es:['Crear vista previa en línea','La vista previa usa el cupo de prueba y se detiene al agotarlo. Solo se envía el texto de subtítulos.','Traducción incompleta. Revisa los subtítulos o reintenta.','Inicia sesión y reintenta. El archivo sigue en esta página.','Iniciar sesión','Usar traducción en línea'],
- pt:['Criar prévia online','A prévia usa a cota de teste e para quando ela termina. Apenas o texto das legendas é enviado.','Tradução incompleta. Confira as legendas ou tente novamente.','Entre e tente novamente. O arquivo permanece nesta página.','Entrar','Usar tradução online'],
- ar:['إنشاء معاينة ترجمة عبر الإنترنت','تستخدم المعاينة حصة التجربة وتتوقف عند نفادها. يُرسل نص الترجمة فقط.','الترجمة غير مكتملة. تحقق من الملف أو حاول مجددًا.','سجّل الدخول وأعد المحاولة. يبقى الملف في هذه الصفحة.','تسجيل الدخول','استخدام الترجمة عبر الإنترنت'],
+import { useRef, useState } from "react";
+import Link from "next/link";
+import FileDropzone from "./FileDropzone";
+import ResultFileActions from "./ResultFileActions";
+import ToolPassUpgradeLink from "./ToolPassUpgradeLink";
+import { isFreeTranslationAcceptanceTool } from "@/lib/tools/commerce/free-acceptance";
+import { TOOL_PASS_ENFORCED } from "@/lib/tools/commerce/tool-start-client";
+import { useLingxiLang, type LingxiLang } from "@/lib/lingxi-i18n";
+import { translateSubtitleCues, type GlossaryTerm } from "@/lib/tools/autonomous/subtitle-local";
+import {
+  parseSubtitles, serializeSubtitles, bilingualCues, formatSubtitleTime,
+  type ParsedSubtitles, type SubtitleCue, type SubtitleFormat,
+} from "@/lib/tools/shared/subtitle-formats";
+import { downloadBlob } from "@/lib/tools/shared/download";
+import { filesToZip } from "@/lib/tools/shared/batch-files";
+
+const LANGS = { zh: "中文", en: "English", ja: "日本語", ko: "한국어", fr: "Français", de: "Deutsch", es: "Español", pt: "Português", ar: "العربية" } as const;
+type Mode = "translated" | "bilingual-top" | "bilingual-bottom";
+
+const COPY: Record<LingxiLang, Record<string, string>> = {
+  zh: { quota: "每日免费限额内可用，超出开通工具包，有效期内无限使用全场100+实用工具，超级划算。", privacy: "字幕只在你的设备上翻译，不上传文字。首次使用需要下载语言包。支持 SRT、VTT、ASS、SSA、SBV，可批量添加多个文件。", source: "原语言", target: "目标语言", start: "开始翻译", cancel: "取消", working: "正在翻译", mode: "输出内容", only: "只要译文", biTop: "双语：译文在上", biBottom: "双语：原文在上", format: "输出格式", same: "与原文件相同", glossary: "术语表（可选，每行一条：原文=译文）", glossaryHint: "人名、品牌和专业词会按你写的译法固定下来。", download: "下载字幕", zip: "打包下载全部", burn: "把字幕烧录到视频", proof: "逐条校对（可直接修改译文）", failed: "翻译没有完成，请检查字幕文件或稍后重试。", sameLang: "原文语言和目标语言相同，请选择不同的目标语言。", cues: "条字幕", pass: "免费次数用完后，开通工具包即可继续下载。" },
+  en: { quota: "One free translation a day . After that, the all-tools pass is better value: 7 days ¥29 / 30 days ¥99 for 100+ tools.", privacy: "Subtitles are translated on your device only; no text is uploaded. A language pack downloads on first use. Supports SRT, VTT, ASS, SSA and SBV, in batches.", source: "Source", target: "Target", start: "Start translation", cancel: "Cancel", working: "Translating", mode: "Output", only: "Translation only", biTop: "Bilingual: translation first", biBottom: "Bilingual: original first", format: "Format", same: "Same as source", glossary: "Glossary (optional, one per line: source=target)", glossaryHint: "Names, brands and terms keep your chosen wording.", download: "Download subtitles", zip: "Download all as ZIP", burn: "Burn subtitles into a video", proof: "Review line by line (edit translations directly)", failed: "Translation did not finish. Check the file or retry later.", sameLang: "Source and target are the same. Pick a different target language.", cues: "cues", pass: "When the free turn is used up, a tools pass unlocks downloads." },
+  ja: { quota: "毎日の無料枠内で利用できます。超過後はツールパスで、有効期間中100以上のツールを無制限に使えます。とてもお得です。", privacy: "字幕は端末内でのみ翻訳され、送信されません。SRT/VTT/ASS/SSA/SBV対応、一括処理可。", source: "原文", target: "訳文", start: "翻訳を開始", cancel: "キャンセル", working: "翻訳中", mode: "出力", only: "訳文のみ", biTop: "二言語：訳文が上", biBottom: "二言語：原文が上", format: "形式", same: "元と同じ", glossary: "用語集（任意、1行1件：原文=訳文）", glossaryHint: "人名やブランド名を固定できます。", download: "字幕をダウンロード", zip: "ZIPで一括ダウンロード", burn: "動画に字幕を焼き込む", proof: "1行ずつ確認・編集", failed: "翻訳が完了しませんでした。", sameLang: "原文と訳文が同じ言語です。", cues: "件", pass: "無料枠の後はツールパスで続けられます。" },
+  ko: { quota: "매일 무료 한도 내에서 사용할 수 있습니다. 초과 시 이용권을 개통하면 유효기간 동안 100개 이상의 도구를 무제한으로 사용할 수 있어 매우 경제적입니다.", privacy: "자막은 기기에서만 번역되며 업로드되지 않습니다. SRT/VTT/ASS/SSA/SBV, 일괄 처리 지원.", source: "원문", target: "번역", start: "번역 시작", cancel: "취소", working: "번역 중", mode: "출력", only: "번역만", biTop: "이중 언어: 번역 위", biBottom: "이중 언어: 원문 위", format: "형식", same: "원본과 동일", glossary: "용어집(선택, 한 줄에 하나: 원문=번역)", glossaryHint: "이름과 브랜드 표기를 고정합니다.", download: "자막 다운로드", zip: "ZIP으로 모두 다운로드", burn: "영상에 자막 입히기", proof: "줄별로 확인·수정", failed: "번역이 완료되지 않았습니다.", sameLang: "원문과 번역 언어가 같습니다.", cues: "개", pass: "무료 횟수 후에는 이용권으로 계속할 수 있습니다." },
+  fr: { quota: "Une traduction gratuite par jour . Ensuite, le pass tous outils est plus avantageux.", privacy: "Les sous-titres sont traduits sur votre appareil, sans envoi. SRT/VTT/ASS/SSA/SBV, par lot.", source: "Source", target: "Cible", start: "Lancer la traduction", cancel: "Annuler", working: "Traduction", mode: "Sortie", only: "Traduction seule", biTop: "Bilingue : traduction d'abord", biBottom: "Bilingue : original d'abord", format: "Format", same: "Comme la source", glossary: "Glossaire (optionnel, un par ligne : source=cible)", glossaryHint: "Noms et marques gardent votre formulation.", download: "Télécharger", zip: "Tout télécharger en ZIP", burn: "Incruster dans une vidéo", proof: "Relire ligne par ligne (modifiable)", failed: "La traduction n'a pas abouti.", sameLang: "Source et cible identiques.", cues: "répliques", pass: "Après l'essai gratuit, le pass débloque les téléchargements." },
+  de: { quota: "Eine kostenlose Übersetzung pro Tag . Danach lohnt sich der Alle-Werkzeuge-Pass.", privacy: "Untertitel werden nur auf deinem Gerät übersetzt, nichts wird hochgeladen. SRT/VTT/ASS/SSA/SBV, Stapel möglich.", source: "Quelle", target: "Ziel", start: "Übersetzung starten", cancel: "Abbrechen", working: "Übersetzen", mode: "Ausgabe", only: "Nur Übersetzung", biTop: "Zweisprachig: Übersetzung oben", biBottom: "Zweisprachig: Original oben", format: "Format", same: "Wie Quelle", glossary: "Glossar (optional, je Zeile: Quelle=Ziel)", glossaryHint: "Namen und Marken bleiben wie angegeben.", download: "Herunterladen", zip: "Alle als ZIP", burn: "In Video einbrennen", proof: "Zeile für Zeile prüfen (editierbar)", failed: "Übersetzung nicht abgeschlossen.", sameLang: "Quelle und Ziel sind gleich.", cues: "Zeilen", pass: "Nach dem Gratiszugang schaltet der Pass Downloads frei." },
+  es: { quota: "Una traducción gratis al día . Después, el pase de herramientas sale mejor.", privacy: "Los subtítulos se traducen solo en tu dispositivo, sin subir texto. SRT/VTT/ASS/SSA/SBV, por lotes.", source: "Origen", target: "Destino", start: "Iniciar traducción", cancel: "Cancelar", working: "Traduciendo", mode: "Salida", only: "Solo traducción", biTop: "Bilingüe: traducción arriba", biBottom: "Bilingüe: original arriba", format: "Formato", same: "Como el origen", glossary: "Glosario (opcional, uno por línea: origen=destino)", glossaryHint: "Nombres y marcas quedan como los escribas.", download: "Descargar", zip: "Descargar todo en ZIP", burn: "Quemar en un vídeo", proof: "Revisar línea por línea (editable)", failed: "La traducción no terminó.", sameLang: "Origen y destino coinciden.", cues: "líneas", pass: "Tras el turno gratis, el pase desbloquea las descargas." },
+  pt: { quota: "Uma tradução grátis por dia . Depois, o passe de ferramentas compensa mais.", privacy: "As legendas são traduzidas só no seu aparelho, sem envio. SRT/VTT/ASS/SSA/SBV, em lote.", source: "Origem", target: "Destino", start: "Iniciar tradução", cancel: "Cancelar", working: "Traduzindo", mode: "Saída", only: "Só tradução", biTop: "Bilíngue: tradução em cima", biBottom: "Bilíngue: original em cima", format: "Formato", same: "Como a origem", glossary: "Glossário (opcional, um por linha: origem=destino)", glossaryHint: "Nomes e marcas ficam como você escrever.", download: "Baixar", zip: "Baixar tudo em ZIP", burn: "Queimar num vídeo", proof: "Revisar linha a linha (editável)", failed: "A tradução não terminou.", sameLang: "Origem e destino iguais.", cues: "linhas", pass: "Após o turno grátis, o passe libera os downloads." },
+  ar: { quota: "ترجمة مجانية واحدة يومياً . بعدها باقة جميع الأدوات أوفر.", privacy: "تُترجم الترجمة على جهازك فقط دون رفع أي نص. يدعم SRT/VTT/ASS/SSA/SBV والدفعات.", source: "المصدر", target: "الهدف", start: "ابدأ الترجمة", cancel: "إلغاء", working: "جارٍ الترجمة", mode: "الإخراج", only: "الترجمة فقط", biTop: "ثنائي اللغة: الترجمة أولاً", biBottom: "ثنائي اللغة: الأصل أولاً", format: "التنسيق", same: "مثل المصدر", glossary: "المسرد (اختياري، واحد في كل سطر: المصدر=الهدف)", glossaryHint: "تبقى الأسماء والعلامات كما تكتبها.", download: "تنزيل", zip: "تنزيل الكل ZIP", burn: "حرق الترجمة في فيديو", proof: "مراجعة سطراً بسطر (قابل للتحرير)", failed: "لم تكتمل الترجمة.", sameLang: "المصدر والهدف متماثلان.", cues: "سطراً", pass: "بعد الدور المجاني تفتح الباقة التنزيلات." },
 };
-const LANGS={zh:'中文',en:'English',ja:'日本語',ko:'한국어',fr:'Français',de:'Deutsch',es:'Español',pt:'Português',ar:'العربية'};
-export default function SubtitleTranslateWorkbench(){
- const {lang}=useLingxiLang(),c=COPY[lang];
- const [files,setFiles]=useState<File[]>([]),[target,setTarget]=useState('en'),[source,setSource]=useState('zh'),[busy,setBusy]=useState(false),[out,setOut]=useState(''),[name,setName]=useState('translated.srt'),[charCount,setCharCount]=useState(0),[error,setError]=useState(''),[draftId,setDraftId]=useState(''),[draftReady,setDraftReady]=useState(false),[restored,setRestored]=useState(false),[online,setOnline]=useState(true),[native,setNative]=useState(false),[needsLogin,setNeedsLogin]=useState(false),[delivered,setDelivered]=useState<{blob:Blob;name:string}|null>(null);
- const active=useRef<AbortController|null>(null);
- useEffect(()=>{const supported=Boolean((globalThis as any).Translator?.create);setNative(supported);setOnline(!supported);const id=new URLSearchParams(location.search).get('resumeDraft');if(!id){setRestored(true);return}void loadPaidTaskDraft<any>(id).then(d=>{if(d?.toolId==='subtitle-translate'){setFiles(draftFiles(d).slice(0,1));setDraftId(id);setSource(d.state?.source||'zh');setTarget(d.state?.target||'en');setOut(d.state?.out||'');setName(d.state?.name||'translated.srt');setCharCount(Number(d.state?.charCount||0));setOnline(d.state?.online??!supported)}setRestored(true)}).catch(()=>{setRestored(true);setError(c[2])});return()=>active.current?.abort()},[]);
- async function persist(){if(!files[0]||!draftId)throw Error('NO_SUBTITLE_DRAFT');await savePaidTaskDraft({id:draftId,toolId:'subtitle-translate',files:files.slice(0,1),state:{source,target,out,name,charCount,online}})}
- useEffect(()=>{setDraftReady(false);if(!restored||!files[0]||!draftId)return;let live=true;const timer=setTimeout(()=>{void persist().then(()=>{if(live)setDraftReady(true)}).catch(()=>{if(live)setError(c[2])})},120);return()=>{live=false;clearTimeout(timer)}},[files,source,target,out,name,charCount,draftId,restored,online]);
- async function run(){if(!files[0]||busy)return;const controller=new AbortController();active.current=controller;setBusy(true);setError('');setOut('');setNeedsLogin(false);try{const text=await files[0].text();setCharCount(text.length);const translated=online?await translateSubtitleOnline(text,target,source,controller.signal):await translateSubtitleLocal(text,target,source,controller.signal);controller.signal.throwIfAborted();setOut(translated);setName('translated-'+files[0].name)}catch(e){if(!controller.signal.aborted){const auth=e instanceof Error&&e.message==='AUTH_REQUIRED';setNeedsLogin(auth);setError(auth?c[3]:c[2])}}finally{active.current=null;setBusy(false)}}
- async function exportPaid(){if(!out)throw Error('SUBTITLE_RESULT_MISSING');const blob=new Blob([out],{type:name.toLowerCase().endsWith('.vtt')?'text/vtt':'application/x-subrip'});await downloadBlob(blob,name);setDelivered({blob,name})}
- return <div className="space-y-4">
-  {delivered&&<ResultFileActions blob={delivered.blob} name={delivered.name}/>}
-  <FileDropzone accept=".srt,.vtt,text/plain" files={files} normalizeDocuments={false} maxSizeMB={1} onChange={n=>{setFiles(n.slice(0,1));setOut('');setCharCount(0);setError('');setDraftId(n[0]?newPaidTaskDraftId():'')}} disabled={busy||!restored} kind="subtitle"/>
-  <div className="grid gap-3 sm:grid-cols-2">{([['原语言',source,(v:string)=>{setSource(v);setOut('')}],['目标语言',target,(v:string)=>{setTarget(v);setOut('')}]] as const).map(([label,value,change])=><label className="text-sm" key={label}><ToolUiText text={label}/><select disabled={busy} value={value} onChange={e=>change(e.target.value)} className="ml-2 rounded-xl border px-3 py-2">{Object.entries(LANGS).map(([id,name])=><option value={id} key={id}>{name}</option>)}</select></label>)}</div>
-  {native&&<label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={online} disabled={busy} onChange={e=>{setOnline(e.target.checked);setOut('')}}/>{c[5]}</label>}
-  {online&&<p className="text-sm text-[var(--lx-muted)]">{c[1]}</p>}
-  {files.length>0&&<button disabled={busy} onClick={()=>void run()} className="rounded-xl border px-4 py-2">{busy?plainText(lang,'working'):online?c[0]:<ToolUiText text="先免费生成翻译预览"/>}</button>}
-  {busy&&<button onClick={()=>active.current?.abort()} className="ml-2 rounded-xl border px-4 py-2"><ToolUiText text="取消"/></button>}
-  {out&&<><textarea aria-label={plainText(lang,"text")} value={out} readOnly rows={12} className="w-full rounded-2xl border bg-[var(--lx-soft)] p-4 text-sm"/><p className="text-xs text-[var(--lx-muted)]"><ToolUiText text="源字幕约"/> {charCount.toLocaleString()} <ToolUiText text="字符；每 5,000 字符 ¥1 / $1。"/></p><PaidActionButton toolId="subtitle-translate" quantity={Math.max(1,charCount)} draftId={draftId} draftReady={draftReady} beforePayment={persist} metadata={{source,target,characters:charCount}} onPaid={exportPaid} label="查看字幕导出价格"/></>}
-  {error&&<p role="alert" className="text-sm text-[var(--lx-danger)]">{error}</p>}{needsLogin&&<Link target="_blank" rel="noreferrer" href="/account" className="underline">{c[4]} ↗</Link>}
- </div>;
+
+type Job = { file: File; parsed: ParsedSubtitles; translated: SubtitleCue[] | null };
+
+function parseGlossary(raw: string): GlossaryTerm[] {
+  return raw.split("\n").map((line) => {
+    const at = line.indexOf("=");
+    if (at < 1) return null;
+    const source = line.slice(0, at).trim();
+    const target = line.slice(at + 1).trim();
+    return source && target ? { source, target } : null;
+  }).filter((t): t is GlossaryTerm => Boolean(t)).slice(0, 200);
+}
+
+export default function SubtitleTranslateWorkbench() {
+  const { lang } = useLingxiLang();
+  const c = COPY[lang] ?? COPY.en;
+  const [jobs, setJobs] = useState<Job[]>([]);
+  const [source, setSource] = useState("zh");
+  const [target, setTarget] = useState("en");
+  const [mode, setMode] = useState<Mode>("translated");
+  const [format, setFormat] = useState<"same" | SubtitleFormat>("same");
+  const [glossary, setGlossary] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState("");
+  const [error, setError] = useState("");
+  const [delivered, setDelivered] = useState<{ blob: Blob; name: string } | null>(null);
+  const active = useRef<AbortController | null>(null);
+  const downloadAuthorized = isFreeTranslationAcceptanceTool("subtitle-translate") || TOOL_PASS_ENFORCED;
+
+  async function acceptFiles(files: File[]) {
+    setError(""); setDelivered(null);
+    try {
+      const next: Job[] = [];
+      for (const file of files.slice(0, 20)) {
+        next.push({ file, parsed: parseSubtitles(await file.text(), file.name), translated: null });
+      }
+      setJobs(next);
+    } catch {
+      setJobs([]); setError(c.failed);
+    }
+  }
+
+  async function run() {
+    if (!jobs.length || busy || source === target) return;
+    const controller = new AbortController();
+    active.current = controller;
+    setBusy(true); setError(""); setDelivered(null);
+    try {
+      const terms = parseGlossary(glossary);
+      const done: Job[] = [];
+      for (const [index, job] of jobs.entries()) {
+        const translated = await translateSubtitleCues(
+          job.parsed.cues, target, source, controller.signal,
+          { glossary: terms, onProgress: (n, total) => setProgress(`${index + 1}/${jobs.length} · ${n}/${total}`) },
+        );
+        done.push({ ...job, translated });
+        setJobs([...done, ...jobs.slice(index + 1)]);
+      }
+    } catch {
+      if (!controller.signal.aborted) setError(c.failed);
+    } finally {
+      active.current = null; setBusy(false); setProgress("");
+    }
+  }
+
+  function outputFor(job: Job): { name: string; blob: Blob } | null {
+    if (!job.translated) return null;
+    const outFormat = format === "same" ? job.parsed.format : format;
+    const cues = mode === "translated"
+      ? job.translated
+      : bilingualCues(job.parsed.cues, job.translated, mode === "bilingual-top" ? "translated-first" : "original-first");
+    const text = serializeSubtitles(cues, outFormat, { assHeader: job.parsed.assHeader });
+    const stem = job.file.name.replace(/\.[^.]+$/, "");
+    const suffix = mode === "translated" ? target : `${source}-${target}`;
+    const mime = outFormat === "vtt" ? "text/vtt" : outFormat === "srt" ? "application/x-subrip" : "text/plain";
+    return { name: `${stem}.${suffix}.${outFormat}`, blob: new Blob([text], { type: `${mime};charset=utf-8` }) };
+  }
+
+  async function downloadAll() {
+    const outputs = jobs.map(outputFor).filter((o): o is { name: string; blob: Blob } => Boolean(o));
+    if (!outputs.length) return;
+    try {
+      if (outputs.length === 1) {
+        await downloadBlob(outputs[0].blob, outputs[0].name);
+        setDelivered(outputs[0]);
+      } else {
+        const zip = await filesToZip(outputs, "lingxifield-subtitles.zip");
+        await downloadBlob(zip.blob, zip.name);
+        setDelivered(zip);
+      }
+    } catch { setError(c.failed); }
+  }
+
+  const ready = jobs.length > 0 && jobs.every((j) => j.translated);
+  const selectClass = "ml-2 rounded-xl border px-3 py-2";
+
+  return (
+    <div className="space-y-4">
+      <p className="text-sm text-[var(--lx-muted)]">{c.quota}</p>
+      <p className="text-sm text-[var(--lx-muted)]">{c.privacy}</p>
+      {delivered && <ResultFileActions blob={delivered.blob} name={delivered.name} />}
+      <FileDropzone
+        accept=".srt,.vtt,.ass,.ssa,.sbv,text/plain,text/vtt"
+        multiple maxFiles={20} maxSizeMB={5}
+        files={jobs.map((j) => j.file)}
+        normalizeDocuments={false} disabled={busy} kind="subtitle"
+        onChange={(files) => void acceptFiles(files)}
+      />
+      {jobs.length > 0 && (
+        <ul className="space-y-1 text-sm text-[var(--lx-muted)]">
+          {jobs.map((job) => (
+            <li key={job.file.name + job.file.size}>
+              {job.file.name} · {job.parsed.format.toUpperCase()} · {job.parsed.cues.length} {c.cues}
+              {job.translated ? " ✓" : ""}
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="text-sm">{c.source}
+          <select disabled={busy} value={source} onChange={(e) => setSource(e.target.value)} className={selectClass}>
+            {Object.entries(LANGS).map(([id, name]) => <option value={id} key={id}>{name}</option>)}
+          </select>
+        </label>
+        <label className="text-sm">{c.target}
+          <select disabled={busy} value={target} onChange={(e) => setTarget(e.target.value)} className={selectClass}>
+            {Object.entries(LANGS).map(([id, name]) => <option value={id} key={id}>{name}</option>)}
+          </select>
+        </label>
+        <label className="text-sm">{c.mode}
+          <select disabled={busy} value={mode} onChange={(e) => setMode(e.target.value as Mode)} className={selectClass}>
+            <option value="translated">{c.only}</option>
+            <option value="bilingual-top">{c.biTop}</option>
+            <option value="bilingual-bottom">{c.biBottom}</option>
+          </select>
+        </label>
+        <label className="text-sm">{c.format}
+          <select disabled={busy} value={format} onChange={(e) => setFormat(e.target.value as "same" | SubtitleFormat)} className={selectClass}>
+            <option value="same">{c.same}</option>
+            <option value="srt">SRT</option>
+            <option value="vtt">WebVTT</option>
+            <option value="ass">ASS</option>
+            <option value="sbv">SBV</option>
+            <option value="txt">TXT</option>
+          </select>
+        </label>
+      </div>
+      <label className="block text-sm">{c.glossary}
+        <textarea
+          value={glossary} disabled={busy} rows={3}
+          onChange={(e) => setGlossary(e.target.value)}
+          placeholder={"LingxiField=灵犀场\nCopernicus SI=哥白尼 SI"}
+          className="mt-1 w-full rounded-2xl border bg-[var(--lx-soft)] p-3 text-sm"
+        />
+        <span className="text-xs text-[var(--lx-muted)]">{c.glossaryHint}</span>
+      </label>
+      {jobs.length > 0 && source === target && <p role="status">{c.sameLang}</p>}
+      {jobs.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <button disabled={busy || source === target} onClick={() => void run()} className="min-h-11 rounded-xl border px-4 py-2 disabled:opacity-50">
+            {busy ? `${c.working} ${progress}` : c.start}
+          </button>
+          {busy && (
+            <button onClick={() => active.current?.abort()} className="min-h-11 rounded-xl border px-4 py-2">{c.cancel}</button>
+          )}
+        </div>
+      )}
+      {ready && (
+        <>
+          <details className="rounded-2xl border p-4" open={jobs.length === 1}>
+            <summary className="cursor-pointer text-sm font-medium">{c.proof}</summary>
+            <div className="mt-3 max-h-[32rem] space-y-4 overflow-auto">
+              {jobs.map((job, jobIndex) => (
+                <div key={job.file.name + job.file.size} className="space-y-2">
+                  {jobs.length > 1 && <p className="text-sm font-medium">{job.file.name}</p>}
+                  {job.parsed.cues.map((cue, cueIndex) => (
+                    <div key={cueIndex} className="grid gap-2 sm:grid-cols-[7rem_1fr_1fr]">
+                      <span className="text-xs tabular-nums text-[var(--lx-muted)]">
+                        {formatSubtitleTime(cue.start, "srt")}
+                      </span>
+                      <p className="whitespace-pre-wrap text-sm text-[var(--lx-muted)]">{cue.text}</p>
+                      <textarea
+                        aria-label={`${job.file.name} ${cueIndex + 1}`}
+                        rows={Math.max(1, (job.translated?.[cueIndex]?.text || "").split("\n").length)}
+                        value={job.translated?.[cueIndex]?.text || ""}
+                        onChange={(e) => setJobs((prev) => prev.map((j, ji) => ji !== jobIndex || !j.translated ? j : {
+                          ...j,
+                          translated: j.translated.map((t, ti) => ti === cueIndex ? { ...t, text: e.target.value } : t),
+                        }))}
+                        className="w-full rounded-xl border bg-[var(--lx-soft)] p-2 text-sm"
+                      />
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </details>
+          {downloadAuthorized ? (
+            <div className="flex flex-wrap items-center gap-3">
+              <button type="button" onClick={() => void downloadAll()} className="min-h-11 rounded-xl bg-[var(--lx-ink)] px-5 py-2.5 text-[var(--lx-bg)]">
+                {jobs.length > 1 ? c.zip : c.download}
+              </button>
+              <Link href="/tools/video-toolkit" className="text-sm underline">{c.burn} →</Link>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              <p className="text-sm text-[var(--lx-muted)]">{c.pass}</p>
+              <ToolPassUpgradeLink />
+            </div>
+          )}
+        </>
+      )}
+      {error && <p role="alert" className="text-sm text-[var(--lx-danger)]">{error}</p>}
+    </div>
+  );
 }
