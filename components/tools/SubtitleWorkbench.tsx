@@ -27,10 +27,10 @@ export default function SubtitleWorkbench(){
  const [raw,setRaw]=useState(''),[shift,setShift]=useState(0),[scale,setScale]=useState(1),[fromFps,setFromFps]=useState(0),[toFps,setToFps]=useState(0),[trimLines,setTrimLines]=useState(true),[error,setError]=useState(''),[busy,setBusy]=useState(false);
  const [output,setOutput]=useState<{key:string;files:ToolResultFile[]}>();
  const lock=useRef(false),request=useRef<string|null>(null),fileVersion=useRef(0);
+ const [batch,setBatch]=useState<{name:string;raw:string}[]>([]);
  const key=JSON.stringify([raw,batch.map(item=>item.name+item.raw.length),shift,scale,fromFps,toFps,trimLines]);
  const results=output?.key===key?output.files:[];
  const count=useMemo(()=>{try{return parseSubtitleWorkspace(raw).length}catch{return 0}},[raw]);
- const [batch,setBatch]=useState<{name:string;raw:string}[]>([]);
  async function acceptFiles(files:File[]){
   if(lock.current)return;
   lock.current=true;setBusy(true);
