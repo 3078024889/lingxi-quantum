@@ -1,50 +1,30 @@
 "use client";
 
-import ToolUiText from "@/components/tools/ToolUiText";
-import {useEffect,useMemo,useState} from "react";
+// Per-use pricing retired 2026-12-24. This hint no longer fetches a
+// per-unit price; it states the free allowance and the all-tools pass.
+import Link from "next/link";
+import {useMemo} from "react";
 import {usePathname} from "next/navigation";
-import {useLingxiLang} from "@/lib/lingxi-i18n";
-import {usePreferredCurrency} from "@/components/CurrencyPreferenceProvider";
+import {useLingxiLang,type LingxiLang} from "@/lib/lingxi-i18n";
 
-type Price={
-  tool_id:string;
-  unit_name:string;
-  amount_rmb:number;
-  amount_usd:number;
-  currency:"CNY"|"USD";
-  display_amount:number;
-  available:boolean;
-};
-
-const PAID=new Set([
+const PASS_TOOLS=new Set([
   "audio-transcription","batch-image-watermark-remover","burn-after-read-file",
   "e-sign-pdf","food-calorie","id-photo-ai","image-watermark-remover","pdf-editor",
   "subtitle-translate","temp-mail-batch","video-dubbing","video-transcription",
-  "video-watermark-remover",
+  "video-watermark-remover","privacy-cleaner","temp-mail",
 ]);
 
-function unitLabel(unit:string,zh:boolean){
-  if(!zh){
-    if(unit==="calculation")return "calculation";
-    if(unit==="image")return "image";
-    if(unit==="minute")return "minute";
-    if(unit==="second")return "second";
-    if(unit==="page")return "page";
-    if(unit==="file")return "file";
-    if(unit==="email")return "email";
-    if(unit==="mb")return "MB";
-    return unit||"use";
-  }
-  if(unit==="calculation")return "次";
-  if(unit==="image")return "张";
-  if(unit==="minute")return "分钟";
-  if(unit==="second")return "秒";
-  if(unit==="page")return "页";
-  if(unit==="file")return "个文件";
-  if(unit==="email")return "个邮箱";
-  if(unit==="mb")return "MB";
-  return "次";
-}
+const COPY:Record<LingxiLang,string>={
+  zh:"每天免费 1 次 · 开通全场工具包 100+ 工具随便用（7 天 29 元 / 30 天 99 元）",
+  en:"1 free use daily · All-tools pass covers 100+ tools ($29 / 7 days, $99 / 30 days)",
+  ja:"毎日1回無料 · 共通パスで100以上のツールが使い放題（7日$29／30日$99）",
+  ko:"매일 1회 무료 · 전체 도구 이용권으로 100개 이상 도구 무제한 (7일 $29 / 30일 $99)",
+  fr:"1 usage gratuit par jour · Pass tout-en-un : 100+ outils (29 $ / 7 jours, 99 $ / 30 jours)",
+  de:"1× täglich gratis · All-Tools-Pass: 100+ Werkzeuge (29 $ / 7 Tage, 99 $ / 30 Tage)",
+  es:"1 uso gratis al día · Pase completo: más de 100 herramientas (29 $ / 7 días, 99 $ / 30 días)",
+  pt:"1 uso grátis por dia · Passe completo: mais de 100 ferramentas (US$ 29 / 7 dias, US$ 99 / 30 dias)",
+  ar:"استخدام مجاني مرة يوميًا · باقة الأدوات تشمل أكثر من 100 أداة (29 دولارًا / 7 أيام، 99 دولارًا / 30 يومًا)",
+};
 
 export default function ToolPriceHint(){
   const pathname=usePathname()||"";
@@ -53,31 +33,10 @@ export default function ToolPriceHint(){
     return m?.[1]||"";
   },[pathname]);
   const{lang}=useLingxiLang();
-  const{currency}=usePreferredCurrency();
-  const[price,setPrice]=useState<Price|null>(null);
-
-  useEffect(()=>{
-    if(!slug||!PAID.has(slug)){setPrice(null);return}
-    let alive=true;
-    fetch(`/api/tools/pricing?toolId=${encodeURIComponent(slug)}&currency=${encodeURIComponent(currency)}`,{cache:"no-store"})
-      .then(async r=>r.ok?r.json():null)
-      .then(d=>{if(alive)setPrice(d)})
-      .catch(()=>{if(alive)setPrice(null)});
-    return()=>{alive=false};
-  },[slug,currency]);
-
-  if(!price)return null;
-
-  const zh=lang==="zh";
-  const amount=price.currency==="CNY"
-    ? `¥${Number(price.display_amount).toFixed(2)}`
-    : `$${Number(price.display_amount).toFixed(2)} USD`;
-
+  if(!PASS_TOOLS.has(slug))return null;
   return <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
-    <span className="rounded-full border border-[var(--lx-line)] bg-[var(--lx-soft)] px-3 py-1.5 text-[var(--lx-ink)]">
-      <ToolUiText text={zh?"参考价格":"Price"} /> · <b>{amount}</b> / {unitLabel(price.unit_name,zh)}
-    </span>
-    {!price.available&&
-      <span className="text-[var(--lx-muted)]"><ToolUiText text={zh?"当前暂不可处理":"Temporarily unavailable"} /></span>}
+    <Link href="/tools/pass" className="rounded-full border border-[var(--lx-line)] bg-[var(--lx-soft)] px-3 py-1.5 text-[var(--lx-ink)] underline-offset-4 hover:underline">
+      {COPY[lang]||COPY.en}
+    </Link>
   </div>;
 }

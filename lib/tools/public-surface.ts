@@ -19,14 +19,20 @@ const ADVANCED_KIND:Record<AdvancedToolCategory,PublicToolGlyphKind>={
 
 export function publicToolSurface():PublicToolSurfaceItem[]{
  const map=new Map<string,PublicToolSurfaceItem>();
+ // PDF page tools share one workbench and one directory card (split-pdf);
+ // the alternate SEO routes stay live but do not get their own cards.
+ const hiddenPageTools=new Set(["pdf-merge-split","pdf-pages","pdf-workspace"]);
  for(const tool of liveTools()){
+  if(hiddenPageTools.has(tool.slug))continue;
   const href=`/tools/${tool.slug}`,category=toolDisplayCategory(tool.slug);
   map.set(href,{href,slug:tool.slug,titleZh:toolTitle("zh",tool.slug,tool.titleZh),titleEn:toolTitle("en",tool.slug,tool.titleEn),
    descZh:tool.oneLinerZh,descEn:tool.oneLinerEn,kind:toolDisplayKind(category),category,localOnly:Boolean(tool.localOnly),source:"registry"});
  }
- // Keep the HEIC alternate route available to direct links, with one card in the directory.
- const hiddenAlternates=new Set(["image-to-pdf-pro"]);
- if(map.has("/tools/heic-to-jpg"))hiddenAlternates.add("heic-local");
+ // Legacy duplicates (image-to-pdf-pro, heic-local) 301 to canonical slugs; never list them as cards.
+ // One directory entry for merging: pdf-merge-split stays as an SEO page
+ // rendering the same ultimate workbench, but is not a second card.
+ const hiddenAlternates=new Set(["image-to-pdf-pro","heic-local","pdf-merge-split",...hiddenPageTools]);
+
  for(const tool of ADVANCED_TOOLS){
   const slug=tool.href.replace(/^\/tools\//,"");
   if(hiddenAlternates.has(slug))continue;

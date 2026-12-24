@@ -76,11 +76,11 @@ const ui:Record<string,Record<UiLanguage,string>>={
  explanation:{zh:"签名可帮助确认文件携带的来源声明，不保证画面中的事情真实发生，也不能单独判断是否由 AI 生成。",en:"A signature helps verify declared origin. It does not prove a scene is real or determine whether AI made it.",ja:"署名は記録された出所情報の確認に役立ちますが、映像の真実性やAI生成の有無は証明しません。",ko:"서명은 기록된 출처 확인에 도움이 되지만 실제 장면인지 또는 AI 제작인지는 증명하지 않습니다.",fr:"Une signature aide à vérifier l’origine déclarée, sans prouver la réalité de la scène ni sa création par IA.",de:"Eine Signatur hilft bei Herkunftsangaben, beweist aber weder die Echtheit einer Szene noch ihre KI-Erstellung.",es:"La firma ayuda a comprobar el origen declarado, no prueba que la escena sea real ni que se haya creado con IA.",pt:"A assinatura ajuda a conferir a origem declarada, sem provar a realidade da cena nem a criação por IA.",ar:"يساعد التوقيع في التحقق من المصدر المعلن، لكنه لا يثبت حقيقة المشهد أو ما إذا كان من إنشاء الذكاء الاصطناعي."}
 };
 function message(key:string,lang:LingxiLang){const locale:UiLanguage=languages.includes(lang as UiLanguage)?lang as UiLanguage:"en";return ui[key]?.[locale]||ui[key]?.en||key;}
-export default function C2paProvenanceCheck({file,lang}:{file:File;lang:LingxiLang}){
+export default function C2paProvenanceCheck({file,lang,onResult}:{file:File;lang:LingxiLang;onResult?:(status:ProvenanceStatus)=>void}){
  const [result,setResult]=useState<ProvenanceResult>({status:"checking"});
  useEffect(()=>{
   let alive=true;setResult({status:"checking"});
-  void verifyC2paFile(file).then(value=>{if(alive)setResult(value)});
+  void verifyC2paFile(file).then(value=>{if(alive){setResult(value);onResult?.(value.status)}});
   return()=>{alive=false};
  },[file]);
  return <section className="mt-3 space-y-2 border-t pt-3 text-sm" data-c2pa-verification={result.status}>

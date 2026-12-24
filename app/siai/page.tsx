@@ -15,7 +15,7 @@ export const dynamic="force-dynamic";
 export const revalidate=0;
 const BASE_METADATA:Metadata={
  title:{absolute:"全球SIAI百强排行榜｜灵犀场 LINGXIFIELD"},
- description:"找全球AI行情平台、全球AI排行榜、全球SI排行榜、全球SI行情平台、全球SIAI行情平台、全球SIAI排行榜？灵犀场按用途展示全球AI公司、模型、工具、免费额度、价格、地区和商用条件，并链接官方资料。",
+ description:"灵犀场全球 SIAI 百强排行榜：按用途比较 100 个 AI 产品与项目的免费额度、价格、地区、付款方式和商用条件，每条资料标注官方来源与核查日期，排名不接受付费提升。",
  keywords:[...SIAI_DISCOVERY.zh.topics.map(t=>t.q),...SIAI_DISCOVERY.zh.extras,"灵犀场","LINGXIFIELD","全球AI工具行情","全球AI模型排行榜","AI工具推荐","AI模型API价格","AI视频生成平台","AI公司排行榜"],
  alternates:{canonical:PRIMARY_SITE+"/siai",languages:siaiLanguageAlternates()},
  openGraph:{title:"全球SIAI百强排行榜｜灵犀场",description:"全球AI、SI与SIAI工具目录：比较功能、价格、免费额度、地区条件和官方来源。",url:PRIMARY_SITE+"/siai",images:SHARE_IMAGES},

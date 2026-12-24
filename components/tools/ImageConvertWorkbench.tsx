@@ -1,5 +1,6 @@
 "use client";
 import {usePathname} from 'next/navigation';
+import Link from "next/link";
 import {toolTitle} from '@/lib/tools/card-i18n';
 import {useState} from "react";
 import FileDropzone from "@/components/tools/FileDropzone";
@@ -45,5 +46,6 @@ export default function ImageConvertWorkbench({output,accept="image/*",title,all
   <button disabled={!files.length||busy} onClick={run} className="rounded-xl bg-[var(--lx-ink)] px-5 py-2.5 text-sm text-[var(--lx-bg)] disabled:opacity-40">{busy?c.busy:`${c.run} · ${allowPngOutput?'WebP → '+(selectedOutput==='jpeg'?'JPG':'PNG'):localizedTitle}`}</button>
   {!!results.length&&<ResultPanel files={results} messageZh={c.ready} messageEn={c.ready}/>}
   {error&&<p role="alert" className="text-sm text-[var(--lx-danger)]">{error}</p>}
+  <p className="text-sm text-[var(--lx-muted)]"><Link href="/tools/image-converter" className="underline">{({zh:"需要任意格式互转？打开统一图片格式转换（批量50张）",en:"Need any-format conversion? Open the unified Image Format Converter (50 at once)",ja:"任意の形式変換は統一画像形式変換へ（最大50枚）",ko:"모든 형식 변환은 통합 이미지 형식 변환에서 (최대 50장)",fr:"Conversion tous formats : ouvrez le convertisseur unifié (50 à la fois)",de:"Alle Formate: zum einheitlichen Bildformat-Konverter (50 auf einmal)",es:"¿Cualquier formato? Abre el conversor unificado (50 a la vez)",pt:"Qualquer formato? Abra o conversor unificado (50 de uma vez)",ar:"لأي صيغة: افتح محول صيغ الصور الموحد (50 دفعة واحدة)"} as Record<LingxiLang,string>)[lang]}</Link></p>
  </div>;
 }

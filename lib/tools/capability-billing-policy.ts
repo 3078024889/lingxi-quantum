@@ -4,22 +4,22 @@ import type {BillingClass,ExecutionMode} from "@/lib/pricing/policy";
 export type CapabilityBillingPolicy={
   executionMode:ExecutionMode;
   billingClass:BillingClass;
-  reason:"ONE_TIME_TOOL"|"SASI_SHARED_BALANCE"|"USER_SUPPLIER_DIRECT"|"NOT_PRODUCTION_READY";
+  reason:"TOOL_PASS"|"SASI_SHARED_BALANCE"|"USER_SUPPLIER_DIRECT"|"NOT_PRODUCTION_READY";
 };
 
 const POLICY:Record<string,CapabilityBillingPolicy>={
-  "cross-page-stamp":{executionMode:"local",billingClass:"PAID_TOOL",reason:"ONE_TIME_TOOL"},
-  "e-sign-pdf":{executionMode:"local",billingClass:"PAID_TOOL",reason:"ONE_TIME_TOOL"},
-  "pdf-editor":{executionMode:"local",billingClass:"PAID_TOOL",reason:"ONE_TIME_TOOL"},
-  "audio-transcription":{executionMode:"local",billingClass:"PAID_TOOL",reason:"ONE_TIME_TOOL"},
-  "video-transcription":{executionMode:"local",billingClass:"PAID_TOOL",reason:"ONE_TIME_TOOL"},
-  "batch-image-watermark-remover":{executionMode:"local",billingClass:"PAID_TOOL",reason:"ONE_TIME_TOOL"},
-  "image-watermark-remover":{executionMode:"local",billingClass:"PAID_TOOL",reason:"ONE_TIME_TOOL"},
-  "video-watermark-remover":{executionMode:"local",billingClass:"PAID_TOOL",reason:"ONE_TIME_TOOL"},
-  "food-calorie":{executionMode:"server",billingClass:"PAID_TOOL",reason:"ONE_TIME_TOOL"},
-  "burn-after-read-file":{executionMode:"server",billingClass:"PAID_TOOL",reason:"ONE_TIME_TOOL"},
-  "temp-mail-batch":{executionMode:"server",billingClass:"PAID_TOOL",reason:"ONE_TIME_TOOL"},
-  "subtitle-translate":{executionMode:"connected_service",billingClass:"PAID_TOOL",reason:"ONE_TIME_TOOL"},
+  "cross-page-stamp":{executionMode:"local",billingClass:"PAID_TOOL",reason:"TOOL_PASS"},
+  "e-sign-pdf":{executionMode:"local",billingClass:"PAID_TOOL",reason:"TOOL_PASS"},
+  "pdf-editor":{executionMode:"local",billingClass:"PAID_TOOL",reason:"TOOL_PASS"},
+  "audio-transcription":{executionMode:"local",billingClass:"PAID_TOOL",reason:"TOOL_PASS"},
+  "video-transcription":{executionMode:"local",billingClass:"PAID_TOOL",reason:"TOOL_PASS"},
+  "batch-image-watermark-remover":{executionMode:"local",billingClass:"PAID_TOOL",reason:"TOOL_PASS"},
+  "image-watermark-remover":{executionMode:"local",billingClass:"PAID_TOOL",reason:"TOOL_PASS"},
+  "video-watermark-remover":{executionMode:"local",billingClass:"PAID_TOOL",reason:"TOOL_PASS"},
+  "food-calorie":{executionMode:"server",billingClass:"PAID_TOOL",reason:"TOOL_PASS"},
+  "burn-after-read-file":{executionMode:"server",billingClass:"PAID_TOOL",reason:"TOOL_PASS"},
+  "temp-mail-batch":{executionMode:"server",billingClass:"PAID_TOOL",reason:"TOOL_PASS"},
+  "subtitle-translate":{executionMode:"connected_service",billingClass:"PAID_TOOL",reason:"TOOL_PASS"},
   "sasi-deep-reason":{executionMode:"connected_service",billingClass:"SASI_BALANCE",reason:"SASI_SHARED_BALANCE"},
   "sasi-image-generate":{executionMode:"connected_service",billingClass:"SASI_BALANCE",reason:"SASI_SHARED_BALANCE"},
   "sasi-video-generate":{executionMode:"connected_service",billingClass:"SASI_BALANCE",reason:"SASI_SHARED_BALANCE"},

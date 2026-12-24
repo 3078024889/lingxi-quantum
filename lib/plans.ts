@@ -22,10 +22,10 @@ export const softwareProducts:Product[]=SASI_SOFTWARE_CATALOG.map(p=>({
   type:"permanent",group:"software",note:p.featureZh,noteEn:p.featureEn
 }));
 export const toolPassProducts:Product[]=ALL_TOOLS_PASS_CATALOG.map(o=>({
- id:o.sku,name:`全场实用工具通用包 · ${o.days} 天`,nameEn:`All practical tools · ${o.days} days`,
+ id:o.sku,name:`全场工具包 · ${o.days} 天`,nameEn:`All-tools pass · ${o.days} days`,
  priceUsd:o.price,priceRmb:o.price,type:"subscription",days:o.days,group:"toolpass",
- note:"全场100+实用工具通用；付款核验后自动开通，可与现有有效期顺延叠加。",
- noteEn:"All practical tools. Automatically activates after verified payment; extends an existing active pass."
+ note:"100+ 工具随便用；付款成功后马上开通，已开通的时间往后顺延叠加。",
+ noteEn:"100+ tools included. Starts right after payment; extends an existing active pass."
 }));
 export const allProducts=[...sasiProductionProducts,...softwareProducts,...toolPassProducts];
 export function getProduct(id:string){

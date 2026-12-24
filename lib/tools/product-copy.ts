@@ -104,8 +104,8 @@ export const TOOL_INTROS = {
     "ar": "أزل المعلومات المخفية مثل الموقع من الصور، ومعلومات المستند من ملفات PDF."
   },
   "heic-to-jpg": {
-    "zh": "将照片转成 JPG，方便查看与分享。",
-    "en": "Convert photos to JPG for easy viewing and sharing.",
+    "zh": "批量把 iPhone 的 HEIC / HEIF 照片在浏览器本地转成 JPG、PNG 或 WebP，不上传，默认清除定位信息。",
+    "en": "Batch-convert iPhone HEIC / HEIF photos to JPG, PNG or WebP locally in your browser — no upload, location data stripped by default.",
     "ja": "写真をJPGに変換して、閲覧や共有を手軽に。",
     "ko": "사진을 JPG로 바꿔 쉽게 보고 공유하세요.",
     "fr": "Convertissez vos photos en JPG pour les consulter et les partager facilement.",
@@ -137,8 +137,8 @@ export const TOOL_INTROS = {
     "ar": "ادمج عدة ملفات PDF في ملف واحد محليًا ثم احفظ النتيجة."
   },
   "remove-exif": {
-    "zh": "删除图片中的 EXIF、GPS 等元数据，保护隐私。",
-    "en": "Remove EXIF, GPS, and other metadata from images to protect privacy.",
+    "zh": "查看照片的拍摄位置、相机与时间，再无损清除 EXIF，本地处理不上传。",
+    "en": "View photo location, camera and time, then remove EXIF losslessly — locally, no upload.",
     "ja": "画像のEXIFやGPSなどのメタデータを削除し、プライバシーを守る。",
     "ko": "이미지의 EXIF, GPS 등 메타데이터를 지워 개인정보를 보호하세요.",
     "fr": "Supprimez les métadonnées EXIF, GPS et autres des images pour protéger votre vie privée.",

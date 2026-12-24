@@ -1,6 +1,9 @@
 import type {Metadata} from "next";
 import AdvancedToolPage from "@/components/tools/AdvancedToolPage";
+import PdfQuotaBanner from "@/components/tools/PdfQuotaBanner";
 import PdfStructureInfoWorkbench from "@/components/tools/PdfStructureInfoWorkbench";
+import LxText from "@/components/LxText";
+import ToolGuide from "@/components/seo/ToolGuide";
 import {languageAlternates} from "@/lib/seo/global-seo";
-export const metadata:Metadata={title:"PDF 附件管理｜灵犀场",description:"查看、添加或移除 PDF 内嵌附件，全部在浏览器本地完成。",alternates:{canonical:"/tools/pdf-attachments",languages:languageAlternates("/tools/pdf-attachments")}};
-export default function Page(){return <AdvancedToolPage title="PDF 附件管理" intro="查看、添加或移除 PDF 内嵌附件，全部在浏览器本地完成。"><PdfStructureInfoWorkbench mode="attachments"/></AdvancedToolPage>}
+export const metadata:Metadata={title:"PDF 附件管理｜灵犀场",description:"查看、下载、添加或移除 PDF 内嵌附件，全部在浏览器本地完成。",alternates:{canonical:"/tools/pdf-attachments",languages:languageAlternates("/tools/pdf-attachments")}};
+export default function Page(){return <AdvancedToolPage title={<LxText {...{"zh": "PDF 附件管理", "en": "PDF attachments", "ja": "PDF添付ファイル管理", "ko": "PDF 첨부 파일 관리", "fr": "Pièces jointes PDF", "de": "PDF-Anhänge", "es": "Adjuntos PDF", "pt": "Anexos PDF", "ar": "مرفقات PDF"}}/>} intro={<LxText {...{"zh": "查看、下载、添加或移除 PDF 内嵌附件，全部在浏览器本地完成。", "en": "View, download, add or remove files embedded in a PDF, entirely in your browser.", "ja": "PDF内の添付ファイルを表示・ダウンロード・追加・削除。すべてブラウザ内で完結します。", "ko": "PDF에 들어 있는 첨부 파일을 보고, 내려받고, 추가하거나 제거합니다. 모두 브라우저 안에서 처리됩니다.", "fr": "Affichez, téléchargez, ajoutez ou supprimez les pièces jointes d’un PDF, entièrement dans votre navigateur.", "de": "In ein PDF eingebettete Dateien ansehen, herunterladen, hinzufügen oder entfernen – komplett im Browser.", "es": "Consulta, descarga, añade o elimina archivos incrustados en un PDF, todo en tu navegador.", "pt": "Veja, baixe, adicione ou remova ficheiros incorporados num PDF, tudo no navegador.", "ar": "اعرض الملفات المضمّنة في PDF ونزّلها أو أضفها أو احذفها، كل ذلك داخل متصفحك."}}/>} guide={<ToolGuide slug="pdf-attachments"/>}><PdfQuotaBanner slug="pdf-attachments"/><PdfStructureInfoWorkbench mode="attachments"/></AdvancedToolPage>}

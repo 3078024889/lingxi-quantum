@@ -3,12 +3,14 @@ import {useEffect,useRef,useState} from "react";
 import {useLingxiLang} from "@/lib/lingxi-i18n";
 import {downloadUrl} from "@/lib/tools/shared/download";
 import {privacyText} from "@/lib/privacy-tools-i18n";
-function bytes(s:string){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";const b=atob(s);return Uint8Array.from(b,c=>c.charCodeAt(0))}
+import {deriveBurnKey,unb64url} from "@/lib/tools/shared/burn-crypto";
 type Item={id:string;name:string;size:number;type:string;url:string};
 
 export default function BurnAfterReadReveal({id}:{id:string}){
  const{lang}=useLingxiLang();const t=(k:string)=>privacyText(lang,k);
- const[value,setValue]=useState(""),[files,setFiles]=useState<Item[]>([]),[status,setStatus]=useState<"idle"|"busy"|"shown"|"gone"|"missing"|"blocked"|"error">("idle"),[seconds,setSeconds]=useState<number|null>(null);
+ const[value,setValue]=useState(""),[files,setFiles]=useState<Item[]>([]),[status,setStatus]=useState<"idle"|"busy"|"shown"|"gone"|"missing"|"blocked"|"error"|"wrongpw">("idle"),[seconds,setSeconds]=useState<number|null>(null);
+ const[password,setPassword]=useState(""),[needsPassword,setNeedsPassword]=useState(false);
+ useEffect(()=>{setNeedsPassword(new URLSearchParams(location.hash.slice(1)).get("pw")==="1")},[]);
  const pending=useRef<{viewId:string;decoded:string;duration:number|null}|null>(null);
  const opening=useRef(false);
 
@@ -28,8 +30,10 @@ export default function BurnAfterReadReveal({id}:{id:string}){
    if(!r.ok)throw new Error("PREVIEW_FAILED");
 
    // Decrypt locally first. A failed decrypt/browser interruption must never destroy the note.
-   const key=await crypto.subtle.importKey("raw",bytes(keyPart),{name:"AES-GCM"},false,["decrypt"]);
-   const plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:bytes(d.iv)},key,bytes(d.ciphertext));
+   const key=await deriveBurnKey(unb64url(keyPart),needsPassword?password:"",["decrypt"]);
+   let plain:ArrayBuffer;
+   try{plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64url(d.iv)},key,unb64url(d.ciphertext))}
+   catch{setStatus(needsPassword?"wrongpw":"error");return}
    const decoded=new TextDecoder().decode(plain);
    pending.current={viewId:crypto.randomUUID(),decoded,duration:d.view_duration_seconds??null};
    }
@@ -48,6 +52,8 @@ export default function BurnAfterReadReveal({id}:{id:string}){
    // Keep fragment while viewing: embedded browsers can reload on hash/history changes.
    setStatus("shown");
   }catch{
+   // A wrong access password fails local decryption before any view is
+   // counted; let the recipient retry without burning the note.
    // Keep decrypted data only in memory while retrying an uncertain ACK.
    setStatus("error");
   }finally{opening.current=false}
@@ -57,7 +63,7 @@ export default function BurnAfterReadReveal({id}:{id:string}){
 
  return <div className="mx-auto max-w-2xl rounded-3xl border border-[var(--lx-line)] bg-[var(--lx-panel)] p-6">
   <h1 className="text-2xl font-semibold text-[var(--lx-ink)]">{t("recipient")}</h1>
-  {status==="idle"&&<><p className="mt-3 text-sm leading-6 text-[var(--lx-muted)]">{t("recipientD")}</p><button onClick={reveal} className="mt-5 rounded-full bg-[var(--lx-ink)] px-5 py-3 text-sm font-medium text-[var(--lx-bg)]">{t("open")}</button></>}
+  {(status==="idle"||status==="wrongpw")&&<><p className="mt-3 text-sm leading-6 text-[var(--lx-muted)]">{needsPassword?t("needPassword"):t("recipientD")}</p>{needsPassword&&<input type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} onKeyDown={e=>{if(e.key==="Enter")void reveal()}} className="mt-3 w-full rounded-xl border border-[var(--lx-line)] bg-[var(--lx-soft)] px-3 py-2 text-sm text-[var(--lx-ink)] outline-none"/>}{status==="wrongpw"&&<p role="alert" className="mt-2 text-sm text-[var(--lx-danger)]">{t("wrongPassword")}</p>}<button onClick={reveal} disabled={needsPassword&&!password} className="mt-5 rounded-full bg-[var(--lx-ink)] px-5 py-3 text-sm font-medium text-[var(--lx-bg)] disabled:opacity-40">{t("open")}</button></>}
   {status==="busy"&&<p className="mt-5 text-sm text-[var(--lx-muted)]">{t("opening")}</p>}
   {status==="shown"&&<div className="mt-5 space-y-4">
    {seconds!=null&&<div className="text-sm font-semibold text-[var(--lx-danger)]">{seconds}s · {t("left")}</div>}

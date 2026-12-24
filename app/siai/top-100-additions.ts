@@ -15,6 +15,11 @@ export const TOP_100_ADDITIONS: readonly Selection[] = [
  ["sap-joule","Joule","SAP","工作流","SAP 业务数据问答和任务辅助","https://help.sap.com/docs/joule/serviceguide/what-is-joule",null],
  ["meta-ai","Meta AI","Meta","综合助手","对话和多模态创作","https://www.meta.ai/",null],
  ["apple-intelligence","Apple Intelligence","Apple","综合助手","设备端写作与通知辅助","https://www.apple.com/apple-intelligence/","https://support.apple.com/en-us/121115"],
+ ["baidu-ernie-bot","文心一言","百度","综合助手","中文对话、写作、文档与多模态问答","https://yiyan.baidu.com/","https://yiyan.baidu.com/"],
+ ["kimi-assistant","Kimi 智能助手","Moonshot AI","综合助手","长文档阅读、联网搜索与深度研究","https://www.kimi.com/","https://www.kimi.com/"],
+ ["google-notebooklm","NotebookLM","Google","学术研究","基于自有资料的问答、摘要与音频概览","https://notebooklm.google.com/","https://notebooklm.google.com/"],
+ ["manus","Manus","Manus AI","工作流","通用智能代理：调研、文档、表格与网页任务","https://manus.im/","https://manus.im/pricing"],
+ ["character-ai","Character.AI","Character Technologies","综合助手","与虚拟角色对话、角色创建与社区分享","https://character.ai/","https://character.ai/"],
  ["huggingface-inference-endpoints","Hugging Face Inference Endpoints","Hugging Face","模型API","托管部署 Hub 模型和扩缩容","https://huggingface.co/inference-endpoints","https://huggingface.co/pricing"],
  ["databricks-foundation-model-apis","Databricks Foundation Model APIs","Databricks","模型API","在数据平台接入和调用基础模型","https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/","https://www.databricks.com/product/pricing"],
  ["snowflake-cortex-ai","Snowflake Cortex AI","Snowflake","模型API","在数据仓库内做文档分析与模型推理","https://docs.snowflake.com/en/user-guide/snowflake-cortex/llm-functions",null],
@@ -68,7 +73,7 @@ const updatedFacts=new Set([
 const confirmedFreeOffers=new Set([
  "ibm-watsonx-ai","databricks-foundation-model-apis","moonshot-kimi-api","minimax-api","stability-ai-developer-platform","nvidia-nim","salesforce-agentforce","sap-joule","meta-ai","baidu-qianfan",
  "tencent-hunyuan","cohere-model-api","cerebras-inference","voyage-ai","pinecone","weaviate","qdrant",
- "zilliz-cloud","vercel-ai-gateway","grammarly","writer","you-com","jina-embeddings","photoroom","deepl","veed","captions",
+ "zilliz-cloud","vercel-ai-gateway","grammarly","writer","you-com","jina-embeddings","photoroom","deepl","veed","captions","baidu-ernie-bot","kimi-assistant","google-notebooklm","manus","character-ai",
 ]);
 
 export function getSiaiTop100Additions():SiaiHomeRow[] {
@@ -86,7 +91,7 @@ export function getSiaiTop100Additions():SiaiHomeRow[] {
    companySource:publisher?.source??website,legalSource:publisher?.legalSource??publisher?.source??null,
    listingSource:publisher?.listing?(publisher.listingSource??publisher.source):null,
    yearSource:publisher?.year?publisher.source:null,
-   checkedAt:updatedFacts.has(id)?"2026-12-13":"2026-12-11",recordStatus:"source_preview",
+   checkedAt:["baidu-ernie-bot","kimi-assistant","google-notebooklm","manus","character-ai"].includes(id)?"2026-12-24":updatedFacts.has(id)?"2026-12-13":"2026-12-11",recordStatus:"source_preview",
    verifiedPaymentRails:paymentRails[id]??[],verifiedFreeOffer:confirmedFreeOffers.has(id),
    free:free?.[0]??"",freeSource:source(free),
    price:price?.[0]??"",priceSource:source(price),

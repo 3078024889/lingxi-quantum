@@ -1,21 +1,50 @@
 /** Device-only translation. Model downloads contain no document text. */
 export type LocalTranslationOptions={signal?:AbortSignal;onProgress?:(message:string)=>void};
 type Engine={translate(text:string):Promise<string>;destroy?():void};
-/** Reuse identical paragraphs within one document only; never persist document text. */
-export async function translateDocumentSegmentsLocal(engine:Engine,segments:ReadonlyArray<{id:string;text:string}>,glossary:{source:string;target:string}[],options:{signal:AbortSignal;onProgress?:(completed:number,total:number)=>void}){
- const translated=new Map<string,string>(),repeated=new Map<string,string>();
+export type SegmentStatus='pending'|'translating'|'done'|'failed';
+export type SegmentReport={id:string;status:SegmentStatus;attempts:number;issues:string[]};
+const digitsOf=(t:string)=>(t.match(/\d+(?:[.,]\d+)?/g)||[]).map(x=>x.replace(',',''));
+/** Completeness check: never let source text pass off as a translation. */
+export function checkSegmentTranslation(source:string,output:string,target:string,glossary:{source:string;target:string}[]=[]):string[]{
+ const issues:string[]=[];
+ if(!output.trim())issues.push('empty');
+ if(output.includes('\uFFFD'))issues.push('garbled');
+ const norm=(t:string)=>t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'');
+ if(norm(source).length>12&&norm(source)===norm(output))issues.push('untranslated');
+ // Target-script presence: zh/ja/ko/ar output must contain that script when source has real words.
+ const script:Record<string,RegExp>={zh:/[\u4e00-\u9fff]/,ja:/[\u3040-\u30ff\u4e00-\u9fff]/,ko:/[\uac00-\ud7af]/,ar:/[\u0600-\u06ff]/};
+ if(script[target]&&/\p{L}{4,}/u.test(source)&&!script[target].test(output))issues.push('wrong-script');
+ // Numbers/dates must survive (formatting differences tolerated).
+ const outDigits=new Set(digitsOf(output));
+ for(const d of digitsOf(source)){const n=Number(d);const scaled=[n,n*10,n*100,n*1000,n*10000,n/10,n/100,n/1000,n/10000].some(v=>outDigits.has(String(v)));if(!outDigits.has(d)&&!scaled)issues.push(`missing-number:${d}`)}
+ for(const term of glossary)if(term.source&&source.includes(term.source)&&!output.includes(term.target))issues.push(`glossary:${term.source}`);
+ return [...new Set(issues)];
+}
+/** Reuse identical paragraphs within one document only; never persist document text.
+ *  Every segment must pass completeness checks; failures retry, then are reported by id. */
+export async function translateDocumentSegmentsLocal(engine:Engine,segments:ReadonlyArray<{id:string;text:string}>,glossary:{source:string;target:string}[],options:{signal:AbortSignal;target?:string;onProgress?:(completed:number,total:number)=>void;onSegment?:(report:SegmentReport)=>void}){
+ const translated=new Map<string,string>(),repeated=new Map<string,string>(),failed:string[]=[];
+ const target=options.target||'';
  for(const segment of segments){
   options.signal.throwIfAborted();
-  let text=repeated.get(segment.text);
+  let text=repeated.get(segment.text),issues:string[]=[],attempts=0;
   if(text===undefined){
-   text=await translateWithGlossary(engine,segment.text,glossary);
-   options.signal.throwIfAborted();
-   if(!text.trim()||text.includes('\uFFFD'))throw Error('LOCAL_TRANSLATION_INCOMPLETE');
+   options.onSegment?.({id:segment.id,status:'translating',attempts:0,issues:[]});
+   while(attempts<3){
+    attempts++;
+    try{text=await translateWithGlossary(engine,segment.text,glossary)}catch(e){if(options.signal.aborted)throw e;text=''}
+    options.signal.throwIfAborted();
+    issues=checkSegmentTranslation(segment.text,text||'',target,glossary);
+    if(!issues.length)break;
+   }
+   if(issues.length||!text?.trim()){failed.push(segment.id);options.onSegment?.({id:segment.id,status:'failed',attempts,issues});continue}
    repeated.set(segment.text,text);
   }
-  translated.set(segment.id,text);
+  translated.set(segment.id,text!);
+  options.onSegment?.({id:segment.id,status:'done',attempts,issues:[]});
   options.onProgress?.(translated.size,segments.length);
  }
+ if(failed.length){const error=new Error('TRANSLATION_SEGMENTS_FAILED:'+failed.join(','));(error as any).failedIds=failed;(error as any).partial=translated;throw error}
  return translated;
 }
 /** Release the UI even when a browser/model promise ignores cancellation. */
@@ -98,7 +127,9 @@ export function splitTranslationText(text:string,limit=180):string[]{
  return chunks;
 }
 
-async function detectSource(text:string,signal?:AbortSignal){
+const LATIN_STOPWORDS:Record<string,string[]>={en:['the','and','of','to','in','is','for','with','on','that','this','from','are','will','by'],fr:['le','la','les','de','des','et','est','dans','pour','que','qui','sur','avec','une','aux'],de:['der','die','das','und','ist','von','mit','für','auf','den','ein','eine','nicht','sich','als'],es:['el','la','los','las','de','y','en','es','para','que','con','una','por','del','se'],pt:['o','a','os','as','de','e','em','para','que','com','uma','por','do','da','se']};
+export function detectLatinLanguage(text:string):string|null{const words=text.toLowerCase().match(/[a-zà-ÿ]+/g)||[];if(words.length<3)return null;let best='',score=0;for(const[lang,list]of Object.entries(LATIN_STOPWORDS)){const hits=words.filter(w=>list.includes(w)).length;if(hits>score){score=hits;best=lang}}return score>=2?best:null}
+export async function detectTranslationSource(text:string,signal?:AbortSignal){
  signal?.throwIfAborted();
  // Recognize unambiguous scripts without waiting for a browser model download.
  if(/[\u3040-\u30ff]/u.test(text))return 'ja';
@@ -111,8 +142,8 @@ async function detectSource(text:string,signal?:AbortSignal){
   try{signal?.throwIfAborted();const result=await instance.detect(text,{signal});signal?.throwIfAborted();if(result?.[0]?.confidence>=.7)return String(result[0].detectedLanguage).split('-')[0]}
   finally{instance.destroy?.()}
  }
- // Script detection is safe for these scripts. Latin languages require an
- // explicit choice rather than silently assuming all Latin text is English.
+ const latin=detectLatinLanguage(text);
+ if(latin)return latin;
  throw Error('LOCAL_SOURCE_LANGUAGE_REQUIRED');
 }
 
@@ -151,9 +182,9 @@ async function onnxTranslate(text:string,source:string,target:string,options:Loc
 }
 
 export async function createLocalTranslator(source:string,target:string,sample:string,options:LocalTranslationOptions={}):Promise<Engine>{
- const from=source==='auto'?await detectSource(sample,options.signal):source;
+ const from=source==='auto'?await detectTranslationSource(sample,options.signal):source;
  options.signal?.throwIfAborted();
- if(from===target)return {translate:async text=>text};
+ if(from===target)throw Error('LOCAL_SAME_LANGUAGE:'+from);
  const native=(globalThis as unknown as {Translator?:NativeFactory}).Translator;
  if(native?.create){
   options.onProgress?.('正在检查本机语言包…');

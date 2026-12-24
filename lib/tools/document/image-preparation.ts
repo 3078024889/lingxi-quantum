@@ -1,4 +1,5 @@
 import {extractHandwritingPixels} from "./signature-ink";
+import {detectDocumentQuad,warpQuad} from "./doc-detect";
 export type CopyTone="bw"|"gray"|"color";
 export type PreparedImage={dataUrl:string;width:number;height:number};
 
@@ -43,4 +44,50 @@ export async function prepareSignatureOrStamp(file:File,mode:"signature"|"stamp"
 export async function renderDocumentCopyImage(file:File,tone:CopyTone):Promise<HTMLCanvasElement>{
  const src=await fileData(file),im=await loadImage(src);const c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;const ctx=c.getContext("2d")!;ctx.drawImage(im,0,0);if(tone==="color")return c;const img=ctx.getImageData(0,0,c.width,c.height),d=img.data;
  for(let i=0;i<d.length;i+=4){const gray=.2126*d[i]+.7152*d[i+1]+.0722*d[i+2];let v=tone==="gray"?gray:(gray>210?255:gray<70?0:(gray-70)/140*255);if(tone==="gray")v=v>242?255:Math.max(0,Math.min(255,(v-18)*1.12));d[i]=d[i+1]=d[i+2]=Math.round(v);}ctx.putImageData(img,0,0);return c;
+}
+
+export type DocumentCopyOptions={tone:CopyTone;autoCorrect?:boolean;targetAspect?:number;brightness?:number;contrast?:number;rotate?:number};
+export type PreparedDocument={canvas:HTMLCanvasElement;corrected:boolean};
+// Full local pipeline: optional edge-detect + perspective straighten, rotate,
+// brightness/contrast, then copy tone. ID photos never leave the browser.
+export async function prepareDocumentCopy(file:File,opts:DocumentCopyOptions):Promise<PreparedDocument>{
+ const src=await fileData(file),im=await loadImage(src);
+ const maxEdge=2200,scale=Math.min(1,maxEdge/Math.max(im.naturalWidth,im.naturalHeight));
+ let w=Math.max(1,Math.round(im.naturalWidth*scale)),h=Math.max(1,Math.round(im.naturalHeight*scale));
+ let c=document.createElement("canvas");c.width=w;c.height=h;
+ let ctx=c.getContext("2d")!;ctx.drawImage(im,0,0,w,h);
+ let corrected=false;
+ if(opts.autoCorrect){
+  const img=ctx.getImageData(0,0,w,h);
+  const quad=detectDocumentQuad(img.data,w,h);
+  if(quad){
+   const aspect=opts.targetAspect&&opts.targetAspect>0?opts.targetAspect:Math.hypot((quad[1].x-quad[0].x)*w,(quad[1].y-quad[0].y)*h)/Math.max(1,Math.hypot((quad[3].x-quad[0].x)*w,(quad[3].y-quad[0].y)*h));
+   const outW=1400,outH=Math.max(200,Math.round(outW/aspect));
+   const warped=warpQuad(img.data,w,h,quad,outW,outH);
+   const wc=document.createElement("canvas");wc.width=outW;wc.height=outH;
+   const wctx=wc.getContext("2d")!;const wimg=wctx.createImageData(outW,outH);wimg.data.set(warped);wctx.putImageData(wimg,0,0);
+   c=wc;w=outW;h=outH;ctx=wctx;corrected=true;
+  }
+ }
+ const rot=((opts.rotate||0)%360+360)%360;
+ if(rot){
+  const rc=document.createElement("canvas");
+  rc.width=rot%180===0?w:h;rc.height=rot%180===0?h:w;
+  const rctx=rc.getContext("2d")!;rctx.translate(rc.width/2,rc.height/2);rctx.rotate(rot*Math.PI/180);rctx.drawImage(c,-w/2,-h/2);
+  c=rc;w=rc.width;h=rc.height;ctx=rctx;
+ }
+ const bright=opts.brightness||0,contrast=opts.contrast||0;
+ const img=ctx.getImageData(0,0,w,h),d=img.data;
+ const cf=(259*(contrast*2.55+255))/(255*(259-contrast*2.55));
+ for(let i=0;i<d.length;i+=4){
+  for(let ch=0;ch<3;ch++){let v=d[i+ch];v=cf*(v-128)+128+bright*2.55;d[i+ch]=Math.max(0,Math.min(255,v));}
+  if(opts.tone!=="color"){
+   const gray=.2126*d[i]+.7152*d[i+1]+.0722*d[i+2];
+   let v=opts.tone==="gray"?gray:(gray>210?255:gray<70?0:(gray-70)/140*255);
+   if(opts.tone==="gray")v=v>242?255:Math.max(0,Math.min(255,(v-18)*1.12));
+   d[i]=d[i+1]=d[i+2]=Math.round(v);
+  }
+ }
+ ctx.putImageData(img,0,0);
+ return {canvas:c,corrected};
 }

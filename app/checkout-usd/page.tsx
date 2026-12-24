@@ -23,12 +23,12 @@ const COPY:Record<LingxiLang,CheckoutCopy>={
   missing:"找不到这个美元商品或充值套餐。",title:"充值美元余额",
   lead:"这笔支付会按美元原值进入美元余额。充值多少美元，就到账多少美元；不会换成人民币余额。",
   sasi:"SASI 美元余额",credits:a=>`到账 $${a} USD 余额`,
-  fx:"PayPal 账户如使用 EUR、GBP 等币种，换汇由 PayPal 在付款页处理；灵犀场只核验本订单的 USD 金额。",
+  fx:"PayPal 账户如使用 EUR、GBP 等币种，换汇由 PayPal 在付款页处理；灵犀场只确认本订单的美元金额。",
   opening:"正在连接 PayPal…",pay:a=>`使用 PayPal 支付 $${a}`,
-  unavailable:"PayPal 或该商品的交付条件尚未开放。",error:"暂时无法打开 PayPal，请稍后再试。",
-  softwareTitle:"购买软件授权",softwareLead:"以美元完成软件授权付款。只有在安装包、订单和交付权限均通过核验后，才会开放购买。",
-  marketTitle:"购买软件作品",marketLead:"以美元购买已审核发布的软件作品。付款核验后按私有文件授权交付。",
-  toolTitle:"购买全场工具通用包",toolLead:"使用 PayPal 支付美元价格，支付核验后自动开通对应期限。"
+  unavailable:"这个商品暂时还不能用 PayPal 购买。",error:"暂时无法打开 PayPal，请稍后再试。",
+  softwareTitle:"购买软件授权",softwareLead:"用美元购买软件授权。商品准备好、能正常交付时才会开放购买。",
+  marketTitle:"购买软件作品",marketLead:"用美元购买已审核的软件作品。付款成功后，文件会自动发到你的账户。",
+  toolTitle:"购买全场工具包",toolLead:"用 PayPal 付款，成功后工具包马上开通。"
  },
  en:{
   missing:"This USD product or top-up option was not found.",title:"Top up USD balance",

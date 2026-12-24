@@ -6,8 +6,8 @@ import {HOME_TOOL_SHORTCUTS} from "@/lib/tools/core-workspaces";
 import {homePositioning} from "./HomeProblemHub";
 
 const titles: Record<SeoLocale,string> = {
- zh:"用工具，选 AI，找软件。",
- en:"Use tools. Compare AI. Find software.",
+ zh:"100+ 在线工具，每天免费试用。",
+ en:"100+ online tools. Try free every day.",
  ja:"ツールを使う。AIを選ぶ。ソフトを探す。",
  ko:"도구를 쓰고, AI를 비교하고, 소프트웨어를 찾으세요.",
  fr:"Utilisez des outils. Comparez les IA. Trouvez des logiciels.",
@@ -15,6 +15,17 @@ const titles: Record<SeoLocale,string> = {
  es:"Usa herramientas. Compara IA. Encuentra software.",
  pt:"Use ferramentas. Compare IAs. Encontre software.",
  ar:"استخدم الأدوات، وقارن الذكاء الاصطناعي، واعثر على البرامج."
+};
+const freeRule: Record<SeoLocale,string> = {
+ zh:"每个工具每天免费 1 次 · 多数工具在浏览器本地处理，文件不上传 · 用完开通工具包不限次",
+ en:"1 free use per tool every day · Most tools run locally in your browser, files stay on your device · ToolPass removes the limit",
+ ja:"各ツール毎日1回無料 · 多くのツールはブラウザ内で処理しファイルは送信されません · ToolPassで無制限",
+ ko:"도구마다 하루 1회 무료 · 대부분 브라우저에서 로컬 처리, 파일 업로드 없음 · ToolPass로 무제한",
+ fr:"1 usage gratuit par outil chaque jour · La plupart des outils traitent vos fichiers localement, sans envoi · ToolPass supprime la limite",
+ de:"1 Gratis-Nutzung pro Tool täglich · Die meisten Tools arbeiten lokal im Browser, ohne Upload · ToolPass hebt das Limit auf",
+ es:"1 uso gratis por herramienta al día · La mayoría procesa en tu navegador, sin subir archivos · ToolPass elimina el límite",
+ pt:"1 uso grátis por ferramenta ao dia · A maioria processa no navegador, sem enviar arquivos · O ToolPass remove o limite",
+ ar:"استخدام مجاني واحد لكل أداة يومياً · معظم الأدوات تعمل محلياً في المتصفح دون رفع الملفات · الباقة تلغي الحد"
 };
 const sections: Record<SeoLocale,[string,string,string,string]> = {
  zh:["在线实用工具","全球百强 AI 排行榜","SASI 智能软件市场","常用工具"],
@@ -48,8 +59,9 @@ export function HomeTaskHeading({locale}:{locale:SeoLocale}) {
  return <header className="home-intro">
   <h1 id="lx-home-hero-title">{titles[locale]}</h1>
   <p>{locale==="zh"?"灵犀场 · 全球智能服务与实用工具平台":copy.title}</p>
-   {locale==="zh"&&<p className="home-brand-function">在线处理文件、比较 AI 产品、购买与发布软件。</p>}
-  <small>{locale==="zh"?"PDF · 图片 · 音视频 · AI 价格与额度 · MT5 EA 与源码授权":copy.subline}</small>
+   {locale==="zh"&&<p className="home-brand-function">PDF、图片、音视频、OCR、电子签名，一站处理日常文件。</p>}
+  <small>{freeRule[locale]}</small>
+  <small>{locale==="zh"?"另有全球 SIAI AI 排行榜 · SASI 软件市场（MT5 EA 与源码授权）":copy.subline}</small>
  </header>;
 }
 

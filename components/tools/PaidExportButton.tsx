@@ -92,7 +92,7 @@ export default function PaidExportButton({toolId,quantity,onUnlocked,onCompleted
   if(disabled||busy||!Number.isSafeInteger(quantity)||quantity<=0)return;
   if(paidId){await check(paidId);return}
   if(phase==="completed"||phase==="generating")return;
-  if(isMini()&&(currency!=="CNY"||!await miniVirtualPaymentAvailable())){setMsg(lang==="zh"?"小程序内付费暂未开放，已有订单仍可查看。":"Payments in the mini program are temporarily unavailable. Existing orders remain available.");return}
+  if(isMini()&&(currency!=="CNY"||!await miniVirtualPaymentAvailable())){setMsg(lang==="zh"?"小程序里暂时不能付款，已有的订单还可以查看。也可以到网页版完成付款。":"Payments in the mini program are temporarily unavailable. Existing orders remain available.");return}
   setBusy(true);setMsg("");setPhase("pricing");setLoginRequired(false);
   try{
    try{await beforePayment?.()}catch{setPhase("error");setMsg(tx("draftSaveFailed"));return}

@@ -7,7 +7,7 @@ export function moveWorkspacePage(items:WorkspacePage[],id:string,target:string)
  if(from<0||to<0||from===to)return items;
  const next=[...items],entry=next.splice(from,1)[0];next.splice(to,0,entry);return next;
 }
-export async function buildWorkspacePdfs(files:{arrayBuffer():Promise<ArrayBuffer>}[],items:WorkspacePage[],separate=false){
+export async function buildWorkspacePdfs(files:{arrayBuffer():Promise<ArrayBuffer>}[],items:WorkspacePage[],separate=false,baseName='organized'){
  if(!items.length||items.length>PDF_WORKSPACE_MAX_PAGES)throw Error('PDF_PAGE_LIMIT');
  const docs=new Map<number,PDFDocument>();
  const output:Array<{name:string;bytes:Uint8Array}>=[];
@@ -28,7 +28,8 @@ export async function buildWorkspacePdfs(files:{arrayBuffer():Promise<ArrayBuffe
    const position=positions.get(item.file)??0,page=copied.get(item.file)![position];positions.set(item.file,position+1);
    page.setRotation(degrees(((page.getRotation().angle+item.rotation)%360+360)%360));result.addPage(page);
   }
-  output.push({name:separate?`page-${index+1}.pdf`:'organized.pdf',bytes:await result.save()});
+  const safeBase=baseName.replace(/\.pdf$/i,'').replace(/[\\/:*?"<>|]/g,'-').trim()||'organized';
+  output.push({name:separate?`${safeBase}-page-${index+1}.pdf`:`${safeBase}-organized.pdf`,bytes:await result.save()});
  }
  return output;
 }

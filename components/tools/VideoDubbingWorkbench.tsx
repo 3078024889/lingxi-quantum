@@ -72,7 +72,7 @@ export default function VideoDubbingWorkbench(){
     if(isLikelyVideoMediaFile(f)){
      setStage(`${i+1}/${files.length} · 正在合成视频…`);
      const dubbed=await muxTranslatedVideo({
-      video:f,subtitles:translatedSrt,language:"eng",duration,dubbedAudio:voice,
+      video:f,subtitles:translatedSrt,language:target==="zh"?"zho":"eng",duration,dubbedAudio:voice,
       onProgress:p=>setStage(`${i+1}/${files.length} · 正在合成 ${Math.round(p*100)}%`)
      });
      media.push({name:`${name}-${target}-dubbed.mp4`,blob:dubbed,mime:dubbed.type,size:dubbed.size});
@@ -89,16 +89,16 @@ export default function VideoDubbingWorkbench(){
     setStage("");
     return;
    }
-   setError(lang==="zh"?"本地处理未完成。首次使用需下载模型；当前本地配音仅支持英语，不会转用收费服务。": "Local processing did not finish. Download models first. Local dubbing currently supports English only; no paid fallback is used.");setStage("");throw e}
+   setError(lang==="zh"?"本地处理未完成。首次使用需下载模型；当前本地配音支持中文和英语，不会转用收费服务。": "Local processing did not finish. Download models first. Local dubbing supports Chinese and English; no paid fallback is used.");setStage("");throw e}
   finally{setBusy(false)}
  }
 
  return <div className="space-y-4">
   <FileDropzone accept="video/*,audio/*" multiple maxFiles={5} maxSizeMB={500} files={files} onChange={f=>{setAuthorizedInput(Boolean(f[0]));setFiles(f);setSourceSubtitle("");setOutputs([]);setSubtitles([]);setError("");setDraftId("")}} disabled={busy} kind="media"/>
-  <p className="text-sm">{lang==="zh"?"语音识别、翻译和配音都在你的设备上完成。首次使用需下载模型；目前本地配音支持英语。":"Speech recognition, translation and dubbing run on your device. Models download on first use; local dubbing currently supports English."}</p>
+  <p className="text-sm">{lang==="zh"?"语音识别、翻译和配音都在你的设备上完成。首次使用需下载模型；目前本地配音支持中文和英语。":"Speech recognition, translation and dubbing run on your device. Models download on first use; local dubbing currently supports Chinese and English."}</p>
   <div className="grid gap-3 sm:grid-cols-2">
    <label className="text-sm"><ToolUiText text="原始语言" /><select value={source} disabled={busy} onChange={e=>{setSource(e.target.value);setOutputs([]);setSubtitles([]);setError("")}} className="mt-1 w-full rounded-xl border border-[var(--lx-line)] bg-[var(--lx-panel)] px-3 py-2">{LANGS.map(([v,n])=><option key={v} value={v}>{n}</option>)}</select></label>
-   <label className="text-sm"><ToolUiText text="配音语言" /><select value={target} onChange={e=>setTarget(e.target.value)} className="mt-1 w-full rounded-xl border border-[var(--lx-line)] bg-[var(--lx-panel)] px-3 py-2">{LANGS.map(([v,n])=><option key={v} value={v} disabled={v!=="en"}>{n}</option>)}</select></label>
+   <label className="text-sm"><ToolUiText text="配音语言" /><select value={target} onChange={e=>setTarget(e.target.value)} className="mt-1 w-full rounded-xl border border-[var(--lx-line)] bg-[var(--lx-panel)] px-3 py-2">{LANGS.map(([v,n])=><option key={v} value={v} disabled={v!=="en"&&v!=="zh"}>{n}</option>)}</select></label>
   </div>
   {files.length===1&&<details className="rounded-2xl border border-[var(--lx-line)] p-4">
    <summary className="cursor-pointer text-sm font-medium">{reviewLabel}</summary>

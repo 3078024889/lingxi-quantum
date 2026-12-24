@@ -13,17 +13,18 @@ import type {ReactNode} from "react";
 import {ensureBurnNoteAccess} from '@/lib/tools/commerce/export-access-client';
 import {METERED_EXPORT_TOOL_ID} from '@/lib/tools/commerce/metered-catalog';
 import {claimToolStart,ToolAccessError,toolAccessMessage,TOOL_PASS_ENFORCED} from '@/lib/tools/commerce/tool-start-client';
+import {encryptBurnText} from '@/lib/tools/shared/burn-crypto';
 
-function b64url(bytes:Uint8Array){let s="";bytes.forEach(b=>s+=String.fromCharCode(b));return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
 type Mode="once"|"timed"|"limited"|"fast";
 type PreparedFile={id:string;name:string;size:number;type:string;uploadUrl:string};
-type TextTask={key:string;body:{ciphertext:string;iv:string;ttlMinutes:number;mode:Mode;maxViews:number;viewDurationSeconds:number|null}};
+type TextTask={key:string;hasPassword?:boolean;body:{ciphertext:string;iv:string;ttlMinutes:number;mode:Mode;maxViews:number;viewDurationSeconds:number|null}};
 type PendingTextTask={id:string;signature:string;blob:Blob;task:TextTask;accessRequestId?:string};
 
 export default function BurnAfterReadWorkbench({guide}: {guide?: ReactNode}){
  const toolUiCopy=useToolUiCopy();
  const{lang}=useLingxiLang();const t=(k:string)=>privacyText(lang,k);
  const[text,setText]=useState(""),[mode,setMode]=useState<Mode>("once"),[ttl,setTtl]=useState(1440),[views,setViews]=useState(1),[duration,setDuration]=useState(30);
+ const[password,setPassword]=useState(""),[noteId,setNoteId]=useState(""),[noteStatus,setNoteStatus]=useState("");
  const[files,setFiles]=useState<File[]>([]),[link,setLink]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState(""),[copied,setCopied]=useState(false);
  const total=useMemo(()=>files.reduce((n,f)=>n+f.size,0),[files]);
  const totalMb=Math.max(1,Math.ceil(total/1024/1024));
@@ -41,17 +42,27 @@ export default function BurnAfterReadWorkbench({guide}: {guide?: ReactNode}){
  useEffect(()=>{const id=new URLSearchParams(location.search).get('resumeDraft');if(!id)return;void loadPaidTaskDraft<any>(id).then(async d=>{if(d?.toolId!==METERED_EXPORT_TOOL_ID||d.state?.operation!=='burn-note'||d.state?.toolId!=='burn-after-read'||!d.file)return;const task=JSON.parse(await d.file.text()) as TextTask;await deliverText({id,blob:d.file,task,signature:''})}).catch(()=>setError(deliveryText(lang,'failed')))},[]);
 
  async function encryptedText(){
-   const key=await crypto.subtle.generateKey({name:"AES-GCM",length:256},true,["encrypt","decrypt"]);
-   const rawKey=new Uint8Array(await crypto.subtle.exportKey("raw",key));
-   const iv=crypto.getRandomValues(new Uint8Array(12));
-   const cipher=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},key,new TextEncoder().encode(text)));
-   return {key:b64url(rawKey),iv:b64url(iv),ciphertext:b64url(cipher)};
+   return encryptBurnText(text,password);
+ }
+ function linkFor(id:string,token:string,key:string,hasPassword:boolean){
+   return `${location.origin}/tools/burn-after-read/${id}#k=${key}&t=${encodeURIComponent(token)}${hasPassword?"&pw=1":""}`;
+ }
+ async function manage(action:"status"|"destroy"){
+   if(!noteId)return;
+   if(action==="destroy"&&!window.confirm(t("destroyConfirm")))return;
+   try{
+     const r=await fetch("/api/tools/burn-after-read/manage",{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"content-type":"application/json"},body:JSON.stringify({id:noteId,action})});
+     const d=await r.json().catch(()=>({}));
+     if(!r.ok){setNoteStatus(t("statusUnknown"));return}
+     if(action==="destroy"){setNoteStatus(t("destroyed"));setLink("");return}
+     setNoteStatus(d.state==="waiting"?t("statusWaiting"):d.state==="viewed"?`${t("statusViewed")} · ${t("viewsUsed")} ${d.viewsUsed}/${d.maxViews} ${t("times")}`:d.state==="consumed"?t("statusConsumed"):t("statusExpired"));
+   }catch{setNoteStatus(t("statusUnknown"))}
  }
 
  async function createText(){
    if(!text.trim()&&recoverText){await deliverText(recoverText);return}
    if(!text.trim())return;
-   const signature=JSON.stringify({text,ttl,mode,views,duration});
+   const signature=JSON.stringify({text,ttl,mode,views,duration,password});
    if(textTask.current?.signature===signature){await deliverText(textTask.current);return}
    setBusy(true);setError('');
    try{
@@ -59,7 +70,7 @@ export default function BurnAfterReadWorkbench({guide}: {guide?: ReactNode}){
       ?undefined
       :(await claimToolStart('burn-after-read',1)).requestId;
     const enc=await encryptedText();
-    const task:TextTask={key:enc.key,body:{ciphertext:enc.ciphertext,iv:enc.iv,ttlMinutes:ttl,mode,maxViews:mode==='limited'?views:1,viewDurationSeconds:mode==='fast'?duration:null}};
+    const task:TextTask={key:enc.key,hasPassword:enc.hasPassword,body:{ciphertext:enc.ciphertext,iv:enc.iv,ttlMinutes:ttl,mode,maxViews:mode==='limited'?views:1,viewDurationSeconds:mode==='fast'?duration:null}};
     const pending:PendingTextTask={id:crypto.randomUUID(),signature,task,blob:new Blob([JSON.stringify(task)],{type:'application/json'}),accessRequestId};textTask.current=pending;
     await deliverText(pending);
    }catch(e){setError(e instanceof ToolAccessError?toolAccessMessage(lang,e.code):deliveryText(lang,'failed'))}finally{setBusy(false)}
@@ -73,7 +84,7 @@ export default function BurnAfterReadWorkbench({guide}: {guide?: ReactNode}){
     if(r.status===401){setError(deliveryText(lang,"login"));return}
     if(!r.ok)throw new Error(d.error||"CREATE_FAILED");
     if(!d.token)throw new Error("REVEAL_TOKEN_MISSING");
-    setLink(`${location.origin}/tools/burn-after-read/${d.id}#k=${pending.task.key}&t=${encodeURIComponent(String(d.token))}`);setText('');textTask.current=null;setRecoverText(null);await deletePaidTaskDraft(pending.id);
+    setLink(linkFor(d.id,String(d.token),pending.task.key,Boolean((pending.task as any).hasPassword)));setNoteId(d.id);setNoteStatus('');setText('');textTask.current=null;setRecoverText(null);await deletePaidTaskDraft(pending.id);
    }catch{setError(lang==="zh"?"暂时无法生成，请稍后再试。":"Unable to create the link right now.")}
    finally{setBusy(false)}
  }
@@ -103,7 +114,7 @@ export default function BurnAfterReadWorkbench({guide}: {guide?: ReactNode}){
    if(!done.ok)throw new Error("UPLOAD_INCOMPLETE");
    if(!d.token)throw new Error("REVEAL_TOKEN_MISSING");
    finished.current.add(quoteId);setPendingQuote("");sessionStorage.removeItem("lingxifield:burn-file-quote");sessionStorage.removeItem("lingxifield:burn-file-state");
-   setLink(`${location.origin}/tools/burn-after-read/${d.id}#k=${enc.key}&t=${encodeURIComponent(String(d.token))}`);setText("");setFiles([]);
+   setLink(linkFor(d.id,String(d.token),enc.key,Boolean((enc as any).hasPassword)));setNoteId(d.id);setNoteStatus('');setText("");setFiles([]);
    if(draftId)await deletePaidTaskDraft(draftId);setDraftId("");
    const clean=new URL(location.href);clean.searchParams.delete('resumeDraft');clean.searchParams.delete('resumeQuote');history.replaceState(null,'',clean.pathname+clean.search);
    }finally{processing.current=false;setBusy(false)}
@@ -122,7 +133,7 @@ export default function BurnAfterReadWorkbench({guide}: {guide?: ReactNode}){
        filesClaimed.current=true;
      }
      const signature=JSON.stringify({
-       text,ttl,mode,views,duration,
+       text,ttl,mode,views,duration,password,
        files:files.map(f=>({name:f.name,size:f.size,type:f.type}))
      });
      let enc=passEncryption.current?.signature===signature?passEncryption.current.value:null;
@@ -150,7 +161,7 @@ export default function BurnAfterReadWorkbench({guide}: {guide?: ReactNode}){
      });
      if(!complete.ok)throw new Error("UPLOAD_INCOMPLETE");
      if(!d.token)throw new Error("REVEAL_TOKEN_MISSING");
-     setLink(`${location.origin}/tools/burn-after-read/${d.id}#k=${enc.key}&t=${encodeURIComponent(String(d.token))}`);
+     setLink(linkFor(d.id,String(d.token),enc.key,Boolean((enc as any).hasPassword)));setNoteId(d.id);setNoteStatus('');
      setText("");setFiles([]);filesClaimed.current=false;
      passReceipt.current="";passEncryption.current=null;
    }catch(error){
@@ -196,6 +207,13 @@ export default function BurnAfterReadWorkbench({guide}: {guide?: ReactNode}){
 
  const modes:[Mode,string,string][]=[["once",t("once"),t("onceD")],["timed",t("timed"),t("timedD")],["limited",t("limited"),t("limitedD")],["fast",t("fast"),t("fastD")]];
  return <ToolWorkspaceFrame title={t("burnTitle")} intro={t("burnLead")} guide={guide}>
+  <div className="mb-4 rounded-2xl bg-[var(--lx-soft)] p-4 text-sm leading-6 text-[var(--lx-ink)]">
+   <p>{t("quota")}</p>
+   <p className="mt-2"><b>{t("encTitle")}</b></p>
+   <p>{t("encText")}</p>
+   <p className="mt-1">{t("encFiles")}</p>
+   <p className="mt-1 text-[var(--lx-muted)]">{t("encWarn")}</p>
+  </div>
 
 
   <div className={styles.split}><div>
@@ -212,9 +230,13 @@ export default function BurnAfterReadWorkbench({guide}: {guide?: ReactNode}){
     {mode==="limited"&&<label className="text-xs text-[var(--lx-muted)]">{t("views")}<select value={views} onChange={e=>setViews(Number(e.target.value))} className="ml-2 rounded-lg border bg-[var(--lx-panel)] border-[var(--lx-line)] px-4 py-2 text-sm text-[var(--lx-ink)]"><option value={1}>{t("v1")}</option><option value={3}>{t("v3")}</option><option value={5}>{t("v5")}</option></select></label>}
     {mode==="fast"&&<label className="text-xs text-[var(--lx-muted)]">{t("timer")}<select value={duration} onChange={e=>setDuration(Number(e.target.value))} className="ml-2 rounded-lg border bg-[var(--lx-panel)] border-[var(--lx-line)] px-4 py-2 text-sm text-[var(--lx-ink)]"><option value={5}>{t("s5")}</option><option value={10}>{t("s10")}</option><option value={30}>{t("s30")}</option><option value={60}>{t("s60")}</option></select></label>}
    </div>
+   <label className="mt-4 block text-xs text-[var(--lx-muted)]">{t("password")}
+    <input type="password" autoComplete="new-password" value={password} onChange={e=>setPassword(e.target.value)} placeholder={t("passwordPh")} className="mt-1 w-full rounded-xl border border-[var(--lx-line)] bg-[var(--lx-panel)] px-3 py-2 text-sm text-[var(--lx-ink)] outline-none"/>
+    <span className="mt-1 block leading-5">{t("passwordHint")}</span>
+   </label>
    <button onClick={files.length?(TOOL_PASS_ENFORCED?uploadPassShare:payAndUpload):createText} disabled={busy||(!text.trim()&&!files.length&&!recoverText)} className="mt-4 rounded-full bg-[var(--lx-ink)] px-5 py-2.5 text-sm font-medium text-[var(--lx-bg)] disabled:opacity-40">{busy?t("uploading"):(files.length?(TOOL_PASS_ENFORCED?t("generate"):t("payUpload")):t("generate"))}</button>
    {files.length>0&&<p className="mt-2 text-xs text-[var(--lx-muted)]">{TOOL_PASS_ENFORCED?(lang==="zh"?`本次共 ${files.length} 个文件，合计 ${totalMb} MB。按工具包或每日免费次数处理。`:`${files.length} files, ${totalMb} MB total. Uses the tools pass or the daily free allowance.`):(lang==="zh"?`本次共 ${totalMb} MB。确认价格后按你选择的支付币种继续。`:`${totalMb} MB total. Continue in your selected payment currency after confirming the price.`)}</p>}
-   {link&&<div className="mt-5 rounded-2xl bg-[var(--lx-soft)] p-4"><p className="text-sm font-semibold text-[var(--lx-ink)]">{t("ready")}</p><div className="mt-2 break-all rounded-xl bg-[var(--lx-panel)] p-3 text-sm text-[var(--lx-ink)]">{link}</div><div className="mt-3 flex flex-wrap gap-2"><button onClick={()=>void copy()} className="rounded-full border border-[var(--lx-line)] bg-[var(--lx-panel)] px-4 py-2 text-sm">{copied?t("copied"):t("copy")}</button><button onClick={()=>void share()} className="rounded-full border border-[var(--lx-line)] bg-[var(--lx-panel)] px-4 py-2 text-sm">{t("share")}</button><button onClick={email} className="rounded-full border border-[var(--lx-line)] bg-[var(--lx-panel)] px-4 py-2 text-sm">{t("email")}</button></div></div>}
+   {link&&<div className="mt-5 rounded-2xl bg-[var(--lx-soft)] p-4"><p className="text-sm font-semibold text-[var(--lx-ink)]">{t("ready")}</p><div className="mt-2 break-all rounded-xl bg-[var(--lx-panel)] p-3 text-sm text-[var(--lx-ink)]">{link}</div><div className="mt-3 flex flex-wrap gap-2"><button onClick={()=>void copy()} className="rounded-full border border-[var(--lx-line)] bg-[var(--lx-panel)] px-4 py-2 text-sm">{copied?t("copied"):t("copy")}</button><button onClick={()=>void share()} className="rounded-full border border-[var(--lx-line)] bg-[var(--lx-panel)] px-4 py-2 text-sm">{t("share")}</button><button onClick={email} className="rounded-full border border-[var(--lx-line)] bg-[var(--lx-panel)] px-4 py-2 text-sm">{t("email")}</button><button onClick={()=>void manage("status")} className="rounded-full border border-[var(--lx-line)] bg-[var(--lx-panel)] px-4 py-2 text-sm">{t("checkStatus")}</button><button onClick={()=>void manage("destroy")} className="rounded-full border border-[var(--lx-line)] bg-[var(--lx-panel)] px-4 py-2 text-sm text-rose-600">{t("destroyNow")}</button></div>{noteStatus&&<p className="mt-2 text-sm text-[var(--lx-muted)]">{noteStatus}</p>}</div>}
    {error&&<p className="mt-3 text-sm text-rose-600">{error}</p>}
   </div></div>
  </ToolWorkspaceFrame>;

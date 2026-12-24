@@ -385,7 +385,7 @@ const orderIdRef = useRef<string | null>(null);
     }
     if(product?.group==="software"&&!softwareAvailable){setError(t("这款软件暂未开售。","Software delivery and payment are not yet approved."));return;}
     if (!providersLoaded || (paymentMethod==="wechat"&&!wechatAvailable) || (paymentMethod==="alipay"&&!alipayAvailable)){
-      setError(t("所选支付渠道尚未开放，请返回查看可用支付方式。","This payment provider is not yet available."));
+      setError(t("这个支付方式暂时用不了，请换一个支付方式。","This payment method is not available right now. Please choose another one."));
       return;
     }
     if (paymentMethod === "alipay") {
@@ -571,7 +571,7 @@ const orderIdRef = useRef<string | null>(null);
               {!isWechatCanonicalDomain&&<a href={cnSwitchUrl} className="font-semibold underline underline-offset-4">{t("前往国内站","Go to China site")}</a>}
             </div>
           </div>}
-          {product.group==="market"&&!marketProductCanBuy&&<p role="status" style={{color:"#a45634",marginTop:14,fontSize:13}}>{t("此卖家商品尚未开放支付与交付。","This seller listing is not currently available for purchase.")}</p>}
+          {product.group==="market"&&!marketProductCanBuy&&<p role="status" style={{color:"#a45634",marginTop:14,fontSize:13}}>{t("这个商品暂时还不能购买。","This item cannot be purchased yet.")}</p>}
           {product.group==="software"&&!softwareAvailable&&<p role="status" style={{color:"#a45634",marginTop:14,fontSize:13}}>{t("这款软件正在准备中，开放购买后可在订单中获取文件。","This software is being prepared for sale.")}</p>}
           {status === "review" && (
             <button

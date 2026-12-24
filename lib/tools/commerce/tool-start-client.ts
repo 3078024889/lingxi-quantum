@@ -2,7 +2,10 @@
 import {isFreeLocalAcceptanceTool,isFreeTranslationAcceptanceTool} from "./free-acceptance";
 import {quotaToolSlug} from "../core-workspaces";
 type ToolAccessResult={ok:boolean;error?:string;accessKind?:"daily_free"|"pass";alreadyClaimed?:boolean;requestId?:string};
-export const TOOL_PASS_ENFORCED=process.env.NEXT_PUBLIC_TOOL_PASS_ENFORCED==="true";
+// Per-use billing retired 2026-12-24: pass/free accounting is the
+// default. NEXT_PUBLIC_TOOL_PASS_ENFORCED="false" is an emergency
+// rollback switch only; server-side per-use checkout stays retired.
+export const TOOL_PASS_ENFORCED=process.env.NEXT_PUBLIC_TOOL_PASS_ENFORCED!=="false";
 // Memory-only last confirmed receipt. NEVER persist entitlement across users or
 // tabs: the backend re-verifies account, tool slug, pass and stage on every use.
 const lastClaimBySlug=new Map<string,{requestId:string}>();
@@ -25,7 +28,7 @@ export async function claimToolStart(toolSlug:string,units=1,requestId=crypto.ra
  return {...data,requestId};
 }
 export const TOOL_ACCESS_MESSAGES:Record<string,Record<string,string>>={
- zh:{LOGIN_REQUIRED:"请先登录后使用免费次数或购买工具通用包。",DAILY_TOOL_FREE_USED:"今天这项工具的免费体验已用完。开通全场工具包，实用工具随心用，新工具也包含。",TOOL_PASS_REQUIRED:"批量处理更省事。开通全场工具包，100+ 实用工具一次畅用。",TOOL_ACCESS_UNAVAILABLE:"暂时无法确认使用权限，请稍后再试。"},
+ zh:{LOGIN_REQUIRED:"登录后就能用今天的免费次数，也可以开通工具包。",DAILY_TOOL_FREE_USED:"今天这个工具免费的 1 次已用完。开通工具包更划算：7 天 29 元、30 天 99 元，100+ 工具随便用，新工具也包含。",TOOL_PASS_REQUIRED:"批量处理开通工具包更省事：7 天 29 元、30 天 99 元，100+ 工具随便用。",TOOL_ACCESS_UNAVAILABLE:"暂时没法确认你能不能用这个工具，请稍后再试。"},
  en:{LOGIN_REQUIRED:"Sign in to use your daily free turn or buy a tools pass.",DAILY_TOOL_FREE_USED:"Today's free use is complete. Unlock 100+ tools with one pass, including new additions.",TOOL_PASS_REQUIRED:"One pass covers batch processing, 100+ practical tools and future additions.",TOOL_ACCESS_UNAVAILABLE:"Access could not be verified. Please try again."},
  ja:{LOGIN_REQUIRED:"ログインしてください。",DAILY_TOOL_FREE_USED:"本日の無料利用は終了しました。",TOOL_PASS_REQUIRED:"一日1ファイル無料です。複数ファイルには共通パスが必要です。",TOOL_ACCESS_UNAVAILABLE:"利用権限を確認できません。"},
  ko:{LOGIN_REQUIRED:"먼저 로그인하세요.",DAILY_TOOL_FREE_USED:"오늘의 무료 이용을 마쳤습니다.",TOOL_PASS_REQUIRED:"하루 한 파일은 무료입니다. 일괄 처리는 이용권이 필요합니다.",TOOL_ACCESS_UNAVAILABLE:"이용 권한을 확인할 수 없습니다."},

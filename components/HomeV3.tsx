@@ -17,12 +17,12 @@ import {ALL_TOOLS_PASS_CATALOG} from "@/lib/tools/commerce/all-tools-pass";
 
 export type HomeListing={id:string;title:string;price_cny_minor:number;price_usd_minor:number};
 const topicPaths=["/siai?intent=cost#siai-cost-estimator","/siai?intent=all#siai-market","/siai/compare","/siai/access","/siai?intent=api#siai-cost-estimator","/siai"];
-const topicLabels=["价格与额度","按任务选择","模型能力","地区与付款","全领域比较","产品资料"];
+const topicLabels=["价格与免费次数","按任务选择","模型能力","地区与付款","全领域比较","产品资料"];
 
 const stepsZh=[
- ["选择工具，按权益体验","上传文件、选择操作、查看结果。"],
- ["选择适合的工具包","确认期限、金额和实际计价币种。"],
- ["余额不足时充值并购买","到账后返回原订单确认购买，再继续工具任务。"]
+ ["先免费试用","每个工具每天免费 1 次，多数工具本地处理不上传。"],
+ ["用完选工具包","7 天 ¥29 起，全场 100+ 工具不限次，不自动续费。"],
+ ["直接支付开通","微信、支付宝或 PayPal 直接付款开通，无须先充值；也可用账户余额。"]
 ];
 
 function useListingCovers(listings:HomeListing[]){
@@ -66,7 +66,7 @@ export default function HomeV3({initialLocale,initialCurrency,listings}:{initial
  const quickLinks=[
   [linked("/tools/pdf-compress"),zh?"PDF 压缩":"PDF"],
   [linked("/tools/ocr"),zh?"图片文字识别":"OCR"],
-  [ranking+"?intent=free#siai-market",zh?"AI 免费额度":discovery.topics[0].q],
+  [ranking+"?intent=free#siai-market",zh?"哪些 AI 能免费用":discovery.topics[0].q],
   [l("/siai/cost-calculator"),zh?"AI 视频价格":"AI video costs"],
   [linked("/sasi")+"#products","MT5 EA"]
  ];
@@ -94,7 +94,7 @@ export default function HomeV3({initialLocale,initialCurrency,listings}:{initial
      </nav>
      <HomeTaskLinks locale={locale}/>
      <div className="home-card home-quick-pass">
-      <div><strong>{growth.passTitle} · {zh?"全场 100+ 工具畅用":growth.passBenefits[0]}</strong><p>{growth.planDays[0]} {money(ALL_TOOLS_PASS_CATALOG[0].price)} · {growth.passBenefits[3]}</p></div>
+      <div><strong>{growth.passTitle} · {zh?"免费每天 1 次，用完不限次畅用全场 100+ 工具":growth.passBenefits[0]}</strong><p>{growth.planDays[0]} {money(ALL_TOOLS_PASS_CATALOG[0].price)} · {zh?"直接支付开通 · 不自动续费":growth.passBenefits[3]}</p></div>
       <div className="home-actions"><Link className="home-button" href={pass}>{zh?"查看方案与价格":growth.planCta}</Link><Link className="home-button home-strong" href={wallet}>{zh?"余额与充值":t("recharge")} →</Link></div>
      </div>
     </section>
@@ -109,12 +109,9 @@ export default function HomeV3({initialLocale,initialCurrency,listings}:{initial
       <Link href={l("/siai/access")}>{zh?"地区与付款查询":"Regions & payments"}</Link>
       <Link href={l("/siai/compare")}>{zh?"AI 横向比较":"Compare AI"}</Link>
      </nav>
-     <div className="home-grid home-three">
-      {discovery.topics.map((topic,index)=><article key={topic.q} id={"siai-search-home-"+index} className="home-card">
-       <h3>{topic.q}</h3><p>{topic.home}</p><Link href={localTopic(topicPaths[index])}>{zh?topicLabels[index]:topic.q} →</Link>
-      </article>)}
-     </div>
-     <nav className="home-links home-section-end home-tool-topics" aria-label={growth.toolsTitle}><strong>{growth.toolsTitle}</strong>{growth.toolCategories.map(item=><Link key={item.href} href={linked(item.href)}>{item.title}</Link>)}</nav>
+     {/* Tools first: tool categories lead, SIAI stays a compact secondary entry. */}
+     <nav className="home-links home-tool-topics" aria-label={growth.toolsTitle}><strong>{growth.toolsTitle}</strong>{growth.toolCategories.map(item=><Link key={item.href} href={linked(item.href)}>{item.title}</Link>)}</nav>
+     <nav className="home-links home-section-end" aria-label={discovery.footerTitle}>{discovery.topics.map((topic,index)=><Link key={topic.q} href={localTopic(topicPaths[index])}>{topic.q} →</Link>)}</nav>
     </section>
 
     <section className="home-section" aria-labelledby="home-market-title">
@@ -137,7 +134,7 @@ export default function HomeV3({initialLocale,initialCurrency,listings}:{initial
     </section>
 
     <section className="home-section" id="toolpass-membership" aria-labelledby="lx-home-toolpass-title">
-     <div className="home-section-head"><div><h2 id="lx-home-toolpass-title">{growth.passTitle}</h2><p>{growth.passBenefits.join(" · ")}</p></div><Link href={pass}>{zh?"完整权益说明":growth.planCta} →</Link></div>
+     <div className="home-section-head"><div><h2 id="lx-home-toolpass-title">{growth.passTitle}</h2><p>{growth.passBenefits.join(" · ")}</p></div><Link href={pass}>{zh?"查看工具包价格":growth.planCta} →</Link></div>
      <div className="home-grid home-four home-plans">
       {ALL_TOOLS_PASS_CATALOG.map((offer,index)=><article key={offer.sku} className={"home-card home-plan"+(index===1?" home-featured":"")}>
        <h3>{growth.planDays[index]}</h3><strong>{money(offer.price)}</strong>
@@ -147,7 +144,7 @@ export default function HomeV3({initialLocale,initialCurrency,listings}:{initial
      <ol className="home-grid home-three home-steps" aria-label={editorial.stepsHeading.replace(/^\d+\s*\|\s*/,"")}>
       {editorial.steps.map((step,index)=><li className="home-card" key={step}><h3>{String(index+1).padStart(2,"0")} {zh?stepsZh[index][0]:step}</h3>{zh&&<p>{stepsZh[index][1]} {step}</p>}</li>)}
      </ol>
-     <p className="home-payment-note">{zh?"充值增加钱包余额。购买成功后才开通对应权益，按当前订单选择人民币或美元。":growth.passValueLead}</p>
+     <p className="home-payment-note">{zh?"微信、支付宝、PayPal 可直接支付开通，无须先充值；充值只是把钱放进余额，买了工具包才会开通。不自动续费。":growth.passValueLead}</p>
      <div className="home-actions"><Link className="home-button home-strong" href={wallet}>{t("recharge")} →</Link><Link className="home-button" href={pass}>{growth.planCta}</Link></div>
     </section>
 
@@ -155,7 +152,7 @@ export default function HomeV3({initialLocale,initialCurrency,listings}:{initial
     <HomeGlobalGrowth lang={locale}/>
     <HomeVendor locale={locale}/>
     <section className="home-card home-topic-note" aria-label={discovery.footerTitle}>
-     <h2>{zh?"全球SIAI排行榜｜全球SI AI工具行情平台":discovery.homeTitle}</h2>
+     <h2>{zh?"全球 SIAI 百强排行榜":discovery.homeTitle}</h2>
      <p>{homePositioning(locale).lead}</p><p>{discovery.rankIntro} {discovery.footerNote}</p>
      <nav className="home-links" aria-label={discovery.footerTitle}>{discovery.topics.map((item,index)=><Link key={item.q} href={localTopic(topicPaths[index])}>{item.q}</Link>)}</nav>
     </section>
