@@ -1,0 +1,167 @@
+{
+  "schema": "sia_global_company_leads_v1",
+  "date": "2026-12-24",
+  "source": "huggingface_hub_api",
+  "scope": "unverified_organization_leads_not_legal_companies",
+  "maxCandidates": 20,
+  "candidates": [
+    {
+      "namespace": "Centauri-Bloom",
+      "displayName": "Centauri-Bloom",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-24",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/Centauri-Bloom",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/Centauri-Bloom/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/Centauri-Bloom/Bloom-Text-0.4"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "SoraionAI",
+      "displayName": "SoraionAI",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-24",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/SoraionAI",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/SoraionAI/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/SoraionAI/Sora-Mint-Mini"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "bitsbyteslab",
+      "displayName": "bitsbyteslab",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-24",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/bitsbyteslab",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/bitsbyteslab/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/bitsbyteslab/Nemotron-3-Diarization-CoreML"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    }
+  ],
+  "reviewGroups": [
+    {
+      "name": "group_a",
+      "candidates": [
+        "Centauri-Bloom",
+        "SoraionAI",
+        "bitsbyteslab"
+      ]
+    },
+    {
+      "name": "group_b",
+      "candidates": []
+    }
+  ],
+  "stats": {
+    "discovered": 3,
+    "probed": 90,
+    "profileMisses": 87,
+    "lookupErrors": 0,
+    "excludedKnown": 324
+  },
+  "errors": [],
+  "productionPublishAllowed": false
+}
