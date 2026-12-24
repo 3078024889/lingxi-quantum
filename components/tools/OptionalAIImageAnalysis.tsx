@@ -3,6 +3,7 @@ import ToolUiText from "@/components/tools/ToolUiText";
 import {useState} from "react";
 import type {LingxiLang} from "@/lib/lingxi-i18n";
 import {syntheticScore,indicatorText,indicatorPercent} from "@/lib/media/ai-indicator-bands";
+import AiCheckEvidence from "@/components/tools/AiCheckEvidence";
 
 /** Experimental on-device classification, separate from C2PA provenance or authenticity claims. */
 const MODEL_ID="onnx-community/ai-image-detection-ONNX";
@@ -23,7 +24,7 @@ function normalize(output:Prediction[]|Prediction):Prediction[]{
   const entries=Array.isArray(output)?output:[output];
   return entries.filter(p=>p&&typeof p.label==="string"&&Number.isFinite(p.score)&&p.score>=0&&p.score<=1);
 }
-export default function OptionalAIImageAnalysis({file,lang}:{file:File;lang:LingxiLang}){
+export default function OptionalAIImageAnalysis({file,lang,onScore,c2paStatus}:{file:File;lang:LingxiLang;onScore?:(score:number|null)=>void;c2paStatus?:string}){
   const zh=lang==="zh";
   const [state,setState]=useState<"idle"|"loading"|"done"|"error">("idle");
   const [result,setResult]=useState<Prediction[]>([]);
@@ -38,7 +39,7 @@ export default function OptionalAIImageAnalysis({file,lang}:{file:File;lang:Ling
       const model=await loadClassifier();
       const predictions=normalize(await model(file));
       if(!predictions.length)throw Error(zh?"模型没有返回有效结果。":"The model did not return valid predictions.");
-      setResult(predictions);setState("done");
+      setResult(predictions);setState("done");onScore?.(syntheticScore(predictions));
     }catch(e){setError(e instanceof Error?e.message:String(e));setState("error");}
     finally{ /* Keep file processing local; the library decodes the supplied Blob. */ }
   }
@@ -50,6 +51,15 @@ export default function OptionalAIImageAnalysis({file,lang}:{file:File;lang:Ling
     {state==="done"&&<div className="space-y-1 text-sm" aria-live="polite">
       {syntheticScore(result)!==null?<p data-ai-indicator-band="image" className="font-medium">{indicatorText(syntheticScore(result)!,lang)} — {indicatorPercent(syntheticScore(result)!)} <ToolUiText text={zh?"AI 特征参考分数":"AI indicator score"} /></p>:<p><ToolUiText text={zh?"暂时无法得到明确的分析结果。":"No clear analysis result available."} /></p>}
       <p className="opacity-75"><ToolUiText text={zh?"分档只代表当前检测方式对画面特征的参考判断，并非图片由 AI 生成的真实概率。来源签名请查看上方。":"These bands reflect the current detector’s signals, not a real-world probability of AI creation. Check the origin signature above."} /></p>
+      <AiCheckEvidence file={file} lang={lang} score={syntheticScore(result)} c2paStatus={c2paStatus}/>
     </div>}
+    <details className="text-sm opacity-85">
+      <summary className="cursor-pointer font-medium">{zh?"模型说明与误报提示":"About the model & false positives"}</summary>
+      <ul className="mt-2 list-disc space-y-1 pl-5">
+        <li>{zh?"本机运行开源图像分类模型（onnx-community/ai-image-detection，量化版），图片不上传；首次使用下载模型资料，之后走浏览器缓存。":"Runs an open-source image classifier on-device (onnx-community/ai-image-detection, quantized). Images are never uploaded; model files download once, then cache."}</li>
+        <li>{zh?"分数未经真实概率校准，只分档参考。强压缩、截图翻拍、美颜滤镜、老照片修复都可能抬高分数（误报）；新一代生成模型、局部修图也可能漏检。":"Scores are uncalibrated bands. Heavy compression, screenshots, beauty filters and photo restoration can inflate them; newer generators and partial edits can be missed."}</li>
+        <li>{zh?"判断顺序建议：先看来源签名（C2PA）与元数据线索，再参考特征分数；三者冲突时以可核对的来源证据为准，不要只凭分数下结论或指控他人。":"Check provenance (C2PA) and metadata clues first, then the score. When they conflict, trust verifiable origin evidence — never accuse based on a score alone."}</li>
+      </ul>
+    </details>
   </div>;
 }

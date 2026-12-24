@@ -1,12 +1,18 @@
 import type { Metadata } from "next";
-import { getGlobalTool, SEO_LOCALES, localePath, toolDescription, toolTitle, type SeoLocale } from "./global-seo";
+import { getGlobalTool, toolDescription, toolTitle, type SeoLocale } from "./global-seo";
 import { SHARE_IMAGES, SHARE_IMAGE_URL } from "@/lib/share-image";
 import { toolSeo } from "@/lib/tools/seo";
-import { PRIMARY_SITE } from "./site-domains";
-
-const SITE = PRIMARY_SITE;
+import { canonicalUrlForSite, dualSiteLanguageAlternates, seoSiteForBuild } from "./siai-domain-policy";
 
 const TITLE_OVERRIDES: Record<string, Partial<Record<SeoLocale, string>>> = {
+  "image-translator": {
+    zh: "图片翻译｜识别并翻译图片中的文字",
+    en: "Image Translator｜Translate Text in Images",
+  },
+  "document-translate": {
+    zh: "PDF 和 Word 文档翻译｜本地中英互译",
+    en: "Translate PDF and Word Documents On Your Device",
+  },
   "pdf-compress": {
     zh: "PDF压缩｜PDF文件太大怎么压缩变小",
     en: "Compress PDF｜Make a PDF File Smaller",
@@ -51,6 +57,14 @@ const TITLE_OVERRIDES: Record<string, Partial<Record<SeoLocale, string>>> = {
     zh: "视频转文字｜视频怎么转成文字",
     en: "Video to Text｜Transcribe a Video",
   },
+  "pdf-remove-annotations": {
+    zh: "删除 PDF 批注和高亮｜保留正文、表单和链接",
+    en: "Remove PDF Comments and Highlights｜Keep Forms and Links",
+  },
+  "video-translate": {
+    zh: "视频翻译｜生成英文字幕并保存 MP4 或 SRT",
+    en: "Translate Video｜Export an MP4 or Translated Subtitles",
+  },
   "audio-transcription": {
     zh: "音频转文字｜录音怎么转成文字",
     en: "Audio to Text｜Transcribe a Recording",
@@ -60,8 +74,8 @@ const TITLE_OVERRIDES: Record<string, Partial<Record<SeoLocale, string>>> = {
     en: "Temporary Email｜Disposable Inbox for Verification",
   },
   "remove-exif": {
-    zh: "删除图片EXIF｜清除照片GPS与元数据",
-    en: "Remove EXIF｜Clear Photo GPS and Metadata",
+    zh: "EXIF查看与清除｜照片GPS位置查看与无损删除",
+    en: "EXIF Viewer & Remover｜See and Delete Photo GPS",
   },
   "file-type-detector": {
     zh: "文件真实格式检测｜怎么看文件真正是什么格式",
@@ -77,7 +91,7 @@ const TITLE_OVERRIDES: Record<string, Partial<Record<SeoLocale, string>>> = {
   },
 };
 
-export function buildSearchOptimizedToolMetadata(slug: string, locale: SeoLocale): Metadata {
+export function buildSearchOptimizedToolMetadata(slug: string, locale: SeoLocale, site: string = seoSiteForBuild(process.env.NEXT_PUBLIC_SITE_URL)): Metadata {
   const tool = getGlobalTool(slug);
   if (!tool) return { title: "Tool not found｜工具未找到" };
   const base = toolSeo(slug);
@@ -85,15 +99,17 @@ export function buildSearchOptimizedToolMetadata(slug: string, locale: SeoLocale
   // All public tool titles are absolute: root template must not append the brand twice.
   const brandedTitle=/LINGXIFIELD|灵犀场/i.test(title)?title:`${title}${locale==="zh"?"｜灵犀场 LINGXIFIELD":" | LINGXIFIELD"}`;
   const description = toolDescription(locale, tool);
-  const canonical = localePath(locale, `/tools/${slug}`);
+  // Self-canonical on the serving host (zh -> .cn on China build/request,
+  // .com otherwise); hreflang cross-links zh-CN=.cn, zh/other locales=.com.
+  const canonical = canonicalUrlForSite(site, locale, `/tools/${slug}`);
   return {
     title:{absolute:brandedTitle},
     description,
-    alternates: { canonical, languages: { ...Object.fromEntries(Object.entries(SEO_LOCALES).map(([key]) => [SEO_LOCALES[key as SeoLocale].hreflang, localePath(key as SeoLocale, `/tools/${slug}`)])), "x-default": localePath("zh", `/tools/${slug}`) } },
+    alternates: { canonical, languages: dualSiteLanguageAlternates(`/tools/${slug}`) },
     openGraph: {
       images: SHARE_IMAGES,
       type: "website",
-      url: `${SITE}${canonical}`,
+      url: canonical,
       title:brandedTitle,
       description,
       siteName: "灵犀场 LINGXIFIELD",

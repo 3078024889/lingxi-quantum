@@ -29,6 +29,7 @@ export const METERED_TOOL_IDS=[
   "heic-to-jpg",
   "image-to-pdf",
   "image-to-pdf-pro",
+  "image-converter",
   "jpg-to-png",
   "json-formatter",
   "long-image",

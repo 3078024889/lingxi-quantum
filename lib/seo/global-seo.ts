@@ -115,6 +115,7 @@ export const GLOBAL_TOOL_CATALOG=[
   {slug:"image-translator",zh:"图片翻译",en:"Image Translator",mode:"online" as const},
   {slug:"image-watermark-remover",zh:"图片去水印",en:"Image Watermark Cleanup",mode:"local" as const},
   {slug:"ai-image-check",zh:"AI 图片检测",en:"AI Image Detection",mode:"local" as const},
+  {slug:"image-converter",zh:"图片格式转换",en:"Image Format Converter",mode:"local" as const},
   {slug:"jpg-to-png",zh:"JPG 转 PNG",en:"JPG to PNG",mode:"local" as const},
   {slug:"json-formatter",zh:"JSON 格式化 / 修复",en:"JSON Format / Repair",mode:"local" as const},
   {slug:"long-image",zh:"长图拼接",en:"Long Image Stitcher",mode:"local" as const},

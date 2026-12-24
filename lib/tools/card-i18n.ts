@@ -30,6 +30,7 @@ const TITLES:Record<string,Partial<T>>={
 "url-encode-decode":L("URL 编码解码","URL Encode & Decode","URLエンコード / デコード","URL 인코딩 / 디코딩","Encoder / décoder une URL","URL kodieren / dekodieren","Codificar / decodificar URL","Codificar / descodificar URL","ترميز / فك ترميز URL"),
 "base64-encode-decode":L("Base64 编码解码","Base64 Encode & Decode","Base64エンコード / デコード","Base64 인코딩 / 디코딩","Encoder / décoder Base64","Base64 kodieren / dekodieren","Codificar / decodificar Base64","Codificar / descodificar Base64","ترميز / فك ترميز Base64"),
 "png-to-jpg":L("PNG 转 JPG","PNG to JPG","PNG → JPG","PNG → JPG","PNG vers JPG","PNG zu JPG","PNG a JPG","PNG para JPG","PNG إلى JPG"),
+"image-converter":L("图片格式转换","Image Format Converter","画像形式変換","이미지 형식 변환","Convertisseur de format d'image","Bildformat-Konverter","Conversor de formato de imagen","Conversor de formato de imagem","محول صيغ الصور"),
 "jpg-to-png":L("JPG 转 PNG","JPG to PNG","JPG → PNG","JPG → PNG","JPG vers PNG","JPG zu PNG","JPG a PNG","JPG para PNG","JPG إلى PNG"),
 "webp-to-jpg":L("WebP 转 JPG / PNG","WebP to JPG / PNG","WebP → JPG / PNG","WebP → JPG / PNG","WebP vers JPG / PNG","WebP zu JPG / PNG","WebP a JPG / PNG","WebP para JPG / PNG","WebP إلى JPG / PNG"),
 "compress-image":L("图片压缩","Compress Image","画像圧縮","이미지 압축","Compresser une image","Bild komprimieren","Comprimir imagen","Comprimir imagem","ضغط الصورة"),

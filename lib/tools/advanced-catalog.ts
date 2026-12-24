@@ -73,6 +73,7 @@ export const ADVANCED_TOOLS: AdvancedToolCard[] = [
   { href:"/tools/pdf-compress", title:"PDF 压缩", description:"扫描件/图片型 PDF 栅格压缩，显示真实前后大小。", keywords:["压缩PDF","PDF太大","PDF减小"], category:"pdf", popular:true, localOnly:true },
   { href:"/tools/pdf-ocr", title:"PDF OCR", description:"扫描 PDF 本地识别文字并导出 TXT。", keywords:["PDF OCR","扫描PDF转文字","PDF文字识别"], category:"pdf", localOnly:true },
   { href:"/tools/pdf-redact", title:"PDF 真脱敏", description:"把敏感区域永久写入导出结果，不能复制恢复。", keywords:["PDF脱敏","删除敏感信息","PDF打码","身份证号"], category:"privacy", popular:true, localOnly:true },
+  { href:"/tools/image-converter", title:"图片格式转换", description:"JPG、PNG、WebP、AVIF、BMP、GIF、TIFF、HEIC 任意互转，批量50张打包ZIP，本地转换不上传。", keywords:["图片格式转换","格式转换","转格式","图片转换","convert","image converter","JPG转PNG","PNG转JPG","WebP转换","HEIC转换","TIFF转换","AVIF转换"], category:"image", popular:true, localOnly:true },
   { href:"/tools/png-to-jpg", title:"PNG 转 JPG", description:"浏览器本地转换，适合上传兼容和减小体积。", keywords:["PNG转JPG","PNG转JPEG"], category:"image", localOnly:true },
   { href:"/tools/jpg-to-png", title:"JPG 转 PNG", description:"JPG/JPEG 直接转 PNG。", keywords:["JPG转PNG","JPEG转PNG"], category:"image", localOnly:true },
   { href:"/tools/webp-to-jpg", title:"WebP 转 JPG", description:"把 WebP 转成兼容性更高的 JPG。", keywords:["WebP转JPG","WebP转JPEG"], category:"image", localOnly:true },

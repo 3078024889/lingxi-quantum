@@ -39,6 +39,7 @@ const SEO:Record<string,SeoEntry>={
  "food-calorie":{title:"食物热量估算｜记录一餐的食物与卡路里",description:"记录食物和份量，估算一餐的热量与营养信息。",keywords:["卡路里计算","食物热量","热量估算"]},
  "heic-local":{title:"HEIC转JPG｜iPhone照片转JPG",description:"把 iPhone 常见 HEIC/HEIF 照片转换为 JPG。",keywords:["HEIC转JPG","HEIF转JPG","苹果照片转JPG"]},
  "avif-to-jpg":{title:"AVIF转JPG｜在线图片格式转换",description:"把 AVIF 图片转换为更通用的 JPG。",keywords:["AVIF转JPG","AVIF转换"]},
+ "image-converter":{title:"图片格式转换｜JPG/PNG/WebP/HEIC任意互转",description:"JPG、PNG、WebP、AVIF、BMP、GIF、TIFF、HEIC 任意互转，批量50张打包ZIP，浏览器本地转换不上传，每天免费1次。",keywords:["图片格式转换","图片转格式","格式转换","JPG转PNG","PNG转JPG","WebP转换","HEIC转换","image converter","convert image"]},
  "jpg-to-png":{title:"JPG转PNG｜在线图片格式转换",description:"把 JPG/JPEG 转换为 PNG 并保存。",keywords:["JPG转PNG","JPEG转PNG"]},
  "png-to-jpg":{title:"PNG转JPG｜在线图片格式转换",description:"把 PNG 转换为 JPG 并保存。",keywords:["PNG转JPG","PNG转JPEG"]},
  "webp-to-jpg":{title:"WebP转JPG｜在线图片格式转换",description:"把 WebP 转换为 JPG 或 PNG。",keywords:["WebP转JPG","WebP转JPEG"]},
@@ -52,7 +53,7 @@ const SEO:Record<string,SeoEntry>={
  "compress-image-to-100kb":{title:"图片压缩到100KB｜免费本地压缩，无需上传",description:"把图片压缩到100KB。浏览器本地处理，无需上传，免费使用。适合表单、证件照等体积限制场景。",keywords:["图片压缩到100KB","压缩到100KB","图片压缩","在线压缩图片","免费图片压缩"]},
  "heic-to-jpg":{title:"HEIC转JPG｜iPhone照片免费本地转换",description:"把 HEIC/HEIF 照片转为 JPG。浏览器本地转换，无需上传，免费使用。",keywords:["HEIC转JPG","HEIC转JPEG","HEIF转JPG","苹果照片转JPG","iPhone照片转JPG"]},
  "merge-pdf":{title:"PDF合并｜免费本地合并多个PDF",description:"合并多个 PDF 为一个文件。浏览器本地处理，无需上传，免费使用。",keywords:["PDF合并","合并PDF","在线合并PDF","PDF合成","免费PDF合并"]},
- "remove-exif":{title:"删除图片EXIF｜清除GPS与元数据",description:"删除图片 EXIF、GPS 与常见元数据。浏览器本地处理，无需上传，免费使用。",keywords:["删除图片EXIF","EXIF删除","清除EXIF","图片GPS删除","图片元数据清理"]},
+ "remove-exif":{title:"EXIF查看与清除｜看照片GPS位置并无损删除",description:"查看照片 EXIF：拍摄位置、相机型号、光圈快门与时间，GPS 红字警告；无损清除不伤画质，浏览器本地处理不上传。",keywords:["EXIF查看","照片GPS查看","删除图片EXIF","EXIF删除","清除EXIF","图片元数据清理"]},
 };
 
 function fallbackTitle(slug:string){

@@ -17,18 +17,19 @@ export function tutorialCopy(locale:SeoLocale,freeAcceptance=false):readonly str
 }
 
 
-type GuideGroup = "file"|"compress"|"pdf"|"pdfEditor"|"pdfSign"|"pdfMerge"|"pdfSplit"|"image"|"audio"|"audioCleanup"|"video"|"text"|"qr"|"ocr"|"privacy"|"translate"|"web"|"pdfWord"|"pdfToXlsx"|"batchPdf"|"pdfProtect"|"pdfUnlock"|"pdfToImage"|"imageToPdf"|"office2pdf";
+type GuideGroup = "file"|"compress"|"pdf"|"pdfEditor"|"pdfSign"|"pdfMerge"|"pdfSplit"|"image"|"audio"|"audioCleanup"|"video"|"text"|"qr"|"ocr"|"privacy"|"translate"|"web"|"pdfWord"|"pdfToXlsx"|"batchPdf"|"pdfProtect"|"pdfUnlock"|"pdfToImage"|"imageToPdf"|"office2pdf"|"heic"|"exif"|"resize"|"docCopy"|"batchImage"|"imageTranslate";
 const GUIDE_GROUP_BY_SLUG:Record<string,GuideGroup>={
  "pdf-editor":"pdfEditor","e-sign-pdf":"pdfSign","pdf-pages":"pdfSplit","pdf-merge-split":"pdfSplit","merge-pdf":"pdfMerge","split-pdf":"pdfSplit","compress-pdf":"pdf","pdf-compress":"pdf","pdf-crop":"pdf","pdf-redact":"pdf","pdf-to-jpg":"pdfToImage","pdf-to-xlsx":"pdfToXlsx","pdf-watermark":"pdf","pdf-metadata-editor":"pdf","pdf-compare":"pdf","pdf-flatten":"pdf","pdf-permissions":"pdf","pdf-protect":"pdfProtect","pdf-unlock":"pdfUnlock","pdf-overlay":"pdf","pdf-page-numbers":"pdf","pdf-pages-per-sheet":"pdf","pdf-search":"pdf","pdf-to-text":"pdf","pdf-to-word":"pdfWord","pdf-to-markdown":"pdf","pdf-web-optimize":"pdf","pdf-inspect":"pdf","pdf-attachments":"pdf","pdf-bates-numbering":"pdf","pdf-bookmarks":"pdf","pdf-rasterize":"pdf","pdf-grayscale":"pdf","pdf-halve-pages":"pdf","pdf-remove-metadata":"pdf","pdf-remove-annotations":"pdf","pdf-viewer-preferences":"pdf","pdf-page-size":"pdf",
- "png-to-jpg":"image","jpg-to-png":"image","webp-to-jpg":"image","compress-image":"compress","compress-image-to-20kb":"compress","compress-image-to-50kb":"compress","compress-image-to-100kb":"compress","compress-image-to-200kb":"compress","compress-image-to-500kb":"compress","resize-image":"image","remove-exif":"image","heic-to-jpg":"image","heic-local":"image","avif-to-jpg":"image","bmp-to-png":"image","gif-to-jpg":"image","ico-to-png":"image","jfif-to-jpg":"image","svg-to-png":"image","long-image":"image","image-to-pdf":"imageToPdf","image-to-pdf-pro":"imageToPdf","batch-image":"image","image-watermark-remover":"image","batch-image-watermark-remover":"image","screenshot-redact":"image","handwriting-ocr":"image","id-photo-ai":"image",
+ "png-to-jpg":"image","jpg-to-png":"image","webp-to-jpg":"image","compress-image":"compress","compress-image-to-20kb":"compress","compress-image-to-50kb":"compress","compress-image-to-100kb":"compress","compress-image-to-200kb":"compress","compress-image-to-500kb":"compress","resize-image":"resize","remove-exif":"exif","heic-to-jpg":"heic","heic-local":"heic","avif-to-jpg":"image","bmp-to-png":"image","gif-to-jpg":"image","ico-to-png":"image","jfif-to-jpg":"image","svg-to-png":"image","long-image":"image","image-to-pdf":"imageToPdf","image-to-pdf-pro":"imageToPdf","batch-image":"batchImage","image-watermark-remover":"image","batch-image-watermark-remover":"image","screenshot-redact":"image","handwriting-ocr":"image","id-photo-ai":"image",
  "audio-transcription":"audio","audio-cleanup":"audioCleanup","video-transcription":"audio",
  "video-toolkit":"video","video-dubbing":"video","video-watermark-remover":"video","rotate-video":"video","reverse-video":"video","loop-video":"video","stop-motion-video":"video",
  "text-counter":"text","remove-duplicate-lines":"text","remove-empty-lines":"text","url-encode-decode":"text","base64-encode-decode":"text","json-formatter":"text","timestamp-converter":"text","csv-json":"text","text-diff":"text","regex-tester":"text","url-parser":"text","jwt-decoder":"text","number-base-converter":"text","uuid-generator":"text","cron-parser":"text","md5-sha256":"file","xml-formatter":"text",
  "qr-code-generator":"qr","qr-code-reader":"qr","qr-safe-reader":"qr",
  "ocr":"ocr","pdf-ocr":"ocr",
  "privacy-cleaner":"privacy","burn-after-read":"privacy","temp-mail":"privacy",
- "document-translate":"translate","image-translator":"translate","subtitle-translate":"translate","video-translate":"translate",
+ "document-translate":"translate","image-translator":"imageTranslate","subtitle-translate":"translate","video-translate":"translate",
  "batch-pdf":"batchPdf","office-to-pdf":"office2pdf",
+ "image-converter":"image","document-copy-layout":"docCopy",
 };
 const TASK_GUIDES:Record<SeoLocale,Record<GuideGroup,readonly [string,string,string]>>={
  zh:{
@@ -56,7 +57,13 @@ const TASK_GUIDES:Record<SeoLocale,Record<GuideGroup,readonly [string,string,str
   pdfToImage:["上传 PDF，点选要导出的页面（不选则全部页面），也可按页码输入如 1-3,5。","选 JPG/PNG/WebP 和清晰度：72 DPI 文件小，144 DPI 适合阅读，288 DPI 适合印刷；页面会预计每页像素。","生成后逐张预览放大核对，单张直接保存，多张可打包 ZIP。"],
   imageToPdf:["选择要合成 PDF 的图片，可多选；拖动调整顺序，不正的图点旋转。","选页面大小（A4/原尺寸）、每页张数和画质；要发微信就填目标大小，想能搜索文字就勾 OCR 文字层。","生成后核对页数和顺序再下载；每天免费 1 次，用完开工具包更划算。"],
   office2pdf:["选择 Word、PPT、Excel 等文档，最多 20 个。","需要横向版面可勾选横向 A4；旧版 DOC/PPT/XLS 只能提取文字，建议另存为新版格式。","开始转换，先看页面预览核对版式，再下载 PDF 或 ZIP；文件只在浏览器本地处理。"],
-  web:["输入公开网页的网址。","读取后检查网页标题和提取内容是否正确。","确认素材无误后，再继续交给 SASI 制作视频。"]
+  web:["输入公开网页的网址。","读取后检查网页标题和提取内容是否正确。","确认素材无误后，再继续交给 SASI 制作视频。"],
+  heic:["选择 iPhone 的 HEIC / HEIF 照片，可一次多选批量转换；照片只在浏览器本地解码，不上传。","选择输出格式（JPG 兼容最好）、画质与尺寸；默认清除定位等 EXIF 隐私信息并按拍摄方向自动旋转。","逐张预览核对方向与清晰度，单张下载或打包 ZIP 一次保存。"],
+  exif:["选择照片，本地查看拍摄位置、相机、时间和参数，图片不上传。","有 GPS 时会红字警告；选择全部清除、只删位置或只删设备。","无损导出后看复检报告，确认已无隐私信息再分享。"],
+  resize:["上传图片，可一次选多张（最多 20 张）。","按用途选场景尺寸（小红书/抖音/公众号/电商），或选比例后拖动图片定焦点，也可按百分比缩放。","处理后逐张保存，或打包 ZIP 一次下载；打印可设 300 DPI。"],
+  docCopy:["上传证件正面照片，反面可选；照片只在浏览器处理，不上传。","选证件类型按标准尺寸 1:1 排版，自动矫正倾斜；需要防滥用时打开用途文字。","看 A4 预览确认后生成 PDF，打印选「实际大小 / 100%」。"],
+  batchImage:["一次拖入最多 50 张图片，整批只算 1 次免费机会。","套场景预设（小红书/抖音/电商主图/朋友圈），或手动设尺寸、格式、目标 KB，再按需加水印、批量重命名。","开始处理后逐张核对明细（前后尺寸与大小），单张保存或打包 ZIP。"],
+  imageTranslate:["上传图片（一次最多 20 张），选择图片原文语言和要翻译成的语言；图片只在浏览器本地处理。","开始翻译后逐行对照检查，标黄的行识别把握不大，点开改译文；金额、电话、日期、网址会自动原样保留。","按修改重新排版，预览无误后保存图片，也可以复制全部译文。"],
  },
  en:{
   file:["Choose a file supported by this tool.","Check the file format, size and options shown on the page.","Run the task, review the result, then save or send it."],
@@ -83,7 +90,13 @@ const TASK_GUIDES:Record<SeoLocale,Record<GuideGroup,readonly [string,string,str
   pdfToImage:["Upload the PDF and tap the pages to export (none selected means all pages), or enter ranges such as 1-3,5.","Pick JPG, PNG or WebP and clarity: 72 DPI is smallest, 144 DPI suits reading, 288 DPI suits print; estimated pixels per page are shown.","Preview and enlarge each image to check it, save single images directly, or pack several into a ZIP."],
   imageToPdf:["Choose the images to combine; drag to reorder and rotate any that are sideways.","Pick page size (A4 or original), images per page and quality; set a target size for chat/email limits, or enable the OCR text layer to make it searchable.","Check page count and order, then download. One free PDF daily; the all-tools pass covers more."],
   office2pdf:["Choose Word, PowerPoint, Excel or other documents, up to 20 files.","Tick landscape A4 for wide layouts; legacy DOC/PPT/XLS only extract text, so save as the newer format first for full layout.","Convert, check the page preview, then download the PDF or ZIP. Files stay in your browser."],
-  web:["Enter the URL of a public webpage.","Read the page title and extracted content to confirm it is the intended source.","Continue to SASI only after checking the source information."]
+  web:["Enter the URL of a public webpage.","Read the page title and extracted content to confirm it is the intended source.","Continue to SASI only after checking the source information."],
+  heic:["Choose HEIC / HEIF photos from iPhone; batch selection is supported and decoding stays in your browser — nothing is uploaded.","Pick the output format (JPG is most compatible), quality and size. Location EXIF is stripped by default and portrait shots auto-rotate.","Preview each result for orientation and sharpness, then download singly or as one ZIP."],
+  exif:["Choose photos to view location, camera, time and settings locally — nothing is uploaded.","GPS triggers a red warning; remove everything, location only, or device info only.","Export losslessly and check the verification report before sharing."],
+  resize:["Upload images, up to 20 at once.","Pick a scene size (social cover, e-commerce, print), or choose a ratio and drag to set the focal point; percent scaling works too.","Save individually or download all as ZIP; set 300 DPI for print."],
+  docCopy:["Upload the front photo of the document, back optional; photos stay in your browser.","Pick the document type for true-size 1:1 layout with auto-straightening; add purpose text if needed.","Check the A4 preview, create the PDF and print at “Actual size / 100%”."],
+  batchImage:["Drop in up to 50 images — the whole batch counts as one free use.","Apply a scene preset (Xiaohongshu, Douyin, e-commerce, Moments) or set size, format and target KB manually; add a watermark and batch rename if needed.","Review the per-image details, then save files individually or as a ZIP."],
+  imageTranslate:["Upload images (up to 20), then pick the language in the image and the language to translate into. Images are processed only in your browser.","Review the line-by-line result; highlighted lines were hard to recognize — tap to fix the translation. Amounts, phone numbers, dates and URLs are kept exactly.","Re-layout with your edits, preview, then save the image or copy all translations."],
  },
  ja:{
   file:["このツールで対応しているファイルを選択します。","ファイル形式・サイズと画面に表示される設定を確認します。","処理を実行し、結果を確認して保存または送信します。"],
@@ -110,7 +123,13 @@ const TASK_GUIDES:Record<SeoLocale,Record<GuideGroup,readonly [string,string,str
   pdfToImage:["PDFをアップロードし、書き出すページを選ぶ（未選択は全ページ）か、1-3,5 のように入力します。","JPG/PNG/WebPと解像度を選ぶ：72 DPIは小容量、144 DPIは閲覧向け、288 DPIは印刷向け。1ページのピクセル数が表示されます。","生成後に拡大して確認し、1枚ずつ保存するか、複数をZIPにまとめます。"],
   imageToPdf:["Choose the images to combine; drag to reorder and rotate any that are sideways.","Pick page size (A4 or original), images per page and quality; set a target size for chat/email limits, or enable the OCR text layer to make it searchable.","Check page count and order, then download. One free PDF daily; the all-tools pass covers more."],
   office2pdf:["Choose Word, PowerPoint, Excel or other documents, up to 20 files.","Tick landscape A4 for wide layouts; legacy DOC/PPT/XLS only extract text, so save as the newer format first for full layout.","Convert, check the page preview, then download the PDF or ZIP. Files stay in your browser."],
-  web:["公開ウェブページのURLを入力します。","読み取ったページ名と内容が正しいか確認します。","内容を確認してからSASIで動画制作へ進みます。"]
+  web:["公開ウェブページのURLを入力します。","読み取ったページ名と内容が正しいか確認します。","内容を確認してからSASIで動画制作へ進みます。"],
+  heic:["iPhoneのHEIC / HEIF写真を選択します。一括変換でき、復号はブラウザ内のみでアップロードされません。","出力形式（JPGが最も互換性が高い）、画質、サイズを選びます。位置情報EXIFは既定で削除され、縦向き写真は自動回転します。","各結果の向きと鮮明さを確認し、個別またはZIPで保存します。"],
+  exif:["写真を選ぶと位置・カメラ・時刻をローカルで確認できます。アップロードされません。","GPS があると赤字で警告。全削除・位置のみ・機器情報のみを選べます。","無劣化で書き出し、検証レポートを確認してから共有してください。"],
+  resize:["画像をアップロードします（最大20枚）。","用途別のサイズを選ぶか、比率を選んでドラッグで焦点を調整します。％指定も可能です。","個別保存またはZIPで一括保存。印刷用は300 DPIに設定できます。"],
+  docCopy:["証明書の表面写真をアップロード（裏面は任意）。写真はブラウザ内のみで処理されます。","種類を選ぶと標準サイズで配置され、傾きも自動補正されます。","A4プレビューを確認してPDFを生成し、「実際のサイズ」で印刷します。"],
+  batchImage:["最大50枚をまとめて入れます。全体で無料1回分です。","シーン別プリセットか手動でサイズ・形式・目標KBを設定し、透かしと一括リネームも使えます。","画像ごとの明細を確認して、個別またはZIPで保存します。"],
+  imageTranslate:["画像をアップロードし（最大20枚）、原文の言語と翻訳先の言語を選びます。処理はブラウザ内のみです。","行ごとに対照確認し、色付きの行は訳文を直してください。金額・電話番号・日付・URLはそのまま保持されます。","修正を反映して再レイアウトし、プレビュー後に保存するか訳文をコピーします。"],
  },
  ko:{
   file:["이 도구가 지원하는 파일을 선택하세요.","파일 형식과 크기, 화면에 표시된 옵션을 확인하세요.","실행한 뒤 결과를 확인하고 저장하거나 보내세요."],
@@ -137,7 +156,13 @@ const TASK_GUIDES:Record<SeoLocale,Record<GuideGroup,readonly [string,string,str
   pdfToImage:["PDF를 업로드하고 내보낼 페이지를 선택하세요(선택 안 하면 전체). 1-3,5처럼 입력할 수도 있습니다.","JPG/PNG/WebP와 해상도를 고르세요: 72 DPI는 작고, 144 DPI는 읽기용, 288 DPI는 인쇄용이며 페이지당 픽셀이 표시됩니다.","생성 후 확대해 확인하고 한 장씩 저장하거나 여러 장을 ZIP으로 묶으세요."],
   imageToPdf:["Choose the images to combine; drag to reorder and rotate any that are sideways.","Pick page size (A4 or original), images per page and quality; set a target size for chat/email limits, or enable the OCR text layer to make it searchable.","Check page count and order, then download. One free PDF daily; the all-tools pass covers more."],
   office2pdf:["Choose Word, PowerPoint, Excel or other documents, up to 20 files.","Tick landscape A4 for wide layouts; legacy DOC/PPT/XLS only extract text, so save as the newer format first for full layout.","Convert, check the page preview, then download the PDF or ZIP. Files stay in your browser."],
-  web:["공개 웹페이지 URL을 입력하세요.","읽어 온 페이지 제목과 내용이 올바른지 확인하세요.","출처 정보를 확인한 뒤 SASI에서 영상 제작을 계속하세요."]
+  web:["공개 웹페이지 URL을 입력하세요.","읽어 온 페이지 제목과 내용이 올바른지 확인하세요.","출처 정보를 확인한 뒤 SASI에서 영상 제작을 계속하세요."],
+  heic:["iPhone HEIC / HEIF 사진을 선택하세요. 일괄 변환이 가능하며 브라우저 안에서만 디코딩되어 업로드되지 않습니다.","출력 형식(JPG 호환성 최고), 화질, 크기를 고르세요. 위치 EXIF는 기본 삭제되고 세로 사진은 자동 회전합니다.","각 결과의 방향과 선명도를 확인한 뒤 개별 또는 ZIP으로 저장하세요."],
+  exif:["사진을 선택하면 위치·카메라·시간을 로컬에서 확인할 수 있습니다. 업로드되지 않습니다.","GPS가 있으면 빨간 경고가 뜹니다. 전체·위치만·기기 정보만 중 선택하세요.","무손실로 내보낸 뒤 검증 보고서를 확인하고 공유하세요."],
+  resize:["이미지를 업로드하세요(최대 20장).","용도별 크기를 고르거나 비율을 선택한 뒤 드래그해 초점을 맞추세요. 퍼센트 조정도 됩니다.","개별 저장하거나 ZIP으로 한 번에 받으세요. 인쇄용은 300 DPI로 설정하세요."],
+  docCopy:["문서 앞면 사진을 올리세요(뒷면 선택). 사진은 브라우저에서만 처리됩니다.","종류를 고르면 표준 크기로 배치되고 기울기가 자동 보정됩니다.","A4 미리보기를 확인해 PDF를 만들고 실제 크기로 인쇄하세요."],
+  batchImage:["최대 50장을 한 번에 넣으세요. 전체가 무료 1회로 계산됩니다.","장면 프리셋 또는 수동으로 크기·형식·목표 KB를 설정하고 워터마크와 일괄 이름 변경을 사용하세요.","이미지별 상세를 확인한 뒤 개별 또는 ZIP으로 저장하세요."],
+  imageTranslate:["이미지를 올리고(최대 20장) 원문 언어와 번역할 언어를 고르세요. 처리는 브라우저 안에서만 이뤄집니다.","줄별로 대조해 확인하고 표시된 줄은 번역을 수정하세요. 금액, 전화번호, 날짜, URL은 그대로 유지됩니다.","수정을 반영해 다시 배치하고 미리 본 뒤 저장하거나 번역을 복사하세요."],
  },
  fr:{
   file:["Choisissez un fichier pris en charge par cet outil.","Vérifiez le format, la taille et les options affichées.","Lancez le traitement, vérifiez le résultat puis enregistrez-le ou envoyez-le."],
@@ -164,7 +189,13 @@ const TASK_GUIDES:Record<SeoLocale,Record<GuideGroup,readonly [string,string,str
   pdfToImage:["Envoyez le PDF et touchez les pages à exporter (aucune sélection = toutes), ou saisissez 1-3,5.","Choisissez JPG, PNG ou WebP et la netteté : 72 DPI léger, 144 DPI pour lire, 288 DPI pour imprimer ; les pixels estimés par page sont affichés.","Prévisualisez en plein écran, enregistrez chaque image ou regroupez-les en ZIP."],
   imageToPdf:["Choose the images to combine; drag to reorder and rotate any that are sideways.","Pick page size (A4 or original), images per page and quality; set a target size for chat/email limits, or enable the OCR text layer to make it searchable.","Check page count and order, then download. One free PDF daily; the all-tools pass covers more."],
   office2pdf:["Choose Word, PowerPoint, Excel or other documents, up to 20 files.","Tick landscape A4 for wide layouts; legacy DOC/PPT/XLS only extract text, so save as the newer format first for full layout.","Convert, check the page preview, then download the PDF or ZIP. Files stay in your browser."],
-  web:["Saisissez l’URL d’une page web publique.","Vérifiez le titre et le contenu extraits pour confirmer la bonne source.","Après vérification, poursuivez dans SASI pour créer la vidéo."]
+  web:["Saisissez l’URL d’une page web publique.","Vérifiez le titre et le contenu extraits pour confirmer la bonne source.","Après vérification, poursuivez dans SASI pour créer la vidéo."],
+  heic:["Choisissez des photos HEIC / HEIF d’iPhone ; la conversion par lot est possible et le décodage reste dans le navigateur, sans envoi.","Choisissez le format (JPG le plus compatible), la qualité et la taille. L’EXIF de localisation est supprimé par défaut et les portraits pivotent automatiquement.","Vérifiez orientation et netteté de chaque résultat, puis téléchargez un par un ou en ZIP."],
+  exif:["Choisissez des photos pour voir lieu, appareil et heure en local, sans envoi.","Un GPS déclenche une alerte rouge ; tout supprimer, lieu seul ou appareil seul.","Exportez sans perte et vérifiez le rapport avant de partager."],
+  resize:["Importez des images, jusqu’à 20 à la fois.","Choisissez une taille par usage ou un ratio, puis déplacez l’image pour le cadrage ; l’échelle en % est possible.","Enregistrez une par une ou en ZIP ; 300 DPI pour l’impression."],
+  docCopy:["Importez la photo du recto (verso facultatif) ; elle reste dans votre navigateur.","Choisissez le type pour une taille réelle 1:1 avec redressement automatique.","Vérifiez l’aperçu A4, créez le PDF et imprimez en taille réelle."],
+  batchImage:["Déposez jusqu’à 50 images : tout le lot compte pour une utilisation gratuite.","Appliquez un préréglage ou réglez taille, format et Ko cible ; ajoutez filigrane et renommage si besoin.","Vérifiez le détail par image, puis enregistrez individuellement ou en ZIP."],
+  imageTranslate:["Envoyez les images (20 max), puis choisissez la langue de l’image et la langue cible. Tout se fait dans votre navigateur.","Relisez ligne par ligne ; corrigez les lignes surlignées, difficiles à reconnaître. Montants, téléphones, dates et URL sont conservés tels quels.","Remettez en page avec vos corrections, prévisualisez, puis enregistrez l’image ou copiez les traductions."],
  },
  de:{
   file:["Wählen Sie eine von diesem Werkzeug unterstützte Datei.","Prüfen Sie Dateiformat, Größe und die angezeigten Optionen.","Starten Sie die Verarbeitung, prüfen Sie das Ergebnis und speichern oder senden Sie es."],
@@ -191,7 +222,13 @@ const TASK_GUIDES:Record<SeoLocale,Record<GuideGroup,readonly [string,string,str
   pdfToImage:["PDF hochladen und Seiten antippen (keine Auswahl = alle Seiten) oder Bereiche wie 1-3,5 eingeben.","JPG, PNG oder WebP und Schärfe wählen: 72 DPI klein, 144 DPI zum Lesen, 288 DPI zum Drucken; geschätzte Pixel pro Seite werden angezeigt.","Bilder vergrößert prüfen, einzeln speichern oder mehrere als ZIP packen."],
   imageToPdf:["Choose the images to combine; drag to reorder and rotate any that are sideways.","Pick page size (A4 or original), images per page and quality; set a target size for chat/email limits, or enable the OCR text layer to make it searchable.","Check page count and order, then download. One free PDF daily; the all-tools pass covers more."],
   office2pdf:["Choose Word, PowerPoint, Excel or other documents, up to 20 files.","Tick landscape A4 for wide layouts; legacy DOC/PPT/XLS only extract text, so save as the newer format first for full layout.","Convert, check the page preview, then download the PDF or ZIP. Files stay in your browser."],
-  web:["Geben Sie die URL einer öffentlichen Webseite ein.","Prüfen Sie Seitentitel und extrahierte Inhalte auf Richtigkeit.","Fahren Sie erst nach Prüfung der Quelle in SASI mit der Videoerstellung fort."]
+  web:["Geben Sie die URL einer öffentlichen Webseite ein.","Prüfen Sie Seitentitel und extrahierte Inhalte auf Richtigkeit.","Fahren Sie erst nach Prüfung der Quelle in SASI mit der Videoerstellung fort."],
+  heic:["Wählen Sie HEIC-/HEIF-Fotos vom iPhone; Stapelkonvertierung ist möglich und die Decodierung bleibt im Browser — kein Upload.","Format (JPG am kompatibelsten), Qualität und Größe wählen. Standort-EXIF wird standardmäßig entfernt, Hochformat dreht automatisch.","Ausrichtung und Schärfe jedes Ergebnisses prüfen, dann einzeln oder als ZIP speichern."],
+  exif:["Fotos wählen und Ort, Kamera und Zeit lokal ansehen — nichts wird hochgeladen.","GPS löst eine rote Warnung aus; alles, nur Ort oder nur Gerät entfernen.","Verlustfrei exportieren und den Prüfbericht vor dem Teilen kontrollieren."],
+  resize:["Bilder hochladen, bis zu 20 auf einmal.","Größe nach Verwendungszweck wählen oder Verhältnis festlegen und Bild ziehen; Prozent-Skalierung geht auch.","Einzeln oder als ZIP speichern; für Druck 300 DPI einstellen."],
+  docCopy:["Foto der Vorderseite hochladen (Rückseite optional); es bleibt im Browser.","Typ wählen für echte 1:1-Größe mit automatischer Begradigung.","A4-Vorschau prüfen, PDF erstellen und in tatsächlicher Größe drucken."],
+  batchImage:["Bis zu 50 Bilder auf einmal – der ganze Stapel zählt als eine kostenlose Nutzung.","Preset wählen oder Größe, Format und Ziel-KB manuell setzen; Wasserzeichen und Umbenennen nach Bedarf.","Details pro Bild prüfen und einzeln oder als ZIP speichern."],
+  imageTranslate:["Bilder hochladen (bis zu 20), dann Ausgangs- und Zielsprache wählen. Die Verarbeitung läuft nur in Ihrem Browser.","Zeilenweise prüfen und markierte, schwer erkennbare Zeilen korrigieren. Beträge, Telefonnummern, Daten und URLs bleiben exakt erhalten.","Mit den Änderungen neu setzen, Vorschau prüfen, dann Bild speichern oder Übersetzungen kopieren."],
  },
  es:{
   file:["Elige un archivo compatible con esta herramienta.","Comprueba el formato, el tamaño y las opciones disponibles.","Inicia el proceso, revisa el resultado y guárdalo o envíalo."],
@@ -218,7 +255,13 @@ const TASK_GUIDES:Record<SeoLocale,Record<GuideGroup,readonly [string,string,str
   pdfToImage:["Sube el PDF y toca las páginas a exportar (sin selección = todas), o escribe rangos como 1-3,5.","Elige JPG, PNG o WebP y la nitidez: 72 DPI ligero, 144 DPI para leer, 288 DPI para imprimir; se muestran los píxeles estimados por página.","Amplía cada imagen para revisarla, guarda una a una o varias en ZIP."],
   imageToPdf:["Choose the images to combine; drag to reorder and rotate any that are sideways.","Pick page size (A4 or original), images per page and quality; set a target size for chat/email limits, or enable the OCR text layer to make it searchable.","Check page count and order, then download. One free PDF daily; the all-tools pass covers more."],
   office2pdf:["Choose Word, PowerPoint, Excel or other documents, up to 20 files.","Tick landscape A4 for wide layouts; legacy DOC/PPT/XLS only extract text, so save as the newer format first for full layout.","Convert, check the page preview, then download the PDF or ZIP. Files stay in your browser."],
-  web:["Introduce la URL de una página web pública.","Comprueba el título y el contenido extraído para confirmar la fuente.","Tras verificar la información, continúa en SASI para crear el vídeo."]
+  web:["Introduce la URL de una página web pública.","Comprueba el título y el contenido extraído para confirmar la fuente.","Tras verificar la información, continúa en SASI para crear el vídeo."],
+  heic:["Elige fotos HEIC / HEIF del iPhone; admite lotes y la decodificación queda en tu navegador, sin subir nada.","Elige formato (JPG es el más compatible), calidad y tamaño. El EXIF de ubicación se elimina por defecto y los retratos giran solos.","Revisa orientación y nitidez de cada resultado y descarga uno a uno o en ZIP."],
+  exif:["Elige fotos para ver lugar, cámara y hora en local, sin subir nada.","El GPS muestra una alerta roja; elimina todo, solo el lugar o solo el dispositivo.","Exporta sin pérdida y revisa el informe antes de compartir."],
+  resize:["Sube imágenes, hasta 20 a la vez.","Elige un tamaño según el uso o una proporción y arrastra para encuadrar; también puedes escalar en %.","Guarda una a una o todo en ZIP; 300 DPI para imprimir."],
+  docCopy:["Sube la foto del anverso (reverso opcional); queda en tu navegador.","Elige el tipo para tamaño real 1:1 con enderezado automático.","Revisa la vista A4, crea el PDF e imprime a tamaño real."],
+  batchImage:["Suelta hasta 50 imágenes: todo el lote cuenta como un uso gratuito.","Aplica un ajuste de escena o define tamaño, formato y KB objetivo; añade marca de agua y renombra si quieres.","Revisa el detalle por imagen y guarda individualmente o en ZIP."],
+  imageTranslate:["Sube las imágenes (hasta 20) y elige el idioma de la imagen y el idioma destino. Todo se procesa en tu navegador.","Revisa línea por línea y corrige las marcadas, difíciles de reconocer. Importes, teléfonos, fechas y URL se conservan tal cual.","Vuelve a maquetar con tus cambios, previsualiza y guarda la imagen o copia las traducciones."],
  },
  pt:{
   file:["Escolha um arquivo compatível com esta ferramenta.","Confira o formato, o tamanho e as opções disponíveis.","Inicie o processamento, confira o resultado e salve ou envie."],
@@ -245,7 +288,13 @@ const TASK_GUIDES:Record<SeoLocale,Record<GuideGroup,readonly [string,string,str
   pdfToImage:["Envie o PDF e toque nas páginas a exportar (sem seleção = todas), ou digite intervalos como 1-3,5.","Escolha JPG, PNG ou WebP e a nitidez: 72 DPI leve, 144 DPI para leitura, 288 DPI para impressão; os pixels estimados por página são mostrados.","Amplie cada imagem para conferir, salve uma a uma ou várias em ZIP."],
   imageToPdf:["Choose the images to combine; drag to reorder and rotate any that are sideways.","Pick page size (A4 or original), images per page and quality; set a target size for chat/email limits, or enable the OCR text layer to make it searchable.","Check page count and order, then download. One free PDF daily; the all-tools pass covers more."],
   office2pdf:["Choose Word, PowerPoint, Excel or other documents, up to 20 files.","Tick landscape A4 for wide layouts; legacy DOC/PPT/XLS only extract text, so save as the newer format first for full layout.","Convert, check the page preview, then download the PDF or ZIP. Files stay in your browser."],
-  web:["Digite a URL de uma página pública.","Confira o título e o conteúdo extraído para confirmar a fonte.","Depois de verificar as informações, continue no SASI para criar o vídeo."]
+  web:["Digite a URL de uma página pública.","Confira o título e o conteúdo extraído para confirmar a fonte.","Depois de verificar as informações, continue no SASI para criar o vídeo."],
+  heic:["Escolha fotos HEIC / HEIF do iPhone; aceita lote e a decodificação fica no navegador, sem envio.","Escolha formato (JPG é o mais compatível), qualidade e tamanho. O EXIF de localização é removido por padrão e retratos giram automaticamente.","Confira orientação e nitidez de cada resultado e baixe um a um ou em ZIP."],
+  exif:["Escolha fotos para ver local, câmara e hora localmente, sem enviar nada.","O GPS mostra um alerta vermelho; remova tudo, só o local ou só o dispositivo.","Exporte sem perda e confira o relatório antes de partilhar."],
+  resize:["Envie imagens, até 20 de uma vez.","Escolha o tamanho pelo uso ou uma proporção e arraste para enquadrar; escala em % também funciona.","Salve uma a uma ou tudo em ZIP; 300 DPI para impressão."],
+  docCopy:["Envie a foto da frente (verso opcional); ela fica no seu navegador.","Escolha o tipo para tamanho real 1:1 com endireitamento automático.","Confira a prévia A4, crie o PDF e imprima em tamanho real."],
+  batchImage:["Solte até 50 imagens — o lote inteiro conta como um uso gratuito.","Aplique uma predefinição ou ajuste tamanho, formato e KB alvo; adicione marca d’água e renomeie se quiser.","Confira o detalhe por imagem e salve individualmente ou em ZIP."],
+  imageTranslate:["Envie as imagens (até 20) e escolha o idioma da imagem e o idioma de destino. Tudo é processado no seu navegador.","Reveja linha a linha e corrija as assinaladas, difíceis de reconhecer. Valores, telefones, datas e URL são mantidos exatamente.","Recomponha com as correções, pré-visualize e guarde a imagem ou copie as traduções."],
  },
  ar:{
   file:["اختر ملفًا تدعمه هذه الأداة.","تحقق من صيغة الملف وحجمه والخيارات المعروضة.","ابدأ المعالجة، وراجع النتيجة ثم احفظها أو أرسلها."],
@@ -272,15 +321,21 @@ const TASK_GUIDES:Record<SeoLocale,Record<GuideGroup,readonly [string,string,str
   pdfToImage:["ارفع ملف PDF واختر الصفحات المراد تصديرها (بدون اختيار يعني كل الصفحات)، أو أدخل نطاقات مثل 1-3,5.","اختر JPG أو PNG أو WebP والدقة: 72 DPI صغير، 144 DPI للقراءة، 288 DPI للطباعة، وتظهر البكسلات المتوقعة لكل صفحة.","كبّر كل صورة للتحقق، واحفظها منفردة أو اجمع عدة صور في ZIP."],
   imageToPdf:["Choose the images to combine; drag to reorder and rotate any that are sideways.","Pick page size (A4 or original), images per page and quality; set a target size for chat/email limits, or enable the OCR text layer to make it searchable.","Check page count and order, then download. One free PDF daily; the all-tools pass covers more."],
   office2pdf:["Choose Word, PowerPoint, Excel or other documents, up to 20 files.","Tick landscape A4 for wide layouts; legacy DOC/PPT/XLS only extract text, so save as the newer format first for full layout.","Convert, check the page preview, then download the PDF or ZIP. Files stay in your browser."],
-  web:["أدخل عنوان صفحة ويب عامة.","تحقق من عنوان الصفحة والمحتوى المستخرج للتأكد من المصدر.","بعد مراجعة المعلومات، تابع إلى SASI لإنشاء الفيديو."]
+  web:["أدخل عنوان صفحة ويب عامة.","تحقق من عنوان الصفحة والمحتوى المستخرج للتأكد من المصدر.","بعد مراجعة المعلومات، تابع إلى SASI لإنشاء الفيديو."],
+  heic:["اختر صور HEIC / HEIF من آيفون؛ يدعم التحويل الجماعي ويبقى فك الترميز في متصفحك دون رفع.","اختر الصيغة (JPG الأكثر توافقًا) والجودة والحجم. تُحذف بيانات الموقع EXIF افتراضيًا وتدور الصور العمودية تلقائيًا.","تحقق من الاتجاه والوضوح لكل نتيجة ثم نزّلها منفردة أو في ZIP."],
+  exif:["اختر الصور لعرض الموقع والكاميرا والوقت محليًا دون رفع أي شيء.","يظهر تحذير أحمر عند وجود GPS؛ احذف الكل أو الموقع فقط أو الجهاز فقط.","صدّر دون فقدان وراجع تقرير التحقق قبل المشاركة."],
+  resize:["ارفع الصور، حتى 20 صورة دفعة واحدة.","اختر مقاسًا حسب الاستخدام أو نسبة ثم اسحب الصورة لضبط التركيز؛ يمكن أيضًا التكبير بالنسبة المئوية.","احفظ كل صورة أو الكل في ZIP؛ واضبط 300 DPI للطباعة."],
+  docCopy:["ارفع صورة الوجه الأمامي (الخلفي اختياري)؛ تبقى في متصفحك.","اختر النوع للحجم الحقيقي 1:1 مع تصحيح تلقائي للميلان.","راجع معاينة A4 وأنشئ PDF واطبع بالحجم الفعلي."],
+  batchImage:["أفلت حتى 50 صورة — الدُفعة كلها تُحسب استخداماً مجانياً واحداً.","طبّق إعداداً جاهزاً أو حدّد الحجم والصيغة والكيلوبايت المستهدف يدوياً، وأضف علامة مائية وأعد التسمية عند الحاجة.","راجع تفاصيل كل صورة ثم احفظ منفرداً أو كملف ZIP."],
+  imageTranslate:["ارفع الصور (حتى 20) واختر لغة الصورة واللغة المستهدفة. تتم المعالجة داخل متصفحك فقط.","راجع سطراً بسطر وصحّح الأسطر المميزة الصعبة التعرف. تبقى المبالغ وأرقام الهاتف والتواريخ والروابط كما هي تماماً.","أعد التنسيق بالتعديلات، عاين، ثم احفظ الصورة أو انسخ الترجمات."],
  }
 };
 const AI_DETECT_GUIDES:Record<SeoLocale,{image:readonly [string,string,string];media:readonly [string,string,string]}>={
   "zh": {
     "image": [
-      "上传图片并查看文件格式和 C2PA 来源签名。",
-      "可选启动设备端 AI 图像特征分析，首次使用可能下载模型文件。",
-      "分别核对来源与 AI 参考指标；分数不能证明图片真伪。"
+      "上传图片（可批量 20 张），先看 C2PA 来源签名与元数据线索：生成工具痕迹、相机 EXIF。",
+      "点「分析图片」在本机跑 AI 特征模型，再用 3×3 热力标注看可疑区域分布。",
+      "对照来源、线索、分数三项下判断，导出报告图片或 PDF 分享；分数不能证明真伪。"
     ],
     "media": [
       "上传视频或录音，检查格式和 C2PA 来源签名。",
@@ -290,9 +345,9 @@ const AI_DETECT_GUIDES:Record<SeoLocale,{image:readonly [string,string,string];m
   },
   "en": {
     "image": [
-      "Upload the image and check the file format and C2PA provenance.",
-      "Optionally analyze AI indicators on-device; model files may download on first use.",
-      "Review provenance and AI indicators separately; scores cannot prove authenticity."
+      "Upload images (up to 20). Check C2PA provenance and metadata clues first: generator traces, camera EXIF.",
+      "Run the on-device AI indicator model, then use the 3×3 heatmap to see suspicious regions.",
+      "Weigh provenance, clues and score together; export a report image or PDF. Scores cannot prove authenticity."
     ],
     "media": [
       "Upload video or audio and inspect its format and C2PA provenance.",

@@ -1,4 +1,16 @@
 import type {LingxiLang} from "@/lib/lingxi-i18n";
+export const DOCUMENT_TRANSLATION_PRIVACY = {
+  zh: '在设备上翻译，文档和文字留在浏览器中。首次使用可能需要下载语言包。中英互译可使用下载模型，其他语言取决于设备支持。译文供初步阅读，专业内容请对照原文校对。',
+  en: 'Translate on your device. Documents and text stay in your browser. The first run may download a language pack. Downloadable models support Chinese–English translation. Other languages depend on your device. Review specialist translations against the original.',
+  ja: '端末内で翻訳し、文書とテキストはブラウザー内に保持します。初回は言語パックが必要な場合があります。中英翻訳にはモデルをダウンロードできます。他の言語は端末の対応状況によります。専門文書は原文と照合してください。',
+  ko: '기기에서 번역하며 문서와 텍스트는 브라우저에 남습니다. 처음에는 언어 팩을 내려받을 수 있습니다. 중국어와 영어 간에는 다운로드 모델을 쓸 수 있습니다. 다른 언어는 기기 지원 여부를 확인하세요. 전문 번역은 원문과 대조하세요.',
+  fr: 'La traduction se fait sur votre appareil. Les documents et le texte restent dans le navigateur. Un pack linguistique peut être téléchargé au premier usage. Des modèles téléchargeables couvrent le chinois et l’anglais. Les autres langues dépendent de votre appareil. Relisez les textes spécialisés avec l’original.',
+  de: 'Die Übersetzung läuft auf deinem Gerät. Dokumente und Text bleiben im Browser. Beim ersten Start kann ein Sprachpaket geladen werden. Herunterladbare Modelle übersetzen zwischen Chinesisch und Englisch. Andere Sprachen hängen vom Gerät ab. Fachtexte mit dem Original abgleichen.',
+  es: 'La traducción se realiza en tu dispositivo. Los documentos y el texto permanecen en el navegador. El primer uso puede descargar un paquete de idioma. Hay modelos descargables para chino e inglés. Los demás idiomas dependen del dispositivo. Revisa los textos especializados con el original.',
+  pt: 'A tradução é feita no seu dispositivo. Os documentos e o texto ficam no navegador. No primeiro uso, pode ser necessário descarregar um pacote de idioma. Há modelos transferíveis para chinês e inglês. Os restantes idiomas dependem do dispositivo. Confira textos especializados com o original.',
+  ar: 'تتم الترجمة على جهازك وتبقى المستندات والنصوص في المتصفح. قد يلزم تنزيل حزمة لغة عند الاستخدام الأول. تتوفر نماذج قابلة للتنزيل للترجمة بين الصينية والإنجليزية. تعتمد اللغات الأخرى على دعم جهازك. راجع النصوص المتخصصة بمقارنتها بالأصل.',
+} satisfies Record<LingxiLang, string>;
+
 export const TOOL_INTROS = {
  'image-translator':{
   zh:'识别图片中的文字，翻译成指定语言，并尽量保留原文字的位置与排版。支持单张和批量图片。',
@@ -12,10 +24,7 @@ export const TOOL_INTROS = {
   ar:'يتعرّف على النص داخل الصور ويترجمه إلى اللغة المختارة مع الحفاظ قدر الإمكان على موضعه وتنسيقه الأصلي. يدعم صورة واحدة أو مجموعة صور.'
  },
  'document-translate':{
-  zh:'翻译 PDF、Office、EPUB 与文本文件，支持九种语言和 PDF 原文对照。',en:'Translate PDFs, Office, EPUB and text files in nine languages, with original/translation PDF output.',ja:'PDF・Office・EPUB・テキストを9言語で翻訳し、原文と訳文のPDFを出力。',ko:'PDF, Office, EPUB, 텍스트를 9개 언어로 번역하고 원문 대조 PDF를 만드세요.',fr:'Traduisez PDF, Office, EPUB et textes en neuf langues, avec PDF original et traduction.',de:'PDF-, Office-, EPUB- und Textdateien in neun Sprachen übersetzen, mit Original und Übersetzung als PDF.',es:'Traduce PDF, Office, EPUB y texto en nueve idiomas, con PDF original y traducido.',pt:'Traduza PDF, Office, EPUB e texto em nove idiomas, com PDF original e traduzido.',ar:'ترجم ملفات PDF وOffice وEPUB والنصوص بتسع لغات مع الأصل والترجمة في PDF.'
- },
- 'url-to-video':{
-  zh:'读取网站或商品网页，核对卖点后进入 SASI 制作推广视频。',en:'Read a website or product page, review the facts, and continue in SASI to create a promotional video.',ja:'サイトや商品ページを読み、内容を確認してSASIで宣伝動画を制作。',ko:'사이트나 상품 페이지의 내용을 확인한 뒤 SASI에서 홍보 동영상을 만드세요.',fr:'Lisez une page de site ou de produit, vérifiez les faits, puis créez une vidéo dans SASI.',de:'Website oder Produktseite lesen, Fakten prüfen und ein Werbevideo in SASI erstellen.',es:'Lee un sitio o producto, revisa los datos y crea un vídeo promocional en SASI.',pt:'Leia um site ou produto, confira os dados e crie um vídeo promocional no SASI.',ar:'اقرأ صفحة الموقع أو المنتج وراجع الحقائق ثم أنشئ فيديو ترويجيًا في SASI.'
+  zh:'翻译 PDF、Office、EPUB 与文本文件，可导出 PDF 原文译文对照。',en:'Translate PDFs, Office, EPUB and text files with original/translation PDF output.',ja:'PDF・Office・EPUB・テキストを翻訳し、原文と訳文のPDFを出力。',ko:'PDF, Office, EPUB, 텍스트를 번역하고 원문 대조 PDF를 만드세요.',fr:'Traduisez PDF, Office, EPUB et textes avec PDF original et traduction.',de:'PDF-, Office-, EPUB- und Textdateien übersetzen, mit Original und Übersetzung als PDF.',es:'Traduce PDF, Office, EPUB y texto con PDF original y traducido.',pt:'Traduza PDF, Office, EPUB e texto com PDF original e traduzido.',ar:'ترجم ملفات PDF وOffice وEPUB والنصوص مع الأصل والترجمة في PDF.'
  },
   "pdf-editor": {
     "zh": "添加文字、图片和签名，轻松整理你的 PDF。",
@@ -95,8 +104,8 @@ export const TOOL_INTROS = {
     "ar": "أزل المعلومات المخفية مثل الموقع من الصور، ومعلومات المستند من ملفات PDF."
   },
   "heic-to-jpg": {
-    "zh": "将照片转成 JPG，方便查看与分享。",
-    "en": "Convert photos to JPG for easy viewing and sharing.",
+    "zh": "批量把 iPhone 的 HEIC / HEIF 照片在浏览器本地转成 JPG、PNG 或 WebP，不上传，默认清除定位信息。",
+    "en": "Batch-convert iPhone HEIC / HEIF photos to JPG, PNG or WebP locally in your browser — no upload, location data stripped by default.",
     "ja": "写真をJPGに変換して、閲覧や共有を手軽に。",
     "ko": "사진을 JPG로 바꿔 쉽게 보고 공유하세요.",
     "fr": "Convertissez vos photos en JPG pour les consulter et les partager facilement.",
@@ -128,8 +137,8 @@ export const TOOL_INTROS = {
     "ar": "ادمج عدة ملفات PDF في ملف واحد محليًا ثم احفظ النتيجة."
   },
   "remove-exif": {
-    "zh": "删除图片中的 EXIF、GPS 等元数据，保护隐私。",
-    "en": "Remove EXIF, GPS, and other metadata from images to protect privacy.",
+    "zh": "查看照片的拍摄位置、相机与时间，再无损清除 EXIF，本地处理不上传。",
+    "en": "View photo location, camera and time, then remove EXIF losslessly — locally, no upload.",
     "ja": "画像のEXIFやGPSなどのメタデータを削除し、プライバシーを守る。",
     "ko": "이미지의 EXIF, GPS 등 메타데이터를 지워 개인정보를 보호하세요.",
     "fr": "Supprimez les métadonnées EXIF, GPS et autres des images pour protéger votre vie privée.",
