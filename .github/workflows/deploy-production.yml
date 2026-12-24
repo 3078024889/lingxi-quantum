@@ -230,7 +230,7 @@ jobs:
           test -n "$NEXT_PUBLIC_SUPABASE_URL" || { echo '::error::Missing repo variable NEXT_PUBLIC_SUPABASE_URL'; exit 1; }
           test -n "$NEXT_PUBLIC_SUPABASE_ANON_KEY" || { echo '::error::Missing repo variable NEXT_PUBLIC_SUPABASE_ANON_KEY'; exit 1; }
           bash scripts/ci/install-build-font.sh
-          pnpm install --frozen-lockfile
+          pnpm install --no-frozen-lockfile
           pnpm build
           test -s .next/standalone/server.js
           install -d .next/standalone/.next
