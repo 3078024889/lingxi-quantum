@@ -1,11 +1,15 @@
 import {SITE,SEO_LOCALES,type SeoLocale,type GlobalTool,type SeoTopic,topicTitle,localePath,toolTitle,toolDescription} from "@/lib/seo/global-seo";
+import {seoSiteForBuild} from "@/lib/seo/siai-domain-policy";
 import {SERVICE_FACTS} from '@/lib/seo/service-facts';
 import {toolGeoFact} from '@/lib/seo/site-facts';
 
 export function ToolSeoJsonLd({locale,tool}:{locale:SeoLocale;tool:GlobalTool}){
  const c=SEO_LOCALES[locale];
- const url=`${SITE}${localePath(locale,`/tools/${tool.slug}`)}`;
- const actual=`${SITE}/tools/${tool.slug}`;
+ // Structured-data URLs follow the serving host: zh on the China build
+ // points at .cn, everything else at .com (matches canonical/hreflang).
+ const host=locale==="zh"?seoSiteForBuild(process.env.NEXT_PUBLIC_SITE_URL):SITE;
+ const url=`${host}${localePath(locale,`/tools/${tool.slug}`)}`;
+ const actual=`${host}/tools/${tool.slug}`;
  const fact=toolGeoFact(tool.slug,locale);
  const description=fact?.description??toolDescription(locale,tool);
  const application:Record<string,unknown>={
@@ -20,8 +24,8 @@ export function ToolSeoJsonLd({locale,tool}:{locale:SeoLocale;tool:GlobalTool}){
   {"@type":"WebPage","@id":`${url}#page`,url,name:toolTitle(locale,tool),description,inLanguage:c.hreflang,isPartOf:{"@id":`${SITE}/#website`},about:{"@id":`${actual}#tool`}},
   application,
   {"@type":"BreadcrumbList","itemListElement":[
-   {"@type":"ListItem","position":1,"name":c.brand,"item":`${SITE}${localePath(locale,"/")}`},
-   {"@type":"ListItem","position":2,"name":c.toolsTitle,"item":`${SITE}${localePath(locale,"/tools")}`},
+   {"@type":"ListItem","position":1,"name":c.brand,"item":`${host}${localePath(locale,"/")}`},
+   {"@type":"ListItem","position":2,"name":c.toolsTitle,"item":`${host}${localePath(locale,"/tools")}`},
    {"@type":"ListItem","position":3,"name":toolTitle(locale,tool),"item":url}
   ]}
  ];
