@@ -1,5 +1,7 @@
 import type{LingxiLang}from"@/lib/lingxi-i18n";
 import {documentUploadDisclosure} from './upload-disclosure';
+import {isBrowserConvertibleDocument} from './browser-convert';
+export {isBrowserConvertibleDocument};
 
 export const DOCUMENT_INPUT_ACCEPT=[
  "application/pdf",".pdf",
@@ -12,7 +14,11 @@ const OFFICE_EXT=new Set(["doc","docx","docm","dot","dotm","dotx","odt","fodt","
 function extOf(name:string){return(name.split(".").pop()||"").toLowerCase()}
 export function isDocumentInputFile(file:File){const e=extOf(file.name);return e==="pdf"||file.type==="application/pdf"||OFFICE_EXT.has(e)}
 export function isOfficeDocument(file:File){return OFFICE_EXT.has(extOf(file.name))}
-export function confirmDocumentUpload(files:File[],lang:LingxiLang){return !files.some(isOfficeDocument)||(typeof window!=='undefined'&&window.confirm(documentUploadDisclosure(lang).confirm))}
+export function confirmDocumentUpload(files:File[],lang:LingxiLang){
+ // Browser-convertible documents never leave the device: no upload consent needed.
+ const needsServer=files.some(f=>isOfficeDocument(f)&&!isBrowserConvertibleDocument(f));
+ return !needsServer||(typeof window!=='undefined'&&window.confirm(documentUploadDisclosure(lang).confirm));
+}
 
 type Ticket={mode:"direct"|"same-origin";version?:"v1";url?:string;exp?:number;nonce?:string;token?:string;maxBytes:number};
 type ConversionReceipt={toolSlug:string;accessRequestId:string;operationId:string};
@@ -55,6 +61,13 @@ async function viaSameOrigin(file:File,receipt?:ConversionReceipt){
 }
 export async function normalizeDocumentFile(file:File,receipt?:ConversionReceipt){
  if(!isOfficeDocument(file))return file;
+ // Modern Office formats convert locally in the browser: zero server cost,
+ // the file never uploads. Legacy binary formats fall through to the
+ // server conversion provider below.
+ if(isBrowserConvertibleDocument(file)){
+  const {convertDocumentInBrowser}=await import('./browser-convert');
+  return convertDocumentInBrowser(file);
+ }
  const ticket=await ticketFor(file,receipt);
  if(file.size>ticket.maxBytes)throw new Error("DOCUMENT_DIRECT_GATEWAY_REQUIRED");
  const blob=ticket.mode==="direct"?await viaDirectGateway(file,ticket):await viaSameOrigin(file,receipt);
@@ -68,8 +81,8 @@ export async function normalizeDocumentFiles(files:File[]){
 }
 
 const copy:Record<LingxiLang,{hint:string;busy:string;unavailable:string;unsupported:string;size:string}>={
- zh:{hint:"支持 PDF、Word、PPT、Excel 等文档；非 PDF 会先转换后继续处理。",busy:"正在准备文档…",unavailable:"文档转换服务当前不可用，Word/PPT/Excel 暂时无法自动转 PDF。请先在 Word/WPS 里把文件另存或导出为 PDF，再上传 PDF 继续签名；PDF 文件可直接使用。",unsupported:"暂不支持这个文档格式。",size:"文件过大，请选择较小文件，或减少文档中的图片。"},
- en:{hint:"PDF, Word, PowerPoint and Excel are supported. Non-PDF files are converted before processing.",busy:"Preparing document…",unavailable:"The document conversion service is currently unavailable, so Word/PowerPoint/Excel files cannot be converted automatically. Export the file to PDF in Word/WPS first, then upload the PDF to continue; PDF files work directly.",unsupported:"This document format is not supported.",size:"The file is too large. Choose a smaller file or reduce images in the document."},
+ zh:{hint:"支持 PDF、Word、PPT、Excel 等文档；非 PDF 会先转换后继续处理。",busy:"正在准备文档…",unavailable:"这个旧格式（DOC/XLS/PPT）暂时无法自动转 PDF。请先在 Word/WPS 里另存为 DOCX 或导出为 PDF 再上传；DOCX、XLSX、PPTX 和 PDF 可直接使用，文件在本机转换不上传。",unsupported:"暂不支持这个文档格式。",size:"文件过大，请选择较小文件，或减少文档中的图片。"},
+ en:{hint:"PDF, Word, PowerPoint and Excel are supported. Non-PDF files are converted before processing.",busy:"Preparing document…",unavailable:"This legacy format (DOC/XLS/PPT) cannot be converted automatically yet. Save it as DOCX or export it to PDF in Word/WPS first; DOCX, XLSX, PPTX and PDF work directly and convert on this device.",unsupported:"This document format is not supported.",size:"The file is too large. Choose a smaller file or reduce images in the document."},
  ja:{hint:"PDF、Word、PowerPoint、Excel に対応。PDF 以外は変換してから処理します。",busy:"文書を準備中…",unavailable:"文書変換は一時的に利用できません。後でもう一度試すか、PDF をアップロードしてください。",unsupported:"この文書形式には対応していません。",size:"ファイルが大きすぎます。小さいファイルを選ぶか、文書内の画像を減らしてください。"},
  ko:{hint:"PDF, Word, PowerPoint, Excel을 지원합니다. PDF가 아닌 파일은 변환 후 처리합니다.",busy:"문서를 준비하는 중…",unavailable:"문서 변환을 일시적으로 사용할 수 없습니다. 나중에 다시 시도하거나 PDF를 업로드하세요.",unsupported:"지원하지 않는 문서 형식입니다.",size:"파일이 너무 큽니다. 더 작은 파일을 선택하거나 문서의 이미지를 줄이세요."},
  fr:{hint:"PDF, Word, PowerPoint et Excel sont pris en charge. Les autres documents sont convertis en PDF avant traitement.",busy:"Préparation du document…",unavailable:"La conversion de document est temporairement indisponible. Réessayez plus tard ou importez un PDF.",unsupported:"Ce format de document n’est pas pris en charge.",size:"Le fichier est trop volumineux. Choisissez un fichier plus petit ou réduisez les images du document."},
