@@ -1,11 +1,14 @@
 "use client";
+import Link from "next/link";
 import EditableNumberInput from "@/components/ui/EditableNumberInput";
 import {formatJsonSource} from "@/lib/tools/shared/json-source-format";
 
 import {plainText} from "@/lib/tools/plain-copy";
 import ResultFileActions from './ResultFileActions';
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import {claimToolStart,TOOL_PASS_ENFORCED,ToolAccessError,toolAccessMessage} from "@/lib/tools/commerce/tool-start-client";
+import {shouldClaimToolRun} from "@/lib/tools/commerce/tool-repeat-meter";
 import { useLingxiLang } from "@/lib/lingxi-i18n";
 import { toolRuntimeText } from "@/lib/tool-runtime-i18n";
 import {workbenchCopy} from "@/lib/tools/workbench-i18n-v1473";
@@ -13,10 +16,13 @@ import TextWorkbench from "./TextWorkbench";
 import type { ToolMeta } from "@/lib/tools/types";
 import type { ToolRunResult } from "@/lib/tools/types";
 import { targetBytesForSlug } from "@/lib/tools/registry";
+import styles from "./ToolWorkspace.module.css";
+import LxText from "@/components/LxText";
 import FileDropzone from "./FileDropzone";
 import ResultPanel from "./ResultPanel";
 import ErrorExplain from "./ErrorExplain";
 import ResizeImageWorkbench from "./ResizeImageWorkbench";
+import CompressImageWorkbench from "./CompressImageWorkbench";
 import ImageToPdfWorkbench from "./ImageToPdfWorkbench";
 import TimestampProWorkbench from "./TimestampProWorkbench";
 import QrProWorkbench from "./QrProWorkbench";
@@ -38,7 +44,7 @@ export default function ToolWorkbench({ tool }: Props) {
   if (tool.status === "planned") {
     return (
       <div className="rounded-sm border border-white/15 bg-void-deep p-6 text-sm leading-7 text-bone-dim">
-        {t("此功能暂未开放。","This feature is not available yet.")}
+        {t("这个功能还在准备中，先试试其他工具吧。","This feature is still being prepared. Please try another tool for now.")}
       </div>
     );
   }
@@ -48,6 +54,7 @@ export default function ToolWorkbench({ tool }: Props) {
   if (tool.slug === "timestamp-converter") return <TimestampProWorkbench />;
   if (tool.slug === "qr-code-generator") return <QrProWorkbench />;
   if (tool.slug === "resize-image") return <ResizeImageWorkbench tool={tool} />;
+  if (tool.slug === "compress-image" || tool.slug.startsWith("compress-image-to-")) return <CompressImageWorkbench tool={tool} />;
   if (tool.slug === "image-to-pdf") return <ImageToPdfWorkbench />;
 
   return <FileToolWorkbench tool={tool} />;
@@ -58,13 +65,22 @@ function FileToolWorkbench({ tool }: { tool: ToolMeta }) {
   const t = (zh: string, en: string) => toolRuntimeText(lang, zh, en);
   const [files, setFiles] = useState<File[]>([]);
   const [busy, setBusy] = useState(false);
+  const [accessError,setAccessError]=useState("");
+  const accessTicket=useRef("");
+  // First process uses the upload receipt; each subsequent process is a NEW use.
+  const processedFileSignature=useRef("");
+  const fileSignature=(items:File[])=>items.map(f=>`${f.name}:${f.size}:${f.lastModified}`).join("|");
+  // Shared FileDropzone claims usage before accepting the new file(s).
+  function acceptUploadedFiles(next:File[]){
+    setFiles(next);setResult(null);accessTicket.current=fileSignature(next);
+    processedFileSignature.current="";
+  }
+
   const [result, setResult] = useState<ToolRunResult | null>(null);
   const [webpTarget, setWebpTarget] = useState<"image/jpeg" | "image/png">("image/jpeg");
-  const [quality, setQuality] = useState(0.8);
 
 
 
-  const [customKb, setCustomKb] = useState(100);
   const [pdfCompression, setPdfCompression] = useState<PdfCompressionPreset>("balanced");
   const [recoveryBusy,setRecoveryBusy]=useState(false);
 
@@ -73,11 +89,17 @@ function FileToolWorkbench({ tool }: { tool: ToolMeta }) {
     let cancelled=false;
     const token=new URL(window.location.href).searchParams.get("handoff");
     if(!token)return;
-    consumeToolHandoff(token).then(payload=>{
+    consumeToolHandoff(token).then(async payload=>{
       if(cancelled||!payload?.files?.length)return;
       const maxFiles=tool.multiple?(tool.maxFiles||payload.files.length):1;
       const accepted=payload.files.slice(0,maxFiles);
-      setFiles(tool.multiple?accepted:accepted.slice(0,1));
+      const incoming=tool.multiple?accepted:accepted.slice(0,1);
+      try { await claimToolStart(tool.slug,incoming.length); }
+      catch(error){if(!cancelled)setAccessError(toolAccessMessage(lang,error instanceof ToolAccessError?error.code:"TOOL_ACCESS_UNAVAILABLE"));return;}
+      if(cancelled)return;
+      setFiles(incoming);
+      accessTicket.current=fileSignature(incoming);
+      processedFileSignature.current="";
       setResult(null);
       const clean=new URL(window.location.href);
       clean.searchParams.delete("handoff");
@@ -89,11 +111,11 @@ function FileToolWorkbench({ tool }: { tool: ToolMeta }) {
   const preciseTarget = useMemo(() => {
     const fromSlug = targetBytesForSlug(tool.slug);
     if (fromSlug) return fromSlug;
-    if (tool.slug === "compress-image") return Math.round(customKb * 1024);
     return null;
-  }, [tool.slug, customKb]);
+  }, [tool.slug]);
 
   function moveFile(index:number,direction:-1|1){
+    setResult(null);
     setFiles(current=>{
       const next=[...current];
       const target=index+direction;
@@ -106,18 +128,28 @@ function FileToolWorkbench({ tool }: { tool: ToolMeta }) {
   async function run() {
     setBusy(true);
     setResult(null);
+    setAccessError("");
     try {
+      if(TOOL_PASS_ENFORCED&&files.length){
+        const signature=fileSignature(files);
+        // Repeatedly clicking Process (e.g. changing the compression target) cannot
+        // reuse an already consumed upload receipt. Count again even without reupload.
+        if(shouldClaimToolRun(accessTicket.current,processedFileSignature.current,signature)){
+          await claimToolStart(tool.slug,files.length);
+          accessTicket.current=signature;
+        }
+        processedFileSignature.current=signature;
+      }
       const out = await runFileTool(tool, files, {
         webpTarget,
-        quality,
-
-
-
         targetBytes: preciseTarget,
         pdfCompression,
       });
       setResult(out);
-    } catch {
+    } catch (error) {
+      if(error instanceof ToolAccessError){
+        setAccessError(toolAccessMessage(lang,error.code));return;
+      }
       setResult({
         ok: false,
         reasonZh: "这次文件处理没有完成。",
@@ -131,7 +163,8 @@ function FileToolWorkbench({ tool }: { tool: ToolMeta }) {
   }
 
   return (
-    <div>
+    <div className={styles.split}>
+      <div className="space-y-3">
       <FileDropzone
         accept={tool.accept || "*/*"}
         multiple={!!tool.multiple}
@@ -139,59 +172,33 @@ function FileToolWorkbench({ tool }: { tool: ToolMeta }) {
         maxFiles={tool.maxFiles || 1}
         maxSizeMB={tool.maxSizeMB || 40}
         files={files}
-        onChange={(f) => {
-          setFiles(f);
-          setResult(null);
-        }}
+        onChange={(f) => {void acceptUploadedFiles(f);}}
         disabled={busy}
         kind={tool.category === "image" ? "image" : tool.category === "pdf" ? "pdf" : "file"}
       />
 
+      {files.length > 0 && <ul className="text-sm text-[var(--lx-muted)]">{files.map((file, index) => <li key={index} className="break-all">{file.name}</li>)}</ul>}
+      </div>
+      <div className={styles.settings}>
+      <h2 className="font-semibold"><LxText zh="设置与输出" en="Settings and output" ja="設定と出力"
+        ko="설정 및 출력" fr="Paramètres et sortie" de="Einstellungen und Ausgabe" es="Ajustes y salida"
+        pt="Definições e saída" ar="الإعدادات والمخرجات" /></h2>
+      {accessError&&<div role="alert" className="my-3 rounded-xl border border-red-400 p-3 text-sm">{accessError} <Link className="underline" href="/tools/pass">{toolRuntimeText(lang,"查看通用工具包","View all-tools pass")}</Link></div>}
       {tool.slug === "webp-to-jpg" && (
         <div className="mt-4 flex flex-wrap gap-3 text-sm text-bone-dim">
           <label className="flex items-center gap-2">
-            <input type="radio" checked={webpTarget === "image/jpeg"} onChange={() => setWebpTarget("image/jpeg")} />
+            <input type="radio" disabled={busy} checked={webpTarget === "image/jpeg"} onChange={() => {setWebpTarget("image/jpeg");setResult(null)}} />
             JPG
           </label>
           <label className="flex items-center gap-2">
-            <input type="radio" checked={webpTarget === "image/png"} onChange={() => setWebpTarget("image/png")} />
+            <input type="radio" disabled={busy} checked={webpTarget === "image/png"} onChange={() => {setWebpTarget("image/png");setResult(null)}} />
             PNG
           </label>
         </div>
       )}
 
-      {tool.slug === "compress-image" && (
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          <label className="text-sm text-bone-dim">
-            {t("目标大小 (KB)","Target size (KB)")}
-            <EditableNumberInput
-              type="number"
-              min={10}
-              max={5000}
-              value={customKb}
-              onChange={(e) => setCustomKb(Number(e.target.value))}
-              className="bg-void mt-1 w-full rounded-sm border border-white/15 px-3 py-2 text-bone outline-none focus:border-lattice/50"
-            />
-          </label>
-          <label className="text-sm text-bone-dim">
-            {t("质量起点 (0.4–0.95)","Quality seed (0.4–0.95)")}
-            <EditableNumberInput
-              type="number"
-              step={0.05}
-              min={0.4}
-              max={0.95}
-              value={quality}
-              onChange={(e) => setQuality(Number(e.target.value))}
-              className="bg-void mt-1 w-full rounded-sm border border-white/15 px-3 py-2 text-bone outline-none focus:border-lattice/50"
-            />
-          </label>
-        </div>
-      )}
-
-
-
       {files.length>0&&<div className="mt-4 flex flex-wrap gap-2">
-        <button type="button" onClick={()=>setFiles([])} className="rounded-sm border border-white/15 px-3 py-2 text-xs text-bone-dim">{t("清空","Clear")}</button>
+        <button type="button" disabled={busy} onClick={()=>{acceptUploadedFiles([]);setAccessError("")}} className="rounded-sm border border-white/15 px-3 py-2 text-xs text-bone-dim">{t("清空","Clear")}</button>
         {(tool.slug==="merge-pdf"||tool.slug==="image-to-pdf")&&files.length>1&&files.map((file,index)=><span key={`${file.name}-${file.lastModified}`} className="inline-flex items-center gap-1 rounded-sm border border-white/10 px-2 py-1 text-xs text-bone-dim">
           {index+1}. {file.name}
           <button type="button" disabled={index===0} onClick={()=>moveFile(index,-1)} aria-label={t("上移","Move up")}>↑</button>
@@ -202,7 +209,7 @@ function FileToolWorkbench({ tool }: { tool: ToolMeta }) {
       {tool.slug==="compress-pdf"&&<div className="mt-4 rounded-sm border border-white/10 p-4 text-sm text-bone-dim">
         <label className="block">
           {t("压缩强度","Compression preset")}
-          <select value={pdfCompression} onChange={e=>setPdfCompression(e.target.value as PdfCompressionPreset)} className="bg-void mt-2 w-full rounded-sm border border-white/15 px-3 py-2 text-bone">
+          <select disabled={busy} value={pdfCompression} onChange={e=>{setPdfCompression(e.target.value as PdfCompressionPreset);setResult(null)}} className="bg-void mt-2 w-full rounded-sm border border-white/15 px-3 py-2 text-bone">
             <option value="high">{t("高清 · 文件较大","High quality · larger")}</option>
             <option value="balanced">{t("均衡","Balanced")}</option>
             <option value="small">{t("更小体积","Smaller file")}</option>
@@ -215,7 +222,7 @@ function FileToolWorkbench({ tool }: { tool: ToolMeta }) {
         type="button"
         disabled={busy || files.length === 0}
         onClick={run}
-        className="mt-6 w-full rounded-sm bg-lattice px-6 py-3.5 text-sm font-medium uppercase tracking-widest2 text-void-deep transition hover:bg-amber disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
+        className="mt-4 min-h-11 rounded-lg bg-[#5143d6] px-5 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
       >
         {busy ? t("处理中…","Working…") : t("立即处理","Process now")}
       </button>
@@ -236,6 +243,7 @@ function FileToolWorkbench({ tool }: { tool: ToolMeta }) {
           }} className="mt-3 rounded-xl border border-[var(--lx-line)] bg-[var(--lx-soft)] px-4 py-2.5 text-sm text-[var(--lx-ink)] disabled:opacity-50">{recoveryBusy?t("正在继续…","Continuing…"):t("继续做 PDF OCR","Continue with PDF OCR")}</button>:null}
         </>
       )}
+      </div>
     </div>
   );
 }
@@ -245,7 +253,6 @@ async function runFileTool(
   files: File[],
   opts: {
     webpTarget: "image/jpeg" | "image/png";
-    quality: number;
 
 
 
@@ -273,11 +280,11 @@ async function runFileTool(
       files:[{name:out.name,blob:out.blob,mime:"application/pdf",size:out.blob.size}],
       messageZh:out.resultBytes<out.originalBytes
         ? `重建完成，体积减少约 ${Math.abs(delta).toFixed(1)}%。`
-        : "重建完成，但这个 PDF 没有变小；原文件可能已经高度压缩。",
+        : "原文件已经较小，已保留原文件，内容和清晰度不变。",
       messageEn:out.resultBytes<out.originalBytes
         ? `Rebuilt; size reduced by about ${Math.abs(delta).toFixed(1)}%.`
-        : "Rebuilt, but this PDF did not get smaller; the source may already be highly optimized.",
-      details:{pages:out.pages,originalKB:Number((out.originalBytes/1024).toFixed(1)),resultKB:Number((out.resultBytes/1024).toFixed(1)),preset:out.preset},
+        : "The original is already small. Kept the original file without changing its content or quality.",
+      details:{pages:out.pages,originalKB:Number((out.originalBytes/1024).toFixed(1)),resultKB:Number((out.resultBytes/1024).toFixed(1))},
     };
   }
 
@@ -373,9 +380,12 @@ async function runFileTool(
       return {
         ok:true,
         files:[{name:out.name,blob:out.blob,mime:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",size:out.blob.size}],
-        messageZh:`已生成 Excel：${out.pages} 个工作表，共提取 ${out.rows} 行。`,
-        messageEn:`Excel created: ${out.pages} worksheet(s), ${out.rows} extracted row(s).`,
-        details:{pages:out.pages,rows:out.rows,columns:out.columns,textItems:out.tokens,structureConfidence:Number(out.confidence.toFixed(2))},
+        messageZh:out.hasTables
+          ?`已整理 ${out.tableRows} 行表格内容，另附 ${out.textLines} 行原文供核对。`
+          :`已将 ${out.textLines} 行原文保存到 Excel，未识别到可整理的表格。`,
+        messageEn:out.hasTables
+          ?`Excel includes ${out.tableRows} table rows and ${out.textLines} lines of source text for reference.`
+          :`Saved ${out.textLines} lines of source text to Excel. No table was detected.`,
       };
     }catch(error){
       if(error instanceof Error&&error.message==="PDF_TABLE_TEXT_NOT_FOUND"){
@@ -488,17 +498,18 @@ async function runFileTool(
 
   if (tool.slug === "compress-image" || tool.slug.startsWith("compress-image-to-")) {
     const target = opts.targetBytes || 100 * 1024;
-    const r = await compressImageToTarget(file, target);
+    let r:Awaited<ReturnType<typeof compressImageToTarget>>;
+    try{r=await compressImageToTarget(file,target)}catch(error){if(error instanceof Error&&error.message==='IMAGE_TARGET_UNREACHED')return{ok:false,reasonZh:'这个大小暂时无法满足，请选择更大的文件大小后重试。',reasonEn:'This size could not be reached. Choose a larger file size and try again.',hintZh:'原图未修改，也没有生成超过目标大小的文件。',hintEn:'Your original is unchanged. No oversized result was exported.'};throw error}
     const exceeded = r.blob.size > target;
     return {
       ok: true,
-      files: [{ name: r.name, blob: r.blob, mime: "image/jpeg", size: r.blob.size }],
+      files: [{ name: r.name, blob: r.blob, mime:r.blob.type, size: r.blob.size }],
       messageZh: exceeded
         ? `已尽力压缩到 ${(r.blob.size / 1024).toFixed(1)} KB（目标 ${(target / 1024).toFixed(0)} KB）。源图信息量过大，无法在不严重糊化的前提下进一步缩小。`
-        : `已压缩到 ${(r.blob.size / 1024).toFixed(1)} KB（目标 ≤${(target / 1024).toFixed(0)} KB），质量约 ${r.quality.toFixed(2)}。`,
+        : r.rounds===0?'原图已经符合所选大小，已保留原图。':`已压缩到 ${(r.blob.size / 1024).toFixed(1)} KB（目标 ≤${(target / 1024).toFixed(0)} KB）。请检查清晰度后保存。`,
       messageEn: exceeded
         ? `Reached ${(r.blob.size / 1024).toFixed(1)} KB (target ${(target / 1024).toFixed(0)} KB). Source has too much detail to go lower without severe quality loss.`
-        : `Compressed to ${(r.blob.size / 1024).toFixed(1)} KB (target ≤${(target / 1024).toFixed(0)} KB), quality ≈ ${r.quality.toFixed(2)}.`,
+        : r.rounds===0?'Your original already meets this size and has been preserved.':`Compressed to ${(r.blob.size / 1024).toFixed(1)} KB (target ≤${(target / 1024).toFixed(0)} KB). Review the image before saving.`,
       details: {
         width: r.width,
         height: r.height,
@@ -605,12 +616,11 @@ function JsonWorkbench() {
         messageZh: pretty ? "已格式化。" : "已压缩为一行。",
         messageEn: pretty ? "Pretty-printed." : "Minified.",
       });
-    } catch (e) {
-      const msg = e instanceof Error ? e.message : String(e);
+    } catch {
       setResult({
         ok: false,
-        reasonZh: `JSON 无法解析：${msg}`,
-        reasonEn: `Invalid JSON: ${msg}`,
+        reasonZh: "这段内容的格式还不完整，请检查后再试。",
+        reasonEn: "This content is not valid JSON yet. Check the format and try again.",
         hintZh: "检查是否漏了逗号、引号是否成对、是否使用了尾随逗号。",
         hintEn: "Check missing commas, unmatched quotes, or trailing commas.",
       });
