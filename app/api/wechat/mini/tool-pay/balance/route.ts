@@ -22,9 +22,11 @@ export async function POST(req: Request) {
   if (!UUID.test(String(body.quoteId ?? ""))) return NextResponse.json({ error: "请返回工具重新确认价格" }, { status: 400 });
   const admin = createAdminClient();
   const { data: quote, error } = await admin.from("tool_payment_quotes")
-    .select("id,tool_id,currency").eq("id", body.quoteId).eq("user_id", session.userId).maybeSingle();
+    .select("id,tool_id,currency,status").eq("id", body.quoteId).eq("user_id", session.userId).maybeSingle();
   if (error || !quote) return NextResponse.json({ error: "价格信息不存在" }, { status: 404 });
-  if (quote.currency !== "CNY") return NextResponse.json({ error: "请返回工具重新确认人民币价格" }, { status: 409 });
+  if (quote.status === "paid") return NextResponse.json({ ok: true, paid: true });
+  // Per-use tool billing retired 2026-12-24 (see mini tool-pay/create).
+  return NextResponse.json({ error: "单次付费已取消，开通全场工具包后 100+ 工具随便用。", code: "SINGLE_TOOL_CHECKOUT_RETIRED", destination: "/tools/pass" }, { status: 410 });
   if (!(await toolRuntimeStateLive(quote.tool_id)).ready) return NextResponse.json({ error: "工具暂不可用，不会产生费用" }, { status: 503 });
   // Reuse the website transaction: quote lock, wallet debit and grant commit together.
   const result = await admin.rpc("pay_tool_quote_with_sasi_balance", { p_user_id: session.userId, p_quote_id: quote.id });

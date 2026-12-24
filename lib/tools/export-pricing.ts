@@ -1,8 +1,9 @@
-export function pdfExportPrice(pages:number){
-  if(pages<=5)return 1.9;
-  if(pages<=20)return 2.9;
-  if(pages<=50)return 4.9;
-  if(pages<=100)return 7.9;
-  if(pages<=200)return 12.9;
-  return Number((12.9 + Math.ceil((pages-200)/50)*3).toFixed(1));
+/**
+ * Per-page export pricing retired 2026-12-24. Exports are covered by
+ * the daily free allowance or the all-tools pass; there is no
+ * per-page charge. Kept as a zero stub so legacy imports cannot
+ * resurrect a price.
+ */
+export function pdfExportPrice(_pages:number){
+  return 0;
 }

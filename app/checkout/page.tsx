@@ -1,7 +1,8 @@
 "use client";
 import MiniPaymentBoundary from "@/components/MiniPaymentBoundary";
+import {detectMiniPaymentContext,openMiniWechatTopup} from "@/lib/mini/payment-client";
 
-import { useEffect, useState, useRef, Suspense } from "react";
+import { useEffect, useState, useRef, useCallback, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import QRCode from "qrcode";
 import Link from "next/link";
@@ -10,6 +11,8 @@ import Footer from "@/components/Footer";
 import LingxiMiniIcon from "@/components/LingxiMiniIcon";
 import Bi from "@/components/Bi";
 import { getProduct } from "@/lib/plans";
+import type {Product} from "@/lib/plans";
+import {isMarketProductId} from "@/lib/sasi-marketplace/fees";
 import { useLingxiLang } from "@/lib/lingxi-i18n";
 import { uiCopy, validForCopy } from "@/lib/ui-copy";
 import { createClient } from "@/lib/supabase/client";
@@ -71,21 +74,62 @@ function CheckoutInner() {
   const productId = params.get("productId") ?? "";
   const submissionId = params.get("submissionId") ?? undefined;
   const contentName = params.get("name") ?? "";
-  const redirectTo = params.get("redirect") ?? "/account/orders";
-  const product = getProduct(productId);
+  const redirectParam=params.get("redirect")??"/account/orders";
+  // Local-only post-checkout navigation (defends against malicious redirect parameters).
+  const redirectTo=redirectParam.startsWith("/")&&!redirectParam.startsWith("//")&&!redirectParam.includes("\\")&&redirectParam.length<=512?redirectParam:"/account/orders";
+  const [remoteMarketProduct,setRemoteMarketProduct]=useState<Product|null>(null);
+  const [marketProductLoading,setMarketProductLoading]=useState(isMarketProductId(productId));
+  const [marketProductCanBuy,setMarketProductCanBuy]=useState(false);
+  const product = getProduct(productId) || remoteMarketProduct;
+  useEffect(()=>{
+    if(!isMarketProductId(productId)){setRemoteMarketProduct(null);setMarketProductLoading(false);setMarketProductCanBuy(false);return;}
+    let active=true;setMarketProductLoading(true);setMarketProductCanBuy(false);
+    fetch("/api/sasi/marketplace/product?id="+encodeURIComponent(productId),{cache:"no-store"})
+      .then(r=>r.ok?r.json():null)
+      .then(x=>{
+        if(!active)return;
+        setRemoteMarketProduct(x?.product||null);
+        setMarketProductCanBuy(x?.availableCny===true||x?.available===true);
+      }).catch(()=>{if(active)setRemoteMarketProduct(null)})
+      .finally(()=>{if(active)setMarketProductLoading(false)});
+    return()=>{active=false};
+  },[productId]);
 
   const [status, setStatus] = useState<PayStatus>("loading");
   const [qrDataUrl, setQrDataUrl] = useState("");
   const [error, setError] = useState("");
   const [checkingNow, setCheckingNow] = useState(false);
   const [buyerEmail, setBuyerEmail] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("wechat");
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(params.get("method")==="alipay"?"alipay":"wechat");
   const [alipayAvailable, setAlipayAvailable] = useState(false);
+  const [wechatAvailable, setWechatAvailable] = useState(false);
+  const [providersLoaded, setProvidersLoaded] = useState(false);
+  const [refreshingProviders, setRefreshingProviders] = useState(false);
+  const [softwareAvailable,setSoftwareAvailable]=useState(false);
+  useEffect(()=>{
+    if(product?.group!=="software")return;
+    let alive=true;
+    fetch("/api/sasi/software/catalog",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(v=>{
+      if(alive)setSoftwareAvailable(v?.products?.[product.id]?.availableCny===true);
+    }).catch(()=>{});
+    return()=>{alive=false};
+  },[product?.id,product?.group]);
 const orderIdRef = useRef<string | null>(null);
   const codeUrlRef = useRef<string | null>(null);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const doneRef = useRef(false);
   const startedRef = useRef(false);
+
+  function selectPaymentMethod(next:PaymentMethod){
+    if(next===paymentMethod||status==="loading"||status==="success"||checkingNow)return;
+    if(pollRef.current){clearInterval(pollRef.current);pollRef.current=null;}
+    setPaymentMethod(next);
+    setQrDataUrl("");
+    setError("");
+    setStatus("review");
+    // Keep the existing WeChat order and its prepay data for a switch back.
+    // Choosing Alipay creates its own order only after the next explicit submit.
+  }
 
   // v262：微信内置浏览器场景——微信自己不允许在自己的浏览器里弹二维码
   // 让用户"自己扫自己"，这条路径必须走JSAPI（直接在当前页面里唤起
@@ -141,12 +185,36 @@ const orderIdRef = useRef<string | null>(null);
     });
   }, []);
 
-  useEffect(() => {
-    fetch("/api/pay/alipay/status", { cache: "no-store" })
-      .then((response) => response.ok ? response.json() : { available: false })
-      .then((data: { available?: boolean }) => setAlipayAvailable(data.available === true))
-      .catch(() => setAlipayAvailable(false));
+  // One authoritative runtime capability endpoint: avoid racing a second
+  // Alipay status fetch against the channel selection and disabling a ready method.
+  const refreshProviders = useCallback(async () => {
+    setRefreshingProviders(true);
+    try {
+      const response = await fetch("/api/pay/providers", {
+        cache: "no-store", credentials: "same-origin",
+      });
+      if (!response.ok) throw new Error("PAYMENT_PROVIDER_STATUS_UNAVAILABLE");
+      const channels = await response.json() as {wechat?: boolean; alipay?: boolean};
+      const wx = channels.wechat === true;
+      const ali = channels.alipay === true;
+      setWechatAvailable(wx);
+      setAlipayAvailable(ali);
+      setPaymentMethod(current =>
+        (current === "wechat" && wx) || (current === "alipay" && ali)
+          ? current : wx ? "wechat" : ali ? "alipay" : "wechat"
+      );
+      if (wx || ali) setError("");
+    } catch {
+      // Never show an unverified payment method as enabled.
+      setWechatAvailable(false);
+      setAlipayAvailable(false);
+    } finally {
+      setProvidersLoaded(true);
+      setRefreshingProviders(false);
+    }
   }, []);
+
+  useEffect(() => { void refreshProviders(); }, [refreshProviders]);
 
   const checkPaidOnce = async (manual = false) => {
     if (!orderIdRef.current || doneRef.current) return;
@@ -261,7 +329,9 @@ const orderIdRef = useRef<string | null>(null);
           } catch { /* 掉到下面正常报错分支 */ }
         }
         setStatus("error");
-        setError((data.error || "创建订单失败") + (data.detail ? ` (${data.detail})` : ""));
+        setError(data.error==="SELF_PURCHASE_NOT_ALLOWED"
+          ?t("你正在使用商品的卖家账户，不能购买自己的商品。","You are signed in as this product's seller and cannot buy your own product.")
+          :(data.error || "创建订单失败") + (data.detail ? ` (${data.detail})` : ""));
         return false;
       }
       orderIdRef.current = data.orderId;
@@ -288,7 +358,9 @@ const orderIdRef = useRef<string | null>(null);
       const data = await res.json() as { url?: string; orderId?: string; error?: string };
       if (!res.ok || !data.url || !data.orderId) {
         setStatus("error");
-        setError(data.error || t("支付宝订单创建失败", "Could not create the Alipay order"));
+        setError(data.error==="SELF_PURCHASE_NOT_ALLOWED"
+          ?t("你正在使用商品的卖家账户，不能购买自己的商品。","You are signed in as this product's seller and cannot buy your own product.")
+          :data.error || t("支付宝订单创建失败", "Could not create the Alipay order"));
         return;
       }
       orderIdRef.current = data.orderId;
@@ -303,6 +375,19 @@ const orderIdRef = useRef<string | null>(null);
   // 微信原生收银台，不展示二维码（微信不允许在自己的浏览器里弹码给
   // 自己扫）；其它场景保持原来的Native扫码。
   const payNow = async () => {
+    if(paymentMethod==="wechat"&&product?.group==="production"&&await detectMiniPaymentContext()){
+      const opened=await openMiniWechatTopup(product.priceRmb);
+      if(!opened)setError(t("暂时无法打开微信付款，请返回余额页面重试。","Could not open WeChat payment. Please return to your wallet and try again."));
+      return;
+    }
+    if(product?.group==="market"&&!marketProductCanBuy){
+      setError(t("该商品暂未开售，请稍后再来。","This listing is not yet approved for payment and delivery."));return;
+    }
+    if(product?.group==="software"&&!softwareAvailable){setError(t("这款软件暂未开售。","Software delivery and payment are not yet approved."));return;}
+    if (!providersLoaded || (paymentMethod==="wechat"&&!wechatAvailable) || (paymentMethod==="alipay"&&!alipayAvailable)){
+      setError(t("这个支付方式暂时用不了，请换一个支付方式。","This payment method is not available right now. Please choose another one."));
+      return;
+    }
     if (paymentMethod === "alipay") {
       await createAlipayOrder();
       return;
@@ -344,6 +429,7 @@ const orderIdRef = useRef<string | null>(null);
   }, []);
 
   if (!product) {
+    if(marketProductLoading)return <p role="status" style={{padding:40,textAlign:"center"}}>{t("正在查询商品与购买权限…","Checking product availability…")}</p>;
     return (
       <div className="mx-auto max-w-xl px-6 py-24 text-center">
         <p className="text-[var(--lx-muted)]"><Bi zh="找不到这个产品，请返回重试。" en="Product not found — please go back and try again." /></p>
@@ -450,15 +536,17 @@ const orderIdRef = useRef<string | null>(null);
             <div className="mt-3 grid grid-cols-2 gap-3">
               <button
                 type="button"
-                onClick={() => setPaymentMethod("wechat")}
+                onClick={() => {if(wechatAvailable)selectPaymentMethod("wechat")}}
+                disabled={!wechatAvailable}
                 aria-pressed={paymentMethod === "wechat"}
-                className={`rounded-sm border p-4 text-center transition ${paymentMethod === "wechat" ? "border-[var(--lx-line-strong)] bg-[var(--lx-soft)] text-[var(--lx-ink)]" : "border-[var(--lx-line)] text-[var(--lx-muted)] hover:border-white/25"}`}
+                className={`rounded-sm border p-4 text-center transition ${!wechatAvailable?"cursor-not-allowed opacity-60":paymentMethod === "wechat" ? "border-[var(--lx-line-strong)] bg-[var(--lx-soft)] text-[var(--lx-ink)]" : "border-[var(--lx-line)] text-[var(--lx-muted)] hover:border-white/25"}`}
               >
-                <p className="font-display text-sm">{paymentMethod === "wechat" ? "✓ " : ""}{uiCopy(lang, "微信支付", "WeChat Pay")}</p>
+                <p className="font-display text-sm">{wechatAvailable&&paymentMethod === "wechat" ? "✓ " : ""}{uiCopy(lang, "微信支付", "WeChat Pay")}</p>
+                {!wechatAvailable&&<p className="mt-1 text-[10px]">{uiCopy(lang,"暂未开放","Not yet available")}</p>}
               </button>
               <button
                 type="button"
-                onClick={() => { if (alipayAvailable) setPaymentMethod("alipay"); }}
+                onClick={() => { if (alipayAvailable) selectPaymentMethod("alipay"); }}
                 disabled={!alipayAvailable}
                 aria-pressed={paymentMethod === "alipay"}
                 className={`rounded-sm border p-4 text-center transition ${paymentMethod === "alipay" ? "border-[#1677ff] bg-[#1677ff]/10 text-[#6ca7ff]" : alipayAvailable ? "border-[var(--lx-line)] text-[var(--lx-muted)] hover:border-white/25" : "cursor-not-allowed border-[var(--lx-line)] text-[var(--lx-faint)] opacity-60"}`}
@@ -471,14 +559,33 @@ const orderIdRef = useRef<string | null>(null);
             </div>
           </div>
 
+          {providersLoaded&&!wechatAvailable&&!alipayAvailable&&<div role="status" style={{padding:"14px 16px",border:"1px solid var(--lx-line)",borderRadius:12,marginTop:18,fontSize:13,lineHeight:1.8}}>
+            <p>{isWechatCanonicalDomain
+              ? t("当前国内站微信与支付宝渠道均未启用，因此不会创建收费订单，也不会扣款。可以重新检测支付状态，或前往余额与订单页面。","Both WeChat Pay and Alipay are currently unavailable in China. No charge or order will be created. Refresh the channel status or view your balance and orders.")
+              : t("当前站点尚无已启用的支付渠道，不会自动创建收费订单。国内站可能提供不同的支付方式。","No payment provider is enabled on this site. No charge or order will be created. China may offer different payment methods.")}</p>
+            <div className="mt-3 flex flex-wrap items-center gap-4">
+              <button type="button" onClick={() => void refreshProviders()} disabled={refreshingProviders} className="font-semibold text-[var(--lx-ink)] underline underline-offset-4 disabled:opacity-50">
+                {refreshingProviders?t("正在检测…","Checking…"):t("重新检测支付渠道","Refresh payment channels")}
+              </button>
+              <Link href="/ai-wallet" className="font-semibold text-[var(--lx-ink)] underline underline-offset-4">{t("查看余额","View balance")}</Link>
+              {!isWechatCanonicalDomain&&<a href={cnSwitchUrl} className="font-semibold underline underline-offset-4">{t("前往国内站","Go to China site")}</a>}
+            </div>
+          </div>}
+          {product.group==="market"&&!marketProductCanBuy&&<p role="status" style={{color:"#a45634",marginTop:14,fontSize:13}}>{t("这个商品暂时还不能购买。","This item cannot be purchased yet.")}</p>}
+          {product.group==="software"&&!softwareAvailable&&<p role="status" style={{color:"#a45634",marginTop:14,fontSize:13}}>{t("这款软件正在准备中，开放购买后可在订单中获取文件。","This software is being prepared for sale.")}</p>}
           {status === "review" && (
             <button
+              disabled={!providersLoaded || (product.group==="market"&&!marketProductCanBuy) || (product.group==="software"&&!softwareAvailable)}
               onClick={payNow}
               className="mt-8 w-full bg-lattice py-4 font-display text-sm uppercase tracking-widest2 text-[var(--lx-bg)] transition hover:bg-amber"
             >
-              {`${lang === "zh" ? "立即支付" : lang === "ja" ? "今すぐ支払う" : lang === "ko" ? "지금 결제" : lang === "fr" ? "Payer maintenant" : lang === "de" ? "Jetzt bezahlen" : lang === "es" ? "Pagar ahora" : lang === "pt" ? "Pagar agora" : lang === "ar" ? "ادفع الآن" : "Pay Now"} · ¥${product.priceRmb}`}
+              {providersLoaded&&!wechatAvailable&&!alipayAvailable
+                ? t("支付通道未开放 · 查看原因","Payments unavailable · View reason")
+                : `${lang === "zh" ? "立即支付" : lang === "ja" ? "今すぐ支払う" : lang === "ko" ? "지금 결제" : lang === "fr" ? "Payer maintenant" : lang === "de" ? "Jetzt bezahlen" : lang === "es" ? "Pagar ahora" : lang === "pt" ? "Pagar agora" : lang === "ar" ? "ادفع الآن" : "Pay Now"} · ¥${product.priceRmb}`}
             </button>
           )}
+
+          {status === "review" && error && <p role="alert" className="mt-4 text-sm text-rose">{error}</p>}
 
           {status === "waiting" && jsapiParamsRef.current && (
             <div className="lx11-legacy-panel mt-8 p-6 text-center">
@@ -496,7 +603,7 @@ const orderIdRef = useRef<string | null>(null);
             </div>
           )}
 
-          {status === "waiting" && qrDataUrl && !jsapiParamsRef.current && (
+          {status === "waiting" && paymentMethod === "wechat" && qrDataUrl && !jsapiParamsRef.current && (
             <div className="mt-8 text-center">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={qrDataUrl} alt="微信支付二维码" className="mx-auto h-56 w-56 rounded-sm bg-white p-2" />
@@ -542,7 +649,7 @@ const orderIdRef = useRef<string | null>(null);
       {status === "error" && (
         <div className="mt-10 text-center">
           <p className="text-sm text-rose">{error}</p>
-          {isWechatBrowser && !isWechatCanonicalDomain ? (
+          {!isWechatCanonicalDomain ? (
             <a
               href={cnSwitchUrl}
               className="mt-4 inline-block bg-lattice px-6 py-2 text-xs uppercase tracking-widest2 text-[var(--lx-bg)] transition hover:bg-amber"

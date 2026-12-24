@@ -1,8 +1,7 @@
 "use client";
 import Link from "next/link";
 import MiniPaymentBoundary from "@/components/MiniPaymentBoundary";
-import {openMiniRecharge} from '@/lib/mini/payment-client';
-import {TEMP_MAIL_BATCH_SALES_ENABLED} from '@/lib/tools/temp-mail-policy';
+import {openMiniWallet} from '@/lib/mini/payment-client';
 import {toolBalanceText} from '@/lib/tools/commerce/balance-copy';
 import {quoteDisplay} from "@/lib/tools/commerce/quote-display";
 import NextImage from "next/image";
@@ -26,7 +25,7 @@ function Inner({balanceOnly=false}:{balanceOnly?:boolean}){
  const[needsLogin,setNeedsLogin]=useState(false);
  const[q,setQ]=useState<Quote|null>(null),[err,setErr]=useState(""),[busy,setBusy]=useState(false),[qr,setQr]=useState(""),[paid,setPaid]=useState(false),[providers,setProviders]=useState<Providers>({wechat:false,alipay:false,paypal:false});
  const foodReturn=q?.tool_id==='food-calorie'&&UUID.test(q.metadata?.foodRequestId||'')?`/tools/food-calorie?resumeDraft=${q.metadata!.foodRequestId}&resumeQuote=${quoteId}`:null;
- const batchPaused=q?.tool_id==='temp-mail-batch'&&!TEMP_MAIL_BATCH_SALES_ENABLED;
+ const batchPaused=Boolean(q); // per-use billing retired 2026-12-24; only already-paid quotes complete here
  const returnTo=safeReturn(sp.get('return')||foodReturn);
  const timer=useRef<ReturnType<typeof setInterval>|null>(null),isWechat=!balanceOnly&&typeof navigator!=="undefined"&&/MicroMessenger/i.test(navigator.userAgent),code=sp.get("code")||undefined,state=sp.get("state")||undefined,valid=UUID.test(quoteId);
 
@@ -50,7 +49,26 @@ function Inner({balanceOnly=false}:{balanceOnly?:boolean}){
   if(q.currency==="CNY"&&provider==="paypal")return;
   setBusy(true);setErr("");
   try{
-   if(provider==="wechat"&&isWechat&&!code){const u=new URL(window.location.href);u.protocol="https:";u.hostname="lingxifield.cn";u.port="";const r=await fetch(`/api/pay/wechat/oauth-url?redirectUri=${encodeURIComponent(u.toString())}`),d=await r.json().catch(()=>({})) as{url?:string;error?:string};if(!r.ok||!d.url)throw new Error(d.error||"WECHAT_OAUTH_FAILED");window.location.href=d.url;return}
+   if(provider==="wechat"&&isWechat){
+    const callback=new URL(window.location.href);
+    callback.hash="";
+    if(callback.origin!=="https://lingxifield.cn"){
+     callback.protocol="https:";
+     callback.hostname="lingxifield.cn";
+     callback.port="";
+     callback.searchParams.delete("code");
+     callback.searchParams.delete("state");
+     window.location.replace(callback.toString());
+     return;
+    }
+    if(!code){
+     const response=await fetch(`/api/pay/wechat/oauth-url?redirectUri=${encodeURIComponent(callback.toString())}`,{cache:"no-store"});
+     const authorization=await response.json().catch(()=>({})) as {url?:string;error?:string};
+     if(!response.ok||!authorization.url)throw new Error(authorization.error||"WECHAT_OAUTH_FAILED");
+     window.location.href=authorization.url;
+     return;
+    }
+   }
    const r=await fetch("/api/tools/pay/create",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({quoteId,provider,code,state})});
    const d=await r.json().catch(()=>({})) as CreatePaymentResponse;
    if(r.status===401)setNeedsLogin(true);
@@ -74,8 +92,8 @@ function Inner({balanceOnly=false}:{balanceOnly?:boolean}){
    <div className="text-sm text-[var(--lx-muted)]">{t("actualQty")}：{q.quantity} {q.tool_id==='food-calorie'?foodBillingText(lang,q.unit_name==='food'?'foodUnit':'imageUnit'):q.unit_name}</div>
    <div className="mt-3 text-3xl font-semibold">{amount(q)}</div>
    <div className="mt-2 text-xs text-[var(--lx-faint)]">{zh?"支付币种":"Payment currency"} · {q.currency}</div>
-   {batchPaused?<p role="status" className="mt-6 text-sm">{zh?'批量邮箱暂不接受新的付费，请查看订单或使用每日免费邮箱。':'New batch mailbox purchases are paused. View existing orders or use your daily free inboxes.'}</p>:<button disabled={busy} onClick={()=>void pay("balance")} className="mt-6 w-full rounded-xl border border-[var(--lx-line)] p-4 disabled:opacity-40"><b>{toolBalanceText(lang,"label")}</b></button>}
-   {balanceOnly&&!batchPaused&&<button disabled={busy} onClick={()=>void openMiniRecharge().then(opened=>{if(!opened)setErr(zh?'暂时无法打开充值，请返回小程序首页重试。':'Unable to open top-up. Please return to the Mini Program home and retry.')})} className="mt-3 w-full rounded-xl border border-[var(--lx-line)] p-4 disabled:opacity-40">{zh?'余额不足？打开账户充值':'Need more balance? Open account top-up'}</button>}
+   {batchPaused?<><p role="status" className="mt-6 text-sm">{zh?'单次付费已取消。每天每个工具免费 1 次，开通全场工具包 100+ 工具随便用（7 天 29 元 / 30 天 99 元）。已付款的历史订单不受影响。':'Pay-per-use is retired. Every tool is free once a day, and the all-tools pass covers 100+ tools ($29 / 7 days, $99 / 30 days). Previously paid orders are unaffected.'}</p><Link href="/tools/pass" className="mt-4 inline-flex min-h-11 items-center justify-center rounded-xl bg-[var(--lx-ink)] px-5 py-3 text-sm font-semibold text-[var(--lx-bg)]">{zh?'查看全场工具包':'See the all-tools pass'}</Link></>:<button disabled={busy} onClick={()=>void pay("balance")} className="mt-6 w-full rounded-xl border border-[var(--lx-line)] p-4 disabled:opacity-40"><b>{toolBalanceText(lang,"label")}</b></button>}
+   {balanceOnly&&!batchPaused&&<button disabled={busy} onClick={()=>void openMiniWallet().then(opened=>{if(!opened)setErr(zh?'暂时无法打开官网钱包，请返回小程序首页重试。':'Unable to open the website wallet. Please return to the Mini Program home and retry.')})} className="mt-3 w-full rounded-xl border border-[var(--lx-line)] p-4 disabled:opacity-40">{zh?'余额不足？打开账户充值':'Need more balance? Open account top-up'}</button>}
    {!balanceOnly&&!batchPaused&&(q.currency==="CNY"?<div className="mt-6 grid gap-3 sm:grid-cols-2">
     <button disabled={busy||!providers.wechat} onClick={()=>void pay("wechat")} className="rounded-xl border border-[var(--lx-line)] p-4 disabled:opacity-40"><b>{t("wechat")}</b></button>
     <button disabled={busy||!providers.alipay} onClick={()=>void pay("alipay")} className="rounded-xl border border-[var(--lx-line)] p-4 disabled:opacity-40"><b>{t("alipay")}</b></button>
