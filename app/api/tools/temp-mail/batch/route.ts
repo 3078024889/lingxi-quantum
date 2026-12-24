@@ -4,7 +4,7 @@ import { NextRequest,NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isSameOriginMutation } from "@/lib/sasi/request-security";
-import { mailboxTokenHash,randomLocalPart,randomMailboxToken,tempMailConfigured,tempMailAddress,TEMP_MAIL_TTL_MINUTES } from "@/lib/tools/temp-mail";
+import { mailboxTokenHash,naturalLocalPart,pickTempMailDomain,randomMailboxToken,tempMailConfigured,tempMailAddress,tempMailKeyFromLocal,TEMP_MAIL_TTL_MINUTES } from "@/lib/tools/temp-mail";
 
 export const runtime="nodejs";
 export const maxDuration=30;
@@ -37,15 +37,17 @@ export async function POST(req:NextRequest){
   for(let attempt=0;attempt<3;attempt++){
    const unique=new Set<string>();
    const entries=[] as {local_part:string;token_hash:string}[];
+   const display=new Map<string,{local:string;domain:string}>();
    for(let i=0;i<count;i++){
-    let localPart="";
-    for(let n=0;n<6;n++){
-     localPart=randomLocalPart();
+    let addressLocal="",localPart="";
+    for(let n=0;n<12;n++){
+     addressLocal=naturalLocalPart();localPart=tempMailKeyFromLocal(addressLocal);
      if(localPart.length>=6&&!unique.has(localPart))break;
     }
     if(localPart.length<6||unique.has(localPart))
      return NextResponse.json({error:"MAILBOX_GENERATION_UNAVAILABLE"},{status:503});
     unique.add(localPart);
+    display.set(localPart,{local:addressLocal,domain:pickTempMailDomain()});
     entries.push({local_part:localPart,token_hash:mailboxTokenHash(randomMailboxToken())});
    }
    const {data,error}=await admin.rpc("lingxi_create_pass_mail_batch",{
@@ -67,7 +69,12 @@ export async function POST(req:NextRequest){
     return NextResponse.json({error:code},{status});
    }
    const rows=(Array.isArray(data.mailboxes)?data.mailboxes:[])
-    .map((m:any)=>({id:m.id,address:tempMailAddress(m.localPart),expiresAt:m.expiresAt}));
+    .map((m:any)=>{const d=display.get(m.localPart);return{id:m.id,address:tempMailAddress(m.localPart,d?.local,d?.domain),expiresAt:m.expiresAt}});
+   // Persist display address when the migration is present (best effort).
+   for(const m of (Array.isArray(data.mailboxes)?data.mailboxes:[])){
+    const d=display.get(m.localPart);if(!d)continue;
+    await admin.from("temp_mailboxes").update({address_local:d.local,address_domain:d.domain}).eq("id",m.id);
+   }
    if(rows.length!==count)return NextResponse.json({error:"BATCH_INCOMPLETE"},{status:503});
    return NextResponse.json({mailboxes:rows,count,recovered:Boolean(data.recovered)},
     {headers:{"Cache-Control":"private, no-store"}});
@@ -104,12 +111,13 @@ export async function POST(req:NextRequest){
    for(let n=0;n<count;n++){
      let created=false;
      for(let retry=0;retry<5;retry++){
-       const localPart=randomLocalPart(),token=randomMailboxToken(),expiresAt=new Date(Date.now()+TEMP_MAIL_TTL_MINUTES*60_000).toISOString();
-       const {data,error}=await admin.from("temp_mailboxes").insert({
-         local_part:localPart,token_hash:mailboxTokenHash(token),expires_at:expiresAt,
-         owner_user_id:user.id,source_kind:"batch",batch_quote_id:quoteId,
-       }).select("id,local_part,expires_at").single();
-       if(!error&&data){output.push({id:data.id,address:tempMailAddress(data.local_part),expiresAt:data.expires_at});created=true;break}
+       const addressLocal=naturalLocalPart(),localPart=tempMailKeyFromLocal(addressLocal),domain=pickTempMailDomain(),token=randomMailboxToken(),expiresAt=new Date(Date.now()+TEMP_MAIL_TTL_MINUTES*60_000).toISOString();
+       const row={local_part:localPart,token_hash:mailboxTokenHash(token),expires_at:expiresAt,
+         owner_user_id:user.id,source_kind:"batch",batch_quote_id:quoteId};
+       let {data,error}=await admin.from("temp_mailboxes").insert({...row,address_local:addressLocal,address_domain:domain}).select("id,local_part,expires_at").single();
+       if(error&&(error.code==="PGRST204"||error.code==="42703"))
+         ({data,error}=await admin.from("temp_mailboxes").insert(row).select("id,local_part,expires_at").single());
+       if(!error&&data){output.push({id:data.id,address:tempMailAddress(data.local_part,addressLocal,domain),expiresAt:data.expires_at});created=true;break}
        if(error?.code!=="23505")throw new Error(error?.message||"BATCH_CREATE_FAILED");
      }
      if(!created)throw new Error("BATCH_CREATE_RETRY");
