@@ -1,5 +1,5 @@
 /** SRT and WebVTT are formatted independently. Never replace punctuation in spoken text. */
-export type LocalSegment={start:number;end:number;text:string};
+export type LocalSegment={start:number;end:number;text:string;speaker?:number};
 
 function timestamp(seconds:number,separator:","|"."){
  const ms=Math.max(0,Math.round((Number.isFinite(seconds)?seconds:0)*1000));

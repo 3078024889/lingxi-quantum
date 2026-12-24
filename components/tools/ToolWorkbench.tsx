@@ -28,6 +28,8 @@ import ImageToPdfWorkbench from "./ImageToPdfWorkbench";
 import MergePdfWorkbench from "./MergePdfWorkbench";
 import TimestampProWorkbench from "./TimestampProWorkbench";
 import QrProWorkbench from "./QrProWorkbench";
+import JsonProWorkbench from "./JsonProWorkbench";
+import WordCounterWorkbench from "./WordCounterWorkbench";
 import { convertImage, compressImageToTarget, stripImageMetadata } from "@/lib/tools/shared/image-canvas";
 import { detectFileType, extensionMismatch } from "@/lib/tools/shared/magic-bytes";
 import { md5Hex, sha256Hex, buffersEqual } from "@/lib/tools/shared/hash";
@@ -51,8 +53,9 @@ export default function ToolWorkbench({ tool }: Props) {
     );
   }
 
-  if (tool.slug === "json-formatter") return <JsonWorkbench />;
-  if (["text-counter", "remove-duplicate-lines", "remove-empty-lines", "url-encode-decode", "base64-encode-decode"].includes(tool.slug)) return <TextWorkbench slug={tool.slug} />;
+  if (tool.slug === "json-formatter") return <JsonProWorkbench />;
+  if (tool.slug === "text-counter") return <WordCounterWorkbench />;
+  if (["remove-duplicate-lines", "remove-empty-lines", "url-encode-decode", "base64-encode-decode"].includes(tool.slug)) return <TextWorkbench slug={tool.slug} />;
   if (tool.slug === "timestamp-converter") return <TimestampProWorkbench />;
   if (tool.slug === "qr-code-generator") return <QrProWorkbench />;
   if (tool.slug === "resize-image") return <ResizeImageWorkbench tool={tool} />;

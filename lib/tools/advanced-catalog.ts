@@ -13,6 +13,9 @@ export type AdvancedToolCard = {
 };
 
 export const ADVANCED_TOOLS: AdvancedToolCard[] = [
+  { href:"/tools/password-generator", title:"密码生成器", description:"免费不限次，本地生成强随机密码：长度字符集可选、批量、易记口令、强度评估，不上传不保存。", keywords:["密码生成器","随机密码","强密码","密码生成","password generator","口令生成"], category:"privacy", popular:true, localOnly:true },
+  { href:"/tools/text-counter", title:"字数统计", description:"免费不限次，粘贴即统计汉字、英文词、字符、行段与阅读时长，带平台字数上限进度，本地不上传。", keywords:["字数统计","字数计算","字符统计","文章字数","word counter","字数查询"], category:"text", popular:true, localOnly:true },
+  { href:"/tools/zh-convert", title:"简繁转换", description:"免费不限次，简体繁体互转（台湾/香港用词），词组级转换，本地不上传。", keywords:["简繁转换","简体转繁体","繁体转简体","繁简转换","台湾繁体","香港繁体"], category:"text", popular:true, localOnly:true },
   {href:'/tools/document-translate',title:'PDF / 文档翻译',description:'在设备上翻译 PDF、Word、EPUB 或文本，可保存 PDF 原文译文对照。',keywords:['PDF翻译','文档翻译','Word翻译','中英互译','translate PDF','document translation'],category:'pdf',badge:'AI'},
   { href:"/tools/pdf-editor", title:"PDF 自由编辑", description:"改文字、加图片、签名、盖章、页面管理，先预览再导出。", keywords:["PDF","改字","修改文字","编辑合同","加图片","删页","旋转"], category:"pdf", popular:true, localOnly:true },
   { href:"/tools/e-sign-pdf", title:"PDF 签名 / 盖章 / 骑缝章", description:"上传签名或印章，多页盖章与骑缝章连续切片。", keywords:["签名","电子签章","公章","印章","骑缝章","合同盖章"], category:"sign", popular:true, localOnly:true },
@@ -26,6 +29,7 @@ export const ADVANCED_TOOLS: AdvancedToolCard[] = [
   { href:"/tools/heic-local", title:"HEIC 转 JPG", description:"iPhone HEIC 照片直接在浏览器转 JPG。", keywords:["HEIC","JPG","iPhone照片","苹果照片"], category:"image", localOnly:true },
 
   { href:"/tools/video-dubbing", title:"视频翻译配音", description:"给视频或音频生成英语配音。可下载 MP4 或 WAV，也可单独保存翻译字幕。", keywords:["视频翻译","英文视频中文","配音","多语言","字幕翻译"], category:"video", badge:"AI", popular:true },
+  { href:"/tools/video-subtitle", title:"视频加字幕", description:"自动识别同语言字幕或导入 SRT/ASS，抖音大字/小红书/电影黑条样式，逐条编辑后烧录导出 MP4，支持双语字幕，本地处理。", keywords:["视频加字幕","自动字幕","字幕烧录","抖音字幕","小红书字幕","双语字幕","srt烧录","add subtitles to video","auto captions"], category:"video", badge:"AI", popular:true, localOnly:true },
   { href:"/tools/video-translate", title:"视频翻译", description:"批量上传视频或导入公开视频链接，自动转写并翻译，导出带翻译字幕的 MP4、SRT/VTT/TXT，可选 AI 配音。", keywords:["视频翻译","批量视频翻译","视频链接翻译","翻译字幕","AI配音"], category:"video", badge:"AI", popular:true },
   { href:"/tools/video-toolkit", title:"视频压缩 / 裁剪 / 提取音频", description:"常用视频处理用 FFmpeg 在浏览器本地完成。", keywords:["视频压缩","裁剪视频","提取音频","MP3","视频转音频"], category:"video", popular:true, localOnly:true },
   { href:"/tools/rotate-video", title:"视频旋转 / 方向纠正", description:"90°、180°、270°真实旋转视频画面，保留完整时长并导出兼容 MP4。", keywords:["视频旋转","视频方向纠正","视频横竖屏","rotate video","video rotator","横屏变竖屏"], category:"video", popular:true, localOnly:true },
@@ -82,10 +86,12 @@ export const ADVANCED_TOOLS: AdvancedToolCard[] = [
   { href:"/tools/screenshot-redact", title:"截图隐私打码", description:"框选敏感内容，模糊或黑块后本地导出。", keywords:["截图打码","隐私打码","身份证打码","聊天截图"], category:"privacy", popular:true, localOnly:true },
   { href:"/tools/subtitle-tools", title:"字幕 SRT / VTT 工具", description:"字幕整体偏移、SRT/VTT/TXT 转换。", keywords:["SRT","VTT","字幕转换","字幕延迟"], category:"video", localOnly:true },
 
+  { href:"/tools/text-to-speech", title:"文字转语音 / 配音朗读", description:"中文英文男女声配音，长文本分段，导出 MP3/WAV 与同步字幕，本地合成。", keywords:["文字转语音","语音合成","TTS","配音","朗读","text to speech","语音生成"], category:"audio", badge:"AI", popular:true, localOnly:true },
   { href:"/tools/audio-transcription", title:"音频转文字", description:"按分钟转写，导出 TXT / SRT / VTT。", keywords:["音频转文字","录音转文字","语音转文字","SRT"], category:"audio", badge:"AI", popular:true },
   { href:"/tools/video-transcription", title:"视频转文字 / 自动字幕", description:"视频转写并生成字幕文件。", keywords:["视频转文字","自动字幕","视频字幕","SRT"], category:"video", badge:"AI", popular:true },
   { href:"/tools/subtitle-translate", title:"字幕翻译", description:"保留时间轴，只翻译 SRT / VTT 字幕文字。", keywords:["字幕翻译","SRT翻译","VTT翻译","双语字幕"], category:"video", badge:"AI" },
   { href:"/tools/id-photo-ai", title:"AI 证件照换背景", description:"选择常用尺寸和底色，调整人物大小与位置，先免费预览再保存高清照片。", keywords:["证件照","换背景","蓝底照片","白底照片","红底照片"], category:"image", badge:"AI", popular:true, localOnly:true },
+  { href:"/tools/background-remover", title:"图片抠图 / 去背景", description:"人像、商品、宠物一键抠出，透明 PNG 高清导出，可换背景色、渐变和背景图，批量打包。", keywords:["抠图","去背景","透明背景","换背景","商品图抠图","remove background","background remover"], category:"image", badge:"AI", popular:true, localOnly:true },
   { href:"/tools/regex-tester", title:"正则表达式测试", description:"测试正则表达式并查看匹配位置与捕获组。", keywords:["Regex Tester","regex tester"], category:"developer", localOnly:true },
   { href:"/tools/text-diff", title:"文本对比", description:"逐行比较两段文字，快速找到变化。", keywords:["Text Diff","text diff"], category:"developer", localOnly:true },
   { href:"/tools/csv-json", title:"CSV 转 JSON", description:"把 CSV 表格本地转换成结构化 JSON。", keywords:["CSV to JSON","csv json"], category:"developer", localOnly:true },
