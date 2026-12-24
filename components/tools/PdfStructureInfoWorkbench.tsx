@@ -45,7 +45,6 @@ es:{meta:"Detalles del archivo",size:"Tamaños de página",form:"Campos rellenab
 pt:{meta:"Detalhes do ficheiro",size:"Tamanhos de página",form:"Campos preenchíveis",report:"Baixar relatório",healthy:"Estrutura saudável.",next:"A seguir"},
 ar:{meta:"تفاصيل الملف",size:"أحجام الصفحات",form:"حقول قابلة للتعبئة",report:"تنزيل التقرير",healthy:"البنية سليمة.",next:"الخطوة التالية"}};
 function countOutlines(x:any):number{if(!Array.isArray(x))return 0;return x.reduce((n,v)=>n+1+countOutlines(v?.kids),0)}
-function flattenOutlines(x:any[],depth=0,out:{title:string;page:string;depth:number}[]=[]){for(const v of x||[]){out.push({title:String(v?.title||"—"),page:String(v?.destpageposfrom1??v?.page??"—"),depth});if(Array.isArray(v?.kids))flattenOutlines(v.kids,depth+1,out)}return out}
 export default function PdfStructureInfoWorkbench({mode}:{mode:PdfStructureInfoMode}){
  const {lang}=useLingxiLang(),t=C[lang];const[files,setFiles]=useState<File[]>([]);const[file]=files;const[busy,setBusy]=useState(false);const[error,setError]=useState("");const[summary,setSummary]=useState<any>(null);const[result,setResult]=useState<ToolResultFile[]>([]);const[extra,setExtra]=useState<File[]>([]);const[query,setQuery]=useState("");const[toc,setToc]=useState("");
  const ready=!!file&&!busy;
