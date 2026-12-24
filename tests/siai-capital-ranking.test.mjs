@@ -46,3 +46,14 @@ test("all six product facts are sourced for the Top 100 additions, including the
  assert.equal(jina.listing,"listed_parent");
  assert.equal(n8n.capital.amount,51084);
 });
+
+test("private frontier-lab valuation ranks ChatGPT in the front tier, labelled not listed",()=>{
+ const rows=["unverified","deepseek","chatgpt","openai-python","claude","meta-ai"].map(id=>({id,kind:"company",listing:"unconfirmed",name:id,category:"*",features:[],about:"",strength:"",models:"",region:"",payment:""}));
+ const ranked=rankSiaiDirectoryRows(rows);
+ assert.deepEqual(ranked.map(row=>row.id),["meta-ai","claude","chatgpt","openai-python","deepseek","unverified"]);
+ const chatgpt=ranked.find(row=>row.id==="chatgpt");
+ assert.equal(chatgpt.capital.metric,"privateValuation");
+ assert.equal(chatgpt.capital.amount,1.25e12);
+ assert.equal(chatgpt.capitalRank,ranked.find(row=>row.id==="openai-python").capitalRank);
+ assert.notEqual(chatgpt.listing,"listed_company");
+});

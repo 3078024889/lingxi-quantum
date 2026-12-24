@@ -1,5 +1,5 @@
 export type SiaiCapitalFact = {
- metric:"marketCap"|"registeredCapital";
+ metric:"marketCap"|"registeredCapital"|"privateValuation";
  entity:string;
  amount:number;
  currency:"USD"|"HKD"|"CNY"|"EUR"|"GBP";
