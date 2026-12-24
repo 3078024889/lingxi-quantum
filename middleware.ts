@@ -81,4 +81,7 @@ export async function middleware(request:NextRequest){
  catch(e){console.error("[middleware] session refresh failed or timed out:",e instanceof Error?e.message:String(e))}
  return response;
 }
-export const config={matcher:["/((?!_next/static|_next/image|favicon.ico|images).*)"]};
+// Quota guard: static assets (ONNX models, WASM runtime, media, pdf.js) must
+// not invoke middleware/functions on every download; they need no auth refresh,
+// canonical or robots headers. Only page/API traffic runs middleware.
+export const config={matcher:["/((?!_next/static|_next/image|favicon.ico|images|models|runtime|media|pdfjs|widgets|siai-brand-icons|.*\\.(?:onnx|wasm|mp4|webm|png|jpe?g|gif|webp|avif|svg|ico|woff2?|ttf)$).*)"]};
