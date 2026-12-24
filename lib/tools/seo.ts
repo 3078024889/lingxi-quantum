@@ -34,7 +34,7 @@ const SEO:Record<string,SeoEntry>={
  "video-watermark-remover":{title:"视频去水印｜处理固定区域",description:"处理视频中的固定水印区域并导出结果。仅处理有权使用的内容。",keywords:["视频去水印","去视频水印"]},
  "temp-mail":{title:"临时邮箱｜接收验证码与一次性邮件",description:"创建临时邮箱，用于接收验证码、确认链接和一次性通知。",keywords:["临时邮箱","一次性邮箱","验证码邮箱"]},
  "burn-after-read":{title:"阅后即焚｜一次性私密链接",description:"发送文字和附件，设置有效期与查看次数，访问后按规则失效。",keywords:["阅后即焚","一次性链接","私密分享"]},
- "id-photo-ai":{title:"证件照换底｜尚未开放",description:"尚未开放，现在不能当作已上线、可免费使用或已完成的工具。",keywords:["证件照换底","白底证件照","蓝底证件照","红底证件照"]},
+ "id-photo-ai":{title:"AI证件照｜合格检测、换底色、规格库与打印排版",description:"上传正面照自动检测是否合格（遮脸、歪头、露耳、清晰度），浏览器本地抠图换白底蓝底红底，一寸二寸护照签证等规格即时预览，导出高清电子版与一版多张打印版。",keywords:["AI证件照","证件照换底","白底证件照","蓝底证件照","红底证件照","一寸照片","证件照制作"]},
  "food-calorie":{title:"食物热量估算｜记录一餐的食物与卡路里",description:"记录食物和份量，估算一餐的热量与营养信息。",keywords:["卡路里计算","食物热量","热量估算"]},
  "heic-local":{title:"HEIC转JPG｜iPhone照片转JPG",description:"把 iPhone 常见 HEIC/HEIF 照片转换为 JPG。",keywords:["HEIC转JPG","HEIF转JPG","苹果照片转JPG"]},
  "avif-to-jpg":{title:"AVIF转JPG｜在线图片格式转换",description:"把 AVIF 图片转换为更通用的 JPG。",keywords:["AVIF转JPG","AVIF转换"]},
