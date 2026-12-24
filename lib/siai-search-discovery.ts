@@ -4,12 +4,12 @@ export type SiaiDiscoveryCopy={hero:string;homeTitle:string;homeIntro:string;ran
 /** Localized search-intent answers. Each displayed keyword has distinct, factual copy. */
 export const SIAI_DISCOVERY:Record<LingxiLang,SiaiDiscoveryCopy>={
   "zh": {
-    "hero": "全球AI行情平台 · 全球AI排行榜 · 全球SI排行榜 · 全球SI行情平台 · 全球SIAI行情平台 · 全球SIAI排行榜",
+    "hero": "全球 SIAI 百强排行榜",
     "homeTitle": "全球 AI / SI 工具怎么选？按任务比较六类产品",
     "homeIntro": "从写作、编程、图片、视频到模型 API，按功能、价格、免费额度与地区找到适合自己的 AI 工具。",
     "rankTitle": "全球 SIAI 工具功能、价格与免费额度对比",
     "rankIntro": "查看产品能完成什么任务，比较代表模型、套餐价格、免费使用次数、地区可用性、付款方式及商用条件。",
-    "footerTitle": "全球 AI / SI / SIAI 行情与排行榜搜索入口",
+    "footerTitle": "按问题选 AI 工具",
     "footerNote": "按问题进入工具比较目录；产品价格、地区、商用授权请查看官方来源。",
     "trio": [
       "全球 SIAI 排行榜",
@@ -25,32 +25,32 @@ export const SIAI_DISCOVERY:Record<LingxiLang,SiaiDiscoveryCopy>={
     ],
     "topics": [
       {
-        "q": "全球AI行情平台",
+        "q": "价格与免费额度",
         "home": "查看 AI 软件、模型 API 和视频创作工具的套餐价格、免费额度与功能说明，按预算快速找到适用产品。",
         "rank": "查看 AI 软件订阅价格、免费视频额度、视频积分和模型 API 费用，快速找到适合预算的产品。"
       },
       {
-        "q": "全球AI排行榜",
+        "q": "按任务选工具",
         "home": "想写文章、做演示、画图片、生成视频或编程？在这里按任务对比不同工具的特色和操作方式。",
         "rank": "按写作、办公、图片、视频、编程和研究等用途筛选产品，比较功能特色与使用步骤。"
       },
       {
-        "q": "全球SI排行榜",
+        "q": "模型能力比较",
         "home": "需要长文分析、代码辅助或图像理解？查看不同 SI/AI 工具擅长的任务和代表模型。",
         "rank": "比较长文理解、代码辅助、多模态识别和工具调用等能力，按具体任务选择智能工具。"
       },
       {
-        "q": "全球SI行情平台",
+        "q": "地区与付款",
         "home": "经常在香港、内地或海外使用 AI？可按使用地区、付款方式和商用条件筛选工具。",
         "rank": "根据所在地查看产品的使用地区、支付方式和商用条件，了解不同方案适合谁。"
       },
       {
-        "q": "全球SIAI行情平台",
+        "q": "全品类比较",
         "home": "从聊天助手到图像、视频、语音和模型 API，一起比较可用功能、价格和免费试用方案。",
         "rank": "对比智能助手、图像、视频、语音和开发者 API，查看套餐、积分与单次任务成本。"
       },
       {
-        "q": "全球SIAI排行榜",
+        "q": "产品资料库",
         "home": "灵犀场汇集不同用途的全球 SI/AI 工具，选择产品后即可查看功能详情并进入厂商官网。",
         "rank": "浏览新手友好工具、创意制作产品和开发者平台，一键查看功能详情并进入厂商官网。"
       }

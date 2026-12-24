@@ -334,7 +334,28 @@ export default function SiaiRankingHome({rows}:{rows:SiaiHomeRow[]}){
     ?"序号对应默认榜单顺序。上市主体按市值降序优先排列，其次按已核实的注册资本降序排列。共用上市主体的产品资本名次并列，其余条目依目录顺序列于后。"
     :"Numbers show the default directory order. Listed entities come first by market cap, followed by entities with verified registered capital. Products sharing a listed entity share its capital rank. Other entries follow in directory order."}
     {" "}<a href={SIAI_RANK_EXCHANGE_SOURCE} target="_blank" rel="noopener noreferrer">{lang==="zh"?"汇率基准":"FX reference"}</a>
-   </p></header>
+   </p>
+   <section className="siai-method-trust" aria-label={lang==="zh"?"排名方法与数据说明":"Ranking method and data notes"}>
+    {(()=>{
+     const dates=rows.map(r=>r.checkedAt).filter((d):d is string=>Boolean(d)).sort();
+     const latest=dates.at(-1);
+     const sourced=rows.filter(r=>r.freeSource||r.priceSource||r.companySource).length;
+     const zh=lang==="zh";
+     const items=zh?[
+      ["怎么排名","默认顺序按资本规模：上市主体以市值降序、其次已核实注册资本，共用上市主体的产品并列；其余按目录顺序。它是规模榜，不是能力评分——选工具请用上方任务、付款与证据筛选，再看详情里的功能与条件。"],
+      ["数据从哪来","价格、免费额度、地区、付款与商用条件只采用厂商官网、官方文档与价目页，逐条挂官方来源链接；查不到可靠资料的字段直接写「待核实」，不推测填充。"],
+      ["更新时间",latest?`本榜 ${rows.length} 条中 ${sourced} 条带官方来源链接，最近一次资料核查为 ${latest}；每条详情页标注自己的核查日期。厂商改价后以官网为准，欢迎厂商认领纠错。`:"每条详情页标注资料核查日期；厂商改价后以官网为准。"],
+      ["独立性声明","排名不接受付费提升，厂商认领只用于纠错与补资料，不改变名次。出站链接直达厂商官网；如未来出现推广或联盟链接，将在链接旁明确标注「推广」。"]
+     ]:[
+      ["How ranking works","Default order follows capital scale: listed entities by market cap, then verified registered capital; products sharing a listed entity tie. It is a scale list, not a capability score — use the task, payment and evidence filters, then read each detail page."],
+      ["Where data comes from","Pricing, free tiers, regions, payment and commercial terms come only from official vendor sites, docs and pricing pages, linked per field. Fields without a reliable source say “pending verification” instead of guessing."],
+      ["Freshness",latest?`${sourced} of ${rows.length} entries carry official source links; the latest review date is ${latest}. Each detail page shows its own review date. Vendor prices prevail; vendors may claim a listing to correct it.`:"Each detail page shows its review date; vendor prices prevail."],
+      ["Independence","Rankings cannot be bought. Vendor claims only correct or complete data and never move a position. Outbound links go straight to official sites; any future promotion or affiliate link will be labelled as such."]
+     ];
+     return <><h2>{zh?"排名方法 · 数据来源 · 独立性":"Method · Sources · Independence"}</h2>
+      <dl>{items.map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></>;
+    })()}
+   </section></header>
   <div className="siai-home-controls siai-controls-compact">
    <div className="siai-discovery-line">
     <label className="siai-home-search"><span aria-hidden="true">⌕</span><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={t.search} aria-label={t.search}/></label>

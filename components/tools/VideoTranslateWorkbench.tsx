@@ -17,6 +17,8 @@ import {localMediaDuration,transcribeLocal} from "@/lib/tools/autonomous/transcr
 import {muxTranslatedVideo,toSrtTimed,toVttTimed,type TimedText} from "@/lib/tools/media/video-translate-client";
 import {parseReviewedSpeech} from "@/lib/tools/shared/subtitle-workspace";
 import {newPaidTaskDraftId,savePaidTaskDraft} from "@/lib/tools/workspace/paid-task-draft";
+import {SUBTITLE_PRESETS,presetStyle,assHeaderForStyle} from "@/lib/tools/media/subtitle-style";
+import {serializeSubtitles,bilingualCues} from "@/lib/tools/shared/subtitle-formats";
 
 const LANGS=[
  ["zh","中文"],["en","English"],["ja","日本語"],["ko","한국어"],["fr","Français"],["de","Deutsch"],["es","Español"],["pt","Português"],["ar","العربية"]
@@ -46,7 +48,7 @@ function blobFile(name:string,text:string,mime:string):ToolResultFile{const b=ne
 
 export default function VideoTranslateWorkbench(){
  const {lang}=useLingxiLang();
- const[files,setFiles]=useState<File[]>([]),[source,setSource]=useState("auto"),[targets,setTargets]=useState<Target[]>(["en"]),[mode,setMode]=useState<Mode>("subtitle"),[durations,setDurations]=useState<number[]>([]),[busy,setBusy]=useState(false),[stage,setStage]=useState(""),[error,setError]=useState(""),[videos,setVideos]=useState<ToolResultFile[]>([]),[subs,setSubs]=useState<ToolResultFile[]>([]),[draftId,setDraftId]=useState("");
+ const[bilingual,setBilingual]=useState(false),[styleId,setStyleId]=useState("douyin"),[files,setFiles]=useState<File[]>([]),[source,setSource]=useState("auto"),[targets,setTargets]=useState<Target[]>(["en"]),[mode,setMode]=useState<Mode>("subtitle"),[durations,setDurations]=useState<number[]>([]),[busy,setBusy]=useState(false),[stage,setStage]=useState(""),[error,setError]=useState(""),[videos,setVideos]=useState<ToolResultFile[]>([]),[subs,setSubs]=useState<ToolResultFile[]>([]),[draftId,setDraftId]=useState("");
  useEffect(()=>{let off=false;(async()=>{const ds=[] as number[];for(const f of files)ds.push(await localMediaDuration(f).catch(()=>60));if(!off)setDurations(ds)})();return()=>{off=true}},[files]);
  const startedMinutes=useMemo(()=>durations.reduce((n,d)=>n+Math.max(1,Math.ceil(d/60)),0),[durations]);
  const quantity=Math.max(1,startedMinutes*Math.max(1,targets.length));
@@ -110,7 +112,9 @@ export default function VideoTranslateWorkbench(){
       const target=targets[ti];
       setStage(`${fi+1}/${files.length} · ${ti+1}/${targets.length} · 正在翻译字幕…`);
       const translated=source===target?original:await translateTimed(original,source,target,quoteId);
-      const srt=toSrtTimed(translated),vtt=toVttTimed(translated),txt=translated.map(x=>x.text).join("\n");
+      const finalCues=bilingual&&source!==target?bilingualCues(original,translated,"translated-first"):translated;
+      const srt=toSrtTimed(finalCues),vtt=toVttTimed(finalCues),txt=translated.map(x=>x.text).join("\n");
+      so.push(blobFile(`${stem}-${target}.ass`,serializeSubtitles(finalCues,"ass",{assHeader:assHeaderForStyle(presetStyle(styleId))}),"text/x-ssa;charset=utf-8"));
       so.push(blobFile(`${stem}-${target}.srt`,srt,"application/x-subrip;charset=utf-8"));
       so.push(blobFile(`${stem}-${target}.vtt`,vtt,"text/vtt;charset=utf-8"));
       so.push(blobFile(`${stem}-${target}.txt`,txt,"text/plain;charset=utf-8"));
@@ -137,6 +141,7 @@ export default function VideoTranslateWorkbench(){
  }
  return <div className="space-y-5">
   <FileDropzone accept="video/*" multiple append maxFiles={20} maxSizeMB={500} files={files} onChange={f=>{setFiles(f);setSourceSubtitle("");setVideos([]);setSubs([]);setError("")}} disabled={busy} kind="media"/>
+  <p className="rounded-2xl border border-[var(--lx-line)] bg-[var(--lx-soft)] p-4 text-sm leading-6"><ToolUiText text="免费规则：每个工具每账户每 IP 免费 1 次（管理员每天每工具 10 次）；超出后开通全场工具包更划算，7 天 29 元 / 30 天 99 元，100+ 工具随便用。视频只在你的浏览器里处理，不上传服务器。只想给中文视频加中文字幕（不翻译），请用「视频加字幕」工具，可烧录抖音/小红书样式。" /> <a className="underline" href="/tools/video-subtitle"><ToolUiText text="去视频加字幕" /></a></p>
   <RemoteMediaImporter acceptKind="video" onImported={addRemote} disabled={busy}/>
   {remotePassRequired&&<ToolPassUpgradeLink/>}
   <p className="text-xs leading-5 text-[var(--lx-faint)]"><ToolUiText text="支持本地视频、直接公开 HTTPS 媒体地址，以及当前解析器支持的抖音、TikTok、小红书、快手公开分享链接。不会绕过登录、DRM、私有权限或平台访问控制。" /></p>
@@ -154,6 +159,15 @@ export default function VideoTranslateWorkbench(){
     </select>
    </label>
   </div>
+
+  <section className="grid gap-3 rounded-2xl border border-[var(--lx-line)] p-4 sm:grid-cols-2">
+   <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={bilingual} disabled={busy} onChange={e=>{setBilingual(e.target.checked);setVideos([]);setSubs([])}}/><ToolUiText text="双语字幕（译文在上、原文在下）" /></label>
+   <label className="text-sm"><ToolUiText text="字幕样式（写入 ASS 字幕文件）" />
+    <select value={styleId} disabled={busy} onChange={e=>setStyleId(e.target.value)} className="mt-1 w-full rounded-xl border border-[var(--lx-line)] bg-[var(--lx-panel)] px-3 py-2">
+     {Object.entries(SUBTITLE_PRESETS).map(([id,p])=><option key={id} value={id}><ToolUiText text={p.label}/></option>)}
+    </select></label>
+   <p className="text-xs leading-5 text-[var(--lx-faint)] sm:col-span-2"><ToolUiText text="MP4 里是可开关的字幕轨；要把样式字幕直接烧进画面（发抖音/小红书不丢字幕），导出字幕后到「视频加字幕」导入烧录。" /></p>
+  </section>
 
   <section className="rounded-2xl border border-[var(--lx-line)] p-4">
    <div className="text-sm font-medium"><ToolUiText text="目标语言" /> <span className="text-xs font-normal text-[var(--lx-faint)]"><ToolUiText text="最多同时 3 种。在设备上处理，不调用收费翻译服务。" /></span></div>

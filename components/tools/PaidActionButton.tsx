@@ -77,7 +77,7 @@ export default function PaidActionButton({toolId,quantity,metadata,onPaid,label,
  }
  async function pay(){
   if(completed||running||busy||!quote)return;if(paidId){await complete(paidId);return}
-  if(isMiniProgramWebView()&&(quote.currency!=="CNY"||!await miniVirtualPaymentAvailable())){setMsg(zh?"小程序内付费暂未开放，已有订单仍可查看。":"Payments in the mini program are temporarily unavailable. Existing orders remain available.");return}
+  if(isMiniProgramWebView()&&(quote.currency!=="CNY"||!await miniVirtualPaymentAvailable())){setMsg(zh?"小程序里暂时不能付款，已有的订单还可以查看。也可以到网页版完成付款。":"Payments in the mini program are temporarily unavailable. Existing orders remain available.");return}
   setBusy(true);try{if(!await preparePayment())return;
   saveStoredQuote(toolId,quote,draftId);
   if(quote.currency==="CNY"&&isMiniProgramWebView()){

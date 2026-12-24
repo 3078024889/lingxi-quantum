@@ -4,8 +4,11 @@ import {openBoundedArchive,readArchiveText} from '@/lib/files/bounded-archive';
 import {decodeXmlEntities as decodeXml} from '@/lib/files/xml-entities';
 import JSZip from "jszip";
 import { parseGenericDocument } from "@/lib/files/document-intake";
-
-const encoder = new TextEncoder();
+import {
+  dateFormatKind, decodeTableBytes, encodeCsvText, excelSerialToText, inferCell,
+  rowsToCsv, safeFilePart, sanitizeSheetName, sniffDelimiter,
+  type CsvEncoding, type Delimiter,
+} from "@/lib/tools/shared/table-convert";
 
 function escapeXml(value: string) {
   return value
@@ -13,11 +16,6 @@ function escapeXml(value: string) {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
-}
-
-function csvEscape(value: string) {
-  if (/[",\r\n]/.test(value)) return `"${value.replace(/"/g, '""')}"`;
-  return value;
 }
 
 export function parseDelimited(text: string, delimiter: string) {
@@ -77,32 +75,75 @@ function columnName(index: number) {
   return out;
 }
 
-function worksheetXml(rows: string[][]) {
+function worksheetXml(rows: string[][], inferTypes = true) {
+  const columns = rows.reduce((max, row) => Math.max(max, row.length), 0);
+  const widths = Array.from({ length: columns }, (_, c) => {
+    const longest = rows.slice(0, 200).reduce((m, r) => Math.max(m, [...(r[c] ?? "")].length), 0);
+    return Math.min(48, Math.max(10, longest + 2));
+  });
   const body = rows
     .map(
       (row, r) =>
         `<row r="${r + 1}">${row
           .map((value, c) => {
             const ref = `${columnName(c)}${r + 1}`;
-            return `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${escapeXml(
-              value,
-            )}</t></is></c>`;
+            if (!value) return "";
+            const cell = inferTypes && r > 0 ? inferCell(value) : { kind: "text" as const, value };
+            if (cell.kind === "number") return `<c r="${ref}"><v>${cell.value}</v></c>`;
+            if (cell.kind === "boolean") return `<c r="${ref}" t="b"><v>${cell.value ? 1 : 0}</v></c>`;
+            if (cell.kind === "date") return `<c r="${ref}" s="1"><v>${cell.serial}</v></c>`;
+            return `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${escapeXml(value)}</t></is></c>`;
           })
           .join("")}</row>`,
     )
     .join("");
-
+  const cols = widths.map((w, c) => `<col min="${c + 1}" max="${c + 1}" width="${w}" customWidth="1"/>`).join("");
+  const filter = columns > 0 && rows.length > 1
+    ? `<autoFilter ref="A1:${columnName(columns - 1)}${rows.length}"/>` : "";
   return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>
+<cols>${cols}</cols>
 <sheetData>${body}</sheetData>
+${filter}
 </worksheet>`;
 }
 
-export async function delimitedToXlsx(file: File) {
-  const delimiter =
-    /\.tsv$/i.test(file.name) || file.type === "text/tab-separated-values" ? "\t" : ",";
-  const rows = parseDelimited(await file.text(), delimiter);
+export type DelimitedOptions = {
+  encoding?: "auto" | "utf8" | "gbk";
+  delimiter?: "auto" | Delimiter;
+  inferTypes?: boolean;
+};
+
+export type DelimitedInspect = {
+  encoding: string; delimiter: Delimiter; rows: number; columns: number; preview: string[][];
+};
+
+/** 转换前先看清：识别到的编码、分隔符、行列数与前 10 行预览。 */
+export async function inspectDelimited(file: File, opts: DelimitedOptions = {}): Promise<DelimitedInspect> {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const { text, encoding } = decodeTableBytes(bytes, opts.encoding ?? "auto");
+  const delimiter = opts.delimiter && opts.delimiter !== "auto"
+    ? opts.delimiter
+    : /\.tsv$/i.test(file.name) ? "\t" : sniffDelimiter(text);
+  const rows = parseDelimited(text.replace(/^\uFEFF/, ""), delimiter);
+  return {
+    encoding, delimiter,
+    rows: rows.length,
+    columns: rows.reduce((m, r) => Math.max(m, r.length), 0),
+    preview: rows.slice(0, 10),
+  };
+}
+
+export async function delimitedToXlsx(file: File, opts: DelimitedOptions = {}) {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const { text, encoding } = decodeTableBytes(bytes, opts.encoding ?? "auto");
+  const delimiter = opts.delimiter && opts.delimiter !== "auto"
+    ? opts.delimiter
+    : /\.tsv$/i.test(file.name) || file.type === "text/tab-separated-values" ? "\t" : sniffDelimiter(text);
+  const rows = parseDelimited(text.replace(/^\uFEFF/, ""), delimiter);
   const zip = new JSZip();
+  const sheetName = sanitizeSheetName(file.name.replace(/\.(csv|tsv)$/i, ""));
 
   zip.file(
     "[Content_Types].xml",
@@ -128,7 +169,7 @@ export async function delimitedToXlsx(file: File) {
     "xl/workbook.xml",
     `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
-<sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets>
+<sheets><sheet name="${escapeXml(sheetName)}" sheetId="1" r:id="rId1"/></sheets>
 </workbook>`,
   );
 
@@ -149,11 +190,12 @@ export async function delimitedToXlsx(file: File) {
 <fills count="1"><fill><patternFill patternType="none"/></fill></fills>
 <borders count="1"><border/></borders>
 <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
-<cellXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/></cellXfs>
+<numFmts count="1"><numFmt numFmtId="164" formatCode="yyyy-mm-dd hh:mm:ss"/></numFmts>
+<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs>
 </styleSheet>`,
   );
 
-  zip.file("xl/worksheets/sheet1.xml", worksheetXml(rows));
+  zip.file("xl/worksheets/sheet1.xml", worksheetXml(rows, opts.inferTypes ?? true));
 
   const blob = await zip.generateAsync({
     type: "blob",
@@ -167,6 +209,8 @@ export async function delimitedToXlsx(file: File) {
     blob,
     rows: rows.length,
     columns: rows.reduce((max,row)=>Math.max(max,row.length),0),
+    encoding,
+    delimiter,
   };
 }
 
@@ -176,7 +220,23 @@ function sharedStrings(xml: string) {
   );
 }
 
-function sheetToRows(xml: string, shared: string[]) {
+type SheetStyleInfo = { dateKinds: ("date" | "time" | "datetime" | null)[]; date1904: boolean };
+
+function parseStyles(xml: string | null, date1904: boolean): SheetStyleInfo {
+  if (!xml) return { dateKinds: [], date1904 };
+  const custom = new Map<number, string>();
+  for (const hit of xml.matchAll(/<numFmt\b[^>]*numFmtId="(\d+)"[^>]*formatCode="([^"]*)"/g)) {
+    custom.set(Number(hit[1]), decodeXml(hit[2]));
+  }
+  const xfsBlock = xml.match(/<cellXfs\b[^>]*>([\s\S]*?)<\/cellXfs>/)?.[1] ?? "";
+  const dateKinds = [...xfsBlock.matchAll(/<xf\b([^>]*?)(?:\/>|>)/g)].map((hit) => {
+    const id = Number(hit[1].match(/numFmtId="(\d+)"/)?.[1] ?? 0);
+    return dateFormatKind(id, custom.get(id));
+  });
+  return { dateKinds, date1904 };
+}
+
+function sheetToRows(xml: string, shared: string[], styles?: SheetStyleInfo) {
   const rows: string[][] = [];
   let cells=0;
   for (const rowHit of xml.matchAll(/<row\b([^>]*?)(?:\/>|>([\s\S]*?)<\/row>)/g)) {
@@ -209,7 +269,17 @@ function sheetToRows(xml: string, shared: string[]) {
         value = decodeXml(
           [...inline.matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g)].map((x) => x[1]).join(""),
         );
-      } else value = decodeXml(raw);
+      } else if (type === "b") value = raw === "1" ? "TRUE" : "FALSE";
+      else if (type === "e" || type === "str") value = decodeXml(raw);
+      else {
+        value = decodeXml(raw);
+        // 日期单元格在文件里只是序列号，按单元格格式还原成可读日期
+        const styleIndex = Number(attrs.match(/\bs="(\d+)"/)?.[1] ?? -1);
+        const kind = styles?.dateKinds[styleIndex];
+        if (kind && value !== "" && Number.isFinite(Number(value))) {
+          value = excelSerialToText(Number(value), kind, styles?.date1904);
+        }
+      }
 
       while (row.length <= index) row.push("");
       row[index] = value;
@@ -219,38 +289,99 @@ function sheetToRows(xml: string, shared: string[]) {
   return rows;
 }
 
-export async function xlsxToCsvFiles(file: File) {
+export type XlsxSheetInfo = {
+  name: string; state: string; rows: number; columns: number; preview: string[][];
+};
+export type XlsxToCsvOptions = {
+  /** 只导出这些工作表（按名称）；不传 = 全部可见表 */
+  sheets?: string[];
+  delimiter?: Delimiter;
+  encoding?: CsvEncoding;
+  skipEmptyRows?: boolean;
+};
+
+async function readWorkbook(file: File) {
   const zip = await openBoundedArchive(file);
-  const sharedXml = await readArchiveText(zip,"xl/sharedStrings.xml");
+  const sharedXml = await readArchiveText(zip, "xl/sharedStrings.xml");
   const shared = sharedXml ? sharedStrings(sharedXml) : [];
-
-  const sheetPaths = Object.keys(zip.files)
-    .filter((name) => /^xl\/worksheets\/sheet\d+\.xml$/i.test(name))
-    .sort((a, b) => {
-      const na = Number(a.match(/sheet(\d+)/i)?.[1] || 0);
-      const nb = Number(b.match(/sheet(\d+)/i)?.[1] || 0);
-      return na - nb;
-    });
-
-  if (!sheetPaths.length) throw new Error("XLSX_WORKSHEET_MISSING");
-
-  const outputs: { name: string; blob: Blob; rows: number; columns: number }[] = [];
-  const base = file.name.replace(/\.xlsx$/i, "") || "workbook";
-
-  for (let i = 0; i < sheetPaths.length; i++) {
-    const xml = await readArchiveText(zip,sheetPaths[i]);
+  const workbookXml = (await readArchiveText(zip, "xl/workbook.xml")) ?? "";
+  const date1904 = /<workbookPr\b[^>]*date1904="(?:1|true)"/i.test(workbookXml);
+  const styles = parseStyles(await readArchiveText(zip, "xl/styles.xml"), date1904);
+  const relsXml = (await readArchiveText(zip, "xl/_rels/workbook.xml.rels")) ?? "";
+  const relTargets = new Map<string, string>();
+  for (const hit of relsXml.matchAll(/<Relationship\b([^>]*?)\/>/g)) {
+    const id = hit[1].match(/\bId="([^"]+)"/)?.[1];
+    const target = hit[1].match(/\bTarget="([^"]+)"/)?.[1];
+    if (id && target) relTargets.set(id, target.replace(/^\/?xl\//, "").replace(/^\//, ""));
+  }
+  const sheets: { name: string; state: string; path: string }[] = [];
+  for (const hit of workbookXml.matchAll(/<sheet\b([^>]*?)\/>/g)) {
+    const name = decodeXml(hit[1].match(/\bname="([^"]*)"/)?.[1] ?? "");
+    const state = hit[1].match(/\bstate="([^"]+)"/)?.[1] ?? "visible";
+    const rid = hit[1].match(/\br:id="([^"]+)"/)?.[1] ?? "";
+    const target = relTargets.get(rid);
+    if (name && target) sheets.push({ name, state, path: `xl/${target}` });
+  }
+  if (!sheets.length) {
+    // 兜底：按文件顺序（旧文件可能缺 workbook 关系）
+    const paths = Object.keys(zip.files)
+      .filter((n) => /^xl\/worksheets\/sheet\d+\.xml$/i.test(n))
+      .sort((a, b) => Number(a.match(/sheet(\d+)/i)?.[1] || 0) - Number(b.match(/sheet(\d+)/i)?.[1] || 0));
+    paths.forEach((path, i) => sheets.push({ name: `Sheet${i + 1}`, state: "visible", path }));
+  }
+  if (!sheets.length) throw new Error("XLSX_WORKSHEET_MISSING");
+  const loaded = [];
+  for (const sheet of sheets) {
+    const xml = await readArchiveText(zip, sheet.path);
     if (!xml) continue;
-    const rows = sheetToRows(xml, shared);
-    const csv = "\uFEFF" + rows.map((row) => row.map(csvEscape).join(",")).join("\r\n");
-    const blob = new Blob([encoder.encode(csv)], { type: "text/csv;charset=utf-8" });
+    const rows = sheetToRows(xml, shared, styles);
+    loaded.push({ ...sheet, rows });
+  }
+  return loaded;
+}
+
+/** 转换前先看清：每张工作表的真实名称、行列数与前 10 行预览，勾选要导出的表。 */
+export async function inspectXlsx(file: File): Promise<XlsxSheetInfo[]> {
+  const sheets = await readWorkbook(file);
+  return sheets.map((sheet) => ({
+    name: sheet.name,
+    state: sheet.state,
+    rows: sheet.rows.length,
+    columns: sheet.rows.reduce((m, r) => Math.max(m, r.length), 0),
+    preview: sheet.rows.slice(0, 10),
+  }));
+}
+
+export async function xlsxToCsvFiles(file: File, opts: XlsxToCsvOptions = {}) {
+  const sheets = await readWorkbook(file);
+  const selected = opts.sheets?.length
+    ? sheets.filter((sheet) => opts.sheets!.includes(sheet.name))
+    : sheets.filter((sheet) => sheet.state === "visible");
+  const delimiter = opts.delimiter ?? ",";
+  const encoding = opts.encoding ?? "utf8-bom";
+  const base = file.name.replace(/\.xlsx$/i, "") || "workbook";
+  const usedNames = new Set<string>();
+  const outputs: { name: string; blob: Blob; rows: number; columns: number; sheet: string; unmappable: number }[] = [];
+
+  for (const sheet of selected) {
+    let rows = sheet.rows;
+    if (opts.skipEmptyRows) rows = rows.filter((row) => row.some((v) => v !== ""));
+    const csv = rowsToCsv(rows, delimiter);
+    const { bytes, unmappable } = encodeCsvText(csv, encoding);
+    const blob = new Blob([bytes.buffer as ArrayBuffer], { type: "text/csv;charset=utf-8" });
+    let name = selected.length === 1 && sheets.length === 1
+      ? `${base}.csv`
+      : `${base}-${safeFilePart(sheet.name)}.csv`;
+    if (usedNames.has(name)) name = `${base}-${safeFilePart(sheet.name)}-${outputs.length + 1}.csv`;
+    usedNames.add(name);
     outputs.push({
-      name: sheetPaths.length === 1 ? `${base}.csv` : `${base}-sheet${i + 1}.csv`,
-      blob,
+      name, blob,
       rows: rows.length,
-      columns: rows.reduce((max,row)=>Math.max(max,row.length),0),
+      columns: rows.reduce((max, row) => Math.max(max, row.length), 0),
+      sheet: sheet.name,
+      unmappable,
     });
   }
-
   return outputs;
 }
 

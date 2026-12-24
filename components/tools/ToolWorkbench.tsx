@@ -23,9 +23,14 @@ import ResultPanel from "./ResultPanel";
 import ErrorExplain from "./ErrorExplain";
 import ResizeImageWorkbench from "./ResizeImageWorkbench";
 import CompressImageWorkbench from "./CompressImageWorkbench";
+import PdfToXlsxWorkbench from "./PdfToXlsxWorkbench";
 import ImageToPdfWorkbench from "./ImageToPdfWorkbench";
+import MergePdfWorkbench from "./MergePdfWorkbench";
 import TimestampProWorkbench from "./TimestampProWorkbench";
 import QrProWorkbench from "./QrProWorkbench";
+import JsonProWorkbench from "./JsonProWorkbench";
+import WordCounterWorkbench from "./WordCounterWorkbench";
+import TableConvertWorkbench from "./TableConvertWorkbench";
 import { convertImage, compressImageToTarget, stripImageMetadata } from "@/lib/tools/shared/image-canvas";
 import { detectFileType, extensionMismatch } from "@/lib/tools/shared/magic-bytes";
 import { md5Hex, sha256Hex, buffersEqual } from "@/lib/tools/shared/hash";
@@ -44,18 +49,22 @@ export default function ToolWorkbench({ tool }: Props) {
   if (tool.status === "planned") {
     return (
       <div className="rounded-sm border border-white/15 bg-void-deep p-6 text-sm leading-7 text-bone-dim">
-        {t("此功能暂未开放。","This feature is not available yet.")}
+        {t("这个功能还在准备中，先试试其他工具吧。","This feature is still being prepared. Please try another tool for now.")}
       </div>
     );
   }
 
-  if (tool.slug === "json-formatter") return <JsonWorkbench />;
-  if (["text-counter", "remove-duplicate-lines", "remove-empty-lines", "url-encode-decode", "base64-encode-decode"].includes(tool.slug)) return <TextWorkbench slug={tool.slug} />;
+  if (tool.slug === "json-formatter") return <JsonProWorkbench />;
+  if (tool.slug === "text-counter") return <WordCounterWorkbench />;
+  if (["remove-duplicate-lines", "remove-empty-lines", "url-encode-decode", "base64-encode-decode"].includes(tool.slug)) return <TextWorkbench slug={tool.slug} />;
   if (tool.slug === "timestamp-converter") return <TimestampProWorkbench />;
   if (tool.slug === "qr-code-generator") return <QrProWorkbench />;
   if (tool.slug === "resize-image") return <ResizeImageWorkbench tool={tool} />;
   if (tool.slug === "compress-image" || tool.slug.startsWith("compress-image-to-")) return <CompressImageWorkbench tool={tool} />;
   if (tool.slug === "image-to-pdf") return <ImageToPdfWorkbench />;
+  if (tool.slug === "merge-pdf") return <MergePdfWorkbench toolId="merge-pdf" />;
+  if (tool.slug === "pdf-to-xlsx") return <PdfToXlsxWorkbench />;
+  if (tool.slug === "xlsx-to-csv" || tool.slug === "csv-to-xlsx") return <TableConvertWorkbench tool={tool} />;
 
   return <FileToolWorkbench tool={tool} />;
 }
@@ -388,11 +397,11 @@ async function runFileTool(
           :`Saved ${out.textLines} lines of source text to Excel. No table was detected.`,
       };
     }catch(error){
-      if(error instanceof Error&&error.message==="PDF_TABLE_TEXT_NOT_FOUND"){
+      if(error instanceof Error&&(error.message==="NO_TEXT_LAYER"||error.message==="PDF_TABLE_TEXT_NOT_FOUND")){
         return {
           ok:false,
-          reasonZh:"这个 PDF 没有可直接提取的文字表格，可能是扫描件或图片型 PDF。",
-          reasonEn:"This PDF has no extractable text table. It may be a scanned or image-based PDF.",
+          reasonZh:"这个 PDF 没有可提取的文字层，属于扫描件或图片型 PDF。",
+          reasonEn:"This PDF has no extractable text layer. It is a scanned or image-based PDF.",
           hintZh:"请先使用 PDF OCR，再把识别后的表格导出为 Excel。",
           hintEn:"Run PDF OCR first, then export the recognized table to Excel.",
         };

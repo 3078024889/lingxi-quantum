@@ -137,8 +137,8 @@ export const TOOL_INTROS = {
     "ar": "ادمج عدة ملفات PDF في ملف واحد محليًا ثم احفظ النتيجة."
   },
   "remove-exif": {
-    "zh": "删除图片中的 EXIF、GPS 等元数据，保护隐私。",
-    "en": "Remove EXIF, GPS, and other metadata from images to protect privacy.",
+    "zh": "查看照片的拍摄位置、相机与时间，再无损清除 EXIF，本地处理不上传。",
+    "en": "View photo location, camera and time, then remove EXIF losslessly — locally, no upload.",
     "ja": "画像のEXIFやGPSなどのメタデータを削除し、プライバシーを守る。",
     "ko": "이미지의 EXIF, GPS 등 메타데이터를 지워 개인정보를 보호하세요.",
     "fr": "Supprimez les métadonnées EXIF, GPS et autres des images pour protéger votre vie privée.",

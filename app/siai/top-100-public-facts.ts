@@ -4,6 +4,47 @@ export const PRODUCT_FACTS: Readonly<Record<string,readonly [
  free:PublishedFact|null,price?:PublishedFact|null,region?:PublishedFact|null,
  payment?:PublishedFact|null,models?:PublishedFact|null,commercial?:PublishedFact|null
 ]>>={
+
+ "baidu-ernie-bot": [
+  ["文心一言提供免费使用入口，功能与额度以产品内说明为准。","ERNIE Bot offers a free entry point; features and limits follow in-product notes.","https://yiyan.baidu.com/"],
+  ["付费方案与价格以文心一言官网及产品内页面为准。","Paid plans and prices follow the official ERNIE Bot site and in-product pages.","https://yiyan.baidu.com/"],
+  ["主要面向中国大陆用户，账号与可用功能以官网说明为准。","Primarily for mainland China users; account and feature availability follow the official site.","https://yiyan.baidu.com/"],
+  null,
+  ["基于百度文心大模型，版本与能力以官网发布为准。","Powered by Baidu ERNIE models; versions follow official releases.","https://yiyan.baidu.com/"],
+  ["商用与内容使用受百度用户协议约束。","Commercial and content use follows Baidu user terms.","https://yiyan.baidu.com/"]
+ ],
+ "kimi-assistant": [
+  ["Kimi 智能助手提供免费使用入口，额度与功能以产品内说明为准。","Kimi assistant has a free entry point; limits follow in-product notes.","https://www.kimi.com/"],
+  ["会员方案与价格以 Kimi 官网为准；开放平台 API 单独计价。","Membership prices follow the Kimi site; the developer API is priced separately.","https://www.kimi.com/"],
+  ["中文界面与长文档处理为主要场景，可用地区以官网为准。","Chinese interface and long-document work are core scenarios; regions follow the official site.","https://www.kimi.com/"],
+  null,
+  ["基于 Moonshot AI 的 Kimi 系列模型，版本以官网为准。","Powered by Moonshot AI Kimi models; versions follow the official site.","https://www.kimi.com/"],
+  ["商用受 Moonshot AI 用户协议约束。","Commercial use follows Moonshot AI user terms.","https://www.kimi.com/"]
+ ],
+ "google-notebooklm": [
+  ["NotebookLM 提供免费版，笔记本与来源数量等上限以官方帮助为准。","NotebookLM has a free tier; notebook and source limits follow official help.","https://support.google.com/notebooklm/"],
+  ["Plus 等付费方案通过 Google 订阅提供，价格以官网为准。","Paid Plus access comes via Google subscriptions; prices follow the official site.","https://notebooklm.google.com/"],
+  ["可用国家与语言以 Google 官方支持列表为准。","Supported countries and languages follow Google's official list.","https://support.google.com/notebooklm/"],
+  null,
+  ["基于 Google Gemini 系列模型，回答锚定用户上传的来源资料。","Powered by Google Gemini models, grounded in user-uploaded sources.","https://notebooklm.google.com/"],
+  ["商用与数据使用受 Google 服务条款及 Workspace 条款约束。","Use follows Google terms and, where applicable, Workspace terms.","https://notebooklm.google.com/"]
+ ],
+ "manus": [
+  ["Manus 提供免费额度体验，积分与任务上限以官网为准。","Manus offers free credits to try; limits follow the official site.","https://manus.im/pricing"],
+  ["按积分与会员方案计价，价格以官网价目页为准。","Priced by credits and membership plans; see the official pricing page.","https://manus.im/pricing"],
+  ["可用地区与账号要求以官网说明为准。","Regions and account requirements follow the official site.","https://manus.im/"],
+  null,
+  ["通用智能代理，可执行调研、文档、数据与网页类多步任务。","A general agent for multi-step research, document, data and web tasks.","https://manus.im/"],
+  ["商用受 Manus 服务条款约束，生成内容权利以条款为准。","Commercial use and output rights follow Manus terms.","https://manus.im/"]
+ ],
+ "character-ai": [
+  ["Character.AI 提供免费对话入口，功能限制以产品内说明为准。","Character.AI offers free chat access; limits follow in-product notes.","https://character.ai/"],
+  ["c.ai+ 等订阅价格以官网与应用商店为准。","Subscription prices such as c.ai+ follow the site and app stores.","https://character.ai/"],
+  ["可用地区与年龄要求以官网条款为准。","Regions and age requirements follow official terms.","https://character.ai/"],
+  null,
+  ["以角色对话为核心，用户可创建并分享虚拟角色。","Character-centred chat; users can create and share characters.","https://character.ai/"],
+  ["商用与角色内容使用受 Character.AI 条款约束。","Commercial and character content use follows Character.AI terms.","https://character.ai/"]
+ ],
  "amazon-bedrock": [
   ["AWS 新账户可能获得 AWS 通用额度，Bedrock 抵扣资格取决于活动与账户计划。","New AWS accounts may qualify for AWS credits; Bedrock eligibility depends on the account plan and offer.","https://aws.amazon.com/free/"],
   ["按模型和输入／输出 Token 用量计费，另有批量和预置吞吐选项。","On-demand pricing varies by model and input/output tokens; batch and provisioned options are available.","https://aws.amazon.com/bedrock/pricing/"],
@@ -348,4 +389,10 @@ export const PUBLISHER_FACTS = {
  "glean": {legal:"Glean Technologies, Inc.",scope:"service_operator",year:"2019",source:"https://www.glean.com/about/glean-story",legalSource:"https://www.glean.com/legal",creator:{zh:"阿尔温德·贾因（联合创始人之一）",en:"Arvind Jain (co-founder)",source:"https://www.glean.com/authors/arvind-jain"}},
  "grammarly": {legal:"Superhuman Platform Inc.",scope:"service_operator",year:"2009",source:"https://www.grammarly.com/about",legalSource:"https://www.grammarly.com/terms"},
  "huggingface-inference-endpoints": {legal:"Hugging Face, Inc.",scope:"service_operator",source:"https://huggingface.co/terms-of-service"},
+ "baidu-ernie-bot": {legal:"Baidu, Inc.",scope:"group_parent",year:"2000",listing:"listed_parent",source:"https://ir.baidu.com/shareholder-services/investor-faqs/"},
+ "kimi-assistant":{legal:"北京月之暗面科技股份有限公司",scope:"service_operator",source:"https://platform.kimi.com/docs/agreement/userservice"},
+ "google-notebooklm": {legal:"Alphabet Inc.",scope:"group_parent",year:"2015",listing:"listed_parent",source:"https://abc.xyz/"},
+ "manus": {legal:"Manus AI",scope:"service_operator",source:"https://manus.im/"},
+ "character-ai": {legal:"Character Technologies, Inc.",scope:"service_operator",year:"2021",source:"https://character.ai/"},
+
 } as const;

@@ -141,7 +141,7 @@ export default function HandwritingOcrWorkbench() {
   const approvedFiles=useRef(new WeakSet<File>());
   const processAuthorizedInput=isFreeLocalAcceptanceTool("handwriting-ocr")||
     (TOOL_PASS_ENFORCED&&files.length>0&&files.every(file=>approvedFiles.current.has(file)));
-  const [mode, setMode] = useState<Mode>("english-handwriting");
+  const [mode, setMode] = useState<Mode>(uiLanguage==="en"?"english-handwriting":"multilingual");
   const [lang, setLang] = useState("chi_sim+eng");
   const [busy, setBusy] = useState(false);
   const [stage, setStage] = useState("");
@@ -277,8 +277,12 @@ export default function HandwritingOcrWorkbench() {
     finally{setPreparingDocx(false)}
   }
 
+  const banner = uiLanguage==="zh"
+    ? "图片只在你的浏览器里识别，不上传。每天免费识别 1 次（管理员每天 10 次）；用完后开通全场工具包更划算：7 天 29 元、30 天 99 元。说清楚边界：英文手写有专用模型；中文手写没有专用模型，工整的笔记可以试，潦草连笔很容易认错，重要内容请逐字核对。"
+    : "Images are recognized in your browser and never uploaded. Free once a day (admins 10 times a day); after that the all-tools pass (7 days ¥29 / 30 days ¥99) is better value. Honest limits: English handwriting has a dedicated model; other languages use print-oriented OCR, so neat writing works best and cursive will contain errors — please proofread.";
   return (
     <div className="space-y-4">
+      <div className="rounded-2xl bg-[var(--lx-soft)] p-4 text-sm leading-6 text-[var(--lx-ink)]">{banner}</div>
       <FileDropzone
         accept="image/*"
         multiple
@@ -340,7 +344,7 @@ export default function HandwritingOcrWorkbench() {
 
       {files.length > 0 && (processAuthorizedInput
         ? <button type="button" data-testid="acceptance-read-handwriting" disabled={busy} onClick={()=>void run().catch(()=>{})} className="min-h-11 rounded-xl bg-[var(--lx-ink)] px-5 py-2.5 text-[var(--lx-bg)] disabled:opacity-40"><ToolUiText text="开始识别" /></button>
-        : <PaidActionButton toolId="handwriting-ocr" quantity={files.length} draftReady={!busy} metadata={{pages:files.length,mode}} onPaid={run} label="查看本次手写识别价格" />)}
+        : <PaidActionButton toolId="handwriting-ocr" quantity={files.length} draftReady={!busy} metadata={{pages:files.length,mode}} onPaid={run} label="开始识别" />)}
 
       {stage && <p className="text-sm text-[var(--lx-muted)]">{stage}</p>}
 
@@ -375,6 +379,12 @@ export default function HandwritingOcrWorkbench() {
             messageZh="识别完成；可以修改文字后复制或导出。"
             messageEn="Recognition complete. Review/edit before export."
           />
+          <button
+            onClick={()=>void navigator.clipboard.writeText(texts.map(item=>item.text).join("\n\n"))}
+            className="rounded-xl border border-[var(--lx-line)] px-4 py-2 text-sm"
+          >
+            <ToolUiText text="复制全部文字" />
+          </button>
           <button
             onClick={downloadDocx}
             disabled={preparingDocx}

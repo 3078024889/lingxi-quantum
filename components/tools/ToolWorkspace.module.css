@@ -141,3 +141,10 @@
   .header { grid-template-columns: minmax(0, 1fr); gap: 10px; margin-bottom: 16px; }
   .directory { justify-self: start; }
 }
+
+@media (max-width: 880px) {
+  .settings { padding: 10px 12px; }
+  /* Empty settings (heading + run button only) collapses to a slim bar on mobile */
+  .settings:not(:has(select, input, textarea, label, [role="group"], [role="alert"])) { padding: 8px 12px; }
+  .settings:not(:has(select, input, textarea, label, [role="group"], [role="alert"])) h2 { font-size: 14px; }
+}

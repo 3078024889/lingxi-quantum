@@ -6,7 +6,7 @@ import EditableNumberInput from "@/components/ui/EditableNumberInput";
 import { useState } from "react";
 import {useLingxiLang} from "@/lib/lingxi-i18n";
 import {toolRuntimeText} from "@/lib/tool-runtime-i18n";
-import {claimToolStart,ToolAccessError,toolAccessMessage} from "@/lib/tools/commerce/tool-start-client";
+import {FREE_DEV_BANNER} from "@/lib/tools/free-dev-tools";
 
 type Field = { any: boolean; values: Set<number> };
 
@@ -124,7 +124,6 @@ export default function CronParserWorkbench() {
     if(busy)return;
     setBusy(true);setParsed(null);
     try{
-      await claimToolStart("cron-parser",1);
       const runs=nextRuns(expression,Math.max(1,Math.min(50,count)));
       setParsed({ok:true,runs,description:describe(expression)});
     }catch(e){
@@ -136,12 +135,13 @@ export default function CronParserWorkbench() {
         :code==="INVALID_STEP"
         ?toolRuntimeText(lang,"间隔请填写大于零的整数，例如 */15 表示每隔十五分钟。","Use a positive whole number for the interval; */15 means every fifteen minutes in the minute field.")
         :toolRuntimeText(lang,"请检查填写格式。可以使用数字、星号、逗号、范围和间隔，例如 */15 9-18 * * 1-5。","Check the expression format. Use numbers, *, lists, ranges and intervals, for example */15 9-18 * * 1-5.");
-      setParsed({ok:false,error:e instanceof ToolAccessError?toolAccessMessage(lang,e.code):message});
+      setParsed({ok:false,error:message});
     }finally{setBusy(false)}
   }
 
   return (
     <div className="space-y-4">
+      <p className="text-sm font-medium">{FREE_DEV_BANNER[lang]}</p>
       <div className="flex flex-wrap gap-2">
         {[
           ["* * * * *","每分钟","Every minute"],

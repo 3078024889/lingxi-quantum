@@ -2,16 +2,20 @@ import "server-only";
 import {quotaToolSlug} from "../core-workspaces";
 import {createAdminClient} from "@/lib/supabase/admin";
 
-/** A partial front/back cutover must not fall into legacy, unmetered execution. */
+/**
+ * Per-use tool billing was retired by product decision on 2026-12-24:
+ * every tool is daily-free (1 use per account/device, admins 10) or
+ * covered by the all-tools pass. No new single-tool quote, top-up or
+ * payment may be created; already-paid legacy quotes stay redeemable.
+ * This is unconditional in code so a missing env flag can never
+ * silently reopen per-use charging.
+ */
 export function toolPassCutoverRequested():boolean {
- return process.env.NEXT_PUBLIC_TOOL_PASS_ENFORCED==="true" ||
-        (process.env.TOOL_PASS_BACKEND_READY==="true" &&
-         process.env.NEXT_PUBLIC_TOOL_FREE_ACCEPTANCE!=="true");
+ return true;
 }
-/** Only a full server migration may enable paid tool start accounting. */
+/** Server accounting still requires the DB migration + hash secret. */
 export function toolPassBackendReady():boolean {
- return process.env.NEXT_PUBLIC_TOOL_PASS_ENFORCED==="true" &&
-        process.env.TOOL_PASS_BACKEND_READY==="true" &&
+ return process.env.TOOL_PASS_BACKEND_READY==="true" &&
         Boolean(process.env.LINGXIFIELD_PRIVACY_HASH_SECRET?.length && process.env.LINGXIFIELD_PRIVACY_HASH_SECRET.length>=32);
 }
 /** Reject new paid tool-pass orders before merchant, webhook, and entitlement approval. */

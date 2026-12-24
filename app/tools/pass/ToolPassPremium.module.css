@@ -186,3 +186,11 @@
 @container toolpass (min-width: 700px) {
  .plans { grid-template-columns: repeat(4,minmax(0,1fr)); }
 }
+
+.compare{margin-top:18px;padding:18px;border:1px solid #e3e6f3;border-radius:18px;background:#fff}
+.compare h2{font-size:18px;margin:0 0 12px}
+.compare table{width:100%;border-collapse:collapse;font-size:14px}
+.compare th,.compare td{padding:9px 10px;text-align:left;border-top:1px solid #eceef7;vertical-align:top}
+.compare thead th{border-top:0;color:#6444d9}
+.compare tbody th{font-weight:600;white-space:nowrap}
+@media(max-width:700px){.compare{padding:14px;overflow-x:auto}.compare table{min-width:520px}}

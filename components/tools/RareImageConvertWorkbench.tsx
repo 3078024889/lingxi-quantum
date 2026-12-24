@@ -1,11 +1,12 @@
 "use client";
 
 import ToolUiText from "@/components/tools/ToolUiText";
+import Link from "next/link";
 import { useState } from "react";
 import FileDropzone from "@/components/tools/FileDropzone";
 import ResultPanel from "@/components/tools/ResultPanel";
 import type { ToolResultFile } from "@/lib/tools/types";
-import {useLingxiLang} from "@/lib/lingxi-i18n";
+import {useLingxiLang,type LingxiLang} from "@/lib/lingxi-i18n";
 import {plainText} from "@/lib/tools/plain-copy";
 
 type Mime="image/jpeg"|"image/png"|"image/webp";
@@ -97,5 +98,6 @@ export default function RareImageConvertWorkbench({
   <button disabled={!files.length||busy} onClick={run} className="rounded-xl bg-[var(--lx-ink)] px-5 py-2.5 text-sm text-[var(--lx-bg)] disabled:opacity-40"><ToolUiText text={busy?"正在转换…":"开始转换"} /></button>
   {!!results.length&&<ResultPanel files={results} messageZh={`已转换 ${results.length} 个文件。`} messageEn={`Converted ${results.length} file(s).`}/>}
   {error&&<p className="text-sm text-[var(--lx-danger)]">{error}</p>}
+  <p className="text-sm text-[var(--lx-muted)]"><Link href="/tools/image-converter" className="underline">{({zh:"需要任意格式互转？打开统一图片格式转换（批量50张）",en:"Need any-format conversion? Open the unified Image Format Converter (50 at once)",ja:"任意の形式変換は統一画像形式変換へ（最大50枚）",ko:"모든 형식 변환은 통합 이미지 형식 변환에서 (최대 50장)",fr:"Conversion tous formats : ouvrez le convertisseur unifié (50 à la fois)",de:"Alle Formate: zum einheitlichen Bildformat-Konverter (50 auf einmal)",es:"¿Cualquier formato? Abre el conversor unificado (50 a la vez)",pt:"Qualquer formato? Abra o conversor unificado (50 de uma vez)",ar:"لأي صيغة: افتح محول صيغ الصور الموحد (50 دفعة واحدة)"} as Record<LingxiLang,string>)[lang]}</Link></p>
  </div>
 }

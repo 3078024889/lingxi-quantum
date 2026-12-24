@@ -46,7 +46,14 @@ export function pcmToWav(samples:Float32Array,rate:number){
  samples.forEach((value,index)=>{const x=Math.max(-1,Math.min(1,Number.isFinite(value)?value:0));view.setInt16(44+index*2,Math.round(x*(x<0?32768:32767)),true)});
  return new Blob([buffer],{type:'audio/wav'});
 }
-export async function synthesizeLocal(text:string,language:string):Promise<Blob>{
+export async function synthesizeLocal(text:string,language:string,voice?:string):Promise<Blob>{
+ if(language==='zh'){
+  // Chinese dubbing via Kokoro-82M ONNX (same engine as /tools/text-to-speech).
+  if(!text.trim()||text.length>40000)throw Error('LOCAL_VOICE_TEXT_INVALID');
+  const {splitTtsSegments,synthesizeSegments}=await import('@/lib/tools/tts/tts-engine');
+  const result=await synthesizeSegments(splitTtsSegments(text),{voice:voice||'zm_yunxi',speed:1,pitch:0});
+  return result.wav;
+ }
  if(language!=='en')throw Error('LOCAL_VOICE_LANGUAGE_UNSUPPORTED');
  if(!text.trim()||text.length>40000)throw Error('LOCAL_VOICE_TEXT_INVALID');
  if(!synthesizer)synthesizer=loadLocalVoice().catch(error=>{synthesizer=undefined;throw error});

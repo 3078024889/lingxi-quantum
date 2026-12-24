@@ -51,12 +51,46 @@ const norm=(x:string)=>x.trim().toLowerCase().replace(/\s+/g,"");
 export const isLocalFoodId=(id:number)=>Number.isInteger(id)&&id>BASE&&id<BASE+100000;
 export const localFoodById=(id:number)=>LOCAL_FOODS.find(x=>x.food_id===id)||null;
 
+// 生活单位与常用度：碗/个/片/杯换算克重，常用食物搜索靠前
+export const LOCAL_META:Record<string,{portions:{label:string;grams:number}[];popularity:number}>={
+ 'rice-cooked':{portions:[{label:'1碗',grams:150},{label:'半碗',grams:75},{label:'1大碗',grams:200}],popularity:98},
+ 'bread-white':{portions:[{label:'1片',grams:30},{label:'2片',grams:60}],popularity:85},
+ 'bread-whole-wheat':{portions:[{label:'1片',grams:30}],popularity:70},
+ 'egg':{portions:[{label:'1个',grams:50},{label:'2个',grams:100}],popularity:96},
+ 'chicken-breast':{portions:[{label:'1块',grams:150},{label:'半块',grams:75}],popularity:88},
+ 'apple':{portions:[{label:'1个',grams:180},{label:'半个',grams:90}],popularity:90},
+ 'banana':{portions:[{label:'1根',grams:120}],popularity:90},
+ 'orange':{portions:[{label:'1个',grams:150}],popularity:82},
+ 'milk':{portions:[{label:'1杯',grams:250},{label:'1盒',grams:200}],popularity:92},
+ 'soy-milk':{portions:[{label:'1杯',grams:250},{label:'1碗',grams:300}],popularity:84},
+ 'oats':{portions:[{label:'3勺',grams:30},{label:'1小碗',grams:50}],popularity:76},
+ 'sweet-potato':{portions:[{label:'1个',grams:150}],popularity:78},
+ 'potato':{portions:[{label:'1个',grams:150}],popularity:84},
+ 'corn':{portions:[{label:'1根',grams:200},{label:'半根',grams:100}],popularity:82},
+ 'broccoli':{portions:[{label:'1小朵',grams:30},{label:'1盘',grams:200}],popularity:80},
+ 'spinach':{portions:[{label:'1盘',grams:200},{label:'1把',grams:100}],popularity:78},
+ 'tomato':{portions:[{label:'1个',grams:150}],popularity:86},
+ 'cucumber':{portions:[{label:'1根',grams:200},{label:'半根',grams:100}],popularity:84},
+ 'tofu':{portions:[{label:'半盒',grams:200},{label:'1小块',grams:100}],popularity:86},
+ 'beef':{portions:[{label:'1掌心',grams:100}],popularity:85},
+ 'pork':{portions:[{label:'1掌心',grams:100}],popularity:85},
+ 'salmon':{portions:[{label:'1块',grams:120}],popularity:78},
+ 'shrimp':{portions:[{label:'5只',grams:75},{label:'10只',grams:150}],popularity:82},
+ 'yogurt':{portions:[{label:'1杯',grams:150},{label:'1盒',grams:100}],popularity:84},
+ 'almond':{portions:[{label:'一小把',grams:15},{label:'10颗',grams:12}],popularity:68},
+ 'peanut':{portions:[{label:'一小把',grams:20}],popularity:70},
+ 'avocado':{portions:[{label:'半个',grams:75},{label:'1个',grams:150}],popularity:72},
+ 'noodles':{portions:[{label:'1碗',grams:250}],popularity:90},
+ 'rice-porridge':{portions:[{label:'1碗',grams:300}],popularity:80},
+ 'egg-fried-rice':{portions:[{label:'1盘',grams:350}],popularity:88},
+ 'dragon-fruit-tbca':{portions:[{label:'半个',grams:150},{label:'1个',grams:300}],popularity:70},
+};
 export function searchLocalFoods(q:string,limit=8){
  const n=norm(q); if(!n)return[];
  return LOCAL_FOODS.map(food=>{
   const hay=[food.name_zh,food.name_en,...food.aliases].map(norm);
-  const score=hay.some(x=>x===n)?100:hay.some(x=>x.startsWith(n)||n.startsWith(x))?70:hay.some(x=>x.includes(n)||n.includes(x))?50:0;
-  return score?{...food,score}:null;
+  const score=(norm(food.name_zh)===n?120:hay.some(x=>x===n)?100:hay.some(x=>x.startsWith(n)||n.startsWith(x))?70:hay.some(x=>x.includes(n)||n.includes(x))?50:0)+(LOCAL_META[food.code]?.popularity||0)/10;
+  return score?{...food,score,portions:LOCAL_META[food.code]?.portions||[],popularity:LOCAL_META[food.code]?.popularity||50,state:'熟' as const}:null;
  }).filter(Boolean).sort((a:any,b:any)=>b.score-a.score).slice(0,limit);
 }
 

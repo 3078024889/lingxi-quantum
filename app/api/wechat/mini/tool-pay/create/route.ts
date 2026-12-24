@@ -33,6 +33,9 @@ export async function POST(req: Request) {
     .eq("id", body.quoteId).eq("user_id", session.userId).maybeSingle();
   if (quoteError || !q) return NextResponse.json({ error: "价格信息不存在" }, { status: 404 });
   if (q.status === "paid") return NextResponse.json({ paid: true });
+  // Per-use tool billing retired 2026-12-24: no new mini-program
+  // single-tool payments. Already-paid quotes above stay redeemable.
+  return NextResponse.json({ error: "单次付费已取消，开通全场工具包后 100+ 工具随便用。", code: "SINGLE_TOOL_CHECKOUT_RETIRED", destination: "/tools/pass" }, { status: 410 });
   if (q.currency !== "CNY" || !Number.isFinite(Date.parse(q.expires_at)) || Date.parse(q.expires_at) < Date.now()) {
     return NextResponse.json({ error: "请返回工具重新确认人民币价格" }, { status: 410 });
   }

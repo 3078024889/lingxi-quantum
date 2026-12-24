@@ -74,8 +74,8 @@ const TITLE_OVERRIDES: Record<string, Partial<Record<SeoLocale, string>>> = {
     en: "Temporary Email｜Disposable Inbox for Verification",
   },
   "remove-exif": {
-    zh: "删除图片EXIF｜清除照片GPS与元数据",
-    en: "Remove EXIF｜Clear Photo GPS and Metadata",
+    zh: "EXIF查看与清除｜照片GPS位置查看与无损删除",
+    en: "EXIF Viewer & Remover｜See and Delete Photo GPS",
   },
   "file-type-detector": {
     zh: "文件真实格式检测｜怎么看文件真正是什么格式",

@@ -119,9 +119,9 @@ html[data-theme="dark"] .home-v3 {
 .home-banner-copy .home-search-area {margin:12px 0 0;max-width:none}
 @media(max-width:800px){
  .home-banner-copy{width:100%;padding:15px}
- .home-banner-art{position:relative;inset:auto;height:clamp(130px,39vw,245px);z-index:0}
+ .home-banner-art{position:relative;inset:auto;height:clamp(84px,24vw,150px);z-index:0}
  .home-banner-art img{object-fit:cover}
- .home-hero-banner{display:flex;flex-direction:column-reverse}
+ .home-hero-banner{display:flex;flex-direction:column}
  .home-hero-banner::before{display:none}
  .home-banner-copy .home-intro h1{max-width:none}
 }

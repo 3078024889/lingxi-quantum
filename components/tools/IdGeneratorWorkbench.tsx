@@ -1,6 +1,6 @@
 "use client";
 import {copyToolResult} from "@/lib/tools/commerce/copy-result";
-import {claimToolStart,ToolAccessError,toolAccessMessage} from "@/lib/tools/commerce/tool-start-client";
+import {FREE_DEV_BANNER} from "@/lib/tools/free-dev-tools";
 import {useMemo,useRef,useState} from 'react';
 import EditableNumberInput from '@/components/ui/EditableNumberInput';
 import {useLingxiLang} from '@/lib/lingxi-i18n';
@@ -15,10 +15,11 @@ export default function IdGeneratorWorkbench(){
  const exportBlob=useMemo(()=>new Blob([values.join('\n')+'\n'],{type:'text/plain;charset=utf-8'}),[values]);
  async function run(){
   setNotice('');
-  try{const amount=idBatchCount(count);await claimToolStart('uuid-generator',1);setCount(amount);nextUlid.current??=createMonotonicUlid();setValues(Array.from({length:amount},()=>kind==='uuid'?crypto.randomUUID():nextUlid.current!()));}
-  catch(e){setValues([]);setNotice(e instanceof ToolAccessError?toolAccessMessage(lang,e.code):c.failed)}
+  try{const amount=idBatchCount(count);setCount(amount);nextUlid.current??=createMonotonicUlid();setValues(Array.from({length:amount},()=>kind==='uuid'?crypto.randomUUID():nextUlid.current!()));}
+  catch(e){setValues([]);setNotice(c.failed)}
  }
  return <div className="space-y-4" dir={lang==='ar'?'rtl':'ltr'}>
+  <p className="text-sm font-medium">{FREE_DEV_BANNER[lang]}</p>
   <div className="grid gap-3 sm:grid-cols-2">
    <label className="text-sm">{c.type}<select value={kind} onChange={e=>{setKind(e.target.value as 'uuid'|'ulid');setValues([]);setNotice('')}} className="mt-1 w-full rounded-xl border p-2"><option value="uuid">UUID v4</option><option value="ulid">ULID</option></select></label>
    <label className="text-sm">{c.count}<EditableNumberInput type="number" min={1} max={10000} step={1} value={count} onChange={e=>setCount(Number(e.target.value))} className="mt-1 w-full rounded-xl border p-2"/></label>

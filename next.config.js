@@ -78,6 +78,8 @@ const nextConfig = {
       { source: "/tools/ai-id-photo", destination: "/tools/id-photo-ai", permanent: true },
       { source: "/:lang(en|ja|ko|fr|de|es|pt|ar)/tools/ai-id-photo", destination: "/:lang/tools/id-photo-ai", permanent: true },
       { source: "/tools/id-photo", destination: "/tools/id-photo-ai", permanent: true },
+      { source: "/tools/pdf-merge", destination: "/tools/merge-pdf", permanent: true },
+      { source: "/:lang(en|ja|ko|fr|de|es|pt|ar)/tools/pdf-merge", destination: "/:lang/tools/merge-pdf", permanent: true },
       { source: "/tools/pdf-sign", destination: "/tools/e-sign-pdf", permanent: true },
       { source: "/tools/pdf-signature", destination: "/tools/e-sign-pdf", permanent: true },
       { source: "/tools/electronic-signature", destination: "/tools/e-sign-pdf", permanent: true },

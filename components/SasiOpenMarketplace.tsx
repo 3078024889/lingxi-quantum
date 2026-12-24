@@ -283,6 +283,15 @@ export default function SasiOpenMarketplace({view="marketplace",initialListings=
     <span><strong>{sasiSoftwareUiText(lang,item.zh,item.en)}</strong><small>{sasiSoftwareUiText(lang,item.zhDesc,item.enDesc)}</small></span>
    </div>)}
   </div>
+  <section aria-label={sasiSoftwareUiText(lang,"购买保障：交付、退款与卖家审核","Buyer protection: delivery, refunds and seller review")} style={{display:"grid",gap:12,gridTemplateColumns:"repeat(auto-fit,minmax(220px,1fr))",margin:"16px 0"}}>
+   {[
+    [sasiSoftwareUiText(lang,"怎么交付","Delivery"),sasiSoftwareUiText(lang,"付款核验后自动交付：软件包与授权文件进入你的订单，凭订单授权下载；交付方式与授权范围在商品详情页明示。","After payment verification, the package and license are delivered to your order for authorised download; each listing states its delivery and license scope."),"/sasi/delivery",sasiSoftwareUiText(lang,"交付说明","Delivery guide")],
+    [sasiSoftwareUiText(lang,"退款规则","Refunds"),sasiSoftwareUiText(lang,"重复扣款、付款成功但未交付、平台技术故障可申请处理；已交付的数字软件退款按退款页与卖家协议执行，下单前请先看清授权范围。","Duplicate charges, paid-but-undelivered orders and platform faults can be raised for review; refunds for delivered digital software follow the refund page and seller terms — check the license scope before ordering."),"/refunds",sasiSoftwareUiText(lang,"退款与结算","Refunds & settlement")],
+    [sasiSoftwareUiText(lang,"卖家与商品审核","Seller & listing review"),sasiSoftwareUiText(lang,"卖家需通过资料审核，软件包上架前经安全检查与平台审核；未通过审核的商品不会公开上架。销量与评价只展示真实订单数据，没有就不展示。","Sellers pass an application review and packages pass security scanning plus platform review before listing. Sales and ratings show only verified order data — nothing is estimated."),"/legal/sasi",sasiSoftwareUiText(lang,"市场规则","Marketplace rules")]
+   ].map(([title,body,href,link])=><article key={title} style={{border:"1px solid var(--lx-border,#e5e7eb)",borderRadius:12,padding:16}}>
+    <h2 style={{fontSize:16,margin:"0 0 8px"}}>{title}</h2><p style={{margin:"0 0 10px",lineHeight:1.6}}>{body}</p>
+    <Link href={href}>{link} →</Link></article>)}
+  </section>
    {featuredSide.length>0&&<section id="featured" className={styles.featured} data-testid="featured-published-software">
    <div className={styles.sectionHeading}><div><h2>{sasiSoftwareUiText(lang,"精选软件","Featured software")}</h2></div>
     <a href="#products" className={styles.featuredBrowse}>{sasiSoftwareUiText(lang,"浏览开发者作品","Browse creator software")}</a></div>

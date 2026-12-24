@@ -28,7 +28,7 @@ const DIRECT_DRAG:Record<LingxiLang,[string,string,string]>={
 };const extName=(n:string,e:string)=>`${n.replace(/\.[^.]+$/,"")}.${e}`;
 export default function ResizeImageWorkbench({tool}:Props){
  const{lang}=useLingxiLang(),t=(z:string,e:string)=>toolRuntimeText(lang,z,e);
- const[files,setFiles]=useState<File[]>([]),[source,setSource]=useState<Source|null>(null),[width,setWidth]=useState(1200),[height,setHeight]=useState(900),[ratio,setRatio]=useState("4:3"),[fit,setFit]=useState<ResizeFitMode>("smart"),[fx,setFx]=useState(50),[fy,setFy]=useState(50),[bg,setBg]=useState("#ffffff"),[output,setOutput]=useState<ResizeOutputMime>("image/jpeg"),[quality,setQuality]=useState(.92),[upscale,setUpscale]=useState(true),[busy,setBusy]=useState(false),[stage,setStage]=useState(""),[error,setError]=useState(""),[results,setResults]=useState<ToolResultFile[]>([]),[methods,setMethods]=useState<string[]>([]);
+ const[files,setFiles]=useState<File[]>([]),[source,setSource]=useState<Source|null>(null),[width,setWidth]=useState(1200),[height,setHeight]=useState(900),[ratio,setRatio]=useState("4:3"),[fit,setFit]=useState<ResizeFitMode>("smart"),[fx,setFx]=useState(50),[fy,setFy]=useState(50),[bg,setBg]=useState("#ffffff"),[output,setOutput]=useState<ResizeOutputMime>("image/jpeg"),[quality,setQuality]=useState(.92),[upscale,setUpscale]=useState(true),[dpi,setDpi]=useState(0),[percent,setPercent]=useState(100),[busy,setBusy]=useState(false),[stage,setStage]=useState(""),[error,setError]=useState(""),[results,setResults]=useState<ToolResultFile[]>([]),[methods,setMethods]=useState<string[]>([]);
  const sourceFile=files[0],previewUrl=useObjectUrl(sourceFile),ratioRef=useRef(ratio);
  const frameRef=useRef<HTMLDivElement>(null),sizeDrag=useRef<SizeDrag|null>(null);
  const previewDrag=useRef<DragStart|null>(null),settingsVersion=useRef(0),filesVersion=useRef(0);
@@ -41,7 +41,7 @@ export default function ResizeImageWorkbench({tool}:Props){
  });
  ratioRef.current=ratio;
  // A previously generated file must never masquerade as output for changed settings.
- useEffect(()=>{settingsVersion.current++;setResults([]);setMethods([])},[width,height,ratio,fit,fx,fy,bg,output,quality,upscale]);
+ useEffect(()=>{settingsVersion.current++;setResults([]);setMethods([])},[width,height,ratio,fit,fx,fy,bg,output,quality,upscale,dpi]);
  useEffect(()=>{let live=true;if(!sourceFile){setSource(null);return}createImageBitmap(sourceFile).then(b=>{if(live){setSource({width:b.width,height:b.height});const r=IMAGE_RATIO_PRESETS.find(x=>x.id===ratioRef.current)?.ratio;if(r){const w=Math.min(2400,b.width);setWidth(w);setHeight(Math.max(1,Math.round(w/r)))}}b.close?.()}).catch(()=>{});return()=>{live=false}},[sourceFile]);
  const ratioValue=IMAGE_RATIO_PRESETS.find(x=>x.id===ratio)?.ratio;
  function chooseRatio(id:string){setRatio(id);const r=IMAGE_RATIO_PRESETS.find(x=>x.id===id)?.ratio;if(r){const d=linkedImageDimensions('width',width,r);setWidth(d.width);setHeight(d.height)}}
@@ -67,7 +67,8 @@ export default function ResizeImageWorkbench({tool}:Props){
   scaleSize(start,1+change);
  }
  function startDrag(e:PointerEvent<HTMLDivElement>){
-  if(fit!=="cover"||!source||!previewUrl||busy||!e.isPrimary||e.button!==0)return;
+  if((fit!=="cover"&&fit!=="smart")||!source||!previewUrl||busy||!e.isPrimary||e.button!==0)return;
+  if(fit==="smart")setFit("cover"); // dragging the focal point means manual control
   const box=e.currentTarget.getBoundingClientRect();
   const zoom=Math.max(box.width/source.width,box.height/source.height);
   previewDrag.current={pointer:e.pointerId,x:e.clientX,y:e.clientY,fx,fy,
@@ -76,7 +77,7 @@ export default function ResizeImageWorkbench({tool}:Props){
   e.preventDefault();
  }
  function moveDrag(e:PointerEvent<HTMLDivElement>){
-  const d=previewDrag.current;if(!d||d.pointer!==e.pointerId||fit!=="cover"||busy)return;
+  const d=previewDrag.current;if(!d||d.pointer!==e.pointerId||busy)return;
   const clamp=(v:number)=>Math.max(0,Math.min(100,Math.round(v)));
   if(d.overflowX>0.5)setFx(clamp(d.fx-(e.clientX-d.x)*100/d.overflowX));
   if(d.overflowY>0.5)setFy(clamp(d.fy-(e.clientY-d.y)*100/d.overflowY));
@@ -88,7 +89,7 @@ export default function ResizeImageWorkbench({tool}:Props){
  }
  async function run(){if(!files.length||busy)return;
   const startSettings=settingsVersion.current,startFiles=filesVersion.current;
-  setBusy(true);setError("");setResults([]);setMethods([]);try{const out:ToolResultFile[]=[],ms:string[]=[];for(let i=0;i<files.length;i++){const f=files[i];setStage(`${t("处理中","Processing")} ${i+1}/${files.length} · ${f.name}`);const r=await resizeImagePro(f,{width,height,fit,focusX:fx,focusY:fy,background:bg,output,quality,allowUpscale:upscale});out.push({name:extName(f.name,extensionForResizeMime(output)),blob:r.blob,mime:output,size:r.blob.size});ms.push(r.cropMethod||fit)}if(startSettings===settingsVersion.current&&startFiles===filesVersion.current){setResults(out);setMethods(ms)}setStage("")}catch(e){setError(e instanceof Error&&/^IMAGE_DIMENSIONS_/.test(e.message)?t("尺寸过大或无效，请降低宽度或高度。","Dimensions are too large or invalid. Reduce the width or height."):e instanceof Error?e.message:String(e));setStage("")}finally{setBusy(false)}}
+  setBusy(true);setError("");setResults([]);setMethods([]);try{const out:ToolResultFile[]=[],ms:string[]=[];for(let i=0;i<files.length;i++){const f=files[i];setStage(`${t("处理中","Processing")} ${i+1}/${files.length} · ${f.name}`);const r=await resizeImagePro(f,{width,height,fit,focusX:fx,focusY:fy,background:bg,output,quality,allowUpscale:upscale,dpi:dpi||undefined});out.push({name:extName(f.name,extensionForResizeMime(output)),blob:r.blob,mime:output,size:r.blob.size});ms.push(r.cropMethod||fit)}if(startSettings===settingsVersion.current&&startFiles===filesVersion.current){setResults(out);setMethods(ms)}setStage("")}catch(e){setError(e instanceof Error&&/^IMAGE_DIMENSIONS_/.test(e.message)?t("尺寸过大或无效，请降低宽度或高度。","Dimensions are too large or invalid. Reduce the width or height."):e instanceof Error?e.message:String(e));setStage("")}finally{setBusy(false)}}
  const preview=useMemo(()=>{
   const base={objectFit:fit==="stretch"?"fill":fit==="contain"?"contain":"cover",objectPosition:`${fx}% ${fy}%`,backgroundColor:bg} as const;
   if(upscale||!source)return base;
@@ -100,6 +101,7 @@ export default function ResizeImageWorkbench({tool}:Props){
   return {...base,width:`${dw/width*100}%`,height:`${dh/height*100}%`,position:'absolute',left:'50%',top:'50%',transform:'translate(-50%,-50%)'} as const;
  },[fit,fx,fy,bg,source,width,height,upscale]);
  return <div className="space-y-5">
+  <p className="rounded-xl border border-white/10 bg-[var(--lx-soft)] p-3 text-sm leading-6 text-bone-dim">{t("每天免费处理 1 次（管理员每天 10 次），一次最多 20 张，结果可打包成 ZIP 一次下载。用完后开通全场工具包更划算：7 天 29 元、30 天 99 元，100 多个工具随便用。图片只在本机浏览器处理，不上传。","Free once a day (admins 10×/day), up to 20 images per batch with ZIP download. After that, the all-tools pass is better value: 7 days ¥29 / 30 days ¥99. Images are processed locally and never uploaded.")}</p>
   <FileDropzone accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" multiple append maxFiles={20} maxSizeMB={80} files={files} onChange={f=>{filesVersion.current++;setFiles(f);setResults([]);setError("")}} disabled={busy} kind="image"/>
   {files.length>0&&<div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
    <section className="min-w-0 space-y-3 rounded-xl border border-white/10 p-4">
@@ -114,7 +116,7 @@ export default function ResizeImageWorkbench({tool}:Props){
        onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={finishDrag} onPointerCancel={finishDrag}
        onLostPointerCapture={()=>{previewDrag.current=null}}
        className="relative overflow-hidden rounded-lg border border-white/10"
-       style={{backgroundColor:bg,aspectRatio:`${width}/${height}`,touchAction:fit==="cover"?"none":"pan-y pinch-zoom",cursor:fit==="cover"?"grab":"auto"}}>
+       style={{backgroundColor:bg,aspectRatio:`${width}/${height}`,touchAction:(fit==="cover"||fit==="smart")?"none":"pan-y pinch-zoom",cursor:(fit==="cover"||fit==="smart")?"grab":"auto"}}>
        {previewUrl&&<img src={previewUrl} alt="" draggable={false} className="pointer-events-none absolute inset-0 h-full w-full select-none" style={preview}/>}
       </div>
       {source&&<button type="button" data-testid="resize-size-grip" disabled={busy}
@@ -133,7 +135,7 @@ export default function ResizeImageWorkbench({tool}:Props){
      </div>
     </div>
     <p className="text-sm leading-5 text-bone-dim">
-     {fit==="smart"?t("最终智能裁切在处理时逐张计算；这里显示目标比例。","The final smart crop is computed per image when processing; this shows the target ratio."):fit==="cover"?DIRECT_DRAG[lang][0]:fit==="contain"?t("整图保留并补边。","Keeps the full image with padding."):t("整图拉伸到目标宽高。","Stretches to the target size.")}
+     {fit==="smart"?t("智能裁切逐张计算；直接拖动图片可改成手动焦点。","Smart crop is computed per image; drag the image to set the focal point manually."):fit==="cover"?DIRECT_DRAG[lang][0]:fit==="contain"?t("整图保留并补边。","Keeps the full image with padding."):t("整图拉伸到目标宽高。","Stretches to the target size.")}
     </p>
     <p className="text-sm leading-5 text-bone-dim">{DIRECT_DRAG[lang][2]}</p>
    </section>
@@ -141,7 +143,9 @@ export default function ResizeImageWorkbench({tool}:Props){
    <section className="rounded-xl border border-white/10 p-4"><div className="mb-3 flex flex-wrap justify-between gap-2"><div><h3 className="font-medium text-bone">{t("先选比例","Choose aspect ratio")}</h3><p className="mt-1 text-sm text-bone-dim">{t("比例决定画面形状；像素决定最终分辨率。","Ratio controls shape; pixels control resolution.")}</p></div>{source&&<span className="text-sm text-bone-dim">{t("原图","Source")} {source.width}×{source.height}</span>}</div><div className="flex flex-wrap gap-2">{IMAGE_RATIO_PRESETS.map(p=><button key={p.id} onClick={()=>chooseRatio(p.id)} disabled={busy} type="button" className={`min-h-[44px] rounded-full border px-3 py-1.5 text-sm ${ratio===p.id?"border-lattice bg-lattice/15 text-bone":"border-white/10 text-bone-dim"}`}>{lang==="zh"?p.labelZh:p.labelEn}</button>)}</div></section>
    <section className="rounded-xl border border-white/10 p-4"><h3 className="font-medium text-bone">{t("常用尺寸","Common sizes")}</h3><div className="mt-3 flex flex-wrap gap-2">{IMAGE_SIZE_PRESETS.map(p=><button key={p.id} onClick={()=>{setWidth(p.width);setHeight(p.height);setRatio(ratioForSize(p.width,p.height))}} disabled={busy} type="button" className="min-h-[44px] rounded-lg border border-white/10 px-3 py-2 text-left text-sm text-bone-dim hover:border-lattice/50"><span className="block text-sm opacity-60">{lang==="zh"?p.groupZh:p.groupEn}</span>{p.label}</button>)}</div></section>
    <details className="rounded-xl border border-white/10 p-4">
-    <summary className="cursor-pointer text-sm text-bone">{t("精确像素（可选）","Exact pixels (optional)")}</summary>
+    <summary className="cursor-pointer text-sm text-bone">{t("精确像素 / 百分比 / DPI（可选）","Exact pixels / percent / DPI (optional)")}</summary>
+    {source&&<div className="mt-3 flex flex-wrap items-center gap-2"><span className="text-sm text-bone-dim">{t("按原图百分比","Scale of original")}</span>{[25,50,75,100,150,200].map(v=><button key={v} type="button" disabled={busy} onClick={()=>{setPercent(v);setRatio(ratioForSize(source.width,source.height));scaleSize(source,v/100)}} className="min-h-[44px] rounded-full border border-white/10 px-3 text-sm text-bone-dim">{v}%</button>)}<label className="flex items-center gap-1 text-sm text-bone-dim"><EditableNumberInput disabled={busy} type="number" value={percent} onChange={e=>{const v=Math.max(1,Math.min(1000,Number(e.target.value)||100));setPercent(v);scaleSize(source,v/100)}} className="bg-void w-20 rounded-lg border border-white/15 px-2 py-1.5 text-bone"/>%</label></div>}
+    <div className="mt-3 flex flex-wrap items-center gap-2"><span className="text-sm text-bone-dim">{t("打印精度 DPI","Print DPI")}</span>{[[0,t("不设置","None")],[72,"72 屏幕"],[150,"150"],[300,"300 打印"]].map(([v,label])=><button key={String(v)} type="button" disabled={busy} onClick={()=>setDpi(Number(v))} className={`min-h-[44px] rounded-full border px-3 text-sm ${dpi===v?"border-lattice bg-lattice/15 text-bone":"border-white/10 text-bone-dim"}`}>{label}</button>)}{output==="image/webp"&&dpi>0&&<span className="text-sm text-bone-dim">{t("WebP 不支持 DPI，导出 JPG/PNG 生效。","WebP has no DPI field; use JPG/PNG.")}</span>}</div>
     <div className="mt-3"><div className="grid gap-3 sm:grid-cols-[1fr_auto_1fr]"><label className="text-sm text-bone-dim">{t("宽度 px","Width px")}<EditableNumberInput disabled={busy} type="number" value={width} onChange={e=>w(Number(e.target.value))} className="bg-void mt-1 w-full rounded-lg border border-white/15 px-3 py-2 text-bone"/></label><button disabled={busy} type="button" onClick={()=>{const a=width;setWidth(height);setHeight(a);setRatio(ratioForSize(height,a))}} className="mt-6 min-h-[44px] rounded-lg border border-white/10 px-3 text-bone-dim">↔</button><label className="text-sm text-bone-dim">{t("高度 px","Height px")}<EditableNumberInput disabled={busy} type="number" value={height} onChange={e=>h(Number(e.target.value))} className="bg-void mt-1 w-full rounded-lg border border-white/15 px-3 py-2 text-bone"/></label></div></div>
    </details>
    <section className="rounded-xl border border-white/10 p-4"><h3 className="font-medium text-bone">{t("怎样适配新比例","How should it fit?")}</h3><div className="mt-3 grid gap-2 md:grid-cols-4">{([["smart",t("智能裁切","Smart crop"),t("逐张分析主体；可用时优先保护人脸","Analyzes each image; protects faces when available")],["cover",t("手动裁切","Manual crop"),t("保持比例，用焦点决定保留位置","Keeps ratio; focus controls the crop")],["contain",t("完整留白","Fit + padding"),t("不裁图片，空处补背景","No crop; pads empty space")],["stretch",t("拉伸填满","Stretch"),t("不裁切，但可能变形","No crop; may distort")]] as const).map(([id,a,b])=><button key={id} type="button" onClick={()=>setFit(id)} disabled={busy} className={`min-h-[44px] rounded-lg border p-3 text-left ${fit===id?"border-lattice bg-lattice/10":"border-white/10"}`}><span className="block text-sm text-bone">{a}</span><span className="mt-1 block text-sm leading-5 text-bone-dim">{b}</span></button>)}</div>

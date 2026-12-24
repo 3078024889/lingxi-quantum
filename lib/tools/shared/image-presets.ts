@@ -35,6 +35,16 @@ export const IMAGE_SIZE_PRESETS:ImageSizePreset[]=[
  {id:"portrait-1080-1350",groupZh:"竖图",groupEn:"Portrait",label:"1080×1350",width:1080,height:1350},
  {id:"avatar-512",groupZh:"头像",groupEn:"Avatar",label:"512×512",width:512,height:512},
  {id:"avatar-800",groupZh:"头像",groupEn:"Avatar",label:"800×800",width:800,height:800},
+ // Scene presets: label carries the platform name so new users pick by destination, not pixels.
+ {id:"xiaohongshu-note",groupZh:"小红书",groupEn:"Xiaohongshu",label:"小红书笔记 1242×1660",width:1242,height:1660},
+ {id:"xiaohongshu-square",groupZh:"小红书",groupEn:"Xiaohongshu",label:"小红书方图 1080×1080",width:1080,height:1080},
+ {id:"douyin-cover",groupZh:"抖音",groupEn:"Douyin / TikTok",label:"抖音竖屏封面 1080×1920",width:1080,height:1920},
+ {id:"douyin-avatar",groupZh:"抖音",groupEn:"Douyin / TikTok",label:"抖音头像 800×800",width:800,height:800},
+ {id:"wechat-cover",groupZh:"公众号",groupEn:"WeChat article",label:"公众号封面 900×383",width:900,height:383},
+ {id:"wechat-body",groupZh:"公众号",groupEn:"WeChat article",label:"公众号正文图 1080×864",width:1080,height:864},
+ {id:"ecommerce-main",groupZh:"电商",groupEn:"E-commerce",label:"电商主图 800×800",width:800,height:800},
+ {id:"ecommerce-detail",groupZh:"电商",groupEn:"E-commerce",label:"电商竖版主图 750×1000",width:750,height:1000},
+ {id:"print-4x6-300",groupZh:"打印",groupEn:"Print",label:"6寸照片 1800×1200",width:1800,height:1200},
 ];
 
 export function ratioForSize(width:number,height:number){

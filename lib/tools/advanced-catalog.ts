@@ -13,6 +13,9 @@ export type AdvancedToolCard = {
 };
 
 export const ADVANCED_TOOLS: AdvancedToolCard[] = [
+  { href:"/tools/password-generator", title:"密码生成器", description:"免费不限次，本地生成强随机密码：长度字符集可选、批量、易记口令、强度评估，不上传不保存。", keywords:["密码生成器","随机密码","强密码","密码生成","password generator","口令生成"], category:"privacy", popular:true, localOnly:true },
+  { href:"/tools/text-counter", title:"字数统计", description:"免费不限次，粘贴即统计汉字、英文词、字符、行段与阅读时长，带平台字数上限进度，本地不上传。", keywords:["字数统计","字数计算","字符统计","文章字数","word counter","字数查询"], category:"text", popular:true, localOnly:true },
+  { href:"/tools/zh-convert", title:"简繁转换", description:"免费不限次，简体繁体互转（台湾/香港用词），词组级转换，本地不上传。", keywords:["简繁转换","简体转繁体","繁体转简体","繁简转换","台湾繁体","香港繁体"], category:"text", popular:true, localOnly:true },
   {href:'/tools/document-translate',title:'PDF / 文档翻译',description:'在设备上翻译 PDF、Word、EPUB 或文本，可保存 PDF 原文译文对照。',keywords:['PDF翻译','文档翻译','Word翻译','中英互译','translate PDF','document translation'],category:'pdf',badge:'AI'},
   { href:"/tools/pdf-editor", title:"PDF 自由编辑", description:"改文字、加图片、签名、盖章、页面管理，先预览再导出。", keywords:["PDF","改字","修改文字","编辑合同","加图片","删页","旋转"], category:"pdf", popular:true, localOnly:true },
   { href:"/tools/e-sign-pdf", title:"PDF 签名 / 盖章 / 骑缝章", description:"上传签名或印章，多页盖章与骑缝章连续切片。", keywords:["签名","电子签章","公章","印章","骑缝章","合同盖章"], category:"sign", popular:true, localOnly:true },
@@ -26,6 +29,7 @@ export const ADVANCED_TOOLS: AdvancedToolCard[] = [
   { href:"/tools/heic-local", title:"HEIC 转 JPG", description:"iPhone HEIC 照片直接在浏览器转 JPG。", keywords:["HEIC","JPG","iPhone照片","苹果照片"], category:"image", localOnly:true },
 
   { href:"/tools/video-dubbing", title:"视频翻译配音", description:"给视频或音频生成英语配音。可下载 MP4 或 WAV，也可单独保存翻译字幕。", keywords:["视频翻译","英文视频中文","配音","多语言","字幕翻译"], category:"video", badge:"AI", popular:true },
+  { href:"/tools/video-subtitle", title:"视频加字幕", description:"自动识别同语言字幕或导入 SRT/ASS，抖音大字/小红书/电影黑条样式，逐条编辑后烧录导出 MP4，支持双语字幕，本地处理。", keywords:["视频加字幕","自动字幕","字幕烧录","抖音字幕","小红书字幕","双语字幕","srt烧录","add subtitles to video","auto captions"], category:"video", badge:"AI", popular:true, localOnly:true },
   { href:"/tools/video-translate", title:"视频翻译", description:"批量上传视频或导入公开视频链接，自动转写并翻译，导出带翻译字幕的 MP4、SRT/VTT/TXT，可选 AI 配音。", keywords:["视频翻译","批量视频翻译","视频链接翻译","翻译字幕","AI配音"], category:"video", badge:"AI", popular:true },
   { href:"/tools/video-toolkit", title:"视频压缩 / 裁剪 / 提取音频", description:"常用视频处理用 FFmpeg 在浏览器本地完成。", keywords:["视频压缩","裁剪视频","提取音频","MP3","视频转音频"], category:"video", popular:true, localOnly:true },
   { href:"/tools/rotate-video", title:"视频旋转 / 方向纠正", description:"90°、180°、270°真实旋转视频画面，保留完整时长并导出兼容 MP4。", keywords:["视频旋转","视频方向纠正","视频横竖屏","rotate video","video rotator","横屏变竖屏"], category:"video", popular:true, localOnly:true },
@@ -39,13 +43,14 @@ export const ADVANCED_TOOLS: AdvancedToolCard[] = [
 
   { href:"/tools/pdf-pages", title:"PDF 页面删除 / 排序 / 旋转", description:"调整页面顺序、删页和旋转，浏览器本地完成。", keywords:["PDF删除页面","PDF排序","旋转PDF","重排页面"], category:"pdf", popular:true, localOnly:true },
   { href:"/tools/pdf-to-jpg", title:"PDF 转 JPG / PNG", description:"按页真实渲染，批量打包下载图片。", keywords:["PDF转JPG","PDF转PNG","PDF转图片"], category:"pdf", popular:true, localOnly:true },
-  { href:"/tools/batch-pdf", title:"批量 PDF 工作台", description:"一次批量处理多个 PDF：元数据、旋转、水印、页码、表单扁平化，可最终合并。", keywords:["批量PDF","PDF批处理","batch PDF","PDF工作流"], category:"pdf", localOnly:true },
+  { href:"/tools/batch-pdf", title:"批量 PDF 工作台", description:"一次批量处理多个 PDF：清信息、旋转、水印、页码、固定表单、压缩、加密、拆分、转图片，可合并；常用流程存预设。", keywords:["批量PDF","PDF批处理","批量压缩PDF","批量加密PDF","批量拆分PDF","PDF批量转图片","batch PDF","PDF工作流"], category:"pdf", localOnly:true },
   { href:"/tools/pdf-halve-pages", title:"PDF 页面拆半", description:"双页扫描、A3 或长页面从中间拆成两个页面，保留原 PDF 页面内容。", keywords:["PDF页面拆半","A3拆A4","双页扫描拆分","halve PDF pages"], category:"pdf", localOnly:true },
   { href:"/tools/pdf-search", title:"PDF 全文搜索", description:"批量搜索多个 PDF 文本层并导出命中页面 CSV。", keywords:["PDF搜索","批量搜索PDF","PDF查关键词","search PDFs"], category:"pdf", localOnly:true },
   { href:"/tools/reverse-video", title:"视频倒放", description:"本地倒放视频，可保留倒放音频或静音并调整速度。", keywords:["视频倒放","reverse video","倒放视频"], category:"video", localOnly:true },
   { href:"/tools/loop-video", title:"视频循环", description:"把视频重复 2–20 次导出为连续 MP4。", keywords:["视频循环","loop video","循环播放视频"], category:"video", localOnly:true },
   { href:"/tools/stop-motion-video", title:"视频定格 / Stop Motion", description:"按间隔抽帧生成定格视频，可追加倒放形成 Boomerang。", keywords:["定格视频","stop motion","视频抽帧","boomerang video"], category:"video", localOnly:true },
-  { href:"/tools/audio-cleanup", title:"音频降噪 / 人声增强", description:"本地降低背景噪声、嗡声并标准化响度。", keywords:["音频降噪","人声增强","去背景噪声","audio cleanup"], category:"audio", localOnly:true },
+  { href:"/tools/audio-cleanup", title:"音频降噪 / 人声增强", description:"本地降低背景噪声、嗡声并标准化响度，降噪强度可调、降噪前后试听对比。", keywords:["音频降噪","人声增强","去背景噪声","audio cleanup"], category:"audio", localOnly:true },
+  { href:"/tools/audio-editor", title:"音频剪辑与格式转换", description:"波形拖拽裁剪、多段拼接、变速变调、音量淡入淡出、降噪，MP3/WAV/AAC/FLAC/OGG 互转与批量转换。", keywords:["音频剪辑","音频裁剪","音频拼接","音频格式转换","mp3转wav","变速变调","audio editor","audio converter"], category:"audio", popular:true, localOnly:true },
   { href:"/tools/cron-parser", title:"Cron 表达式解析器", description:"验证标准 5 段 Cron 并计算未来运行时间。", keywords:["Cron解析","Cron下一次运行","cron expression","crontab"], category:"developer", localOnly:true },
   { href:"/tools/jfif-to-jpg", title:"JFIF 转 JPG", description:"把 JFIF 长尾图片格式本地转成 JPG。", keywords:["JFIF转JPG","JFIF转JPEG"], category:"image", localOnly:true },
   { href:"/tools/bmp-to-png", title:"BMP 转 PNG", description:"把 Windows BMP 位图转为 PNG。", keywords:["BMP转PNG","BMP图片转换"], category:"image", localOnly:true },
@@ -61,6 +66,7 @@ export const ADVANCED_TOOLS: AdvancedToolCard[] = [
   { href:"/tools/pdf-pages-per-sheet", title:"PDF 多页合一", description:"把 2/4/6/9 个 PDF 页面排到一张纸。", keywords:["PDF一页打印多页","PDF多页合一","pages per sheet"], category:"pdf", localOnly:true },
   { href:"/tools/pdf-remove-metadata", title:"删除 PDF 元数据", description:"清除标题、作者、关键词等常见 PDF 文档属性。", keywords:["删除PDF元数据","PDF作者信息删除","remove PDF metadata"], category:"pdf", localOnly:true },
   { href:"/tools/pdf-to-word", title:"PDF 转 Word", description:"文本型 PDF 直接提取可编辑文字，扫描页可 OCR；可同时生成可编辑版和版式保真 DOCX。", keywords:["PDF转Word","PDF转DOCX","扫描PDF转Word","OCR Word"], category:"pdf", popular:true, localOnly:true },
+  { href:"/tools/office-to-pdf", title:"Office 转 PDF", description:"Word、PPT、Excel、ODF、CSV、TXT、RTF 一键转 PDF，批量打包 ZIP，页面预览，本地转换不上传。", keywords:["Office转PDF","Word转PDF","doc转pdf","docx转pdf","PPT转PDF","Excel转PDF","xlsx转pdf","word to pdf"], category:"pdf", popular:true, localOnly:true },
   { href:"/tools/pdf-watermark", title:"PDF 加水印", description:"批量给 PDF 页面添加文字水印。", keywords:["PDF水印","PDF加水印"], category:"pdf", localOnly:true },
   { href:"/tools/pdf-page-numbers", title:"PDF 加页码", description:"给 PDF 所有页面添加连续页码。", keywords:["PDF页码","加页码"], category:"pdf", localOnly:true },
   { href:"/tools/pdf-crop", title:"PDF 裁边", description:"统一裁剪 PDF 页面边距。", keywords:["PDF裁边","裁剪PDF","PDF边距"], category:"pdf", localOnly:true },
@@ -72,6 +78,7 @@ export const ADVANCED_TOOLS: AdvancedToolCard[] = [
   { href:"/tools/pdf-compress", title:"PDF 压缩", description:"扫描件/图片型 PDF 栅格压缩，显示真实前后大小。", keywords:["压缩PDF","PDF太大","PDF减小"], category:"pdf", popular:true, localOnly:true },
   { href:"/tools/pdf-ocr", title:"PDF OCR", description:"扫描 PDF 本地识别文字并导出 TXT。", keywords:["PDF OCR","扫描PDF转文字","PDF文字识别"], category:"pdf", localOnly:true },
   { href:"/tools/pdf-redact", title:"PDF 真脱敏", description:"把敏感区域永久写入导出结果，不能复制恢复。", keywords:["PDF脱敏","删除敏感信息","PDF打码","身份证号"], category:"privacy", popular:true, localOnly:true },
+  { href:"/tools/image-converter", title:"图片格式转换", description:"JPG、PNG、WebP、AVIF、BMP、GIF、TIFF、HEIC 任意互转，批量50张打包ZIP，本地转换不上传。", keywords:["图片格式转换","格式转换","转格式","图片转换","convert","image converter","JPG转PNG","PNG转JPG","WebP转换","HEIC转换","TIFF转换","AVIF转换"], category:"image", popular:true, localOnly:true },
   { href:"/tools/png-to-jpg", title:"PNG 转 JPG", description:"浏览器本地转换，适合上传兼容和减小体积。", keywords:["PNG转JPG","PNG转JPEG"], category:"image", localOnly:true },
   { href:"/tools/jpg-to-png", title:"JPG 转 PNG", description:"JPG/JPEG 直接转 PNG。", keywords:["JPG转PNG","JPEG转PNG"], category:"image", localOnly:true },
   { href:"/tools/webp-to-jpg", title:"WebP 转 JPG", description:"把 WebP 转成兼容性更高的 JPG。", keywords:["WebP转JPG","WebP转JPEG"], category:"image", localOnly:true },
@@ -80,10 +87,12 @@ export const ADVANCED_TOOLS: AdvancedToolCard[] = [
   { href:"/tools/screenshot-redact", title:"截图隐私打码", description:"框选敏感内容，模糊或黑块后本地导出。", keywords:["截图打码","隐私打码","身份证打码","聊天截图"], category:"privacy", popular:true, localOnly:true },
   { href:"/tools/subtitle-tools", title:"字幕 SRT / VTT 工具", description:"字幕整体偏移、SRT/VTT/TXT 转换。", keywords:["SRT","VTT","字幕转换","字幕延迟"], category:"video", localOnly:true },
 
+  { href:"/tools/text-to-speech", title:"文字转语音 / 配音朗读", description:"中文英文男女声配音，长文本分段，导出 MP3/WAV 与同步字幕，本地合成。", keywords:["文字转语音","语音合成","TTS","配音","朗读","text to speech","语音生成"], category:"audio", badge:"AI", popular:true, localOnly:true },
   { href:"/tools/audio-transcription", title:"音频转文字", description:"按分钟转写，导出 TXT / SRT / VTT。", keywords:["音频转文字","录音转文字","语音转文字","SRT"], category:"audio", badge:"AI", popular:true },
   { href:"/tools/video-transcription", title:"视频转文字 / 自动字幕", description:"视频转写并生成字幕文件。", keywords:["视频转文字","自动字幕","视频字幕","SRT"], category:"video", badge:"AI", popular:true },
   { href:"/tools/subtitle-translate", title:"字幕翻译", description:"保留时间轴，只翻译 SRT / VTT 字幕文字。", keywords:["字幕翻译","SRT翻译","VTT翻译","双语字幕"], category:"video", badge:"AI" },
   { href:"/tools/id-photo-ai", title:"AI 证件照换背景", description:"选择常用尺寸和底色，调整人物大小与位置，先免费预览再保存高清照片。", keywords:["证件照","换背景","蓝底照片","白底照片","红底照片"], category:"image", badge:"AI", popular:true, localOnly:true },
+  { href:"/tools/background-remover", title:"图片抠图 / 去背景", description:"人像、商品、宠物一键抠出，透明 PNG 高清导出，可换背景色、渐变和背景图，批量打包。", keywords:["抠图","去背景","透明背景","换背景","商品图抠图","remove background","background remover"], category:"image", badge:"AI", popular:true, localOnly:true },
   { href:"/tools/regex-tester", title:"正则表达式测试", description:"测试正则表达式并查看匹配位置与捕获组。", keywords:["Regex Tester","regex tester"], category:"developer", localOnly:true },
   { href:"/tools/text-diff", title:"文本对比", description:"逐行比较两段文字，快速找到变化。", keywords:["Text Diff","text diff"], category:"developer", localOnly:true },
   { href:"/tools/csv-json", title:"CSV 转 JSON", description:"把 CSV 表格本地转换成结构化 JSON。", keywords:["CSV to JSON","csv json"], category:"developer", localOnly:true },

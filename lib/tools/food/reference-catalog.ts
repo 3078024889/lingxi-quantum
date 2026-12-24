@@ -100,10 +100,11 @@ export function searchReferenceFoods(raw:string,limit=16):FoodChoice[]{
  const international=index.map(({food,text})=>{
   const words=text.split(' ').map(x=>x.endsWith('ies')?x.slice(0,-3)+'y':x.length>3&&x.endsWith('s')?x.slice(0,-1):x);
   if(!tokens.every(t=>words.includes(t)))return null;
-  const score=(text===normalized?1000:0)+(text.startsWith(normalized)?100:0)+(text.includes('raw')?10:0)-text.length/100;
+  const cooked=/cooked|boiled|steamed|roasted|grilled|fried|baked|prepared/.test(text);const rawFood=/\braw\b|uncooked|\bdry\b/.test(text);const condiment=/dressing|sauce|mayonnaise|ketchup/.test(text)&&!/dressing|sauce|mayonnaise|ketchup/.test(normalized);
+  const score=(text===normalized?1000:0)+(text.startsWith(normalized)?100:0)+(cooked?60:0)-(rawFood?80:0)-(condiment?150:0)-text.length/100;
   return {food,score};
  }).filter((x):x is NonNullable<typeof x>=>x!==null).sort((a,b)=>b.score-a.score).slice(0,limit).map(({food})=>({
-  food_id:BASE+food.id,name_zh:food.name,name_en:food.name,displayNames:referenceNames(food.name),source:'USDA FoodData Central · CC0',source_url:`https://fdc.nal.usda.gov/food-details/${food.id}/nutrients`,manualOnly:true,per100:food.n,portions:food.portions.slice(0,8)
+  food_id:BASE+food.id,name_zh:food.name,name_en:food.name,displayNames:referenceNames(food.name),source:'USDA FoodData Central · CC0',source_url:`https://fdc.nal.usda.gov/food-details/${food.id}/nutrients`,manualOnly:true,per100:food.n,portions:food.portions.slice(0,8),state:/\braw\b|uncooked/.test(normalizeReferenceQuery(food.name))?'生' as const:/cooked|boiled|steamed|roasted|grilled|fried|baked|prepared/.test(normalizeReferenceQuery(food.name))?'熟' as const:undefined
  }));
  return [...regional,...international].slice(0,limit);
 }

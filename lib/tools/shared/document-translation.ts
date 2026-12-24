@@ -9,6 +9,56 @@ export type TranslationDocument={segments:TranslationSegment[];finish:(values:Ma
 const checkpoint=(signal:AbortSignal)=>{if(signal.aborted)throw Error('TRANSLATION_CANCELLED')};
 const needsTranslation=(text:string)=>/[\p{L}]/u.test(text);
 const translatedValue=(values:Map<string,string>,id:string)=>id.split('|').map(key=>{const text=values.get(key);if(!text)throw Error('TRANSLATION_INCOMPLETE');return text}).join(' ');
+
+/** Legacy OLE/CFB (.doc/.ppt/.xls): extract main text stream in-browser, no upload. */
+function cfbStreams(bytes:Uint8Array):Map<string,Uint8Array>{
+ const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+ if(bytes.length<512||view.getUint32(0,true)!==0xe011cfd0)throw Error('DOCUMENT_FORMAT_UNSUPPORTED');
+ const sectorSize=1<<view.getUint16(30,true),miniSize=1<<view.getUint16(32,true);
+ const fatSectors=view.getUint32(44,true),firstDir=view.getInt32(48,true),miniCutoff=view.getUint32(56,true);
+ const firstMiniFat=view.getInt32(60,true),miniFatCount=view.getUint32(64,true),firstDifat=view.getInt32(68,true);
+ const sector=(id:number)=>bytes.subarray(512+id*sectorSize,512+(id+1)*sectorSize);
+ const difat:number[]=[];for(let i=0;i<109;i++){const id=view.getInt32(76+i*4,true);if(id>=0)difat.push(id)}
+ let next=firstDifat,guard=0;
+ while(next>=0&&guard++<100){const sec=sector(next),v=new DataView(sec.buffer,sec.byteOffset,sec.byteLength);for(let i=0;i<sectorSize/4-1;i++){const id=v.getInt32(i*4,true);if(id>=0)difat.push(id)}next=v.getInt32(sectorSize-4,true)}
+ const fat:number[]=[];
+ for(const id of difat.slice(0,Math.max(fatSectors,1))){const sec=sector(id),v=new DataView(sec.buffer,sec.byteOffset,sec.byteLength);for(let i=0;i<sectorSize/4;i++)fat.push(v.getInt32(i*4,true))}
+ const chain=(start:number,table:number[],size:number,read:(id:number)=>Uint8Array)=>{
+  const parts:Uint8Array[]=[];let id=start,steps=0;
+  while(id>=0&&steps++<100000){parts.push(read(id));id=table[id]??-1}
+  const out=new Uint8Array(parts.length*size);parts.forEach((part,i)=>out.set(part.subarray(0,size),i*size));return out;
+ };
+ const dirBytes=chain(firstDir,fat,sectorSize,sector);
+ const entries:Array<{name:string;type:number;start:number;size:number}>=[];
+ for(let off=0;off+128<=dirBytes.length;off+=128){
+  const v=new DataView(dirBytes.buffer,dirBytes.byteOffset+off,128);
+  const nameLen=v.getUint16(64,true);if(nameLen<2)continue;
+  const name=new TextDecoder('utf-16le').decode(dirBytes.subarray(off,off+nameLen-2));
+  entries.push({name,type:dirBytes[off+66],start:v.getInt32(116,true),size:v.getUint32(120,true)});
+ }
+ const root=entries.find(e=>e.type===5);
+ const miniStream=root?chain(root.start,fat,sectorSize,sector).subarray(0,root.size):new Uint8Array();
+ const miniFat:number[]=[];
+ if(firstMiniFat>=0){const mf=chain(firstMiniFat,fat,sectorSize,sector);const v=new DataView(mf.buffer,mf.byteOffset,mf.byteLength);for(let i=0;i<Math.min(mf.length/4,miniFatCount*sectorSize/4);i++)miniFat.push(v.getInt32(i*4,true))}
+ const streams=new Map<string,Uint8Array>();
+ for(const entry of entries){
+  if(entry.type!==2)continue;
+  const data=entry.size<miniCutoff&&miniStream.length
+   ?chain(entry.start,miniFat,miniSize,id=>miniStream.subarray(id*miniSize,(id+1)*miniSize))
+   :chain(entry.start,fat,sectorSize,sector);
+  streams.set(entry.name,data.subarray(0,entry.size));
+ }
+ return streams;
+}
+function legacyParagraphs(stream:Uint8Array):string[]{
+ const text=new TextDecoder('utf-16le',{fatal:false}).decode(stream);
+ const runs=text.split(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffd]+/)
+  .flatMap(part=>part.split(/\r+/))
+  .map(part=>part.replace(/[\u0007\t]+/g,' ').trim())
+  .filter(part=>part.length>=3&&(/\s/.test(part)||(/[\u4e00-\u9fff]/.test(part)&&part.length>=6))&&/\p{L}/u.test(part)&&([...part].filter(c=>/[\p{L}\p{N} .,;:!?'"()\-/@%&]/u.test(c)).length/part.length)>.85);
+ return [...new Set(runs)].slice(0,4000);
+}
+
 export async function prepareTranslationDocument(file:File,signal:AbortSignal):Promise<TranslationDocument>{
  checkpoint(signal);if(file.size>40*1024*1024)throw Error('DOCUMENT_TOO_LARGE');
  const ext=file.name.split('.').pop()?.toLowerCase(),segments:TranslationSegment[]=[];
@@ -61,6 +111,19 @@ export async function prepareTranslationDocument(file:File,signal:AbortSignal):P
   return {segments,pages:0,dispose:noDispose,finish:async(values,_layout,s)=>{
    for(const part of parts){checkpoint(s);for(const item of part.nodes){item.node.textContent=item.prefix+translatedValue(values,item.id).trim()+item.suffix;if(item.node.parentElement?.localName==='t')item.node.parentElement.setAttribute('xml:space','preserve')}zip.file(part.path,new XMLSerializer().serializeToString(part.dom))}
    return zip.generateAsync({type:'blob',mimeType:file.type||'application/octet-stream',compression:'DEFLATE'});
+  }};
+ }
+ if(['doc','ppt','xls'].includes(ext||'')){
+  const streams=cfbStreams(new Uint8Array(await file.arrayBuffer()));
+  const wanted=ext==='doc'?['WordDocument']:ext==='ppt'?['PowerPoint Document']:['Workbook','Book'];
+  const stream=wanted.map(name=>streams.get(name)).find(Boolean);
+  if(!stream)throw Error('DOCUMENT_FORMAT_UNSUPPORTED');
+  const paragraphs=legacyParagraphs(stream).filter(needsTranslation);
+  if(!paragraphs.length)throw Error('NO_TEXT');
+  const ids=paragraphs.map(text=>add(text));
+  return {segments,pages:0,dispose:noDispose,finish:async(values,_layout,s)=>{
+   checkpoint(s);
+   return new Blob([ids.map(id=>translatedValue(values,id)).join('\n\n')],{type:'text/plain;charset=utf-8'});
   }};
  }
  if(ext!=='pdf')throw Error('DOCUMENT_FORMAT_UNSUPPORTED');

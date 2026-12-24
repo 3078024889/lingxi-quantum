@@ -3,7 +3,7 @@ export type ResizeFitMode="smart"|"cover"|"contain"|"stretch";
 export type ResizeOutputMime="image/jpeg"|"image/png"|"image/webp";
 export type ResizeRequest={
  width:number;height:number;fit:ResizeFitMode;focusX?:number;focusY?:number;background?:string;
- output?:ResizeOutputMime;quality?:number;allowUpscale?:boolean;
+ output?:ResizeOutputMime;quality?:number;allowUpscale?:boolean;dpi?:number;
 };
 export type ResizeResult={
  blob:Blob;width:number;height:number;sourceWidth:number;sourceHeight:number;cropped:boolean;cropMethod?:string;
@@ -53,7 +53,36 @@ export async function resizeImagePro(file:File,r:ResizeRequest):Promise<ResizeRe
        x.drawImage(bmp,c.x,c.y,c.width,c.height,Math.round((tw-dw)/2),Math.round((th-dh)/2),dw,dh);
      }else x.drawImage(bmp,c.x,c.y,c.width,c.height,0,0,tw,th);
    }
-   return{blob:await blob(out,type,q),width:tw,height:th,sourceWidth:bmp.width,sourceHeight:bmp.height,cropped,cropMethod};
+   return{blob:await withDpi(await blob(out,type,q),type,r.dpi),width:tw,height:th,sourceWidth:bmp.width,sourceHeight:bmp.height,cropped,cropMethod};
  }finally{bmp.close?.()}
 }
 export function extensionForResizeMime(type:ResizeOutputMime){return type==="image/png"?"png":type==="image/webp"?"webp":"jpg"}
+
+// Embed print density (DPI) without re-encoding pixels: PNG pHYs chunk / JPEG JFIF density.
+// WebP has no standard density field, so it is returned unchanged.
+const CRC_TABLE=(()=>{const t=new Int32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;t[n]=c}return t})();
+function crc32(bytes:Uint8Array){let c=-1;for(const b of bytes)c=CRC_TABLE[(c^b)&0xff]^(c>>>8);return (c^-1)>>>0}
+export async function withDpi(blob:Blob,type:ResizeOutputMime,dpi?:number):Promise<Blob>{
+ if(!dpi||!Number.isFinite(dpi)||dpi<1||dpi>2400||type==="image/webp")return blob;
+ const d=Math.round(dpi),buf=new Uint8Array(await blob.arrayBuffer());
+ if(type==="image/png"){
+  // Insert pHYs right after IHDR (8-byte signature + 25-byte IHDR chunk).
+  if(buf.length<33)return blob;
+  const ppm=Math.round(d/0.0254),chunk=new Uint8Array(21),v=new DataView(chunk.buffer);
+  v.setUint32(0,9);chunk.set([0x70,0x48,0x59,0x73],4); // "pHYs"
+  v.setUint32(8,ppm);v.setUint32(12,ppm);chunk[16]=1; // pixels per metre
+  v.setUint32(17,crc32(chunk.subarray(4,17)));
+  return new Blob([buf.subarray(0,33),chunk,buf.subarray(33)],{type});
+ }
+ // JPEG: patch JFIF APP0 density, or insert APP0 after SOI when absent.
+ if(buf.length>2&&buf[0]===0xff&&buf[1]===0xd8){
+  if(buf[2]===0xff&&buf[3]===0xe0&&String.fromCharCode(...buf.subarray(6,10))==="JFIF"){
+   const out=new Uint8Array(buf);out[13]=1; // units: dots per inch
+   out[14]=d>>8;out[15]=d&0xff;out[16]=d>>8;out[17]=d&0xff;
+   return new Blob([out],{type});
+  }
+  const app0=new Uint8Array([0xff,0xe0,0,16,0x4a,0x46,0x49,0x46,0,1,1,1,d>>8,d&0xff,d>>8,d&0xff,0,0]);
+  return new Blob([buf.subarray(0,2),app0,buf.subarray(2)],{type});
+ }
+ return blob;
+}

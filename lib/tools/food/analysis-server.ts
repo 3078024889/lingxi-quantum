@@ -3,6 +3,7 @@ import {createAdminClient} from '@/lib/supabase/admin';
 import {referenceFoodById} from './reference-catalog';
 import {calcLocalFood} from './local-catalog';
 import {calcCompositeFood} from './composite-catalog';
+import {calcDish,isDishId} from './dish-catalog';
 import {calculateReferences,NUTRIENTS,totalMeal,type MealItem} from './meal-calculation';
 import type {AnalysisInput} from './analysis-input';
 
@@ -12,6 +13,7 @@ export async function resolveFoodMeal(inputs:AnalysisInput[]){
   const {food_id,grams}=input;
   const reference=food_id===0?{food_id:0,name_zh:input.label!,name_en:input.label!,per100:input.per100,source:'User-provided nutrition label'}:referenceFoodById(food_id);
   if(reference){const meal=calculateReferences([{food:reference,grams:String(grams)}]);if(!meal)throw new Error('INVALID_FOOD_ITEMS');out.push(meal.items[0]);continue;}
+  if(isDishId(food_id)){const dish=calcDish(food_id,grams);if(!dish)throw new Error('FOOD_UNAVAILABLE');out.push(dish as MealItem);continue;}
   const composite=calcCompositeFood(food_id,grams);
   if(composite){out.push({...composite,source:'LINGXIFIELD recipe estimate'});continue;}
   const local=calcLocalFood(food_id,grams);

@@ -39,15 +39,16 @@ export default function LongtailDocumentWorkbench({mode}:{mode:LongtailMode}){
    for(const file of files){
     if(mode==="epub-txt")out.push(textBlob(file.name.replace(/\.epub$/i,"")+".txt",await epubToText(file)));
     if(mode==="odt-txt")out.push(textBlob(file.name.replace(/\.odt$/i,"")+".txt",await odtToText(file)));
-    if(mode==="ics-csv")out.push(textBlob(file.name.replace(/\.ics$/i,"")+".csv",calendarToCsv(await file.text()),"text/csv;charset=utf-8"));
-    if(mode==="vcf-csv")out.push(textBlob(file.name.replace(/\.vcf$/i,"")+".csv",contactsToCsv(await file.text()),"text/csv;charset=utf-8"));
+    if(mode==="ics-csv")out.push(textBlob(file.name.replace(/\.ics$/i,"")+".csv","\uFEFF"+calendarToCsv(await file.text()),"text/csv;charset=utf-8"));
+    if(mode==="vcf-csv")out.push(textBlob(file.name.replace(/\.vcf$/i,"")+".csv","\uFEFF"+contactsToCsv(await file.text()),"text/csv;charset=utf-8"));
    }
    setResults(out);
   }catch{setError(plainText(lang,'fileError'))}
   finally{setBusy(false)}
  }
  return <div className="space-y-4">
-  <FileDropzone accept={accept} multiple append maxFiles={50} maxSizeMB={mode==="ics-csv"||mode==="vcf-csv"?10:50} files={files} onChange={f=>{setFiles(f);setResults([]);setError("")}} disabled={busy}/>
+  <FileDropzone accept={accept} multiple append authorize={mode!=="ics-csv"&&mode!=="vcf-csv"} normalizeDocuments={false} maxFiles={50} maxSizeMB={mode==="ics-csv"||mode==="vcf-csv"?10:50} files={files} onChange={f=>{setFiles(f);setResults([]);setError("")}} disabled={busy}/>
+  {(mode==='ics-csv'||mode==='vcf-csv')&&<p className="rounded-xl border border-[var(--lx-line)] bg-[var(--lx-soft)] px-4 py-3 text-sm font-medium text-[var(--lx-ink)]">{lang==='zh'?'免费不限次 · 在浏览器本地处理，文件不上传。导出的 CSV 带 UTF-8 BOM 标记，Excel 打开不乱码。':'Free, unlimited · processed locally, nothing uploaded. CSV includes a UTF-8 BOM so Excel opens it cleanly.'}</p>}
   {(mode==='ics-csv'||mode==='vcf-csv')&&<p className="text-sm text-[var(--lx-muted)]">{lang==='zh'?'姓名、电话等按文字保存，避免表格软件把它们当成计算公式。导出的 CSV 用于表格查看，特殊内容前可能含有保护空白。':'Names and phone numbers are saved as text. CSVs are intended for spreadsheet viewing; formula-like fields may contain a protective leading tab.'}</p>}
 
   <button disabled={!files.length||busy} onClick={run} className="rounded-xl bg-[var(--lx-ink)] px-5 py-2.5 text-sm text-[var(--lx-bg)] disabled:opacity-40"><ToolUiText text={busy?"处理中…":"开始处理"} /></button>

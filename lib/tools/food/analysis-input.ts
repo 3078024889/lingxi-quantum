@@ -16,7 +16,7 @@ export function parseFoodGroups(value:unknown):AnalysisInput[][] {
       for(const key of NUTRIENTS){
         const n=x.per100[key];
         if(n==null){per100[key]=null;continue;}
-        const max=key==='kcal'?900:key==='sodium_mg'?100000:100;
+        const max=key==='kcal'?900:key.endsWith('_mg')?100000:key==='vitamin_c_mg'?10000:100;
         if(typeof n!=='number'||!Number.isFinite(n)||n<0||n>max)throw new Error('INVALID_LABEL');
         per100[key]=n;
       }
