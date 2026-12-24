@@ -1,0 +1,279 @@
+# Standard production release for both sites. Manual trigger only:
+# no push builds, so free-tier build minutes / bandwidth are spent
+# only when a human decides to ship.
+#
+# .com  Cloudflare OpenNext Worker. Builds a versioned candidate Worker
+#       (lingxifield-com-<sha12>, workers.dev only, no prod routes),
+#       smoke-tests it, then scripts/cloudflare/deploy-production-cutover.mjs
+#       flips only the apex wildcard route and auto-rolls-back on failure.
+#       Credentials: existing environment `cloudflare-production` secrets
+#       CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID.
+# .cn   Aliyun ECS (2GB). CI builds the standalone tarball (never build on
+#       the ECS), uploads it as an artifact, and — only when the ECS SSH
+#       secrets exist — ships it over SSH and swaps the release symlink
+#       with health-check rollback (scripts/ops/deploy-cn-release.sh).
+#       Without SSH secrets the job still produces the artifact and
+#       prints the one manual command, instead of failing red.
+name: Deploy production (com / cn)
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Which site to deploy
+        type: choice
+        options: [both, com, cn]
+        default: both
+      ref:
+        description: Branch or SHA to deploy
+        type: string
+        default: codex/lingxifield-facelift-preview
+      cutover:
+        description: ".com: flip apex route after smoke test (off = candidate only)"
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy-com:
+    if: inputs.target == 'both' || inputs.target == 'com'
+    environment: cloudflare-production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 58
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      NODE_OPTIONS: --max-old-space-size=6144
+      NEXT_PUBLIC_TOOL_PASS_ENFORCED: 'true'
+      NEXT_PUBLIC_TOOL_FREE_ACCEPTANCE: 'true'
+      NEXT_PUBLIC_SITE_URL: https://lingxifield.com
+      NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - name: Resolve candidate name from commit
+        run: |
+          echo "CANDIDATE_NAME=lingxifield-com-$(git rev-parse --short=12 HEAD)" >> "$GITHUB_ENV"
+          echo "DEPLOY_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+      - uses: pnpm/action-setup@v4
+        with: { version: 11.28.0, run_install: false }
+      - uses: actions/setup-node@v4
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - name: Check required inputs without printing values
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo '::error::Missing environment secret CLOUDFLARE_API_TOKEN'; exit 1; }
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo '::error::Missing environment secret CLOUDFLARE_ACCOUNT_ID'; exit 1; }
+          test -n "$NEXT_PUBLIC_SUPABASE_URL" || { echo '::error::Missing repo variable NEXT_PUBLIC_SUPABASE_URL'; exit 1; }
+          test -n "$NEXT_PUBLIC_SUPABASE_ANON_KEY" || { echo '::error::Missing repo variable NEXT_PUBLIC_SUPABASE_ANON_KEY'; exit 1; }
+      - name: Install and typecheck
+        run: |
+          pnpm install --frozen-lockfile
+          timeout 8m pnpm exec tsc --noEmit --incremental false
+      - name: Build OpenNext runtime and offload oversized assets to R2
+        run: |
+          set -Eeuo pipefail
+          bash scripts/ci/install-build-font.sh
+          pnpm add -D @opennextjs/cloudflare@1.20.16 wrangler@4.158.0 --save-exact
+          pnpm exec opennextjs-cloudflare build
+          node scripts/cloudflare/stage-large-public-assets.mjs
+          node scripts/cloudflare/stage-r2-public-assets.mjs --audit
+      - name: Snapshot anonymous HTML for edge static hot paths
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          {
+            printf 'SUPABASE_URL="%s"\n' "$NEXT_PUBLIC_SUPABASE_URL"
+            printf 'SUPABASE_ANON_KEY="%s"\n' "$NEXT_PUBLIC_SUPABASE_ANON_KEY"
+            printf 'SUPABASE_PUBLISHABLE_KEY="%s"\n' "$NEXT_PUBLIC_SUPABASE_ANON_KEY"
+            printf 'NEXT_PUBLIC_SUPABASE_URL="%s"\n' "$NEXT_PUBLIC_SUPABASE_URL"
+            printf 'NEXT_PUBLIC_SUPABASE_ANON_KEY="%s"\n' "$NEXT_PUBLIC_SUPABASE_ANON_KEY"
+          } > .dev.vars
+          chmod 600 .dev.vars
+          pnpm exec wrangler dev --local --ip 127.0.0.1 --port 8787 --log-level error > "$RUNNER_TEMP/render-worker.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; rm -f .dev.vars' EXIT
+          ready=0
+          for i in $(seq 1 70); do
+            status="$(curl -sS --noproxy '*' --max-time 3 -o /dev/null -w '%{http_code}' http://127.0.0.1:8787/api/health || true)"
+            if [[ "$status" == 200 ]]; then ready=1; break; fi
+            sleep 2
+          done
+          test "$ready" = 1
+          mkdir -p .open-next/assets/__lingxi_edge_static__
+          for mapping in ':/landing' 'siai:siai' 'tools:tools' 'tools/pass:tools-pass' 'ai-wallet:ai-wallet' 'sasi:sasi' 'sasi/marketplace:marketplace' 'about:about' 'announcements:announcements'; do
+            route="${mapping%%:*}"; file="${mapping#*:}"; file="${file#/}"
+            curl --noproxy '*' -fSs --retry 2 --max-time 55 \
+              -H 'Host: lingxifield.com' -H 'X-Forwarded-Proto: https' \
+              "http://127.0.0.1:8787/$route" \
+              -o ".open-next/assets/__lingxi_edge_static__/$file.html"
+            echo "EDGE_SNAPSHOT route=/$route"
+          done
+          kill "$pid" 2>/dev/null || true
+          wait "$pid" 2>/dev/null || true
+          trap 'rm -f .dev.vars' EXIT
+          node scripts/cloudflare/patch-critical-static-html-20261108.mjs
+      - name: Build candidate config (no production routes)
+        run: |
+          set -Eeuo pipefail
+          node <<'NODE'
+          const fs = require('node:fs');
+          const j = JSON.parse(fs.readFileSync('wrangler.jsonc', 'utf8'));
+          if ((j.r2_buckets || []).length !== 1 || j.r2_buckets[0].bucket_name !== 'lingxifield-com-large-public')
+            throw Error('R2_BINDING_UNEXPECTED');
+          j.name = process.env.CANDIDATE_NAME;
+          j.workers_dev = true;
+          j.services = [
+            { binding: 'LINGXI_COM_LEGACY_GATEWAY', service: 'lingxifield-com-static-gateway-canary-20261107' },
+            { binding: 'LINGXI_PUBLIC_CATALOG_FALLBACK', service: 'lingxifield-com-celestial-20261109' },
+          ];
+          j.upload_source_maps = false;
+          delete j.route; delete j.routes;
+          // Commerce stays behind the specialized admin-facade routes,
+          // exactly as in the current production Worker.
+          j.vars = {
+            NEXT_PUBLIC_SITE_URL: 'https://lingxifield.com',
+            NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
+            NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+            SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
+            SUPABASE_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+            SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+            TOOL_PASS_COMMERCE_READY: 'false',
+            SASI_MARKET_SALES_ENABLED: 'false',
+            SASI_MARKET_UPLOADS_ENABLED: 'false',
+            SASI_MARKET_PAYOUTS_ENABLED: 'false',
+            SASI_MARKET_DELIVERY_ENABLED: 'false',
+            SOFTWARE_COMMERCE_READY: 'false',
+            ALIPAY_ENABLED: 'false',
+            PAYPAL_ENABLED: 'false',
+            WECHAT_ENABLED: 'false',
+          };
+          fs.writeFileSync('wrangler.candidate.jsonc', JSON.stringify(j, null, 2));
+          const again = JSON.parse(fs.readFileSync('wrangler.candidate.jsonc', 'utf8'));
+          if (again.name !== process.env.CANDIDATE_NAME || again.routes || again.route)
+            throw Error('UNSAFE_PRODUCTION_ROUTE_CONFIG');
+          console.log('CANDIDATE_CONFIG_OK ' + again.name);
+          NODE
+          pnpm exec wrangler deploy --config wrangler.candidate.jsonc --minify --dry-run --outdir "$RUNNER_TEMP/cf-dry-run"
+      - name: Deploy candidate Worker (workers.dev only)
+        run: |
+          set -Eeuo pipefail
+          pnpm exec wrangler deploy --config wrangler.candidate.jsonc --minify --no-upload-source-maps --keep-vars 2>&1 | tee "$RUNNER_TEMP/candidate-deploy.log"
+          url="$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' "$RUNNER_TEMP/candidate-deploy.log" | head -1)"
+          test -n "$url"
+          echo "CANDIDATE_URL=$url" >> "$GITHUB_ENV"
+          echo "Candidate: $url (sha $DEPLOY_SHA)"
+      - name: Smoke-test candidate
+        run: |
+          set -Eeuo pipefail
+          for path in / /tools /tools/e-sign-pdf /sitemap.xml /api/health; do
+            code=000
+            for i in $(seq 1 12); do
+              code="$(curl -sS --max-time 20 -o /dev/null -w '%{http_code}' "$CANDIDATE_URL$path" || true)"
+              [ "$code" = 200 ] && break
+              sleep 5
+            done
+            echo "SMOKE $path HTTP_$code"
+            test "$code" = 200
+          done
+      - name: Cut over apex route (auto-rollback on failure)
+        if: inputs.cutover
+        env:
+          CANDIDATE_WORKER: ${{ env.CANDIDATE_NAME }}
+        run: node scripts/cloudflare/deploy-production-cutover.mjs
+      - name: Verify production
+        if: inputs.cutover
+        run: |
+          set -Eeuo pipefail
+          for path in / /tools /sitemap.xml; do
+            code="$(curl -sS --max-time 25 -o /dev/null -w '%{http_code}' "https://lingxifield.com$path")"
+            echo "PROD https://lingxifield.com$path HTTP_$code"
+            test "$code" = 200
+          done
+          echo "Deployed $DEPLOY_SHA to lingxifield.com via $CANDIDATE_NAME"
+
+  deploy-cn:
+    if: inputs.target == 'both' || inputs.target == 'cn'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      NODE_OPTIONS: --max-old-space-size=6144
+      LINGXI_SELFHOST_BUILD: '1'
+      NEXT_PUBLIC_SITE_URL: https://lingxifield.cn
+      NEXT_PUBLIC_TOOL_PASS_ENFORCED: 'true'
+      NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+      ECS_SSH_HOST: ${{ secrets.ECS_SSH_HOST }}
+      ECS_SSH_USER: ${{ secrets.ECS_SSH_USER }}
+      ECS_SSH_KEY: ${{ secrets.ECS_SSH_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with: { version: 11.28.0, run_install: false }
+      - uses: actions/setup-node@v4
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - name: Build standalone package in CI (never on the 2GB ECS)
+        run: |
+          set -Eeuo pipefail
+          test -n "$NEXT_PUBLIC_SUPABASE_URL" || { echo '::error::Missing repo variable NEXT_PUBLIC_SUPABASE_URL'; exit 1; }
+          test -n "$NEXT_PUBLIC_SUPABASE_ANON_KEY" || { echo '::error::Missing repo variable NEXT_PUBLIC_SUPABASE_ANON_KEY'; exit 1; }
+          bash scripts/ci/install-build-font.sh
+          pnpm install --frozen-lockfile
+          pnpm build
+          test -s .next/standalone/server.js
+          install -d .next/standalone/.next
+          cp -a .next/static .next/standalone/.next/static
+          cp -a public .next/standalone/public
+          cp .next/BUILD_ID .next/standalone/.next/BUILD_ID
+          sha="$(git rev-parse HEAD)"
+          printf '%s\n' "$sha" > .next/standalone/RELEASE_SOURCE_SHA
+          tar -C .next/standalone -czf "cn-standalone-$sha.tar.gz" .
+          sha256sum "cn-standalone-$sha.tar.gz" > "cn-standalone-$sha.sha256"
+          echo "DEPLOY_SHA=$sha" >> "$GITHUB_ENV"
+          ls -lh "cn-standalone-$sha.tar.gz"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cn-standalone-${{ env.DEPLOY_SHA }}
+          path: |
+            cn-standalone-*.tar.gz
+            cn-standalone-*.sha256
+          retention-days: 14
+      - name: Ship to ECS over SSH (skipped until secrets exist)
+        run: |
+          set -Eeuo pipefail
+          if [ -z "$ECS_SSH_HOST" ] || [ -z "$ECS_SSH_USER" ] || [ -z "$ECS_SSH_KEY" ]; then
+            echo "::warning::ECS SSH secrets not configured; artifact uploaded only."
+            echo "Manual finish: download artifact cn-standalone-$DEPLOY_SHA, scp it to the ECS, then run:"
+            echo "  bash scripts/ops/deploy-cn-release.sh /path/cn-standalone-$DEPLOY_SHA.tar.gz $DEPLOY_SHA"
+            exit 0
+          fi
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$ECS_SSH_KEY" > ~/.ssh/ecs_deploy_key
+          chmod 600 ~/.ssh/ecs_deploy_key
+          ssh_opts="-i ~/.ssh/ecs_deploy_key -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20"
+          scp $ssh_opts "cn-standalone-$DEPLOY_SHA.tar.gz" scripts/ops/deploy-cn-release.sh \
+            "$ECS_SSH_USER@$ECS_SSH_HOST:/tmp/"
+          ssh $ssh_opts "$ECS_SSH_USER@$ECS_SSH_HOST" \
+            "bash /tmp/deploy-cn-release.sh /tmp/cn-standalone-$DEPLOY_SHA.tar.gz $DEPLOY_SHA"
+          rm -f ~/.ssh/ecs_deploy_key
+      - name: Verify .cn production
+        if: env.ECS_SSH_HOST != ''
+        run: |
+          set -Eeuo pipefail
+          for path in / /tools /sitemap.xml; do
+            code="$(curl -sS --max-time 25 -o /dev/null -w '%{http_code}' "https://lingxifield.cn$path")"
+            echo "PROD https://lingxifield.cn$path HTTP_$code"
+            test "$code" = 200
+          done
+          urls="$(curl -sS --max-time 25 https://lingxifield.cn/sitemap.xml | grep -c '<url>' || true)"
+          echo "CN sitemap URL count: $urls"
