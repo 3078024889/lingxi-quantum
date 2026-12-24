@@ -23,7 +23,9 @@ import ResultPanel from "./ResultPanel";
 import ErrorExplain from "./ErrorExplain";
 import ResizeImageWorkbench from "./ResizeImageWorkbench";
 import CompressImageWorkbench from "./CompressImageWorkbench";
+import PdfToXlsxWorkbench from "./PdfToXlsxWorkbench";
 import ImageToPdfWorkbench from "./ImageToPdfWorkbench";
+import MergePdfWorkbench from "./MergePdfWorkbench";
 import TimestampProWorkbench from "./TimestampProWorkbench";
 import QrProWorkbench from "./QrProWorkbench";
 import { convertImage, compressImageToTarget, stripImageMetadata } from "@/lib/tools/shared/image-canvas";
@@ -56,6 +58,8 @@ export default function ToolWorkbench({ tool }: Props) {
   if (tool.slug === "resize-image") return <ResizeImageWorkbench tool={tool} />;
   if (tool.slug === "compress-image" || tool.slug.startsWith("compress-image-to-")) return <CompressImageWorkbench tool={tool} />;
   if (tool.slug === "image-to-pdf") return <ImageToPdfWorkbench />;
+  if (tool.slug === "merge-pdf") return <MergePdfWorkbench toolId="merge-pdf" />;
+  if (tool.slug === "pdf-to-xlsx") return <PdfToXlsxWorkbench />;
 
   return <FileToolWorkbench tool={tool} />;
 }
@@ -388,11 +392,11 @@ async function runFileTool(
           :`Saved ${out.textLines} lines of source text to Excel. No table was detected.`,
       };
     }catch(error){
-      if(error instanceof Error&&error.message==="PDF_TABLE_TEXT_NOT_FOUND"){
+      if(error instanceof Error&&(error.message==="NO_TEXT_LAYER"||error.message==="PDF_TABLE_TEXT_NOT_FOUND")){
         return {
           ok:false,
-          reasonZh:"这个 PDF 没有可直接提取的文字表格，可能是扫描件或图片型 PDF。",
-          reasonEn:"This PDF has no extractable text table. It may be a scanned or image-based PDF.",
+          reasonZh:"这个 PDF 没有可提取的文字层，属于扫描件或图片型 PDF。",
+          reasonEn:"This PDF has no extractable text layer. It is a scanned or image-based PDF.",
           hintZh:"请先使用 PDF OCR，再把识别后的表格导出为 Excel。",
           hintEn:"Run PDF OCR first, then export the recognized table to Excel.",
         };

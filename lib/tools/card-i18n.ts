@@ -70,6 +70,7 @@ const TITLES:Record<string,Partial<T>>={
 "pdf-pages":L("PDF 页面整理","PDF Page Organizer","PDFページ整理","PDF 페이지 정리","Organiser les pages PDF","PDF-Seiten ordnen","Organizar páginas PDF","Organizar páginas PDF","تنظيم صفحات PDF"),
 "pdf-editor":L("PDF 编辑","PDF Editor","PDF編集","PDF 편집","Éditeur PDF","PDF-Editor","Editor PDF","Editor PDF","محرر PDF"),
 "e-sign-pdf":L("PDF 电子签名","E-sign PDF","PDF電子署名","PDF 전자서명","Signer un PDF","PDF elektronisch signieren","Firmar PDF","Assinar PDF","توقيع PDF"),
+"office-to-pdf":L("Office 转 PDF","Office to PDF","OfficeをPDFへ","Office를 PDF로","Office vers PDF","Office zu PDF","Office a PDF","Office para PDF","Office إلى PDF"),
 "document-copy-layout":L("证件复印排版","Document Copy Layout","証明書コピー配置","문서 복사 배치","Mise en page de document","Dokument-Kopierlayout","Maquetar documento","Layout de cópia","تنسيق نسخة المستند"),
 "rotate-video":L("视频旋转 / 方向纠正","Rotate Video","動画回転","동영상 회전","Rotation vidéo","Video drehen","Rotar vídeo","Girar vídeo","تدوير الفيديو"),
 "video-toolkit":L("视频压缩 / 裁剪 / 提取音频","Video Toolkit","動画圧縮 / 切り抜き / 音声抽出","영상 압축 / 자르기 / 오디오 추출","Outils vidéo","Video-Werkzeuge","Herramientas de vídeo","Ferramentas de vídeo","أدوات الفيديو"),

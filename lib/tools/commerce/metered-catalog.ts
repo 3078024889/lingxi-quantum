@@ -1,11 +1,15 @@
 // Original free tool exports. Existing paid tools keep their own payment contracts.
+// Long-tail single-purpose PDF tools (crop/flatten/grayscale/metadata/annotations/
+// rasterize/compare/inspect/bookmarks/attachments/search/overlay/bates/page-size/
+// viewer-preferences/halve-pages/pages-per-sheet/web-optimize) are intentionally
+// NOT metered: free with no daily cap, local processing, SEO landing + funnel
+// to the batch PDF workbench. Security tools (protect/unlock/permissions) stay metered.
 export const METERED_EXPORT_TOOL_ID="metered-tool-export";
 export const DAILY_FREE_EXPORTS=5;
 // Text-note creation has server-side metering; paid file sharing keeps its contract.
 export const METERED_OPERATION_TOOL_IDS=['burn-after-read'] as const;
 export const METERED_TOOL_IDS=[
   "document-translate",
-  "url-to-video",
   "avif-to-jpg",
   "base64-encode-decode",
   "batch-image",
@@ -36,9 +40,6 @@ export const METERED_TOOL_IDS=[
   "pdf-pages",
   "pdf-watermark",
   "pdf-page-numbers",
-  "pdf-crop",
-  "pdf-flatten",
-  "pdf-compare",
   "pdf-to-text",
   "pdf-to-markdown",
   "jfif-to-jpg",
@@ -50,11 +51,6 @@ export const METERED_TOOL_IDS=[
   "ics-to-csv",
   "vcf-to-csv",
   "uuid-generator",
-  "pdf-rasterize",
-  "pdf-pages-per-sheet",
-  "pdf-remove-metadata",
-  "pdf-halve-pages",
-  "pdf-search",
   "rotate-video",
   "reverse-video",
   "loop-video",
@@ -89,21 +85,10 @@ export const METERED_TOOL_IDS=[
   "video-toolkit",
   "webp-to-jpg",
   "xlsx-to-csv",
-  "pdf-overlay",
   "pdf-header-footer",
-  "pdf-bates-numbering",
-  "pdf-viewer-preferences",
-  "pdf-remove-annotations",
-  "pdf-grayscale",
-  "pdf-page-size",
-  "pdf-metadata-editor",
   "pdf-protect",
   "pdf-unlock",
   "pdf-permissions",
-  "pdf-web-optimize",
-  "pdf-inspect",
-  "pdf-attachments",
-  "pdf-bookmarks",
   "ai-image-check",
   "ai-video-audio-check"
 ] as const;

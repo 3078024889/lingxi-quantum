@@ -27,7 +27,7 @@ const securityHeaders = [
 ];
 
 const nextConfig = {
-  outputFileTracingIncludes:{'/api/sasi/**':['./scripts/runtime/verify-generated-video.cjs','./scripts/runtime/assemble-generated-episode.cjs','./node_modules/@ffmpeg/core/dist/umd/ffmpeg-core.js','./node_modules/@ffmpeg/core/dist/umd/ffmpeg-core.wasm'],'/api/internal/sasi/**':['./scripts/runtime/verify-generated-video.cjs','./scripts/runtime/assemble-generated-episode.cjs','./node_modules/@ffmpeg/core/dist/umd/ffmpeg-core.js','./node_modules/@ffmpeg/core/dist/umd/ffmpeg-core.wasm']},
+
   images: {
     formats: ["image/avif", "image/webp"],
   },
@@ -46,6 +46,20 @@ const nextConfig = {
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
       {
+        // Quota guard: versioned browser-side models/WASM are immutable; let
+        // Cloudflare/browser cache serve repeat downloads instead of origin bandwidth.
+        source: "/models/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      {
+        source: "/runtime/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      {
+        source: "/pdfjs/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
+      },
+      {
         source: "/images/mini-products/:path*",
         headers: [
           { key: "Access-Control-Allow-Origin", value: "https://mp.weixin.qq.com" },
@@ -56,9 +70,16 @@ const nextConfig = {
   },
   async redirects() {
     return [
-      { source: "/siai/:lang/:id", destination: "/siai", permanent: true },
+      { source: "/siai/:lang(zh|en|ja|ko|fr|de|es|pt|ar)/:id", destination: "/siai", permanent: true },
       { source: "/tools/image-to-pdf-pro", destination: "/tools/image-to-pdf", permanent: true },
+      { source: "/tools/url-to-video", destination: "/tools", permanent: true },
+      { source: "/:lang(en|ja|ko|fr|de|es|pt|ar)/tools/url-to-video", destination: "/:lang/tools", permanent: true },
       { source: "/:lang(en|ja|ko|fr|de|es|pt|ar)/tools/image-to-pdf-pro", destination: "/:lang/tools/image-to-pdf", permanent: true },
+      { source: "/tools/ai-id-photo", destination: "/tools/id-photo-ai", permanent: true },
+      { source: "/:lang(en|ja|ko|fr|de|es|pt|ar)/tools/ai-id-photo", destination: "/:lang/tools/id-photo-ai", permanent: true },
+      { source: "/tools/id-photo", destination: "/tools/id-photo-ai", permanent: true },
+      { source: "/tools/pdf-merge", destination: "/tools/merge-pdf", permanent: true },
+      { source: "/:lang(en|ja|ko|fr|de|es|pt|ar)/tools/pdf-merge", destination: "/:lang/tools/merge-pdf", permanent: true },
       { source: "/tools/pdf-sign", destination: "/tools/e-sign-pdf", permanent: true },
       { source: "/tools/pdf-signature", destination: "/tools/e-sign-pdf", permanent: true },
       { source: "/tools/electronic-signature", destination: "/tools/e-sign-pdf", permanent: true },
@@ -67,5 +88,8 @@ const nextConfig = {
     ];
   },
 };
+
+// Opt in only for the isolated Aliyun standalone artifact job. Normal Next/Cloudflare builds remain unchanged.
+if (process.env.LINGXI_SELFHOST_BUILD === "1") nextConfig.output = "standalone";
 
 module.exports = nextConfig;

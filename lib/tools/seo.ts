@@ -9,6 +9,7 @@ const SITE="https://lingxifield.com";
 type SeoEntry={title:string;description:string;keywords:string[]};
 
 const SEO:Record<string,SeoEntry>={
+ "office-to-pdf":{title:"Office转PDF｜Word/PPT/Excel转PDF、批量打包",description:"在线 Office 转 PDF：DOCX、PPTX、XLSX、ODF、CSV、TXT、RTF 一键转 PDF，批量打包 ZIP，页面预览，浏览器本地转换不上传。",keywords:["Office转PDF","Word转PDF","doc转pdf","docx转pdf","PPT转PDF","Excel转PDF"]},
  "e-sign-pdf":{
   title:"PDF电子签名与电子签章｜在线签字、盖章、骑缝章",
   description:"在线给 PDF 添加手写签名、电子签章、公章图片或骑缝章。上传后定位、调整大小、预览并导出，适合合同签字、PDF盖章等常见场景。",
@@ -19,7 +20,7 @@ const SEO:Record<string,SeoEntry>={
  "pdf-compress":{title:"PDF压缩｜在线减小PDF文件大小",description:"压缩扫描件和图片型 PDF，降低文件体积并尽量保留可用质量。",keywords:["PDF压缩","压缩PDF","PDF变小"]},
  "pdf-pages":{title:"PDF页面整理｜删除、提取、排序页面",description:"重新排列、提取或删除 PDF 页面，快速整理文档页序。",keywords:["PDF页面排序","PDF删除页面","PDF提取页面"]},
  "pdf-redact":{title:"PDF永久脱敏｜遮盖敏感信息",description:"对 PDF 中的身份证号、地址、账号等敏感区域进行不可逆遮盖。",keywords:["PDF脱敏","PDF打码","PDF遮盖"]},
- "pdf-ocr":{title:"扫描PDF文字识别｜提取可复制文字",description:"识别扫描 PDF 中的文字，得到可复制、可整理的文本内容。",keywords:["PDF文字识别","扫描PDF转文字","PDF OCR"]},
+ "pdf-ocr":{title:"扫描PDF文字识别｜生成可搜索PDF",description:"在本机识别扫描 PDF 全文，生成可搜索、可复制的双层 PDF，并导出 Word、Excel、TXT；文件不上传。",keywords:["PDF文字识别","扫描PDF转文字","PDF OCR","扫描件转可搜索PDF","PDF识别成Word","PDF识别成Excel"]},
  "pdf-to-jpg":{title:"PDF转JPG｜把PDF每页导出为图片",description:"把 PDF 页面转换为 JPG 图片并保存。",keywords:["PDF转JPG","PDF转图片","PDF转JPEG"]},
  "image-to-pdf-pro":{title:"图片转PDF｜多张图片合成一个PDF",description:"把 JPG、PNG 等多张图片按顺序排版并生成 PDF。",keywords:["图片转PDF","JPG转PDF","PNG转PDF"]},
  "ocr":{title:"图片文字识别｜图片转文字",description:"从照片、截图和扫描图片中识别并提取可复制文字。",keywords:["图片转文字","图片文字识别","截图转文字","OCR"]},
@@ -28,13 +29,13 @@ const SEO:Record<string,SeoEntry>={
  "subtitle-translate":{title:"字幕翻译｜保留时间轴翻译SRT/VTT",description:"翻译 SRT、VTT 字幕内容并保留原有时间轴结构。",keywords:["字幕翻译","SRT翻译","VTT翻译","视频字幕翻译"]},
  "subtitle-tools":{title:"字幕工具｜SRT/VTT转换与时间轴调整",description:"调整字幕时间、转换 SRT/VTT/TXT，整理字幕文件。",keywords:["SRT工具","VTT工具","字幕时间轴"]},
  "video-toolkit":{title:"在线视频工具｜压缩、裁剪、提取音频",description:"处理常见视频任务：压缩、裁剪、提取音频并保存结果。",keywords:["视频压缩","视频裁剪","视频提取音频"]},
- "video-dubbing":{title:"视频翻译配音｜尚未开放",description:"尚未开放，现在不能当作已上线、可免费使用或已完成的工具。",keywords:["视频配音","视频翻译","翻译配音"]},
+ "video-dubbing":{title:"视频翻译配音｜生成英语配音和字幕",description:"将视频或音频转成英语配音，保存为 MP4 或 WAV，另可下载字幕。语音识别、翻译和配音在设备上完成。",keywords:["视频配音","视频翻译","翻译配音"]},
  "image-watermark-remover":{title:"图片去水印｜修复选中区域",description:"框选图片中需要移除的水印或覆盖区域并修复背景。仅处理有权使用的内容。",keywords:["图片去水印","去水印","图片修复"]},
  "batch-image-watermark-remover":{title:"批量图片去水印｜多图同位置处理",description:"批量处理多张图片相同位置的水印或覆盖区域。",keywords:["批量去水印","图片批量去水印"]},
  "video-watermark-remover":{title:"视频去水印｜处理固定区域",description:"处理视频中的固定水印区域并导出结果。仅处理有权使用的内容。",keywords:["视频去水印","去视频水印"]},
  "temp-mail":{title:"临时邮箱｜接收验证码与一次性邮件",description:"创建临时邮箱，用于接收验证码、确认链接和一次性通知。",keywords:["临时邮箱","一次性邮箱","验证码邮箱"]},
  "burn-after-read":{title:"阅后即焚｜一次性私密链接",description:"发送文字和附件，设置有效期与查看次数，访问后按规则失效。",keywords:["阅后即焚","一次性链接","私密分享"]},
- "id-photo-ai":{title:"证件照换底｜尚未开放",description:"尚未开放，现在不能当作已上线、可免费使用或已完成的工具。",keywords:["证件照换底","白底证件照","蓝底证件照","红底证件照"]},
+ "id-photo-ai":{title:"AI证件照｜合格检测、换底色、规格库与打印排版",description:"上传正面照自动检测是否合格（遮脸、歪头、露耳、清晰度），浏览器本地抠图换白底蓝底红底，一寸二寸护照签证等规格即时预览，导出高清电子版与一版多张打印版。",keywords:["AI证件照","证件照换底","白底证件照","蓝底证件照","红底证件照","一寸照片","证件照制作"]},
  "food-calorie":{title:"食物热量估算｜记录一餐的食物与卡路里",description:"记录食物和份量，估算一餐的热量与营养信息。",keywords:["卡路里计算","食物热量","热量估算"]},
  "heic-local":{title:"HEIC转JPG｜iPhone照片转JPG",description:"把 iPhone 常见 HEIC/HEIF 照片转换为 JPG。",keywords:["HEIC转JPG","HEIF转JPG","苹果照片转JPG"]},
  "avif-to-jpg":{title:"AVIF转JPG｜在线图片格式转换",description:"把 AVIF 图片转换为更通用的 JPG。",keywords:["AVIF转JPG","AVIF转换"]},
