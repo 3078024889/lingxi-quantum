@@ -28,12 +28,11 @@ export function publicToolSurface():PublicToolSurfaceItem[]{
   map.set(href,{href,slug:tool.slug,titleZh:toolTitle("zh",tool.slug,tool.titleZh),titleEn:toolTitle("en",tool.slug,tool.titleEn),
    descZh:tool.oneLinerZh,descEn:tool.oneLinerEn,kind:toolDisplayKind(category),category,localOnly:Boolean(tool.localOnly),source:"registry"});
  }
- // Keep the HEIC alternate route available to direct links, with one card in the directory.
+ // Legacy duplicates (image-to-pdf-pro, heic-local) 301 to canonical slugs; never list them as cards.
  // One directory entry for merging: pdf-merge-split stays as an SEO page
  // rendering the same ultimate workbench, but is not a second card.
- const hiddenAlternates=new Set(["image-to-pdf-pro","pdf-merge-split",...hiddenPageTools]);
+ const hiddenAlternates=new Set(["image-to-pdf-pro","heic-local","pdf-merge-split",...hiddenPageTools]);
 
- if(map.has("/tools/heic-to-jpg"))hiddenAlternates.add("heic-local");
  for(const tool of ADVANCED_TOOLS){
   const slug=tool.href.replace(/^\/tools\//,"");
   if(hiddenAlternates.has(slug))continue;

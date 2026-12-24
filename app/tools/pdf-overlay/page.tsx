@@ -1,7 +1,9 @@
 import type {Metadata} from "next";
 import AdvancedToolPage from "@/components/tools/AdvancedToolPage";
-import PdfLongtailFunnel from "@/components/tools/PdfLongtailFunnel";
+import PdfQuotaBanner from "@/components/tools/PdfQuotaBanner";
 import PdfFinishingWorkbench from "@/components/tools/PdfFinishingWorkbench";
+import LxText from "@/components/LxText";
+import ToolGuide from "@/components/seo/ToolGuide";
 import {languageAlternates} from "@/lib/seo/global-seo";
 export const metadata:Metadata={title:"PDF 叠加｜灵犀场",description:"把一份 PDF 页面叠加到另一份 PDF，适合抬头纸、背景和统一模板。",alternates:{canonical:"/tools/pdf-overlay",languages:languageAlternates("/tools/pdf-overlay")}};
-export default function Page(){return <AdvancedToolPage title="PDF 叠加" intro="把抬头纸、背景或模板直接叠加到 PDF 页面。"><PdfLongtailFunnel slug="pdf-overlay"/><PdfFinishingWorkbench mode="overlay"/></AdvancedToolPage>}
+export default function Page(){return <AdvancedToolPage title={<LxText {...{"zh": "PDF 叠加", "en": "Overlay PDFs", "ja": "PDFを重ねる", "ko": "PDF 겹치기", "fr": "Superposer des PDF", "de": "PDFs überlagern", "es": "Superponer PDF", "pt": "Sobrepor PDFs", "ar": "تراكب ملفات PDF"}}/>} intro={<LxText {...{"zh": "把抬头纸、背景或模板叠加到 PDF 页面，可等比适配、调透明度、选页范围。", "en": "Overlay letterhead, backgrounds or templates onto PDF pages, with fit, opacity and page-range options.", "ja": "レターヘッドや背景、テンプレートをPDFに重ねます。フィット、不透明度、ページ範囲を選べます。", "ko": "레터헤드, 배경, 서식을 PDF 페이지에 겹칩니다. 맞춤, 투명도, 페이지 범위를 고를 수 있습니다.", "fr": "Superposez en-tête, fond ou modèle sur les pages PDF, avec ajustement, opacité et plage de pages.", "de": "Briefpapier, Hintergründe oder Vorlagen auf PDF-Seiten legen – mit Anpassung, Deckkraft und Seitenbereich.", "es": "Superpone membrete, fondo o plantilla en las páginas PDF, con ajuste, opacidad y rango de páginas.", "pt": "Sobreponha papel timbrado, fundo ou modelo às páginas PDF, com ajuste, opacidade e intervalo de páginas.", "ar": "ضع الترويسة أو الخلفية أو القالب فوق صفحات PDF مع الملاءمة والشفافية ونطاق الصفحات."}}/>} guide={<ToolGuide slug="pdf-overlay"/>}><PdfQuotaBanner slug="pdf-overlay"/><PdfFinishingWorkbench mode="overlay"/></AdvancedToolPage>}

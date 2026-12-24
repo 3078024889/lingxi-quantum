@@ -14,7 +14,7 @@ function getModel():Promise<Classifier>{
  return loading;
 }
 async function extractSpeechSegment(file:File):Promise<Float32Array>{
- if(file.size>40*1024*1024)throw Error("Audio file exceeds 40 MB browser-analysis limit");
+ if(file.size>40*1024*1024)throw Error("tooBig");
  const ctx=new AudioContext();
  let decoded:AudioBuffer;
  try{decoded=await ctx.decodeAudioData(await file.arrayBuffer())}
@@ -35,7 +35,7 @@ async function extractSpeechSegment(file:File):Promise<Float32Array>{
  const rendered=await offline.startRendering();
  return new Float32Array(rendered.getChannelData(0));
 }
-export default function OptionalAIVoiceAnalysis({file,lang}:{file:File;lang:LingxiLang}){
+export default function OptionalAIVoiceAnalysis({file,lang,onScore}:{file:File;lang:LingxiLang;onScore?:(score:number|null)=>void}){
  const zh=lang==="zh";
  const [state,setState]=useState<"idle"|"busy"|"done"|"silent"|"error">("idle");
  const [syntheticIndicator,setSyntheticIndicator]=useState(false);
@@ -51,7 +51,8 @@ export default function OptionalAIVoiceAnalysis({file,lang}:{file:File;lang:Ling
    const top=list.reduce<Prediction|undefined>((best,current)=>!best||current.score>best.score?current:best,undefined);
    if(!top||!["fake","real"].includes(top.label.toLowerCase()))throw Error("The model returned no supported class");
    setSyntheticIndicator(top.label.toLowerCase()==="fake");setState("done");
-  }catch(e){setMessage(e instanceof Error?e.message:String(e));setState("error")}
+   const fake=list.find(x=>x.label.toLowerCase()==="fake");onScore?.(fake?fake.score:(top.label.toLowerCase()==="fake"?top.score:1-top.score));
+  }catch{onScore?.(null);setMessage(zh?"可能是浏览器解不了这个音频编码，或检测模型下载中断。来源签名结果仍可参考；可先转成 MP3/WAV 再试。":"This browser may not decode the audio codec, or the detector download was interrupted. The provenance result still stands; try MP3/WAV.");setState("error")}
  }
  return <div className="mt-3 space-y-2 border-t pt-3 text-sm">
   <p className="font-semibold"><ToolUiText text={zh?"人声 AI 合成痕迹分析":"AI-speech indicator analysis"} /></p>

@@ -11,7 +11,7 @@ const PASS_TOOLS=new Set([
   "audio-transcription","batch-image-watermark-remover","burn-after-read-file",
   "e-sign-pdf","food-calorie","id-photo-ai","image-watermark-remover","pdf-editor",
   "subtitle-translate","temp-mail-batch","video-dubbing","video-transcription",
-  "video-watermark-remover",
+  "video-watermark-remover","privacy-cleaner","temp-mail",
 ]);
 
 const COPY:Record<LingxiLang,string>={

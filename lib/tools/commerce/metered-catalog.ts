@@ -1,10 +1,13 @@
 // 表格数据类（xlsx-to-csv/csv-to-xlsx/csv-json/ics-to-csv/vcf-to-csv）全免费不限次引流，不在此列。
 // Original free tool exports. Existing paid tools keep their own payment contracts.
 // Long-tail single-purpose PDF tools (crop/flatten/grayscale/metadata/annotations/
-// rasterize/compare/inspect/bookmarks/attachments/search/overlay/bates/page-size/
-// viewer-preferences/halve-pages/pages-per-sheet/web-optimize) are intentionally
-// NOT metered: free with no daily cap, local processing, SEO landing + funnel
-// to the batch PDF workbench. Security tools (protect/unlock/permissions) stay metered.
+// rasterize/inspect/search/bates/page-size/viewer-preferences/halve-pages/
+// pages-per-sheet/web-optimize) are intentionally NOT metered: free with no
+// daily cap, local processing, SEO landing + funnel to the batch PDF workbench.
+// The PDF workspace family (pdf-workspace/compare/overlay/attachments/bookmarks)
+// follows the unified rule instead: 1 free use/day, admins 10/day, pass
+// unlimited — disclosed on the first screen by PdfQuotaBanner. One whole job
+// counts once even when it needs two input files. Security tools stay metered.
 export const METERED_EXPORT_TOOL_ID="metered-tool-export";
 export const DAILY_FREE_EXPORTS=5;
 // Text-note creation has server-side metering; paid file sharing keeps its contract.
@@ -24,10 +27,8 @@ export const METERED_TOOL_IDS=[
   "docx-to-txt",
   "file-compare",
   "file-type-detector",
-  "heic-local",
   "heic-to-jpg",
   "image-to-pdf",
-  "image-to-pdf-pro",
   "image-converter",
   "jpg-to-png",
   "long-image",
@@ -62,6 +63,11 @@ export const METERED_TOOL_IDS=[
   "svg-to-png",
   "video-toolkit",
   "webp-to-jpg",
+  "pdf-workspace",
+  "pdf-compare",
+  "pdf-overlay",
+  "pdf-attachments",
+  "pdf-bookmarks",
   "pdf-header-footer",
   "pdf-protect",
   "pdf-unlock",

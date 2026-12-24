@@ -39,6 +39,8 @@ export function coreToolSurface(tools:PublicToolSurfaceItem[]):PublicToolSurface
 export function coreToolIcon(slug:string){return CORE_TOOL_WORKSPACES.find(entry=>entry.slug===slug)?.icon||slug}
 
 /** Old size-specific search links share the same daily tool, never extra free uses. */
+const QUOTA_SLUG_ALIASES:Record<string,string>={'image-to-pdf-pro':'image-to-pdf','heic-local':'heic-to-jpg'};
 export function quotaToolSlug(slug:string){
- return /^compress-image-to-(20|50|100|200|500)kb$/.test(slug)?'compress-image':slug;
+ if(/^compress-image-to-(20|50|100|200|500)kb$/.test(slug))return 'compress-image';
+ return QUOTA_SLUG_ALIASES[slug]??slug;
 }

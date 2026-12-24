@@ -5,10 +5,10 @@ import {languageAlternates} from "@/lib/seo/global-seo";
 
 export const metadata:Metadata={
  title:"视频定格 / Stop Motion｜灵犀场",
- description:"按时间间隔抽帧重新组成定格视频，可追加倒放生成 Boomerang 效果。",
+ description:"选乐高动画、手绘逐帧、云朵延时等预设，按间隔抽帧组成定格视频，可加往返效果，本地处理不上传。",
  alternates:{canonical:"/tools/stop-motion-video",languages:languageAlternates("/tools/stop-motion-video")}
 };
 
 export default function Page(){
- return <AdvancedToolPage title="视频定格 / Stop Motion" intro="按时间间隔抽帧重新组成定格视频，可追加倒放生成 Boomerang 效果。"><VideoToolkitWorkbench initialMode="stop-motion" standalone/></AdvancedToolPage>
+ return <AdvancedToolPage title="视频定格 / Stop Motion" intro="选乐高动画、手绘逐帧、云朵延时等预设，按间隔抽帧组成定格视频，可加往返效果，本地处理不上传。"><VideoToolkitWorkbench initialMode="stop-motion" standalone/></AdvancedToolPage>
 }

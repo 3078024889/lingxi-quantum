@@ -110,6 +110,7 @@ export const GLOBAL_TOOL_CATALOG=[
   {slug:"heic-local",zh:"HEIC 本地转换",en:"Local HEIC Converter",mode:"local" as const},
   {slug:"heic-to-jpg",zh:"HEIC 转 JPG",en:"HEIC to JPG",mode:"local" as const},
   {slug:"id-photo-ai",zh:"AI 证件照",en:"AI ID Photo",mode:"online" as const},
+  {slug:"remove-bg-alternative",zh:"remove.bg 替代抠图",en:"Remove.bg Alternative",mode:"local" as const},
   {slug:"background-remover",zh:"图片抠图去背景",en:"Background Remover",mode:"local" as const},
   {slug:"image-to-pdf",zh:"图片转 PDF",en:"Images to PDF",mode:"local" as const},
   {slug:"image-to-pdf-pro",zh:"图片转 PDF",en:"Images to PDF Pro",mode:"local" as const},

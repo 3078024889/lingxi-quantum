@@ -72,6 +72,8 @@ const nextConfig = {
     return [
       { source: "/siai/:lang(zh|en|ja|ko|fr|de|es|pt|ar)/:id", destination: "/siai", permanent: true },
       { source: "/tools/image-to-pdf-pro", destination: "/tools/image-to-pdf", permanent: true },
+      { source: "/tools/heic-local", destination: "/tools/heic-to-jpg", permanent: true },
+      { source: "/:lang(en|ja|ko|fr|de|es|pt|ar)/tools/heic-local", destination: "/:lang/tools/heic-to-jpg", permanent: true },
       { source: "/tools/url-to-video", destination: "/tools", permanent: true },
       { source: "/:lang(en|ja|ko|fr|de|es|pt|ar)/tools/url-to-video", destination: "/:lang/tools", permanent: true },
       { source: "/:lang(en|ja|ko|fr|de|es|pt|ar)/tools/image-to-pdf-pro", destination: "/:lang/tools/image-to-pdf", permanent: true },

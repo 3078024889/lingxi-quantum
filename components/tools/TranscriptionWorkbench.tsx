@@ -12,6 +12,7 @@ import ResultPanel from './ResultPanel';
 import {draftFiles,loadPaidTaskDraft,newPaidTaskDraftId,savePaidTaskDraft} from "@/lib/tools/workspace/paid-task-draft";
 import {useLingxiLang} from "@/lib/lingxi-i18n";
 import {plainText,type PlainCopyKey} from "@/lib/tools/plain-copy";
+import VideoLongtailQuota from "@/components/tools/VideoLongtailQuota";
 
 const SOURCE_LANGUAGES=[
  ["zh","中文"],["en","English"],["ja","日本語"],["ko","한국어"],["fr","Français"],
@@ -87,10 +88,11 @@ export default function TranscriptionWorkbench({video=false}:{video?:boolean}){
   try{await navigator.clipboard.writeText(text);setCopied(true);setTimeout(()=>setCopied(false),1600)}catch{}
  }
  return <div className={styles.split}><div>
+  <div className="mb-3"><VideoLongtailQuota/></div>
   <p className="mb-3 rounded-xl border border-[var(--lx-line)] bg-[var(--lx-soft)] px-4 py-3 text-sm leading-6 text-[var(--lx-muted)]">
    {zh
-    ?`免费额度：每个工具每账户每 IP 免费 1 次，管理员每天每工具免费 10 次；超出后购买工具包更划算。支持 MP3、WAV、M4A、AAC、OGG、OPUS、FLAC${video?"，以及 MP4、MOV 等视频":""}，单文件上限 250MB、时长建议不超过 3 小时。全部在你的浏览器里识别，录音不上传。首次使用需下载语音模型（快速模式约 44MB），之后保存在浏览器中秒开。`
-    :`Free: 1 use per tool per account/IP (admins 10/day per tool); beyond that a ToolPass is better value. MP3, WAV, M4A, AAC, OGG, OPUS, FLAC${video?", plus MP4/MOV video":""}, up to 250MB and about 3 hours. Recognition runs in your browser — recordings are never uploaded. First use downloads the speech model (~44MB in Fast mode), then it is cached.`}
+    ?`支持 MP3、WAV、M4A、AAC、OGG、OPUS、FLAC${video?"，以及 MP4、MOV 等视频":""}，单文件上限 250MB、时长建议不超过 3 小时。全部在你的浏览器里识别，录音不上传。首次使用需下载语音模型（快速模式约 44MB），之后保存在浏览器中秒开。`
+    :`MP3, WAV, M4A, AAC, OGG, OPUS, FLAC${video?", plus MP4/MOV video":""}, up to 250MB and about 3 hours. Recognition runs in your browser — recordings are never uploaded. First use downloads the speech model (~44MB in Fast mode), then it is cached.`}
   </p>
   <FileDropzone accept={video?"video/*,audio/*,.mp4,.mov,.m4v,.mkv,.webm,.wav,.mp3,.m4a,.aac,.ogg,.opus,.flac":"audio/*,.wav,.mp3,.m4a,.aac,.ogg,.opus,.flac"} files={files} onChange={f=>{setAuthorizedInput(Boolean(f[0]));generation.current++;abortRef.current?.abort();setDraftReady(false);setFiles(f);setSegments([]);original.current=[];setError(null);setDraftId(f[0]?newPaidTaskDraftId():"")}} disabled={busy||!restored} kind="media" maxSizeMB={250}/>
   <ol className="mt-3 list-decimal space-y-1 pl-5 text-sm text-[var(--lx-muted)]">

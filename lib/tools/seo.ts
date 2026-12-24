@@ -43,6 +43,7 @@ const SEO:Record<string,SeoEntry>={
  "temp-mail":{title:"临时邮箱｜接收验证码与一次性邮件",description:"创建临时邮箱，用于接收验证码、确认链接和一次性通知。",keywords:["临时邮箱","一次性邮箱","验证码邮箱"]},
  "burn-after-read":{title:"阅后即焚｜一次性私密链接",description:"发送文字和附件，设置有效期与查看次数，访问后按规则失效。",keywords:["阅后即焚","一次性链接","私密分享"]},
  "id-photo-ai":{title:"AI证件照｜合格检测、换底色、规格库与打印排版",description:"上传正面照自动检测是否合格（遮脸、歪头、露耳、清晰度），浏览器本地抠图换白底蓝底红底，一寸二寸护照签证等规格即时预览，导出高清电子版与一版多张打印版。",keywords:["AI证件照","证件照换底","白底证件照","蓝底证件照","红底证件照","一寸照片","证件照制作"]},
+ "remove-bg-alternative":{title:"remove.bg 替代｜抠图不限次、本地不上传、批量20张",description:"remove.bg 独立站已关闭。灵犀场抠图：透明 PNG 高清导出、换背景、批量 20 张 ZIP，浏览器本地处理不上传，每天免费试 1 次；工具包 7 天 ¥29，100+ 工具不限次。",keywords:["remove.bg alternative","remove bg alternative","抠图替代","remove.bg替代","在线抠图","批量抠图","background remover alternative"]},
  "background-remover":{title:"图片抠图去背景｜透明PNG、换背景、批量抠图",description:"在线抠图：人像、商品、宠物一键去背景，导出透明 PNG 高清图，可换纯色、渐变或背景图，批量打包 ZIP，浏览器本地处理不上传。",keywords:["抠图","去背景","透明背景","换背景","商品图抠图","人像抠图","背景去除"]},
  "food-calorie":{title:"食物热量估算｜记录一餐的食物与卡路里",description:"记录食物和份量，估算一餐的热量与营养信息。",keywords:["卡路里计算","食物热量","热量估算"]},
  "heic-local":{title:"HEIC转JPG｜iPhone照片转JPG",description:"把 iPhone 常见 HEIC/HEIF 照片转换为 JPG。",keywords:["HEIC转JPG","HEIF转JPG","苹果照片转JPG"]},

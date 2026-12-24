@@ -10,6 +10,7 @@ import {toolPassUiText} from "@/lib/tools/commerce/toolpass-premium-copy";
 import {usePreferredCurrency} from "@/components/CurrencyPreferenceProvider";
 import {ALL_TOOLS_PASS_CATALOG,allToolsPassOffer,type AllToolsPassSku} from "@/lib/tools/commerce/all-tools-pass";
 import premium from "./ToolPassPremium.module.css";
+import {MARKET_COMPARE,COMPARE_SOURCES} from "@/lib/tools/comparison-copy";
 
 type Language="zh"|"en"|"ja"|"ko"|"fr"|"de"|"es"|"pt"|"ar";
 const COPY:Record<Language,{
@@ -315,6 +316,13 @@ export default function AllToolsPassPage(){
     <h2>{COMPARE[(lang in COMPARE?lang:"en") as Language].heading}</h2>
     <table><thead><tr><th scope="col"></th><th scope="col">{COMPARE[(lang in COMPARE?lang:"en") as Language].freeCol}</th><th scope="col">{COMPARE[(lang in COMPARE?lang:"en") as Language].passCol}</th></tr></thead>
     <tbody>{COMPARE[(lang in COMPARE?lang:"en") as Language].rows.map(row=><tr key={row[0]}><th scope="row">{row[0]}</th><td>{row[1]}</td><td>{row[2]}</td></tr>)}</tbody></table>
+   </section>
+   <section className={premium.compare} aria-label={MARKET_COMPARE[(lang in MARKET_COMPARE?lang:"en") as Language].heading}>
+    <h2>{MARKET_COMPARE[(lang in MARKET_COMPARE?lang:"en") as Language].heading}</h2>
+    <p><strong>{MARKET_COMPARE[(lang in MARKET_COMPARE?lang:"en") as Language].anchor}</strong></p>
+    <table><thead><tr><th scope="col">{MARKET_COMPARE[(lang in MARKET_COMPARE?lang:"en") as Language].taskCol}</th><th scope="col">{MARKET_COMPARE[(lang in MARKET_COMPARE?lang:"en") as Language].elsewhereCol}</th><th scope="col">{MARKET_COMPARE[(lang in MARKET_COMPARE?lang:"en") as Language].lingxiCol}</th></tr></thead>
+    <tbody>{[...MARKET_COMPARE[(lang in MARKET_COMPARE?lang:"en") as Language].rows,MARKET_COMPARE[(lang in MARKET_COMPARE?lang:"en") as Language].total].map(row=><tr key={row[0]}><th scope="row">{row[0]}</th><td>{row[1]}</td><td>{row[2]}</td></tr>)}</tbody></table>
+    <p>{MARKET_COMPARE[(lang in MARKET_COMPARE?lang:"en") as Language].footnote} {COMPARE_SOURCES.map(src=><span key={src.label}><a href={src.url} target="_blank" rel="noopener noreferrer">{src.label}</a>{" · "}</span>)}</p>
    </section>
   </div>
   <h2 className={premium.sectionHeading}><LxText zh="账户余额与购买" en="Balance and purchase" ja="残高と購入" ko="잔액 및 구매" fr="Solde et achat" de="Guthaben und Kauf" es="Saldo y compra" pt="Saldo e compra" ar="الرصيد والشراء"/></h2>
