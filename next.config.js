@@ -27,6 +27,13 @@ const securityHeaders = [
 ];
 
 const nextConfig = {
+  webpack(config) {
+    // kokoro-js (browser TTS) transitively references onnxruntime-node's
+    // native .node binary, which webpack cannot parse. The browser build
+    // uses onnxruntime-web; stub the node binding out of every bundle.
+    config.resolve.alias = { ...config.resolve.alias, "onnxruntime-node": false };
+    return config;
+  },
 
   images: {
     formats: ["image/avif", "image/webp"],
