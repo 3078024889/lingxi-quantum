@@ -6,6 +6,9 @@ import type { ToolMeta } from "./types";
  * 状态 live = 本仓库已实现直接处理；planned = 仅目录占位，不假装可用。
  */
 export const TOOLS: ToolMeta[] = [
+  {slug:'pdf-workspace',category:'pdf',status:'live',localOnly:true,dedicatedRoute:true,titleZh:'PDF 页面整理',titleEn:'Organize PDF pages',oneLinerZh:'在一个工作区合并、拆分、旋转、删除和拖动排序页面。',oneLinerEn:'Merge, split, rotate, remove and reorder PDF pages in one workspace.',related:['compress-pdf','pdf-editor','pdf-to-jpg']},
+  {slug:'image-workspace',category:'image',status:'live',localOnly:true,dedicatedRoute:true,titleZh:'图片编辑工作区',titleEn:'Image workspace',oneLinerZh:'裁剪、缩放、签名和添加水印，拖动即可调整。',oneLinerEn:'Crop, resize, sign and watermark images with direct manipulation.',related:['compress-image','image-to-pdf','remove-exif']},
+  {slug:"password-generator",category:"utility",status:"live",localOnly:true,dedicatedRoute:true,titleZh:"密码生成器",titleEn:"Password Generator",oneLinerZh:"在浏览器本地生成随机密码，不上传、不保存。",oneLinerEn:"Generate cryptographically random passwords locally without uploading or saving them.",keywords:["随机密码","password generator"],related:["file-hash","base64-encode-decode"]},
   { slug: "ai-image-check", category: "image", status: "live", localOnly: true, dedicatedRoute: true, titleZh: "AI 图片检测", titleEn: "AI Image Analysis", oneLinerZh: "查看图片是否存在 AI 生成特征，并了解检测依据与适用范围。", oneLinerEn: "Review possible AI-generation indicators in an image, with clear limitations.", keywords: ["AI图片真假检测", "AI图片来源", "C2PA图片验证"], related: ["file-type-detector", "remove-exif"] },
   { slug: "ai-video-audio-check", category: "file", status: "live", localOnly: true, dedicatedRoute: true, titleZh: "AI 视频与音频检测", titleEn: "AI Video and Audio Analysis", oneLinerZh: "分析视频中的代表性画面或音频中的人声，查看可能的 AI 合成痕迹。", oneLinerEn: "Analyze selected video frames or speech for possible AI-generation indicators.", keywords: ["AI视频真假检测", "AI音频真假检测", "C2PA视频验证"], related: ["file-type-detector", "ai-image-check"] },
 
@@ -62,7 +65,10 @@ export const TOOLS: ToolMeta[] = [
     titleEn: "Compress Image",
     oneLinerZh: "降低图片体积，尽量保留观感。直接处理。",
     oneLinerEn: "Shrink image size while keeping visual quality. Download the processed result when it is ready.",
-    accept: "image/*,.jpg,.jpeg,.png,.webp",
+    accept: "image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp",
+    multiple: true,
+    maxFiles: 20,
+    maxSizeMB: 40,
     related: ["compress-image-to-100kb", "resize-image", "remove-exif"],
   },
   {
@@ -74,7 +80,10 @@ export const TOOLS: ToolMeta[] = [
     titleEn: "Compress Image to 100KB",
     oneLinerZh: "自动逼近目标大小，尽量不超过 100KB，并保留尽可能高的质量。",
     oneLinerEn: "Automatically approach 100KB without exceeding it, keeping the highest possible quality.",
-    accept: "image/*,.jpg,.jpeg,.png,.webp",
+    accept: "image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp",
+    multiple: true,
+    maxFiles: 20,
+    maxSizeMB: 40,
     related: ["compress-image-to-50kb", "compress-image-to-200kb", "compress-image"],
   },
   {
@@ -86,7 +95,10 @@ export const TOOLS: ToolMeta[] = [
     titleEn: "Compress Image to 20KB",
     oneLinerZh: "报名照、头像等场景：自动压到约 20KB 以内。",
     oneLinerEn: "For avatars and form uploads: approach 20KB automatically.",
-    accept: "image/*",
+    accept: "image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp",
+    multiple: true,
+    maxFiles: 20,
+    maxSizeMB: 40,
     related: ["compress-image-to-50kb", "compress-image-to-100kb"],
   },
   {
@@ -98,7 +110,10 @@ export const TOOLS: ToolMeta[] = [
     titleEn: "Compress Image to 50KB",
     oneLinerZh: "自动逼近 50KB，不超限，尽量保质量。",
     oneLinerEn: "Approach 50KB without exceeding the limit.",
-    accept: "image/*",
+    accept: "image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp",
+    multiple: true,
+    maxFiles: 20,
+    maxSizeMB: 40,
     related: ["compress-image-to-20kb", "compress-image-to-100kb"],
   },
   {
@@ -110,7 +125,10 @@ export const TOOLS: ToolMeta[] = [
     titleEn: "Compress Image to 200KB",
     oneLinerZh: "自动逼近 200KB 上限。",
     oneLinerEn: "Approach a 200KB cap automatically.",
-    accept: "image/*",
+    accept: "image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp",
+    multiple: true,
+    maxFiles: 20,
+    maxSizeMB: 40,
     related: ["compress-image-to-100kb", "compress-image-to-500kb"],
   },
   {
@@ -122,7 +140,10 @@ export const TOOLS: ToolMeta[] = [
     titleEn: "Compress Image to 500KB",
     oneLinerZh: "自动逼近 500KB 上限。",
     oneLinerEn: "Approach a 500KB cap automatically.",
-    accept: "image/*",
+    accept: "image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp",
+    multiple: true,
+    maxFiles: 20,
+    maxSizeMB: 40,
     related: ["compress-image-to-200kb", "compress-image"],
   },
   {

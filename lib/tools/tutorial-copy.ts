@@ -1,4 +1,5 @@
 import type {SeoLocale} from '@/lib/seo/global-seo';
+import {acceptanceNotice} from './commerce/acceptance-copy';
 const COPY={
  zh:['操作教程','常见问题','为什么处理较慢？','大文件和首次使用可能需要更长时间。处理时保持页面打开；可以先用小文件试一下。','怎样保存或发给朋友？','先检查结果，再选择“保存文件”或“发送文件”。若微信转发没有下一步，可先存到“文件”，再到微信聊天中添加文件附件。','什么时候需要付费？','有体验额度的工具可先体验；需付费时会显示本次金额，确认后才继续。已经生成的同一份结果重复保存或发送不会重复计次。','选择要处理的文件，或粘贴文字、链接。','选择本次需要的功能和选项，再开始处理。','检查结果；保留原件，保存或发送需要的文件。'],
  en:['Step-by-step guide','Frequently asked questions','Why is processing slow?','Large files and first use may take longer. Keep the page open; try a small file first.','How can I save or send the result?','Review the result, then choose Save file or Send file. If forwarding to WeChat stalls, save to Files and attach it from inside the WeChat chat.','When is payment required?','Try the included allowance where available. Any charge is shown for confirmation before continuing. Saving or sending the same generated result again does not count twice.','Choose a file, or paste text or a link.','Choose the function and options you need, then start.','Review the result, keep the original, and save or send the files you need.'],
@@ -10,21 +11,23 @@ const COPY={
  pt:['Guia passo a passo','Perguntas frequentes','Por que demora?','Arquivos grandes e o primeiro uso podem demorar. Mantenha a página aberta e teste um arquivo pequeno.','Como salvar ou enviar?','Confira e escolha Salvar ou Enviar. Se o WeChat travar, salve em Arquivos e anexe pela conversa.','Quando é preciso pagar?','Use a cota de teste disponível. O custo é confirmado antes de continuar. Salvar ou enviar o mesmo resultado novamente não conta duas vezes.','Escolha um arquivo ou cole texto ou um link.','Escolha a função e as opções e inicie.','Confira, guarde o original e salve ou envie o resultado.'],
  ar:['دليل الاستخدام','أسئلة شائعة','لماذا تستغرق المعالجة وقتاً؟','الملفات الكبيرة والاستخدام الأول قد يستغرقان وقتاً أطول. أبق الصفحة مفتوحة وجرّب ملفاً صغيراً.','كيف أحفظ النتيجة أو أرسلها؟','راجع النتيجة ثم اختر الحفظ أو الإرسال. إذا توقف WeChat فاحفظ في الملفات ثم أرفق من داخل المحادثة.','متى يلزم الدفع؟','استخدم حصة التجربة المتاحة. يُعرض السعر للتأكيد قبل المتابعة. إعادة حفظ النتيجة نفسها أو إرسالها لا تُحسب مرتين.','اختر ملفاً أو الصق نصاً أو رابطاً.','اختر الوظيفة والإعدادات ثم ابدأ.','راجع النتيجة واحتفظ بالأصل ثم احفظ أو أرسل.'],
 } as const;
-export function tutorialCopy(locale:SeoLocale){return COPY[locale]||COPY.en}
+export function tutorialCopy(locale:SeoLocale,freeAcceptance=false):readonly string[]{
+ const copy=COPY[locale]||COPY.en;
+ return freeAcceptance?copy.map((value,index)=>index===7?acceptanceNotice(locale):value):copy;
+}
 
 
-type GuideGroup = "file"|"pdf"|"pdfEditor"|"pdfSign"|"pdfMerge"|"pdfSplit"|"image"|"audio"|"audioCleanup"|"video"|"text"|"qr"|"ocr"|"privacy"|"translate"|"web";
+type GuideGroup = "file"|"compress"|"pdf"|"pdfEditor"|"pdfSign"|"pdfMerge"|"pdfSplit"|"image"|"audio"|"audioCleanup"|"video"|"text"|"qr"|"ocr"|"privacy"|"translate"|"web";
 const GUIDE_GROUP_BY_SLUG:Record<string,GuideGroup>={
  "pdf-editor":"pdfEditor","e-sign-pdf":"pdfSign","pdf-pages":"pdf","pdf-merge-split":"pdfMerge","merge-pdf":"pdfMerge","split-pdf":"pdfSplit","compress-pdf":"pdf","pdf-compress":"pdf","pdf-crop":"pdf","pdf-redact":"pdf","pdf-to-jpg":"pdf","pdf-to-xlsx":"pdf","pdf-watermark":"pdf","pdf-metadata-editor":"pdf","pdf-compare":"pdf","pdf-flatten":"pdf","pdf-permissions":"pdf","pdf-protect":"pdf","pdf-unlock":"pdf","pdf-overlay":"pdf","pdf-page-numbers":"pdf","pdf-pages-per-sheet":"pdf","pdf-search":"pdf","pdf-to-text":"pdf","pdf-to-word":"pdf","pdf-to-markdown":"pdf","pdf-web-optimize":"pdf","pdf-inspect":"pdf","pdf-attachments":"pdf","pdf-bates-numbering":"pdf","pdf-bookmarks":"pdf","pdf-rasterize":"pdf","pdf-grayscale":"pdf","pdf-halve-pages":"pdf","pdf-remove-metadata":"pdf","pdf-remove-annotations":"pdf","pdf-viewer-preferences":"pdf","pdf-page-size":"pdf",
- "png-to-jpg":"image","jpg-to-png":"image","webp-to-jpg":"image","compress-image":"image","compress-image-to-20kb":"image","compress-image-to-50kb":"image","compress-image-to-100kb":"image","compress-image-to-200kb":"image","compress-image-to-500kb":"image","resize-image":"image","remove-exif":"image","heic-to-jpg":"image","heic-local":"image","avif-to-jpg":"image","bmp-to-png":"image","gif-to-jpg":"image","ico-to-png":"image","jfif-to-jpg":"image","svg-to-png":"image","long-image":"image","image-to-pdf":"image","image-to-pdf-pro":"image","batch-image":"image","image-watermark-remover":"image","batch-image-watermark-remover":"image","screenshot-redact":"image","handwriting-ocr":"image","id-photo-ai":"image",
+ "png-to-jpg":"image","jpg-to-png":"image","webp-to-jpg":"image","compress-image":"compress","compress-image-to-20kb":"compress","compress-image-to-50kb":"compress","compress-image-to-100kb":"compress","compress-image-to-200kb":"compress","compress-image-to-500kb":"compress","resize-image":"image","remove-exif":"image","heic-to-jpg":"image","heic-local":"image","avif-to-jpg":"image","bmp-to-png":"image","gif-to-jpg":"image","ico-to-png":"image","jfif-to-jpg":"image","svg-to-png":"image","long-image":"image","image-to-pdf":"image","image-to-pdf-pro":"image","batch-image":"image","image-watermark-remover":"image","batch-image-watermark-remover":"image","screenshot-redact":"image","handwriting-ocr":"image","id-photo-ai":"image",
  "audio-transcription":"audio","audio-cleanup":"audioCleanup","video-transcription":"audio",
  "video-toolkit":"video","video-dubbing":"video","video-watermark-remover":"video","rotate-video":"video","reverse-video":"video","loop-video":"video","stop-motion-video":"video",
- "text-counter":"text","remove-duplicate-lines":"text","remove-empty-lines":"text","url-encode-decode":"text","base64-encode-decode":"text","json-formatter":"text","timestamp-converter":"text","csv-json":"text","text-diff":"text","regex-tester":"text","url-parser":"text","jwt-decoder":"text","number-base-converter":"text","uuid-generator":"text","cron-parser":"text","md5-sha256":"text","xml-formatter":"text",
+ "text-counter":"text","remove-duplicate-lines":"text","remove-empty-lines":"text","url-encode-decode":"text","base64-encode-decode":"text","json-formatter":"text","timestamp-converter":"text","csv-json":"text","text-diff":"text","regex-tester":"text","url-parser":"text","jwt-decoder":"text","number-base-converter":"text","uuid-generator":"text","cron-parser":"text","md5-sha256":"file","xml-formatter":"text",
  "qr-code-generator":"qr","qr-code-reader":"qr","qr-safe-reader":"qr",
  "ocr":"ocr","pdf-ocr":"ocr",
  "privacy-cleaner":"privacy","burn-after-read":"privacy","temp-mail":"privacy",
  "document-translate":"translate","image-translator":"translate","subtitle-translate":"translate","video-translate":"translate",
- "url-to-video":"web"
 };
 const TASK_GUIDES:Record<SeoLocale,Record<GuideGroup,readonly [string,string,string]>>={
  zh:{
@@ -36,6 +39,7 @@ const TASK_GUIDES:Record<SeoLocale,Record<GuideGroup,readonly [string,string,str
   pdfSplit:["上传需要拆分的 PDF。","填写要提取的页码或页面范围。","执行拆分，分别下载并核对每个文件的页码。"],
   audioCleanup:["上传录音或音频文件。","选择降噪、音量或清晰度等页面提供的处理选项。","试听处理前后的声音，确认后保存音频。"],
   image:["选择图片文件。","设置目标格式、尺寸或压缩质量。","预览结果后保存，检查最终像素尺寸和文件大小。"],
+  compress:["选择或拖入图片（JPG / PNG / WebP，一次最多 20 张），上传后自动按目标大小压缩。","在右侧调整目标大小、输出格式、尺寸缩放和质量模式，改完自动重新压缩，不用重新上传。","拖动对比滑杆检查画质，逐张保存或全部打包 ZIP 下载。"],
   audio:["选择音频文件；支持视频的工具也可上传视频。","首次使用会在设备准备语音识别模型，文件处理在浏览器本地完成。","校对识别文字和时间轴，导出 TXT、SRT 或 VTT。"],
   video:["上传视频文件。","选择本页面提供的视频处理功能和对应参数。","预览后导出，检查画面、声音和播放是否正常。"],
   text:["输入或粘贴要处理的文本。","选择编码、格式或转换方向。","执行后核对结果，再复制或下载。"],
@@ -54,6 +58,7 @@ const TASK_GUIDES:Record<SeoLocale,Record<GuideGroup,readonly [string,string,str
   pdfSplit:["Upload the PDF you want to split.","Enter the page numbers or page ranges to extract.","Split and download the files, then verify the pages in each output."],
   audioCleanup:["Upload a recording or audio file.","Choose the available noise, volume or clarity settings.","Listen to the result and compare it with the original before saving."],
   image:["Choose the image file.","Set the target format, dimensions or compression quality.","Preview and save the image; check its final dimensions and file size."],
+  compress:["Choose or drop images (JPG / PNG / WebP, up to 20 at once). Compression to the target size starts automatically.", "Adjust target size, output format, resize and quality mode on the right; results update automatically without re-uploading.", "Drag the compare slider to check quality, then save individually or download all as a ZIP."],
   audio:["Choose an audio file; tools that accept video can also use a video file.","On first use, the speech model may be prepared on your device; the media is processed in your browser.","Review the transcript and timestamps, then export TXT, SRT or VTT."],
   video:["Upload the video file.","Choose the video operation and settings available on this page.","Preview and export the result, then check the picture, audio and playback."],
   text:["Enter or paste the text to process.","Choose the encoding, format or conversion direction.","Run the tool, check the result, then copy or download it."],
@@ -72,6 +77,7 @@ const TASK_GUIDES:Record<SeoLocale,Record<GuideGroup,readonly [string,string,str
   pdfSplit:["分割するPDFをアップロードします。","抽出するページ番号または範囲を入力します。","分割ファイルを保存し、それぞれのページを確認します。"],
   audioCleanup:["録音または音声ファイルをアップロードします。","ノイズ、音量、明瞭さなど画面にある設定を選びます。","処理前後の音声を聞き比べてから保存します。"],
   image:["画像ファイルを選択します。","出力形式、サイズ、圧縮品質を設定します。","プレビューを確認して保存し、画像サイズとファイル容量を確認します。"],
+  compress:["画像を選択またはドロップします（JPG / PNG / WebP、最大20枚）。目標サイズへの圧縮は自動で始まります。","右側で目標サイズ、出力形式、リサイズ、品質モードを変更すると自動で再圧縮されます。再アップロードは不要です。","比較スライダーで画質を確認し、個別保存またはZIPで一括ダウンロードします。"],
   audio:["音声ファイルを選択します。動画対応ツールでは動画も選べます。","初回は端末上で音声認識モデルを準備する場合があります。メディアはブラウザ内で処理します。","文字起こしとタイムスタンプを確認し、TXT・SRT・VTTで保存します。"],
   video:["動画ファイルをアップロードします。","このページで利用できる動画処理機能と設定を選びます。","プレビュー後に書き出し、映像・音声・再生を確認します。"],
   text:["処理する文章を入力または貼り付けます。","エンコード、形式、変換方向を選びます。","実行後に結果を確認し、コピーまたはダウンロードします。"],
@@ -90,6 +96,7 @@ const TASK_GUIDES:Record<SeoLocale,Record<GuideGroup,readonly [string,string,str
   pdfSplit:["분할할 PDF를 업로드하세요.","추출할 페이지 번호나 범위를 입력하세요.","분할 파일을 다운로드하고 각 파일의 페이지를 확인하세요."],
   audioCleanup:["녹음 또는 오디오 파일을 업로드하세요.","노이즈, 음량 또는 선명도 설정을 선택하세요.","처리 전후 소리를 들어보고 확인한 뒤 저장하세요."],
   image:["이미지 파일을 선택하세요.","출력 형식, 크기 또는 압축 품질을 설정하세요.","미리보기 후 저장하고 최종 크기와 파일 용량을 확인하세요."],
+  compress:["이미지를 선택하거나 끌어다 놓으세요(JPG / PNG / WebP, 최대 20장). 목표 크기로 자동 압축이 시작됩니다.","오른쪽에서 목표 크기, 출력 형식, 크기 조정, 품질 모드를 바꾸면 다시 업로드하지 않아도 자동 재압축됩니다.","비교 슬라이더로 화질을 확인한 뒤 개별 저장하거나 ZIP으로 모두 다운로드하세요."],
   audio:["오디오 파일을 선택하세요. 동영상을 지원하는 도구에서는 동영상도 선택할 수 있습니다.","처음 사용할 때 기기에서 음성 모델을 준비할 수 있으며 미디어는 브라우저에서 처리됩니다.","변환된 텍스트와 타임스탬프를 확인하고 TXT·SRT·VTT로 내보내세요."],
   video:["동영상 파일을 업로드하세요.","이 페이지에서 제공하는 동영상 작업과 설정을 선택하세요.","미리보기 후 내보내고 영상·음성·재생 상태를 확인하세요."],
   text:["처리할 텍스트를 입력하거나 붙여 넣으세요.","인코딩, 형식 또는 변환 방향을 선택하세요.","실행 후 결과를 확인하고 복사하거나 다운로드하세요."],
@@ -108,6 +115,7 @@ const TASK_GUIDES:Record<SeoLocale,Record<GuideGroup,readonly [string,string,str
   pdfSplit:["Importez le PDF à découper.","Saisissez les numéros ou plages de pages à extraire.","Téléchargez les fichiers séparés et vérifiez les pages de chacun."],
   audioCleanup:["Importez un enregistrement ou un fichier audio.","Choisissez les réglages disponibles de réduction du bruit, de volume ou de clarté.","Écoutez le résultat et comparez-le à l’original avant de l’enregistrer."],
   image:["Choisissez le fichier image.","Définissez le format, les dimensions ou la qualité de compression.","Prévisualisez et enregistrez l’image, puis vérifiez ses dimensions et sa taille."],
+  compress:["Choisissez ou déposez des images (JPG / PNG / WebP, 20 maximum). La compression vers la taille cible démarre automatiquement.","Ajustez taille cible, format, redimensionnement et mode qualité à droite ; les résultats se mettent à jour sans réimporter.","Vérifiez la qualité avec le curseur de comparaison, puis enregistrez ou téléchargez tout en ZIP."],
   audio:["Choisissez un fichier audio ; les outils compatibles acceptent aussi la vidéo.","Lors de la première utilisation, le modèle vocal peut être préparé sur votre appareil ; le média est traité dans le navigateur.","Vérifiez le texte et les horodatages, puis exportez en TXT, SRT ou VTT."],
   video:["Importez le fichier vidéo.","Choisissez la fonction vidéo et les réglages proposés sur cette page.","Prévisualisez et exportez, puis vérifiez l’image, le son et la lecture."],
   text:["Saisissez ou collez le texte à traiter.","Choisissez l’encodage, le format ou le sens de conversion.","Lancez l’outil, vérifiez le résultat puis copiez-le ou téléchargez-le."],
@@ -126,6 +134,7 @@ const TASK_GUIDES:Record<SeoLocale,Record<GuideGroup,readonly [string,string,str
   pdfSplit:["Laden Sie das PDF zum Aufteilen hoch.","Geben Sie die zu extrahierenden Seitenzahlen oder Bereiche ein.","Laden Sie die getrennten Dateien herunter und prüfen Sie deren Seiten."],
   audioCleanup:["Laden Sie eine Aufnahme oder Audiodatei hoch.","Wählen Sie die verfügbaren Einstellungen für Rauschen, Lautstärke oder Klarheit.","Hören Sie das Ergebnis an und vergleichen Sie es mit dem Original, bevor Sie speichern."],
   image:["Wählen Sie die Bilddatei aus.","Legen Sie Zielformat, Abmessungen oder Komprimierungsqualität fest.","Prüfen und speichern Sie das Bild; kontrollieren Sie Maße und Dateigröße."],
+  compress:["Bilder auswählen oder ablegen (JPG / PNG / WebP, bis zu 20). Die Komprimierung auf die Zielgröße startet automatisch.","Zielgröße, Ausgabeformat, Skalierung und Qualitätsmodus rechts anpassen; Ergebnisse aktualisieren sich ohne erneutes Hochladen.","Qualität mit dem Vergleichsregler prüfen, dann einzeln speichern oder alle als ZIP herunterladen."],
   audio:["Wählen Sie eine Audiodatei; videofähige Werkzeuge akzeptieren auch Videos.","Beim ersten Einsatz wird das Sprachmodell möglicherweise auf Ihrem Gerät vorbereitet; die Medienverarbeitung erfolgt im Browser.","Prüfen Sie Transkript und Zeitstempel und exportieren Sie TXT, SRT oder VTT."],
   video:["Laden Sie die Videodatei hoch.","Wählen Sie die auf dieser Seite angebotene Videofunktion und die Einstellungen.","Prüfen und exportieren Sie das Ergebnis; kontrollieren Sie Bild, Ton und Wiedergabe."],
   text:["Geben Sie den zu verarbeitenden Text ein oder fügen Sie ihn ein.","Wählen Sie Kodierung, Format oder Konvertierungsrichtung.","Starten Sie das Werkzeug, prüfen Sie das Ergebnis und kopieren oder laden Sie es herunter."],
@@ -144,6 +153,7 @@ const TASK_GUIDES:Record<SeoLocale,Record<GuideGroup,readonly [string,string,str
   pdfSplit:["Sube el PDF que quieres dividir.","Indica los números o rangos de páginas que deseas extraer.","Descarga los archivos separados y verifica las páginas de cada uno."],
   audioCleanup:["Sube una grabación o un archivo de audio.","Elige los ajustes disponibles de ruido, volumen o claridad.","Escucha el resultado y compáralo con el original antes de guardarlo."],
   image:["Elige el archivo de imagen.","Configura el formato, las dimensiones o la calidad de compresión.","Previsualiza y guarda la imagen; comprueba sus dimensiones y tamaño final."],
+  compress:["Elige o arrastra imágenes (JPG / PNG / WebP, hasta 20). La compresión al tamaño objetivo empieza automáticamente.","Ajusta tamaño objetivo, formato, escala y modo de calidad a la derecha; los resultados se actualizan sin volver a subir.","Comprueba la calidad con el deslizador comparativo y guarda o descarga todo en ZIP."],
   audio:["Elige un archivo de audio; las herramientas compatibles también aceptan vídeo.","En el primer uso puede prepararse el modelo de voz en tu dispositivo; el archivo se procesa en el navegador.","Revisa el texto y las marcas de tiempo y exporta TXT, SRT o VTT."],
   video:["Sube el archivo de vídeo.","Elige la función de vídeo y los ajustes disponibles en esta página.","Previsualiza y exporta; comprueba la imagen, el sonido y la reproducción."],
   text:["Escribe o pega el texto que quieres procesar.","Elige la codificación, el formato o la dirección de conversión.","Ejecuta la herramienta, revisa el resultado y cópialo o descárgalo."],
@@ -162,6 +172,7 @@ const TASK_GUIDES:Record<SeoLocale,Record<GuideGroup,readonly [string,string,str
   pdfSplit:["Envie o PDF que deseja dividir.","Informe os números ou intervalos de páginas para extrair.","Baixe os arquivos separados e confira as páginas de cada um."],
   audioCleanup:["Envie uma gravação ou arquivo de áudio.","Escolha as opções disponíveis de ruído, volume ou clareza.","Ouça o resultado e compare com o original antes de salvar."],
   image:["Escolha o arquivo de imagem.","Defina o formato, as dimensões ou a qualidade da compressão.","Visualize e salve a imagem; confira as dimensões e o tamanho final."],
+  compress:["Escolha ou arraste imagens (JPG / PNG / WebP, até 20). A compressão para o tamanho alvo começa automaticamente.","Ajuste tamanho alvo, formato, escala e modo de qualidade à direita; os resultados atualizam sem reenviar.","Confira a qualidade com o controle de comparação e salve ou baixe tudo em ZIP."],
   audio:["Escolha um arquivo de áudio; ferramentas compatíveis também aceitam vídeo.","No primeiro uso, o modelo de voz pode ser preparado no dispositivo; a mídia é processada no navegador.","Revise o texto e os tempos e exporte TXT, SRT ou VTT."],
   video:["Envie o arquivo de vídeo.","Escolha a função de vídeo e as configurações disponíveis nesta página.","Visualize e exporte; confira a imagem, o áudio e a reprodução."],
   text:["Digite ou cole o texto que deseja processar.","Escolha a codificação, o formato ou a direção da conversão.","Execute, confira o resultado e copie ou baixe."],
@@ -180,6 +191,7 @@ const TASK_GUIDES:Record<SeoLocale,Record<GuideGroup,readonly [string,string,str
   pdfSplit:["ارفع ملف PDF الذي تريد تقسيمه.","أدخل أرقام الصفحات أو نطاقات الصفحات المطلوب استخراجها.","نزّل الملفات المنفصلة وتحقق من صفحات كل ملف."],
   audioCleanup:["ارفع تسجيلًا أو ملفًا صوتيًا.","اختر إعدادات إزالة الضوضاء أو مستوى الصوت أو الوضوح المتاحة.","استمع إلى النتيجة وقارنها بالأصل قبل الحفظ."],
   image:["اختر ملف الصورة.","حدد صيغة الإخراج والأبعاد أو جودة الضغط.","عاين الصورة واحفظها، ثم تحقق من أبعادها وحجم الملف."],
+  compress:["اختر الصور أو اسحبها (JPG / PNG / WebP، حتى 20 صورة). يبدأ الضغط إلى الحجم المستهدف تلقائياً.","عدّل الحجم المستهدف والصيغة والتحجيم ووضع الجودة على اليمين؛ تتحدث النتائج دون إعادة الرفع.","تحقق من الجودة بمنزلق المقارنة ثم احفظ كل صورة أو نزّل الكل كملف ZIP."],
   audio:["اختر ملفًا صوتيًا؛ ويمكن للأدوات التي تدعم الفيديو قبول ملف فيديو أيضًا.","في الاستخدام الأول قد يتم تجهيز نموذج الصوت على جهازك؛ وتتم معالجة الوسائط داخل المتصفح.","راجع النص والتوقيتات ثم صدّر TXT أو SRT أو VTT."],
   video:["ارفع ملف الفيديو.","اختر وظيفة معالجة الفيديو والإعدادات المتاحة في هذه الصفحة.","عاين النتيجة وصدّرها، ثم تحقق من الصورة والصوت والتشغيل."],
   text:["أدخل النص المطلوب أو الصقه.","اختر الترميز أو التنسيق أو اتجاه التحويل.","نفّذ العملية وراجع النتيجة ثم انسخها أو نزّلها."],
@@ -300,8 +312,20 @@ const AI_DETECT_GUIDES:Record<SeoLocale,{image:readonly [string,string,string];m
     ]
   }
 };
+const SUBMISSION_GUIDES:Partial<Record<SeoLocale,Record<string,readonly [string,string,string]>>>={
+ zh:{
+  "pdf-merge-split":["按提交顺序选取 PDF，例如先选申请表，再选证明材料。需要合成一个文件时，至少选择两份。","点「合并 PDF」。只交指定页面时，用首份文件提取所需页码，例如 1-3,5。","下载后核对页数、页面顺序和方向。上传前，再对照提交方的文件大小限制。"],
+  ocr:["选择需要提取文字的图片，例如扫描件或截图。扫描 PDF 请使用 PDF OCR。","按原文选择识别语言。中文夹英文时选择「简体中文 + English」，再提取文字。","逐项核对姓名、日期和金额等容易识别错的内容，然后复制文字或下载 TXT。"]
+ },
+ en:{
+  "pdf-merge-split":["Select your PDFs in submission order, such as the application form first and supporting files next. Select at least two to merge.","Choose Merge PDFs. To submit only certain pages, extract a range such as 1-3,5 from the first file.","After downloading, check the page count, order and orientation. Confirm the recipient’s file-size limit before submitting."],
+  ocr:["Select an image such as a scan or screenshot. For a scanned PDF, use PDF OCR.","Choose the language printed in the image, then run recognition.","Check names, dates and amounts against the original before copying the text or saving it as TXT."]
+ }
+};
 export function toolTutorialSteps(locale:SeoLocale,slug:string):readonly [string,string,string]{
  if(slug==="ai-image-check"||slug==="ai-video-audio-check")return AI_DETECT_GUIDES[locale][slug==="ai-image-check"?"image":"media"];
+ const steps=SUBMISSION_GUIDES[locale]?.[slug];
+ if(steps)return steps;
  const group=GUIDE_GROUP_BY_SLUG[slug]||"file";
  return TASK_GUIDES[locale]?.[group]||TASK_GUIDES.en[group];
 }
