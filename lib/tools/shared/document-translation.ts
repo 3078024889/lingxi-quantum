@@ -2,12 +2,63 @@ import {openBoundedArchive,readArchiveText} from '@/lib/files/bounded-archive';
 import {PDFDocument} from 'pdf-lib';
 import {openPdf,renderPdfPage,canvasToBlob} from '@/lib/tools/pdf-render-client';
 import type {TranslationSegment} from '@/lib/tools/document-translation-contract';
+import {subtitleBlocks,rebuildSubtitles} from './subtitle-document';
 
 type PdfBlock={id:string;x:number;y:number;width:number;height:number;fontSize:number};
 export type TranslationDocument={segments:TranslationSegment[];finish:(values:Map<string,string>,layout:'layout'|'bilingual',signal:AbortSignal)=>Promise<Blob>;dispose:()=>void;pages:number};
 const checkpoint=(signal:AbortSignal)=>{if(signal.aborted)throw Error('TRANSLATION_CANCELLED')};
 const needsTranslation=(text:string)=>/[\p{L}]/u.test(text);
 const translatedValue=(values:Map<string,string>,id:string)=>id.split('|').map(key=>{const text=values.get(key);if(!text)throw Error('TRANSLATION_INCOMPLETE');return text}).join(' ');
+
+/** Legacy OLE/CFB (.doc/.ppt/.xls): extract main text stream in-browser, no upload. */
+function cfbStreams(bytes:Uint8Array):Map<string,Uint8Array>{
+ const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+ if(bytes.length<512||view.getUint32(0,true)!==0xe011cfd0)throw Error('DOCUMENT_FORMAT_UNSUPPORTED');
+ const sectorSize=1<<view.getUint16(30,true),miniSize=1<<view.getUint16(32,true);
+ const fatSectors=view.getUint32(44,true),firstDir=view.getInt32(48,true),miniCutoff=view.getUint32(56,true);
+ const firstMiniFat=view.getInt32(60,true),miniFatCount=view.getUint32(64,true),firstDifat=view.getInt32(68,true);
+ const sector=(id:number)=>bytes.subarray(512+id*sectorSize,512+(id+1)*sectorSize);
+ const difat:number[]=[];for(let i=0;i<109;i++){const id=view.getInt32(76+i*4,true);if(id>=0)difat.push(id)}
+ let next=firstDifat,guard=0;
+ while(next>=0&&guard++<100){const sec=sector(next),v=new DataView(sec.buffer,sec.byteOffset,sec.byteLength);for(let i=0;i<sectorSize/4-1;i++){const id=v.getInt32(i*4,true);if(id>=0)difat.push(id)}next=v.getInt32(sectorSize-4,true)}
+ const fat:number[]=[];
+ for(const id of difat.slice(0,Math.max(fatSectors,1))){const sec=sector(id),v=new DataView(sec.buffer,sec.byteOffset,sec.byteLength);for(let i=0;i<sectorSize/4;i++)fat.push(v.getInt32(i*4,true))}
+ const chain=(start:number,table:number[],size:number,read:(id:number)=>Uint8Array)=>{
+  const parts:Uint8Array[]=[];let id=start,steps=0;
+  while(id>=0&&steps++<100000){parts.push(read(id));id=table[id]??-1}
+  const out=new Uint8Array(parts.length*size);parts.forEach((part,i)=>out.set(part.subarray(0,size),i*size));return out;
+ };
+ const dirBytes=chain(firstDir,fat,sectorSize,sector);
+ const entries:Array<{name:string;type:number;start:number;size:number}>=[];
+ for(let off=0;off+128<=dirBytes.length;off+=128){
+  const v=new DataView(dirBytes.buffer,dirBytes.byteOffset+off,128);
+  const nameLen=v.getUint16(64,true);if(nameLen<2)continue;
+  const name=new TextDecoder('utf-16le').decode(dirBytes.subarray(off,off+nameLen-2));
+  entries.push({name,type:dirBytes[off+66],start:v.getInt32(116,true),size:v.getUint32(120,true)});
+ }
+ const root=entries.find(e=>e.type===5);
+ const miniStream=root?chain(root.start,fat,sectorSize,sector).subarray(0,root.size):new Uint8Array();
+ const miniFat:number[]=[];
+ if(firstMiniFat>=0){const mf=chain(firstMiniFat,fat,sectorSize,sector);const v=new DataView(mf.buffer,mf.byteOffset,mf.byteLength);for(let i=0;i<Math.min(mf.length/4,miniFatCount*sectorSize/4);i++)miniFat.push(v.getInt32(i*4,true))}
+ const streams=new Map<string,Uint8Array>();
+ for(const entry of entries){
+  if(entry.type!==2)continue;
+  const data=entry.size<miniCutoff&&miniStream.length
+   ?chain(entry.start,miniFat,miniSize,id=>miniStream.subarray(id*miniSize,(id+1)*miniSize))
+   :chain(entry.start,fat,sectorSize,sector);
+  streams.set(entry.name,data.subarray(0,entry.size));
+ }
+ return streams;
+}
+function legacyParagraphs(stream:Uint8Array):string[]{
+ const text=new TextDecoder('utf-16le',{fatal:false}).decode(stream);
+ const runs=text.split(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffd]+/)
+  .flatMap(part=>part.split(/\r+/))
+  .map(part=>part.replace(/[\u0007\t]+/g,' ').trim())
+  .filter(part=>part.length>=3&&(/\s/.test(part)||(/[\u4e00-\u9fff]/.test(part)&&part.length>=6))&&/\p{L}/u.test(part)&&([...part].filter(c=>/[\p{L}\p{N} .,;:!?'"()\-/@%&]/u.test(c)).length/part.length)>.85);
+ return [...new Set(runs)].slice(0,4000);
+}
+
 export async function prepareTranslationDocument(file:File,signal:AbortSignal):Promise<TranslationDocument>{
  checkpoint(signal);if(file.size>40*1024*1024)throw Error('DOCUMENT_TOO_LARGE');
  const ext=file.name.split('.').pop()?.toLowerCase(),segments:TranslationSegment[]=[];
@@ -19,8 +70,17 @@ export async function prepareTranslationDocument(file:File,signal:AbortSignal):P
  const noDispose=()=>{};
  if(['txt','md','srt','vtt'].includes(ext||'')){
   const text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+  if(ext==='srt'||ext==='vtt'){
+   const blocks=subtitleBlocks(text),ids=new Map<number,string>();
+   blocks.forEach((block,i)=>{if(block.text!==null&&needsTranslation(block.text))ids.set(i,add(block.text))});
+   return {segments,pages:0,dispose:noDispose,finish:async(values,_layout,s)=>{
+    checkpoint(s);const translations=new Map<number,string>();
+    blocks.forEach((block,i)=>{if(block.text!==null)translations.set(i,ids.has(i)?translatedValue(values,ids.get(i)!):block.text)});
+    return new Blob([rebuildSubtitles(blocks,translations)],{type:ext==='vtt'?'text/vtt;charset=utf-8':'application/x-subrip;charset=utf-8'});
+   }};
+  }
   const pieces=text.split(/(\r?\n)/),ids=new Map<number,string>();
-  pieces.forEach((line,i)=>{if(needsTranslation(line)&&!/^WEBVTT|^\d{2}:\d{2}/.test(line))ids.set(i,add(line))});
+  pieces.forEach((line,i)=>{if(needsTranslation(line))ids.set(i,add(line))});
   return {segments,pages:0,dispose:noDispose,finish:async(values,_layout,s)=>{checkpoint(s);return new Blob([pieces.map((line,i)=>ids.has(i)?translatedValue(values,ids.get(i)!):line).join('')],{type:'text/plain;charset=utf-8'})}};
  }
  if(['docx','pptx','xlsx','odt','epub'].includes(ext||'')){
@@ -51,6 +111,19 @@ export async function prepareTranslationDocument(file:File,signal:AbortSignal):P
   return {segments,pages:0,dispose:noDispose,finish:async(values,_layout,s)=>{
    for(const part of parts){checkpoint(s);for(const item of part.nodes){item.node.textContent=item.prefix+translatedValue(values,item.id).trim()+item.suffix;if(item.node.parentElement?.localName==='t')item.node.parentElement.setAttribute('xml:space','preserve')}zip.file(part.path,new XMLSerializer().serializeToString(part.dom))}
    return zip.generateAsync({type:'blob',mimeType:file.type||'application/octet-stream',compression:'DEFLATE'});
+  }};
+ }
+ if(['doc','ppt','xls'].includes(ext||'')){
+  const streams=cfbStreams(new Uint8Array(await file.arrayBuffer()));
+  const wanted=ext==='doc'?['WordDocument']:ext==='ppt'?['PowerPoint Document']:['Workbook','Book'];
+  const stream=wanted.map(name=>streams.get(name)).find(Boolean);
+  if(!stream)throw Error('DOCUMENT_FORMAT_UNSUPPORTED');
+  const paragraphs=legacyParagraphs(stream).filter(needsTranslation);
+  if(!paragraphs.length)throw Error('NO_TEXT');
+  const ids=paragraphs.map(text=>add(text));
+  return {segments,pages:0,dispose:noDispose,finish:async(values,_layout,s)=>{
+   checkpoint(s);
+   return new Blob([ids.map(id=>translatedValue(values,id)).join('\n\n')],{type:'text/plain;charset=utf-8'});
   }};
  }
  if(ext!=='pdf')throw Error('DOCUMENT_FORMAT_UNSUPPORTED');
@@ -84,8 +157,54 @@ export async function prepareTranslationDocument(file:File,signal:AbortSignal):P
  return {segments,pages:pdf.numPages,dispose,finish:async(values,layout,s)=>{
   const out=await PDFDocument.create();
   const original=layout==='bilingual'?await PDFDocument.load(await file.arrayBuffer()):null;
+  let expectedPages=0;
+  async function addImagePage(canvas:HTMLCanvasElement){
+   const image=await out.embedPng(await (await canvasToBlob(canvas,'image/png')).arrayBuffer());
+   const page=out.addPage([canvas.width/2,canvas.height/2]);
+   page.drawImage(image,{x:0,y:0,width:canvas.width/2,height:canvas.height/2});
+   expectedPages++;
+  }
+  async function addReadablePages(canvas:HTMLCanvasElement,parts:string[]){
+   const ctx=canvas.getContext('2d')!;
+   const inset=Math.min(48,Math.floor(Math.min(canvas.width,canvas.height)*.1));
+   const size=Math.max(2,Math.min(27,Math.floor((canvas.height-2*inset)/2),Math.floor((canvas.width-2*inset)/3)));
+   const lineHeight=Math.max(1,Math.ceil(size*1.4));
+   const maxWidth=canvas.width-2*inset;
+   let y=inset;
+   function reset(){
+    ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle='#14171c';ctx.font=`${size}px Arial, "Microsoft YaHei", "PingFang SC", sans-serif`;
+    ctx.textBaseline='top';y=inset;
+   }
+   async function drawLine(line:string){
+    checkpoint(s);
+    if(y+lineHeight>canvas.height-inset&&y>inset){await addImagePage(canvas);reset()}
+    ctx.direction=/[\u0600-\u06FF]/.test(line)?'rtl':'ltr';
+    ctx.textAlign=ctx.direction==='rtl'?'right':'left';
+    ctx.fillText(line,ctx.direction==='rtl'?canvas.width-inset:inset,y,maxWidth);
+    y+=lineHeight;
+   }
+   reset();
+   for(const part of parts){
+    for(const paragraph of part.split(/\r?\n/)){
+     let line='';
+     for(const token of paragraph.split(/(\s+)/)){
+      if(line&&ctx.measureText(line+token).width>maxWidth){await drawLine(line);line=''}
+      if(ctx.measureText(token).width<=maxWidth){line+=token;continue}
+      for(const character of token){
+       if(line&&ctx.measureText(line+character).width>maxWidth){await drawLine(line);line=''}
+       line+=character;
+      }
+     }
+     if(line.trim())await drawLine(line.trim());
+    }
+    y+=Math.floor(lineHeight/2);
+   }
+   await addImagePage(canvas);
+  }
   for(let n=1;n<=pdf.numPages;n++){
    checkpoint(s);const rendered=await renderPdfPage(pdf,n,2),canvas=rendered.canvas,ctx=canvas.getContext('2d')!;
+   if(original){const [copy]=await out.copyPages(original,[n-1]);out.addPage(copy);expectedPages++;}
    try{
     for(const block of blocks[n-1]){
      const x=Math.max(0,block.x*2-1),y=Math.max(0,block.y*2-1),w=Math.min(canvas.width-x,block.width*2+2),h=Math.min(canvas.height-y,block.height*2+2);
@@ -103,11 +222,13 @@ export async function prepareTranslationDocument(file:File,signal:AbortSignal):P
      ctx.fillStyle=`rgb(${dominant.join(',')})`;ctx.fillRect(x,y,w,h);ctx.fillStyle=dominant.reduce((a,b)=>a+b,0)>384?'#111':'#fff';ctx.font=font(size);ctx.textBaseline='top';ctx.direction=/[\u0600-\u06FF]/.test(translated)?'rtl':'ltr';ctx.textAlign=ctx.direction==='rtl'?'right':'left';
      lines.forEach((line,i)=>ctx.fillText(line,ctx.direction==='rtl'?x+w-1:x+1,y+1+i*size*1.18));
     }
-    if(original){const [copy]=await out.copyPages(original,[n-1]);out.addPage(copy)}
-    const image=await out.embedPng(await (await canvasToBlob(canvas,'image/png')).arrayBuffer());const page=out.addPage([canvas.width/2,canvas.height/2]);page.drawImage(image,{x:0,y:0,width:canvas.width/2,height:canvas.height/2});
+    await addImagePage(canvas);
+   }catch(error){
+    if(!original||!(error instanceof Error)||error.message!=='PDF_LAYOUT_REVIEW_REQUIRED')throw error;
+    await addReadablePages(canvas,blocks[n-1].map(block=>translatedValue(values,block.id)));
    }finally{canvas.width=canvas.height=1}
   }
-  const bytes=await out.save();checkpoint(s);const verified=await PDFDocument.load(bytes);if(verified.getPageCount()!==pdf.numPages*(layout==='bilingual'?2:1))throw Error('TRANSLATION_OUTPUT_INVALID');
+  const bytes=await out.save();checkpoint(s);const verified=await PDFDocument.load(bytes);if(verified.getPageCount()!==expectedPages||expectedPages<pdf.numPages*(original?2:1))throw Error('TRANSLATION_OUTPUT_INVALID');
   return new Blob([new Uint8Array(bytes)],{type:'application/pdf'});
  }};
 }
