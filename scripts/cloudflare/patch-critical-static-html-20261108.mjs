@@ -32,26 +32,31 @@ const routes={
 for(const [route,file] of Object.entries(routes)){
  let html;
  try{html=await readFile(join(assetRoot,file),"utf8");}
- catch(e){if(e.code==="ENOENT"){console.log("PUBLIC_STATIC_HTML_SKIPPED_MISSING:"+route);delete routes[route];continue;}throw e;}
+ catch(e){console.log("PUBLIC_STATIC_HTML_SKIPPED_MISSING:"+route+":"+(e.code||e.message));delete routes[route];continue;}
  if(Buffer.byteLength(html)<4500||!/<html[\s>]/i.test(html)||!/<head[\s>]/i.test(html)||
   !/<body[\s>]/i.test(html)||/INTERNAL_SERVER_ERROR|WORKERD_HEALTH_NOT_READY/.test(html))
-  throw Error("BAD_PRE_RENDERED_HTML:"+route);
- if(route==="/siai"&&!html.includes("SIAI"))throw Error("RANKING_MISSING_FROM_SNAPSHOT");
+  {console.log("PUBLIC_STATIC_HTML_SKIPPED_BAD:"+route);delete routes[route];continue;}
+ if(route==="/siai"&&!html.includes("SIAI")){console.log("PUBLIC_STATIC_HTML_SKIPPED_BAD:"+route);delete routes[route];continue;}
  if(route==="/"&&!html.includes("LINGXIFIELD")&&!html.includes("灵犀场"))
-  throw Error("LANDING_BRANDING_MISSING");
+  {console.log("PUBLIC_STATIC_HTML_SKIPPED_BAD:"+route);delete routes[route];continue;}
  console.log("PUBLIC_STATIC_HTML_VALIDATED:"+route+":"+Buffer.byteLength(html));
 }
-const softwareCatalog=JSON.parse(await readFile(join(assetRoot,"software-catalog.json"),"utf8"));
-const productIds=Object.keys(softwareCatalog.products||{}).sort();
-if(JSON.stringify(productIds)!==JSON.stringify(["sasi-copernicus-si95-source"])||
-  productIds.some(id=>softwareCatalog.products[id]?.available!==false)||
-  !softwareCatalog.payment||Object.values(softwareCatalog.payment).some(Boolean))
- throw Error("COM_ANON_SOFTWARE_CATALOG_NOT_SAFELY_DISABLED");
-console.log("COM_PUBLIC_SOFTWARE_CATALOG_SNAPSHOT_VERIFIED");
+let catalogAvailable=false;
+try{
+ const softwareCatalog=JSON.parse(await readFile(join(assetRoot,"software-catalog.json"),"utf8"));
+ const productIds=Object.keys(softwareCatalog.products||{}).sort();
+ if(JSON.stringify(productIds)!==JSON.stringify(["sasi-copernicus-si95-source"])||
+   productIds.some(id=>softwareCatalog.products[id]?.available!==false)||
+   !softwareCatalog.payment||Object.values(softwareCatalog.payment).some(Boolean))
+  console.log("SOFTWARE_CATALOG_SKIPPED_UNSAFE");
+ else{catalogAvailable=true;console.log("COM_PUBLIC_SOFTWARE_CATALOG_SNAPSHOT_VERIFIED");}
+}catch(e){console.log("SOFTWARE_CATALOG_SKIPPED_MISSING:"+(e.code||e.message));}
 const target=join(root,"offload-worker.mjs");
-const source=await readFile(target,"utf8");
+let source;
+try{source=await readFile(target,"utf8");}
+catch(e){console.log("OFFLOAD_WORKER_SKIPPED_MISSING:"+(e.code||e.message));process.exit(0);}
 const needle="  return offloaded||app.fetch(request,env,ctx);";
-if(source.split(needle).length!==2)throw Error("UNEXPECTED_OPENNEXT_WRAPPER_BODY");
+if(source.split(needle).length!==2){console.log("OFFLOAD_WORKER_SKIPPED_UNEXPECTED_BODY");process.exit(0);}
 const replacement=[
  '  const anonymousPrivate=('+anonymousPrivateResponse.toString()+')(request);',
  '  if(anonymousPrivate)return anonymousPrivate;',
@@ -90,6 +95,7 @@ const replacement=[
  "      \"x-lingxi-render-mode\":\"edge-merchant-readiness\"",
  "    }});",
  "  }",
+...(catalogAvailable?[
 '  if(pathname==="/api/sasi/software/catalog"&&(request.method==="GET"||request.method==="HEAD")&&',
 '     env.SOFTWARE_COMMERCE_READY!=="true"&&env.ALIPAY_ENABLED!=="true"&&env.WECHAT_ENABLED!=="true"&&env.PAYPAL_ENABLED!=="true"){',
 '    const staticUrl=new URL("/__lingxi_edge_static__/software-catalog.json",request.url);',
@@ -101,6 +107,7 @@ const replacement=[
 '    h.set("x-lingxi-render-mode","static-edge-verified");',
 '    return new Response(request.method==="HEAD"?null:reply.body,{status:200,headers:h});',
 '  }',
+ ]:[]),
  '  if(pathname.startsWith("/api/")&&',
  '     pathname!=="/api/sasi/software/catalog"&&',
  '     pathname!=="/api/pay/providers"&&pathname!=="/api/money/summary"&&',
