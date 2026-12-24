@@ -22,6 +22,7 @@ import FileDropzone from "./FileDropzone";
 import ResultPanel from "./ResultPanel";
 import ErrorExplain from "./ErrorExplain";
 import ResizeImageWorkbench from "./ResizeImageWorkbench";
+import CompressImageWorkbench from "./CompressImageWorkbench";
 import ImageToPdfWorkbench from "./ImageToPdfWorkbench";
 import TimestampProWorkbench from "./TimestampProWorkbench";
 import QrProWorkbench from "./QrProWorkbench";
@@ -53,6 +54,7 @@ export default function ToolWorkbench({ tool }: Props) {
   if (tool.slug === "timestamp-converter") return <TimestampProWorkbench />;
   if (tool.slug === "qr-code-generator") return <QrProWorkbench />;
   if (tool.slug === "resize-image") return <ResizeImageWorkbench tool={tool} />;
+  if (tool.slug === "compress-image" || tool.slug.startsWith("compress-image-to-")) return <CompressImageWorkbench tool={tool} />;
   if (tool.slug === "image-to-pdf") return <ImageToPdfWorkbench />;
 
   return <FileToolWorkbench tool={tool} />;
@@ -79,7 +81,6 @@ function FileToolWorkbench({ tool }: { tool: ToolMeta }) {
 
 
 
-  const [customKb, setCustomKb] = useState(100);
   const [pdfCompression, setPdfCompression] = useState<PdfCompressionPreset>("balanced");
   const [recoveryBusy,setRecoveryBusy]=useState(false);
 
@@ -110,9 +111,8 @@ function FileToolWorkbench({ tool }: { tool: ToolMeta }) {
   const preciseTarget = useMemo(() => {
     const fromSlug = targetBytesForSlug(tool.slug);
     if (fromSlug) return fromSlug;
-    if (tool.slug === "compress-image") return Math.round(customKb * 1024);
     return null;
-  }, [tool.slug, customKb]);
+  }, [tool.slug]);
 
   function moveFile(index:number,direction:-1|1){
     setResult(null);
@@ -196,39 +196,6 @@ function FileToolWorkbench({ tool }: { tool: ToolMeta }) {
           </label>
         </div>
       )}
-
-      {tool.slug === "compress-image" && (
-        <div className="mt-4 space-y-3">
-          <div role="group" aria-label={t("常用文件大小","Common file sizes")} className="flex flex-wrap gap-2">
-            {[20, 50, 100, 200, 500].map(size => (
-              <button
-                key={size}
-                type="button"
-                disabled={busy}
-                aria-pressed={customKb === size}
-                onClick={() => {setCustomKb(size);setResult(null)}}
-                className="min-h-11 rounded-full border border-[var(--lx-line)] px-4 text-sm text-[var(--lx-ink)] aria-pressed:bg-[var(--lx-soft)] aria-pressed:font-semibold"
-              >
-                {size} KB
-              </button>
-            ))}
-          </div>
-          <label className="text-sm text-bone-dim">
-            {t("目标大小 (KB)","Target size (KB)")}
-            <EditableNumberInput
-              type="number"
-              min={10}
-              max={5000}
-              disabled={busy}
-              value={customKb}
-              onChange={(e) => {setCustomKb(Number(e.target.value));setResult(null)}}
-              className="bg-void mt-1 w-full rounded-sm border border-white/15 px-3 py-2 text-bone outline-none focus:border-lattice/50"
-            />
-          </label>
-        </div>
-      )}
-
-
 
       {files.length>0&&<div className="mt-4 flex flex-wrap gap-2">
         <button type="button" disabled={busy} onClick={()=>{acceptUploadedFiles([]);setAccessError("")}} className="rounded-sm border border-white/15 px-3 py-2 text-xs text-bone-dim">{t("清空","Clear")}</button>
