@@ -46,6 +46,20 @@ const nextConfig = {
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
       {
+        // Quota guard: versioned browser-side models/WASM are immutable; let
+        // Cloudflare/browser cache serve repeat downloads instead of origin bandwidth.
+        source: "/models/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      {
+        source: "/runtime/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      {
+        source: "/pdfjs/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
+      },
+      {
         source: "/images/mini-products/:path*",
         headers: [
           { key: "Access-Control-Allow-Origin", value: "https://mp.weixin.qq.com" },
