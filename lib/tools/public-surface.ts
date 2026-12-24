@@ -24,16 +24,21 @@ export function publicToolSurface():PublicToolSurfaceItem[]{
   map.set(href,{href,slug:tool.slug,titleZh:toolTitle("zh",tool.slug,tool.titleZh),titleEn:toolTitle("en",tool.slug,tool.titleEn),
    descZh:tool.oneLinerZh,descEn:tool.oneLinerEn,kind:toolDisplayKind(category),category,localOnly:Boolean(tool.localOnly),source:"registry"});
  }
+ // Keep the HEIC alternate route available to direct links, with one card in the directory.
+ // One directory entry for merging: pdf-merge-split stays as an SEO page
+ // rendering the same ultimate workbench, but is not a second card.
+ const hiddenAlternates=new Set(["image-to-pdf-pro","pdf-merge-split"]);
+ if(map.has("/tools/heic-to-jpg"))hiddenAlternates.add("heic-local");
  for(const tool of ADVANCED_TOOLS){
   const slug=tool.href.replace(/^\/tools\//,"");
-  if(slug==="image-to-pdf-pro")continue;
+  if(hiddenAlternates.has(slug))continue;
   const category=toolDisplayCategory(slug);
   map.set(tool.href,{href:tool.href,slug,titleZh:toolTitle("zh",slug,tool.title),titleEn:toolTitle("en",slug,""),
    descZh:tool.description,descEn:"",kind:ADVANCED_KIND[tool.category]||toolDisplayKind(category),category,
    localOnly:Boolean(tool.localOnly),source:"advanced"});
  }
  for(const tool of GLOBAL_TOOL_CATALOG){
-  const href=`/tools/${tool.slug}`; if(tool.slug==="image-to-pdf-pro"||map.has(href))continue;
+  const href=`/tools/${tool.slug}`; if(hiddenAlternates.has(tool.slug)||map.has(href))continue;
   const category=toolDisplayCategory(tool.slug);
   map.set(href,{href,slug:tool.slug,titleZh:toolTitle("zh",tool.slug,tool.zh),titleEn:toolTitle("en",tool.slug,tool.en),
    descZh:"",descEn:"",kind:toolDisplayKind(category),category,localOnly:tool.mode==="local",source:"catalog"});

@@ -1,7 +1,7 @@
 import {buildSearchOptimizedToolMetadata} from "@/lib/seo/search-tool-metadata";
 import LxText from "@/components/LxText";
 import AdvancedToolPage from "@/components/tools/AdvancedToolPage";
-import PdfBasicWorkbench from "@/components/tools/PdfBasicWorkbench";
+import MergePdfWorkbench from "@/components/tools/MergePdfWorkbench";
 export default function Page(){
  return <AdvancedToolPage
   title={<LxText zh="PDF 合并、拆分与旋转" en="Merge, Split & Rotate PDFs" ja="PDFの結合・分割・回転" ko="PDF 병합·분할·회전" fr="Fusionner, diviser et pivoter des PDF" de="PDFs zusammenfügen, teilen und drehen" es="Unir, dividir y girar PDF" pt="Mesclar, dividir e girar PDFs" ar="دمج وتقسيم وتدوير ملفات PDF"/>}
@@ -16,7 +16,7 @@ export default function Page(){
     pt="Envie PDFs para mesclar, extrair páginas ou girar e baixe o resultado."
     ar="ارفع ملفات PDF لدمجها أو استخراج صفحات محددة أو تدويرها، ثم نزّل النتيجة."
   />}>
-  <PdfBasicWorkbench/>
+  <MergePdfWorkbench toolId="pdf-merge-split"/>
  </AdvancedToolPage>;
 }
 export const metadata=buildSearchOptimizedToolMetadata("pdf-merge-split","zh");
