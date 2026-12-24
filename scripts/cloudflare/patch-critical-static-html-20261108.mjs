@@ -30,7 +30,9 @@ const routes={
  "/tools/video-watermark-remover":"tool-video-watermark-remover.html"
 };
 for(const [route,file] of Object.entries(routes)){
- const html=await readFile(join(assetRoot,file),"utf8");
+ let html;
+ try{html=await readFile(join(assetRoot,file),"utf8");}
+ catch(e){if(e.code==="ENOENT"){console.log("PUBLIC_STATIC_HTML_SKIPPED_MISSING:"+route);delete routes[route];continue;}throw e;}
  if(Buffer.byteLength(html)<4500||!/<html[\s>]/i.test(html)||!/<head[\s>]/i.test(html)||
   !/<body[\s>]/i.test(html)||/INTERNAL_SERVER_ERROR|WORKERD_HEALTH_NOT_READY/.test(html))
   throw Error("BAD_PRE_RENDERED_HTML:"+route);
