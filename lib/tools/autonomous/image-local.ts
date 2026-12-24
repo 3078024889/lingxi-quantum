@@ -148,3 +148,141 @@ export async function localInpaintMask(file:File,strokes:NormalizedStroke[]){
  ctx.putImageData(image,0,0);
  return await blobOf(c,"image/png");
 }
+
+export type InpaintSelection={boxes?:NormalizedBox[];strokes?:NormalizedStroke[];eraseStrokes?:NormalizedStroke[]};
+export type InpaintOptions={strength?:number;format?:"png"|"jpeg"|"webp";quality?:number};
+
+function selectionMask(sel:InpaintSelection,w:number,h:number){
+ const mask=new Uint8Array(w*h);
+ for(const box of sel.boxes||[]){
+  const x0=Math.max(0,Math.floor(box.x*w)),y0=Math.max(0,Math.floor(box.y*h));
+  const x1=Math.min(w-1,Math.ceil((box.x+box.w)*w)),y1=Math.min(h-1,Math.ceil((box.y+box.h)*h));
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)mask[y*w+x]=1;
+ }
+ if(sel.strokes?.length){
+  const brush=normalizedStrokeMask(sel.strokes,w,h);
+  for(let i=0;i<mask.length;i++)if(brush[i])mask[i]=1;
+ }
+ if(sel.eraseStrokes?.length){
+  const erase=normalizedStrokeMask(sel.eraseStrokes,w,h);
+  for(let i=0;i<mask.length;i++)if(erase[i])mask[i]=0;
+ }
+ return mask;
+}
+
+/**
+ * Diffusion alone leaves a flat, blurred patch on grass, fabric, sand and
+ * other textured areas. Re-inject high-frequency detail sampled (mirrored)
+ * from the ring around the mask so the repair keeps the local texture grain.
+ * strength scales the detail amount: 0 = smooth fill, 1 = natural, >1 = crisp.
+ */
+function reinjectTexture(original:Uint8ClampedArray,filled:Uint8ClampedArray,w:number,h:number,mask:Uint8Array,strength:number){
+ if(strength<=0)return filled;
+ let x0=w,y0=h,x1=-1,y1=-1;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(mask[y*w+x]){if(x<x0)x0=x;if(y<y0)y0=y;if(x>x1)x1=x;if(y>y1)y1=y}
+ if(x1<0)return filled;
+ const ring=Math.max(6,Math.round(Math.min(w,h)*.03));
+ const rx0=Math.max(1,x0-ring),ry0=Math.max(1,y0-ring),rx1=Math.min(w-2,x1+ring),ry1=Math.min(h-2,y1+ring);
+ const residual=(x:number,y:number,ch:number)=>{
+  const i=(y*w+x)*4+ch;
+  const blur=(original[i-4]+original[i+4]+original[i-w*4]+original[i+w*4])/4;
+  return original[i]-blur;
+ };
+ const mirror=(v:number,lo:number,hi:number)=>{
+  if(hi<=lo)return lo;
+  const span=hi-lo;let t=(v-lo)%(span*2);if(t<0)t+=span*2;
+  return lo+(t<=span?t:span*2-t);
+ };
+ const out=new Uint8ClampedArray(filled),amount=Math.min(1.6,strength)*.85;
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+  if(!mask[y*w+x])continue;
+  // Sample detail from the mirrored position inside the surrounding ring.
+  let sx=mirror(x,rx0,rx1),sy=mirror(y,ry0,ry1);
+  if(mask[sy*w+sx]){sx=mirror(x+ring,rx0,rx1);sy=mirror(y+ring,ry0,ry1)}
+  if(mask[sy*w+sx])continue;
+  const i=(y*w+x)*4;
+  for(let ch=0;ch<3;ch++)out[i+ch]=Math.max(0,Math.min(255,Math.round(filled[i+ch]+residual(sx,sy,ch)*amount)));
+ }
+ return out;
+}
+
+export async function localInpaintSelection(source:File|Blob,sel:InpaintSelection,opts:InpaintOptions={}){
+ const img=await createImageBitmap(source),c=document.createElement("canvas");
+ c.width=img.width;c.height=img.height;
+ const ctx=c.getContext("2d",{willReadFrequently:true})!;
+ ctx.drawImage(img,0,0);img.close?.();
+ const image=ctx.getImageData(0,0,c.width,c.height);
+ const mask=selectionMask(sel,c.width,c.height);
+ const filled=diffuseMaskedPixels(image.data,c.width,c.height,mask);
+ image.data.set(reinjectTexture(image.data,filled,c.width,c.height,mask,opts.strength??.9));
+ ctx.putImageData(image,0,0);
+ const format=opts.format||"png";
+ return await blobOf(c,`image/${format}`,opts.quality??.92);
+}
+
+/**
+ * Heuristic watermark locator: text/logo watermarks are dense edge clusters,
+ * usually near corners or edges. Downscale, take Sobel edge density, find
+ * connected components, keep border-zone clusters and merge neighbours into
+ * candidate boxes the user can accept or adjust. Runs fully on-device.
+ */
+export async function detectWatermarkBoxes(source:File|Blob):Promise<NormalizedBox[]>{
+ const img=await createImageBitmap(source);
+ const scale=Math.min(1,512/Math.max(img.width,img.height));
+ const w=Math.max(8,Math.round(img.width*scale)),h=Math.max(8,Math.round(img.height*scale));
+ const c=document.createElement("canvas");c.width=w;c.height=h;
+ const ctx=c.getContext("2d",{willReadFrequently:true})!;
+ ctx.drawImage(img,0,0,w,h);img.close?.();
+ const d=ctx.getImageData(0,0,w,h).data;
+ const gray=new Float32Array(w*h);
+ for(let i=0;i<w*h;i++)gray[i]=.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2];
+ const edge=new Uint8Array(w*h);
+ const mags:number[]=[];
+ for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
+  const gx=gray[y*w+x+1]-gray[y*w+x-1],gy=gray[(y+1)*w+x]-gray[(y-1)*w+x];
+  const m=Math.hypot(gx,gy);mags.push(m);
+  if(m>42)edge[y*w+x]=1;
+ }
+ if(!mags.length)return[];
+ // Dilate edges so letters of one watermark join into a single component.
+ const dil=new Uint8Array(edge),r=3;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(edge[y*w+x])
+  for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){
+   const nx=x+dx,ny=y+dy;if(nx>=0&&ny>=0&&nx<w&&ny<h)dil[ny*w+nx]=1;
+  }
+ const seen=new Uint8Array(w*h),boxes:NormalizedBox[]=[];
+ for(let start=0;start<w*h;start++){
+  if(!dil[start]||seen[start])continue;
+  let minX=w,minY=h,maxX=0,maxY=0,count=0;
+  const stack=[start];seen[start]=1;
+  while(stack.length){
+   const i=stack.pop()!,x=i%w,y=(i-x)/w;count++;
+   if(x<minX)minX=x;if(y<minY)minY=y;if(x>maxX)maxX=x;if(y>maxY)maxY=y;
+   for(const [dx,dy]of [[1,0],[-1,0],[0,1],[0,-1]] as const){
+    const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=w||ny>=h)continue;
+    const ni=ny*w+nx;if(dil[ni]&&!seen[ni]){seen[ni]=1;stack.push(ni)}
+   }
+  }
+  const bw=(maxX-minX+1)/w,bh=(maxY-minY+1)/h;
+  const cx=(minX+maxX)/2/w,cy=(minY+maxY)/2/h;
+  const borderZone=cx<.22||cx>.62||cy<.18||cy>.58;
+  const density=count/Math.max(1,(maxX-minX+1)*(maxY-minY+1));
+  if(borderZone&&bw>=.03&&bw<=.62&&bh>=.012&&bh<=.34&&density>=.08&&density<=.85)
+   boxes.push({x:minX/w,y:minY/h,w:bw,h:bh});
+ }
+ // Merge overlapping / near boxes, keep the four largest, pad slightly.
+ boxes.sort((a,b)=>b.w*b.h-a.w*a.h);
+ const merged:NormalizedBox[]=[];
+ for(const b of boxes){
+  const hit=merged.find(m=>b.x<m.x+m.w+.03&&b.x+b.w>m.x-.03&&b.y<m.y+m.h+.03&&b.y+b.h>m.y-.03);
+  if(hit){
+   const x=Math.min(hit.x,b.x),y=Math.min(hit.y,b.y);
+   hit.w=Math.max(hit.x+hit.w,b.x+b.w)-x;hit.h=Math.max(hit.y+hit.h,b.y+b.h)-y;hit.x=x;hit.y=y;
+  }else if(merged.length<4)merged.push({...b});
+ }
+ return merged.map(b=>{
+  const px=.012,py=.012;
+  const x=Math.max(0,b.x-px),y=Math.max(0,b.y-py);
+  return{x,y,w:Math.min(1-x,b.w+px*2),h:Math.min(1-y,b.h+py*2)};
+ });
+}
