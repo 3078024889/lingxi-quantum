@@ -5,3 +5,12 @@ compatibility_date = "2026-09-24"
 [vars]
 INGEST_URL = "https://lingxifield.com/api/tools/temp-mail/inbound"
 # Store INGEST_SECRET with: npx wrangler secret put INGEST_SECRET
+
+# Multi-domain rotation (zero new purchases): for each domain/subdomain the
+# owner already controls, enable Cloudflare Email Routing, add a catch-all
+# rule -> this Worker, then list the domains in the app env TEMP_MAIL_DOMAINS
+# (comma separated). Candidates with existing assets:
+#   lingxifield.com, mail.lingxifield.com, inbox.lingxifield.com,
+#   lingxifield.cn, mail.lingxifield.cn
+# Note: .cn mail routing depends on where lingxifield.cn DNS is hosted;
+# verify MX/Email Routing availability there before listing it.

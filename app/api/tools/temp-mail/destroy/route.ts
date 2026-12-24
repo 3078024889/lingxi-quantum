@@ -21,7 +21,7 @@ export async function POST(req:NextRequest){
  const {data,error}=await admin.from("temp_mailboxes").delete().eq("id",box.id).select("id").maybeSingle();
  if(error)return NextResponse.json({error:"MAILBOX_DELETE_FAILED"},{status:503});
  if(!data)return NextResponse.json({error:"MAILBOX_NOT_FOUND"},{status:404});
- const response=NextResponse.json({ok:true});
+ const response=NextResponse.json({ok:true,destroyed:true,destroyedAt:new Date().toISOString()});
  response.cookies.set({name:TEMP_MAIL_ACCESS_COOKIE,value:"",httpOnly:true,path:"/api/tools/temp-mail",maxAge:0});
  return response;
 }
