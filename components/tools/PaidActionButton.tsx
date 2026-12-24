@@ -4,6 +4,8 @@ import {plainText,plainMessage} from "@/lib/tools/plain-copy";
 import {isMiniProgramContext,miniVirtualPaymentAvailable} from "@/lib/mini/payment-client";
 
 import{useEffect,useRef,useState}from"react";
+import {TOOL_PASS_ENFORCED} from "@/lib/tools/commerce/tool-start-client";
+import ToolPassUpgradeLink from "./ToolPassUpgradeLink";
 import{useLingxiLang,type LingxiLang}from"@/lib/lingxi-i18n";
 import{usePreferredCurrency}from"@/components/CurrencyPreferenceProvider";
 import {quoteDisplay} from '@/lib/tools/commerce/quote-display';
@@ -75,7 +77,7 @@ export default function PaidActionButton({toolId,quantity,metadata,onPaid,label,
  }
  async function pay(){
   if(completed||running||busy||!quote)return;if(paidId){await complete(paidId);return}
-  if(isMiniProgramWebView()&&(quote.currency!=="CNY"||!await miniVirtualPaymentAvailable())){setMsg(zh?"小程序内付费暂未开放，已有订单仍可查看。":"Payments in the mini program are temporarily unavailable. Existing orders remain available.");return}
+  if(isMiniProgramWebView()&&(quote.currency!=="CNY"||!await miniVirtualPaymentAvailable())){setMsg(zh?"小程序里暂时不能付款，已有的订单还可以查看。也可以到网页版完成付款。":"Payments in the mini program are temporarily unavailable. Existing orders remain available.");return}
   setBusy(true);try{if(!await preparePayment())return;
   saveStoredQuote(toolId,quote,draftId);
   if(quote.currency==="CNY"&&isMiniProgramWebView()){
@@ -91,8 +93,11 @@ export default function PaidActionButton({toolId,quantity,metadata,onPaid,label,
   setMsg(t(UI.popupBlocked));
   }finally{setBusy(false)}
  }
+ const [legacyResume,setLegacyResume]=useState(false);
+ useEffect(()=>{const query=new URLSearchParams(location.search);let stored=false;try{stored=Boolean(localStorage.getItem(storageKey(toolId)))}catch{}setLegacyResume(Boolean(query.get("resumeQuote")||query.get("quoteId")||stored));},[toolId]);
  const changed=quote&&(Number(quote.quantity)!==Number(quantity)||(quote.currency!==currency&&(toolId!=='food-calorie'||quote.status==='quoted')));
  if(completed)return <div className="rounded-xl border border-[var(--lx-line)] bg-[var(--lx-soft)] px-4 py-3 text-sm"><b>{deliveryText(lang,"complete")}</b><p className="mt-1 text-xs text-[var(--lx-muted)]">{deliveryText(lang,"existing")}</p></div>;
+ if(TOOL_PASS_ENFORCED&&!toolId.startsWith("sasi-")&&(!legacyResume||changed))return <ToolPassUpgradeLink/>;
  return <div>{!quote||changed
   ?<button onClick={makeQuote} disabled={busy||quantity<=0||!draftReady} className="rounded-xl bg-[var(--lx-ink)] px-5 py-2.5 text-sm font-medium text-[var(--lx-bg)] disabled:opacity-40">{busy?t(UI.pricing):(label?toolRuntimeText(lang,label,label):t(UI.defaultLabel))}</button>
   :<div className="flex flex-wrap items-center gap-3"><div className="rounded-2xl border border-[var(--lx-line)] bg-[var(--lx-soft)] px-4 py-2.5 text-sm">{t(UI.thisTime)} {quote.quantity} {toolId==="food-calorie"?foodBillingText(lang,quote.unit_name==="food"?"foodUnit":"imageUnit"):unitLabel(quote.unit_name,zh)} · <b className="text-lg">{price(quote)}</b></div><button onClick={pay} disabled={busy||running||!draftReady} className="rounded-xl bg-[var(--lx-ink)] px-5 py-2.5 text-sm font-medium text-[var(--lx-bg)] disabled:opacity-40">{paidId?deliveryText(lang,"retry"):t(UI.confirm)}</button><button disabled={!!paidId||running} onClick={()=>{stop();clearStoredQuote(toolId);setQuote(null);setMsg("")}} className="rounded-xl border border-[var(--lx-line)] px-4 py-2.5 text-sm text-[var(--lx-muted)]">{t(UI.recalc)}</button></div>}
