@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
-import { getGlobalTool, SEO_LOCALES, localePath, toolDescription, toolTitle, type SeoLocale } from "./global-seo";
+import { getGlobalTool, toolDescription, toolTitle, type SeoLocale } from "./global-seo";
 import { SHARE_IMAGES, SHARE_IMAGE_URL } from "@/lib/share-image";
 import { toolSeo } from "@/lib/tools/seo";
-import { PRIMARY_SITE } from "./site-domains";
-
-const SITE = PRIMARY_SITE;
+import { canonicalUrlForSite, dualSiteLanguageAlternates, seoSiteForBuild } from "./siai-domain-policy";
 
 const TITLE_OVERRIDES: Record<string, Partial<Record<SeoLocale, string>>> = {
   "image-translator": {
@@ -93,7 +91,7 @@ const TITLE_OVERRIDES: Record<string, Partial<Record<SeoLocale, string>>> = {
   },
 };
 
-export function buildSearchOptimizedToolMetadata(slug: string, locale: SeoLocale): Metadata {
+export function buildSearchOptimizedToolMetadata(slug: string, locale: SeoLocale, site: string = seoSiteForBuild(process.env.NEXT_PUBLIC_SITE_URL)): Metadata {
   const tool = getGlobalTool(slug);
   if (!tool) return { title: "Tool not found｜工具未找到" };
   const base = toolSeo(slug);
@@ -101,15 +99,17 @@ export function buildSearchOptimizedToolMetadata(slug: string, locale: SeoLocale
   // All public tool titles are absolute: root template must not append the brand twice.
   const brandedTitle=/LINGXIFIELD|灵犀场/i.test(title)?title:`${title}${locale==="zh"?"｜灵犀场 LINGXIFIELD":" | LINGXIFIELD"}`;
   const description = toolDescription(locale, tool);
-  const canonical = localePath(locale, `/tools/${slug}`);
+  // Self-canonical on the serving host (zh -> .cn on China build/request,
+  // .com otherwise); hreflang cross-links zh-CN=.cn, zh/other locales=.com.
+  const canonical = canonicalUrlForSite(site, locale, `/tools/${slug}`);
   return {
     title:{absolute:brandedTitle},
     description,
-    alternates: { canonical, languages: { ...Object.fromEntries(Object.entries(SEO_LOCALES).map(([key]) => [SEO_LOCALES[key as SeoLocale].hreflang, localePath(key as SeoLocale, `/tools/${slug}`)])), "x-default": localePath("zh", `/tools/${slug}`) } },
+    alternates: { canonical, languages: dualSiteLanguageAlternates(`/tools/${slug}`) },
     openGraph: {
       images: SHARE_IMAGES,
       type: "website",
-      url: `${SITE}${canonical}`,
+      url: canonical,
       title:brandedTitle,
       description,
       siteName: "灵犀场 LINGXIFIELD",
