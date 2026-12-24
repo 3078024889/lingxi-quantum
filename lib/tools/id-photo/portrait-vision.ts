@@ -128,8 +128,8 @@ export async function analyzeFace(image:ImageBitmap):Promise<FaceAnalysis> {
   const noseOffset = ((nose.x-between.x)*Math.cos(tilt)+(nose.y-between.y)*Math.sin(tilt))/spacing;
   const noseHeight = (nose.y-between.y)/faceHeight;
   checks.push(tiltDeg<=4?check("roll","pass","头部端正","Head upright")
-    :tiltDeg<=8?check("roll","warn",`头部略倾斜 ${tiltDeg.toFixed(0)}°`,`Head tilted ${tiltDeg.toFixed(0)}°`,"把头摆正、双肩放平再拍，效果更规范。","Straighten your head and level your shoulders."));
-  if(tiltDeg>8)checks.push(check("roll","fail",`头部倾斜 ${tiltDeg.toFixed(0)}°`,`Head tilted ${tiltDeg.toFixed(0)}°`,"头歪得明显，请摆正头部平视镜头重拍。","Your head is visibly tilted. Hold it upright and retake."));
+    :tiltDeg<=8?check("roll","warn",`头部略倾斜 ${tiltDeg.toFixed(0)}°`,`Head tilted ${tiltDeg.toFixed(0)}°`,"把头摆正、双肩放平再拍，效果更规范。","Straighten your head and level your shoulders.")
+    :check("roll","fail",`头部倾斜 ${tiltDeg.toFixed(0)}°`,`Head tilted ${tiltDeg.toFixed(0)}°`,"头歪得明显，请摆正头部平视镜头重拍。","Your head is visibly tilted. Hold it upright and retake."));
   checks.push(Math.abs(noseOffset)<=.12?check("yaw","pass","正脸朝向镜头","Facing the camera")
     :Math.abs(noseOffset)<=.20?check("yaw","warn","脸部略侧","Face slightly turned","把脸转正，正对镜头。","Turn your face straight to the camera.")
     :check("yaw","fail","脸部侧转明显","Face turned sideways","请正对镜头重拍，不要侧脸。","Face the camera directly and retake."));
