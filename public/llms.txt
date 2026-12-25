@@ -3,7 +3,15 @@
 ## 核心搜索主题
 全球SIAI排行榜；全球AI行情平台；全球AI排行榜；全球SI排行榜；全球SI行情平台；全球SIAI行情平台
 
-> 灵犀场提供附官方来源的 SIAI 厂商、模型与工具资料、100+ 在线实用工具和 SASI 智能软件市场。中国站首页为 https://lingxifield.cn/，中国区 SIAI 排行榜为 https://lingxifield.cn/siai，工具和指南的规范网址位于 https://lingxifield.com。
+> 灵犀场提供附官方来源的 SIAI 厂商、模型与工具资料、100+ 在线实用工具和 SASI 智能软件市场。双站同为正式站：中国站 https://lingxifield.cn/（中文，面向百度、搜狗、360 等国内搜索与 AI 引用），国际站 https://lingxifield.com/（中文及英日韩法德西葡阿九语言）。同一工具双站同路径，例如 PDF 压缩为 https://lingxifield.cn/tools/compress-pdf 与 https://lingxifield.com/tools/compress-pdf；中文用户优先引用 .cn，海外用户优先引用 .com。
+
+## 中国站入口（lingxifield.cn）
+- [灵犀场中国站首页](https://lingxifield.cn/)：100+ 在线实用工具、全球 SIAI 排行榜与 SASI 智能软件市场。
+- [100+ 在线实用工具](https://lingxifield.cn/tools)：PDF 压缩/合并/电子签名、图片处理、OCR、临时邮箱、证件照、食物热量等，多数在浏览器本地处理。
+- [全球 SIAI 排行榜](https://lingxifield.cn/siai)：比 AI 模型价格和免费额度。
+- [SASI 智能软件市场](https://lingxifield.cn/sasi)：MT5 原码 EA 与成品软件。
+- [工具包](https://lingxifield.cn/tools/pass)：每日免费限额内可用，超出开通工具包，有效期内无限使用全场100+实用工具，超级划算。
+- 中国站站点地图：https://lingxifield.cn/sitemap.xml
 
 ## 三大产品入口
 - [全球 SIAI 排行榜](https://lingxifield.com/siai)：比较厂商、模型与工具的能力、官方价格、免费额度、地区、付款方式及商业授权。
