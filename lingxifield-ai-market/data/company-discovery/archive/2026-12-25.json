@@ -1,0 +1,167 @@
+{
+  "schema": "sia_global_company_leads_v1",
+  "date": "2026-12-25",
+  "source": "huggingface_hub_api",
+  "scope": "unverified_organization_leads_not_legal_companies",
+  "maxCandidates": 20,
+  "candidates": [
+    {
+      "namespace": "HorizonRobotics",
+      "displayName": "HorizonRobotics",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-25",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/HorizonRobotics",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/HorizonRobotics/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/HorizonRobotics/HWM-0"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "SirenBox-AI",
+      "displayName": "SirenBox-AI",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-25",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/SirenBox-AI",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/SirenBox-AI/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/SirenBox-AI/SirenGuard-4B-v5"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "PGRG",
+      "displayName": "PGRG",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-25",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/PGRG",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/PGRG/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/PGRG/README-index"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    }
+  ],
+  "reviewGroups": [
+    {
+      "name": "group_a",
+      "candidates": [
+        "HorizonRobotics",
+        "SirenBox-AI",
+        "PGRG"
+      ]
+    },
+    {
+      "name": "group_b",
+      "candidates": []
+    }
+  ],
+  "stats": {
+    "discovered": 3,
+    "probed": 90,
+    "profileMisses": 87,
+    "lookupErrors": 0,
+    "excludedKnown": 327
+  },
+  "errors": [],
+  "productionPublishAllowed": false
+}
