@@ -48,22 +48,27 @@ export default function ImageWatermarkWorkbench({batch=false}:{batch?:boolean}){
  const{lang}=useLingxiLang(),t=(zh:string,en:string)=>toolRuntimeText(lang,zh,en);
  const toolId=batch?"batch-image-watermark-remover":"image-watermark-remover";
  const[files,setFiles]=useState<File[]>([]),[box,setBox]=useState(initial),[strokes,setStrokes]=useState<NormalizedStroke[]>([]);
+ const[fileBoxes,setFileBoxes]=useState<Record<number,NormalizedBox>>({});
+ const[activeIndex,setActiveIndex]=useState(-1);
  const approvedFiles=useRef(new WeakSet<File>());
  const processAuthorizedInput=isFreeLocalAcceptanceTool(toolId)||
    (TOOL_PASS_ENFORCED&&files.length>0&&files.every(file=>approvedFiles.current.has(file)));
  const[mode,setMode]=useState<"brush"|"box">(batch?"box":"brush"),[busy,setBusy]=useState(false),[error,setError]=useState("");
  const[results,setResults]=useState<Array<{name:string;blob:Blob}>>([]),[draftId,setDraftId]=useState(""),[draftReady,setDraftReady]=useState(false);
 
- useEffect(()=>{const id=new URLSearchParams(location.search).get("resumeDraft")||"";if(!id){setDraftReady(true);return}void(async()=>{const d=await loadPaidTaskDraft<any>(id),f=draftFiles(d);if(d?.toolId===toolId){setDraftId(id);setFiles(f);if(d.state?.box)setBox(d.state.box);if(Array.isArray(d.state?.strokes))setStrokes(d.state.strokes);if(d.state?.mode==="brush"||d.state?.mode==="box")setMode(batch?"box":d.state.mode)}setDraftReady(true)})()},[toolId,batch]);
- useEffect(()=>{if(!draftReady||!files.length)return;const id=draftId||newPaidTaskDraftId();if(!draftId)setDraftId(id);const tm=setTimeout(()=>void savePaidTaskDraft({id,toolId,files,state:{box,strokes,mode,batch}}),120);return()=>clearTimeout(tm)},[files,box,strokes,mode,batch,draftId,draftReady,toolId]);
+ useEffect(()=>{const id=new URLSearchParams(location.search).get("resumeDraft")||"";if(!id){setDraftReady(true);return}void(async()=>{const d=await loadPaidTaskDraft<any>(id),f=draftFiles(d);if(d?.toolId===toolId){setDraftId(id);setFiles(f);if(d.state?.box)setBox(d.state.box);if(batch&&d.state?.fileBoxes)setFileBoxes(d.state.fileBoxes);if(Array.isArray(d.state?.strokes))setStrokes(d.state.strokes);if(d.state?.mode==="brush"||d.state?.mode==="box")setMode(batch?"box":d.state.mode)}setDraftReady(true)})()},[toolId,batch]);
+ useEffect(()=>{if(!draftReady||!files.length)return;const id=draftId||newPaidTaskDraftId();if(!draftId)setDraftId(id);const tm=setTimeout(()=>void savePaidTaskDraft({id,toolId,files,state:{box,fileBoxes,strokes,mode,batch}}),120);return()=>clearTimeout(tm)},[files,box,fileBoxes,strokes,mode,batch,draftId,draftReady,toolId]);
 
- const selectionReady=mode==="brush"?strokes.some(s=>s.points.length>0):box.w>=.01&&box.h>=.01;
+ const selectionReady=mode==="brush"?strokes.some(s=>s.points.length>0):files.every((_,index)=>{
+  const selection=fileBoxes[index]??box;
+  return selection.w>=.01&&selection.h>=.01;
+ });
  async function run(){
   if(!selectionReady||!files.length)throw Error('PROCESSING_INPUT_MISSING');setBusy(true);setError("");
   const out:Array<{name:string;blob:Blob}>=[];
   try{
-   for(const file of files){
-    const blob=mode==="brush"?await localInpaintMask(file,strokes):await localInpaint(file,box);
+   for(const [index,file] of files.entries()){
+    const blob=mode==="brush"?await localInpaintMask(file,strokes):await localInpaint(file,fileBoxes[index]??box);
     out.push({name:file.name,blob});
    }
    setResults(out);
@@ -76,14 +81,32 @@ export default function ImageWatermarkWorkbench({batch=false}:{batch?:boolean}){
  return <div className="space-y-4">
   <FileDropzone accept="image/*" multiple={batch} maxFiles={batch?20:1} maxSizeMB={30} files={files} onChange={rows=>{
    for(const file of rows){if(!files.includes(file))approvedFiles.current.add(file)}
-   setFiles(rows);setResults([]);setDraftId("");setStrokes([])
+   const remaining:Record<number,NormalizedBox>={};
+   rows.forEach((file,index)=>{const previous=files.indexOf(file);if(fileBoxes[previous])remaining[index]=fileBoxes[previous]});
+   setFileBoxes(remaining);setActiveIndex(-1);setFiles(rows);setResults([]);setDraftId("");setStrokes([]);setError("")
   }} disabled={busy} kind="image"/>
   {files[0]&&<>
    {!batch&&<div className="flex flex-wrap gap-2"><button type="button" disabled={busy} onClick={()=>{setMode("brush");setResults([])}} className={`rounded-xl border px-4 py-2 text-sm ${mode==="brush"?"bg-[var(--lx-soft)]":""}`}>{t("精细画笔","Precision brush")}</button><button type="button" disabled={busy} onClick={()=>{setMode("box");setResults([])}} className={`rounded-xl border px-4 py-2 text-sm ${mode==="box"?"bg-[var(--lx-soft)]":""}`}>{t("快速框选","Quick box")}</button></div>}
-   <p className="text-sm text-[var(--lx-muted)]">{mode==="brush"?t("用画笔只涂住水印本身，可撤销或分多笔选择；选区越准确，修复越自然。","Paint only over the watermark. Smaller, precise masks usually produce cleaner repairs."):t(batch?"在第一张图上框出水印区域，相同位置会用于整批图片。":"拖动框出要移除的区域；适合纯色或简单背景。",batch?"Draw the watermark area on the first image; the same position is used for the batch.":"Draw a box around the area to remove; best for simple backgrounds.")}</p>
+   <p className="text-sm text-[var(--lx-muted)]">{mode==="brush"?t("用画笔只涂住水印本身，可撤销或分多笔选择；选区越准确，修复越自然。","Paint only over the watermark. Smaller, precise masks usually produce cleaner repairs."):t(batch?"先框出批量共用区域。水印位置不同时，选择对应图片单独调整。":"拖动框出要移除的区域；适合纯色或简单背景。",batch?"Draw a shared box for the batch. Select an image to adjust its box if the watermark is in a different position.":"Draw a box around the area to remove; best for simple backgrounds.")}</p>
+   {batch&&files.length>1&&<div className="grid items-end gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
+    <label className="min-w-0 text-sm">{t("编辑选区","Edit selection")}
+     <select disabled={busy} value={activeIndex} onChange={event=>setActiveIndex(Number(event.target.value))} className="mt-1 block max-w-full rounded-xl border bg-[var(--lx-panel)] px-3 py-2">
+      <option value={-1}>{t("批量共用选区","Shared batch selection")}</option>
+      {files.map((file,index)=><option key={index} value={index}>{file.name}{fileBoxes[index]?` · ${t("独立选区","custom box")}`:""}</option>)}
+     </select>
+    </label>
+    {activeIndex>=0&&<button type="button" disabled={busy||!fileBoxes[activeIndex]} onClick={()=>{
+     setFileBoxes(current=>{const next={...current};delete next[activeIndex];return next});
+     setResults([]);setError("");
+    }} className="rounded-xl border px-3 py-2 text-sm disabled:opacity-40">{t("恢复共用选区","Use shared selection")}</button>}
+   </div>}
    <fieldset disabled={busy} className="min-w-0" style={{pointerEvents:busy?"none":undefined}}>
     {mode==="brush"?<BrushSelector file={files[0]} strokes={strokes} onChange={next=>{setStrokes(next);setResults([])}}/>
-     :<BoxSelector file={files[0]} box={box} onChange={next=>{setBox(next);setResults([])}}/>}
+     :<BoxSelector key={activeIndex} file={files[activeIndex]??files[0]} box={fileBoxes[activeIndex]??box} onChange={next=>{
+      if(activeIndex===-1)setBox(next);
+      else setFileBoxes(current=>({...current,[activeIndex]:next}));
+      setResults([]);setError("");
+     }}/>}
    </fieldset>
   </>}
   {files.length>0&&draftReady&&(processAuthorizedInput
