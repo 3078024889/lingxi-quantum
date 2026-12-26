@@ -1,4 +1,6 @@
 import {test,expect} from "./export-test";
+import {readFile} from "node:fs/promises";
+import {join} from "node:path";
 
 /** Genuine 1-second, 16 kHz, mono PCM WAV test fixture. */
 function wavFixture(){
@@ -13,6 +15,43 @@ function wavFixture(){
 }
 
 for(const slug of ["audio-transcription","video-transcription"] as const){
+ test(slug + ": recognizes real speech, edits it, and saves synchronized text and subtitles",async({page})=>{
+  const directory=process.env.LINGXIFIELD_SPEECH_FIXTURES;
+  test.skip(!directory,"Set LINGXIFIELD_SPEECH_FIXTURES to the local synthetic speech fixture directory");
+  test.setTimeout(180000);
+  const name=slug==="video-transcription"?"speech-transcription-qa.webm":"speech-transcription-qa.wav";
+  await page.goto("/tools/"+slug+"?lang=en",{waitUntil:"domcontentloaded"});
+  const workbench=page.locator("[data-tool-workbench]");
+  const upload=workbench.locator('input[type="file"]').first();
+  await expect(upload).toBeEnabled({timeout:40000});
+  await upload.setInputFiles(join(directory!,name));
+  await workbench.getByRole("combobox",{name:"Original language",exact:true}).selectOption("en");
+  await workbench.getByRole("button",{name:"Transcribe",exact:true}).click();
+  const lines=workbench.getByRole("textbox",{name:/^Subtitle \d+$/});
+  const alert=workbench.getByRole("alert");
+  await expect(lines.first().or(alert).first()).toBeVisible({timeout:135000});
+  await expect(alert).toHaveCount(0);
+  const recognized=await lines.evaluateAll(fields=>fields.map(field=>(field as HTMLTextAreaElement).value));
+  expect(recognized.join(" ")).toMatch(/apple.{0,25}table/i);
+  expect(recognized.join(" ")).toMatch(/close.{0,12}door/i);
+  await lines.first().fill("Verified wording for the test.");
+  const save=workbench.getByRole("button",{name:"Save file",exact:true});
+  await expect(save).toHaveCount(3);
+  const exported=new Map<string,string>();
+  for(let index=0;index<3;index++){
+   const waiting=page.waitForEvent("download");
+   await save.nth(index).click();
+   const download=await waiting;
+   const text=await readFile((await download.path())!,"utf8");
+   exported.set(download.suggestedFilename().split(".").at(-1)!,text);
+   expect(text).toContain("Verified wording for the test.");
+  }
+  expect(exported.get("vtt")).toMatch(/^WEBVTT[\s\S]*--> /);
+  expect(exported.get("srt")).toMatch(/\d{2}:\d{2}:\d{2},\d{3} --> /);
+  expect(exported.get("txt")).toBeTruthy();
+  await workbench.getByRole("button",{name:"Restore recognized text",exact:true}).click();
+  await expect(lines.first()).toHaveValue(recognized[0]);
+ });
  test(slug + ": real WAV upload, duration meter and restorable draft without payment",async({page})=>{
   test.setTimeout(60000);
   const response=await page.goto("/tools/"+slug+"?lang=en",{waitUntil:"domcontentloaded"});
