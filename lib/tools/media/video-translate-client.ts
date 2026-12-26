@@ -5,6 +5,10 @@ import {PRESERVE_VIDEO_FRAME_TIMING} from "./video-frame-timing";
 
 export type TimedText={start:number;end:number;text:string};
 
+const mp4Language:Record<string,string> = {
+  zh:"zho",en:"eng",ja:"jpn",ko:"kor",fr:"fra",de:"deu",es:"spa",pt:"por",ar:"ara",
+};
+
 function formatSubtitleTime(sec:number,decimal:","|"."){
   const ms=Math.max(0,Math.round(sec*1000)),h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000),s=Math.floor(ms%60000/1000),x=ms%1000;
   return `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}${decimal}${String(x).padStart(3,"0")}`;
@@ -48,6 +52,7 @@ export async function muxTranslatedVideo(input:{
 }){
  const ff=await createFfmpegRuntime(input.onProgress);
  try{
+  const language=mp4Language[input.language] || "und";
   const ext=input.video.name.split(".").pop()||"mp4",vin=`video.${ext}`,sin="translated.srt",out="translated.mp4";
   await ff.writeFile(vin,await fetchFile(input.video));
   await ff.writeFile(sin,new TextEncoder().encode(input.subtitles));
@@ -72,7 +77,7 @@ export async function muxTranslatedVideo(input:{
     "-i",vin,"-i",voice,"-i",sin,
     "-map","0:v:0","-map","1:a:0","-map","2:0",
     "-c:v","copy","-c:a","aac","-b:a","192k","-c:s","mov_text",
-    "-metadata:s:s:0",`language=${input.language}`,
+    "-metadata:s:s:0",`language=${language}`,"-metadata:s:a:0",`language=${language}`,
     "-af",audioFilters.join(","),
     "-movflags","+faststart",out
    ]);
@@ -81,7 +86,7 @@ export async function muxTranslatedVideo(input:{
     "-map","0:v:0","-map","1:a:0","-map","2:0",
     "-c:v","libx264","-preset","veryfast","-crf","20",...PRESERVE_VIDEO_FRAME_TIMING,
     "-c:a","aac","-b:a","192k","-c:s","mov_text",
-    "-metadata:s:s:0",`language=${input.language}`,
+    "-metadata:s:s:0",`language=${language}`,"-metadata:s:a:0",`language=${language}`,
     "-af",audioFilters.join(","),
     "-movflags","+faststart",out
    ]);
@@ -91,7 +96,7 @@ export async function muxTranslatedVideo(input:{
     "-i",vin,"-i",sin,
     "-map","0:v:0","-map","0:a?","-map","1:0",
     "-c:v","copy","-c:a","copy","-c:s","mov_text",
-    "-metadata:s:s:0",`language=${input.language}`,
+    "-metadata:s:s:0",`language=${language}`,
     "-movflags","+faststart",out
    ]);
    if(code!==0)code=await ff.exec([
@@ -99,7 +104,7 @@ export async function muxTranslatedVideo(input:{
     "-map","0:v:0","-map","0:a?","-map","1:0",
     "-c:v","libx264","-preset","veryfast","-crf","20",...PRESERVE_VIDEO_FRAME_TIMING,
     "-c:a","aac","-b:a","192k","-c:s","mov_text",
-    "-metadata:s:s:0",`language=${input.language}`,
+    "-metadata:s:s:0",`language=${language}`,
     "-movflags","+faststart",out
    ]);
    if(code!==0)throw new Error(`VIDEO_TRANSLATE_MUX_${code}`);

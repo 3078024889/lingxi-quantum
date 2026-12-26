@@ -72,7 +72,7 @@ export default function VideoDubbingWorkbench(){
     if(isLikelyVideoMediaFile(f)){
      setStage(`${i+1}/${files.length} · 正在合成视频…`);
      const dubbed=await muxTranslatedVideo({
-      video:f,subtitles:translatedSrt,language:"eng",duration,dubbedAudio:voice,
+      video:f,subtitles:translatedSrt,language:target,duration,dubbedAudio:voice,
       onProgress:p=>setStage(`${i+1}/${files.length} · 正在合成 ${Math.round(p*100)}%`)
      });
      media.push({name:`${name}-${target}-dubbed.mp4`,blob:dubbed,mime:dubbed.type,size:dubbed.size});

@@ -1,4 +1,5 @@
 "use client";
+import {useBundledOnnxRuntime} from "@/lib/tools/autonomous/bundled-onnx-runtime";
 import {createOcrWorker} from '@/lib/tools/shared/ocr-runtime';
 
 import ToolUiText from "@/components/tools/ToolUiText";
@@ -181,12 +182,15 @@ export default function HandwritingOcrWorkbench() {
         const transformers: any = await import("@huggingface/transformers");
         transformers.env.allowRemoteModels = true;
         transformers.env.useBrowserCache = true;
+        transformers.env.allowLocalModels = true;
+        transformers.env.localModelPath = "/models/";
+        useBundledOnnxRuntime(transformers.env.backends?.onnx?.wasm);
 
         setStage("首次使用正在加载手写识别模型…");
         const pipeline = await transformers.pipeline(
           "image-to-text",
           "Xenova/trocr-small-handwritten",
-          { dtype: "q8" },
+          { dtype: "q8", device: "wasm" },
         );
 
         try {
@@ -258,7 +262,9 @@ export default function HandwritingOcrWorkbench() {
       setTexts(output);
       setStage("识别完成");
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause));
+      setError(uiLanguage==="zh"
+        ?"识别暂时未完成。请检查网络后重试，或切换到多语言模式。已选图片可以继续使用。"
+        :"Recognition could not finish. Check your connection, retry, or switch to multilingual mode. Your selected files are still available.");
       setStage("");
       throw cause;
     } finally {
@@ -387,7 +393,7 @@ export default function HandwritingOcrWorkbench() {
       )}
 
       {error && (
-        <p className="text-sm text-[var(--lx-danger)]">{error}</p>
+        <p role="alert" className="text-sm text-[var(--lx-danger)]">{error}</p>
       )}
     </div>
   );

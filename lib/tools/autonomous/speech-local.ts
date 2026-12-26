@@ -1,4 +1,5 @@
 /** Speech synthesis runs on the device; only public model assets are downloaded. */
+import {useBundledOnnxRuntime} from "./bundled-onnx-runtime";
 import {awaitLocalOperation,splitTranslationText} from './translation-local';
 const SPEECH_MODEL='Xenova/speecht5_tts';
 const SPEECH_REVISION='1723781b8ce2d02f0400c8337be04ae8ee3d6d56';
@@ -14,7 +15,7 @@ async function loadVoiceEmbedding(){
 
 async function loadLocalVoice(){
  const {env,AutoTokenizer,SpeechT5ForTextToSpeech,AutoModel,Tensor}=await import('@huggingface/transformers');
- if(env.backends?.onnx?.wasm)env.backends.onnx.wasm.numThreads=1;
+ useBundledOnnxRuntime(env.backends?.onnx?.wasm);
  env.allowLocalModels=true;
  env.localModelPath='/models/';
  env.useBrowserCache=true;
