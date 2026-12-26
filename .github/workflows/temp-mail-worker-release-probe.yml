@@ -33,7 +33,8 @@ jobs:
           const bindings=new Map((settings.bindings||[]).map(item=>[item.name,item]));
           const url=bindings.get('INGEST_URL');
           if(url?.type!=='plain_text'||url.text!=='https://lingxifield.com/api/tools/temp-mail/inbound')throw Error('Production ingest target differs from the documented route');
-          if(bindings.get('INGEST_SECRET')?.type!=='secret_text')throw Error('Ingest secret binding is unavailable');
+          const secrets=await read('/secrets');
+          if(!secrets.some(item=>item.name==='INGEST_SECRET'))throw Error('Ingest secret is missing from the existing production worker');
           const deployments=await read('/deployments');
           const versions=deployments.deployments?.[0]?.versions||[];
           if(versions.length!==1||versions[0].percentage!==100)throw Error('Expected one active worker version');
