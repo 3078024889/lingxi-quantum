@@ -1,0 +1,306 @@
+{
+  "schema": "sia_global_company_leads_v1",
+  "date": "2026-12-26",
+  "source": "huggingface_hub_api",
+  "scope": "unverified_organization_leads_not_legal_companies",
+  "maxCandidates": 20,
+  "candidates": [
+    {
+      "namespace": "hyu-nlp-eva-team-45",
+      "displayName": "hyu-nlp-eva-team-45",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-26",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/hyu-nlp-eva-team-45",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/hyu-nlp-eva-team-45/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/hyu-nlp-eva-team-45/20261225_static-grpo_lr2e-6-warmup10_rubrichub-science5000-irt_qwen3-4b_s42_0to400"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "hyu-nlp-eva-team-44",
+      "displayName": "hyu-nlp-eva-team-44",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-26",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/hyu-nlp-eva-team-44",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/hyu-nlp-eva-team-44/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/hyu-nlp-eva-team-44/20261225_static-grpo_lr2e-6-warmup10_rubrichub-medical5000-irt_qwen3-4b_s42_0to400"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "ExclusiveMoviesOfficial",
+      "displayName": "ExclusiveMoviesOfficial",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-26",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/ExclusiveMoviesOfficial",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/ExclusiveMoviesOfficial/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/ExclusiveMoviesOfficial/glm45-air-shard46-correct-20261226",
+        "https://huggingface.co/ExclusiveMoviesOfficial/sdxl-unet-correct-20261226"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "AXERA-TECH",
+      "displayName": "AXERA-TECH",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-26",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/AXERA-TECH",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/AXERA-TECH/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/AXERA-TECH/D3-flash"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "QYQAI",
+      "displayName": "QYQAI",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-26",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/QYQAI",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/QYQAI/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/QYQAI/WhiteHorse-0.8B"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "ngocchau-ai",
+      "displayName": "ngocchau-ai",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-26",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/ngocchau-ai",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/ngocchau-ai/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/ngocchau-ai/Hy4.1-flash-NC-z3"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    }
+  ],
+  "reviewGroups": [
+    {
+      "name": "group_a",
+      "candidates": [
+        "hyu-nlp-eva-team-45",
+        "hyu-nlp-eva-team-44",
+        "ExclusiveMoviesOfficial",
+        "AXERA-TECH",
+        "QYQAI",
+        "ngocchau-ai"
+      ]
+    },
+    {
+      "name": "group_b",
+      "candidates": []
+    }
+  ],
+  "stats": {
+    "discovered": 6,
+    "probed": 90,
+    "profileMisses": 84,
+    "lookupErrors": 0,
+    "excludedKnown": 330
+  },
+  "errors": [],
+  "productionPublishAllowed": false
+}
