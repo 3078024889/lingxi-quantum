@@ -33,6 +33,19 @@ jobs:
           const bindings=new Map((settings.bindings||[]).map(item=>[item.name,item]));
           const url=bindings.get('INGEST_URL');
           if(url?.type!=='plain_text'||url.text!=='https://lingxifield.com/api/tools/temp-mail/inbound')throw Error('Production ingest target differs from the documented route');
+          const api='https://api.cloudflare.com/client/v4';
+          async function accountRead(path){
+            const res=await fetch(api+path,{headers:{Authorization:'Bearer '+token}});
+            const data=await res.json();
+            if(!res.ok||!data.success)throw Error('Email routing lookup returned '+res.status+' with code '+(data.errors?.[0]?.code||'unknown'));
+            return data.result;
+          }
+          const zones=await accountRead('/zones?name=lingxifield.com&account.id='+encodeURIComponent(account));
+          if(zones.length!==1)throw Error('Expected exactly one matching mail zone');
+          const zone='/zones/'+zones[0].id+'/email/routing/rules';
+          const [rules,catchAll]=await Promise.all([accountRead(zone),accountRead(zone+'/catch_all')]);
+          const targetWorkers=[...new Set([...rules,catchAll].filter(rule=>rule?.enabled).flatMap(rule=>rule.actions||[]).filter(x=>x.type==='worker').flatMap(x=>x.value||[]))];
+          console.log('Enabled routing worker targets: '+targetWorkers.join(', '));
           const secrets=await read('/secrets');
           if(!secrets.some(item=>item.name==='INGEST_SECRET'))throw Error('Ingest secret is missing from the existing production worker');
           const deployments=await read('/deployments');
