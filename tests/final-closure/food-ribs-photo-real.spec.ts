@@ -1,0 +1,32 @@
+import { expect, test } from "./export-test";
+
+const ribsPhoto = process.env.LINGXIFIELD_RIBS_TEST_PHOTO;
+
+test("a real rib photo can be reviewed and adjusted for preparation with sourced nutrition", async ({ page }) => {
+  test.skip(!ribsPhoto, "Set LINGXIFIELD_RIBS_TEST_PHOTO to the licensed Commons rib photo.");
+  test.setTimeout(240000);
+  await page.goto("/tools/food-calorie?lang=en", { waitUntil: "domcontentloaded" });
+  const photo = page.locator('input[type="file"]');
+  await expect(photo).toBeEnabled({ timeout: 60000 });
+  await photo.setInputFiles(ribsPhoto!);
+  const review = page.getByText("Confirm the food and preparation.", { exact: false }).first();
+  await expect(review).toBeVisible({ timeout: 120000 });
+  const fried = page.getByRole("button", { name: "Find references for fried pork ribs" });
+  await expect(fried).toBeVisible({ timeout: 120000 });
+  await fried.click();
+  const ribs = page.getByRole("button", { name: /Roasted pork spare ribs.*361 kcal/i });
+  await expect(ribs).toBeVisible();
+  const officialSource = ribs.locator("..").getByRole("link");
+  await expect(officialSource).toHaveAttribute("href", /fdc\.nal\.usda\.gov/);
+  await expect(page.getByText("Use the edible weight you ate, excluding bones.")).toBeVisible();
+  const intake = page.locator('form input[inputmode="decimal"]').first();
+  await intake.fill("100");
+  await ribs.click();
+  await expect(page.getByText("Estimate for entered ingredients · 361 kcal")).toBeVisible();
+  await page.getByRole("button", { name: "Canola oil", exact: true }).click();
+  const oil = page.getByRole("button", { name: /canola oil.*884 kcal/i });
+  await expect(oil).toBeVisible();
+  await intake.fill("5");
+  await oil.click();
+  await expect(page.getByText("Estimate for entered ingredients · 405 kcal")).toBeVisible();
+});

@@ -117,6 +117,7 @@ test('an incomplete translation uses the next provider without the streaming fir
 test('free acceptance allows repeated document and subtitle uploads without allocating a daily use',async()=>{
   const runtime=free=>({
     process:{env:{NEXT_PUBLIC_TOOL_PASS_ENFORCED:'true',NEXT_PUBLIC_TOOL_FREE_ACCEPTANCE:free}},
+    AbortController,setTimeout,clearTimeout,
     fetch:async()=>({ok:false,json:async()=>({error:'DAILY_TOOL_FREE_USED'})}),
   });
   function client(flag){
