@@ -33,7 +33,7 @@ const CRITICAL={
 const REMOTE_CALL={
  "food/analysis":"await resolveFoodMeal(",
  "document/normalize":"await convertDocumentToPdf(",
- "document/ticket":"const gateway=safeGateway(",
+ "document/ticket":"const gateway=documentGatewayConfig(",
  "media-import":"await fetchMediaOrResolveShare(",
  "website-diagnose":"dns.resolve4("
 };
@@ -70,7 +70,8 @@ const trustedStageGate=stageGate.includes('toolPassCutoverRequested()')
  && stageGate.includes('return {ok:false,error:"TOOL_STAGE_ALREADY_STARTED"');
 const ticketServer=read("app/api/tools/document/ticket/route.ts");
 const gatewayServer=read("infra/document-converter/gateway/server.mjs");
-const gatewayPaidGuard=ticketServer.includes("!toolPassCutoverRequested()&&gateway&&secret.length>=32")
+const gatewayPaidGuard=/if\(!toolPassCutoverRequested\(\)&&gateway\)\{\s*const ticket=issueDocumentGatewayTicket\(gateway,/.test(ticketServer)
+ && ticketServer.includes('return NextResponse.json({mode:"same-origin",maxBytes}')
  && gatewayServer.includes("const usedNonces=new Map()");
 const stageMigration=stageSql.includes('pass_id uuid references public.lingxi_tool_passes(id)')
  && stageSql.includes('p.id=v_use.pass_id')

@@ -77,7 +77,7 @@ const page=read("app/tools/pass/page.tsx");
 assert(drop.includes("setPassRequired(e instanceof ToolAccessError"));
 assert(drop.includes('href="/tools/pass"'));
 assert(hub.includes('href="/tools/pass"'));
-assert(nav.includes('href="/tools/pass"'));
+assert.match(nav,/\{ href: "\/tools\/pass", key: "tools"/);
 assert(page.includes('disabled={busy||!selectedChoice?.ready}'));
 assert(page.includes('const paymentReady=available&&verifiedCurrency===currency'));
 assert(page.includes('ready:paymentReady&&providers.wechat'));
