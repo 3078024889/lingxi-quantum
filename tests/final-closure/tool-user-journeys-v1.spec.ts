@@ -1,6 +1,8 @@
 import {test,expect} from "./export-test";
 import fs from "node:fs/promises";
+import {join} from "node:path";
 import sharp from "sharp";
+import {createWorker} from "tesseract.js";
 
 async function textImage(page:any){
  const base64=await page.evaluate(()=>{
@@ -12,24 +14,23 @@ async function textImage(page:any){
  return Buffer.from(base64,"base64");
 }
 
-test("image translation completes OCR, translation, payment confirmation and a real downloadable PNG",async({page})=>{
- test.setTimeout(120000);
- await page.addInitScript(()=>{window.open=()=>({} as Window)});
- const calls:any[]=[];let quote:any=null,quoteCalls=0,payCreateCalls=0;
+test("image translation runs OCR and translation on device and downloads a PNG",async({page})=>{
+ test.setTimeout(300000);
+ const modelDirectory=process.env.LINGXIFIELD_TRANSLATION_MODEL_DIRECTORY;
+ if(modelDirectory){
+  await page.addInitScript(()=>Object.defineProperty(globalThis,"Translator",{value:undefined,configurable:true}));
+  await page.route(/\/models\/Xenova\/opus-mt-en-zh\/(?:config\.json|generation_config\.json|tokenizer(?:_config)?\.json|onnx\/(?:encoder_model_quantized|decoder_model_merged_quantized)\.onnx)$/,route=>{
+   const relative=new URL(route.request().url()).pathname.split("/opus-mt-en-zh/")[1];
+   return route.fulfill({path:join(modelDirectory,relative),contentType:relative.endsWith(".json")?"application/json":"application/octet-stream"});
+  });
+ }
+ const remoteWork:string[]=[];
  const external:string[]=[];
  await page.route(/https:\/\/(cdn\.jsdelivr\.net|unpkg\.com)\//,route=>{external.push(route.request().url());return route.abort()});
- await page.route("**/api/tools/media/translate",route=>{
-  const body=route.request().postDataJSON();calls.push(body);
-  expect(body.source).toBe("en");expect(body.target).toBe("zh");expect(body.quoteId).toBeTruthy();
-  return route.fulfill({json:{translated:"你好世界 12345"}});
+ await page.route(/\/api\/tools\/(?:media\/translate|quote|pay\/create)(?:\?|$)/,route=>{
+  remoteWork.push(route.request().url());
+  return route.abort();
  });
- await page.route("**/api/tools/quote",route=>{
-  quoteCalls++;const body=route.request().postDataJSON();expect(body.toolId).toBe("image-translator");expect(body.quantity).toBe(1);
-  quote={id:"11111111-1111-4111-8111-111111111111",tool_id:body.toolId,quantity:body.quantity,unit_name:"image",amount_rmb:1,amount_usd:1,currency:body.currency,display_currency:body.currency,display_amount:1,expires_at:new Date(Date.now()+3600000).toISOString(),metadata:body.metadata};
-  return route.fulfill({json:quote});
- });
- await page.route("**/api/tools/pay/status**",route=>route.fulfill({json:{paid:true,quote}}));
- await page.route("**/api/tools/pay/create",route=>{payCreateCalls++;return route.fulfill({status:500,json:{error:"REAL_PAYMENT_FORBIDDEN"}})});
  await page.goto("/tools/image-translator?lang=en");
  const input=page.locator('[data-tool-workbench] input[type="file"]').first();
  await expect(input).toBeEnabled({timeout:15000});
@@ -37,10 +38,12 @@ test("image translation completes OCR, translation, payment confirmation and a r
  await input.setInputFiles({name:"sample.png",mimeType:"image/png",buffer:source});
  await page.locator('[data-tool-workbench] select').nth(0).selectOption("en");
  await page.locator('[data-tool-workbench] select').nth(1).selectOption("zh");
- const price=page.getByRole("button",{name:"See image translation price",exact:true});
- await expect(price).toBeEnabled({timeout:15000});await price.click();
- await page.getByRole("button",{name:"Confirm & pay",exact:true}).click();
- await expect(page.getByTestId("result-file-actions")).toBeVisible({timeout:90000});
+ const translate=page.getByRole("button",{name:"Translate image",exact:true});
+ await expect(translate).toBeEnabled({timeout:15000});await translate.click();
+ const error=page.locator('[data-tool-workbench]').getByRole('alert');
+ const result=page.getByTestId("result-file-actions");
+ await expect(result.or(error).first()).toBeVisible({timeout:250000});
+ await expect(error).toHaveCount(0);
  const waiting=page.waitForEvent("download");
  await page.getByTestId("result-file-actions").getByRole("button",{name:"Save file",exact:true}).click();
  const download=await waiting,bytes=await fs.readFile((await download.path())!);
@@ -49,8 +52,14 @@ test("image translation completes OCR, translation, payment confirmation and a r
  const [before,after]=await Promise.all([sharp(source).removeAlpha().raw().toBuffer(),sharp(bytes).removeAlpha().raw().toBuffer()]);
  let changed=0;for(let i=0;i<Math.min(before.length,after.length);i++)if(before[i]!==after[i])changed++;
  expect(changed).toBeGreaterThan(100);
- expect(calls.length).toBeGreaterThan(0);expect(calls.every(x=>String(x.text).toUpperCase().includes("HELLO WORLD"))).toBeTruthy();
- expect(quoteCalls).toBe(1);expect(payCreateCalls).toBe(0);expect(external).toEqual([]);
+ const ocr=await createWorker("chi_sim",1,{langPath:join(process.cwd(),"public/media/ocr-7.0.0-v1/lang"),cacheMethod:"none"});
+ try{
+  const {data}=await ocr.recognize(bytes);
+  const actual=data.text.replace(/\s/g,"");
+  expect(actual).toMatch(/世界/);
+  expect(actual).toContain("12345");
+ }finally{await ocr.terminate();}
+ expect(remoteWork).toEqual([]);expect(external).toEqual([]);
 });
 
 test("image translation prevents a same-language no-op from creating a charge",async({page})=>{
@@ -63,6 +72,36 @@ test("image translation prevents a same-language no-op from creating a charge",a
  await expect(page.getByRole("status")).toContainText("source and target languages are the same");
  await expect(page.getByRole("button",{name:/translation price/i})).toHaveCount(0);
  expect(quotes).toBe(0);
+});
+
+test("image translation can cancel during OCR setup and retry with the original file",async({page})=>{
+ test.setTimeout(100000);
+ let intercept=true;
+ let release:()=>void=()=>{};
+ const hold=new Promise<void>(resolve=>{release=resolve});
+ await page.route("**/media/ocr-7.0.0-v1/lang/eng.traineddata.gz",async route=>{
+  if(intercept)await hold;
+  await route.continue().catch(()=>{});
+ });
+ await page.goto("/tools/image-translator?lang=en");
+ const workspace=page.locator("[data-tool-workbench]");
+ const input=workspace.locator('input[type="file"]').first();
+ await expect(input).toBeEnabled({timeout:30000});
+ const blank=await sharp({create:{width:600,height:200,channels:3,background:"#fff"}}).png().toBuffer();
+ await input.setInputFiles({name:"blank.png",mimeType:"image/png",buffer:blank});
+ await workspace.getByLabel("Text in image").selectOption("en");
+ await workspace.getByLabel("Translate to").selectOption("zh");
+ const translate=workspace.getByRole("button",{name:"Translate image",exact:true});
+ await translate.click();
+ await workspace.getByRole("button",{name:"Cancel",exact:true}).click();
+ await expect(translate).toBeEnabled();
+ await expect(workspace.getByText("blank.png",{exact:true}).first()).toBeVisible();
+ await expect(workspace.getByRole("alert")).toHaveCount(0);
+ intercept=false;
+ release();
+ await translate.click();
+ await expect(workspace.getByRole("alert")).toContainText("No readable text was found in “blank.png”",{timeout:60000});
+ await expect(translate).toBeEnabled();
 });
 
 test("temporary mailbox creates an inbox, retrieves and copies a code, then destroys it without payment",async({page})=>{

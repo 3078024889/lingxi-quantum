@@ -1,5 +1,5 @@
 "use client";
-import {createLocalTranslator,translateWithGlossary} from "@/lib/tools/autonomous/translation-local";
+import {awaitLocalOperation,createLocalTranslator,translateWithGlossary} from "@/lib/tools/autonomous/translation-local";
 import{useEffect,useRef,useState}from"react";
 import ToolUiText from "@/components/tools/ToolUiText";
 import FileDropzone from "@/components/tools/FileDropzone";
@@ -9,6 +9,7 @@ import PaidActionButton from "@/components/tools/PaidActionButton";
 import ResultPanel from "@/components/tools/ResultPanel";
 import type{ToolResultFile}from"@/lib/tools/types";
 import {createOcrWorker} from "@/lib/tools/shared/ocr-runtime";
+import {heicToJpeg} from "@/lib/tools/shared/heic";
 import type {Block, Worker} from "tesseract.js";
 import{draftFiles,loadPaidTaskDraft,newPaidTaskDraftId,savePaidTaskDraft}from"@/lib/tools/workspace/paid-task-draft";
 import{useLingxiLang}from"@/lib/lingxi-i18n";
@@ -36,32 +37,47 @@ function linesFromBlocks(blocks:Block[]){
   .filter(line=>line.confidence>=45&&/[\p{L}\p{N}]/u.test(line.text))
   .map(line=>({text:line.text.trim(),bbox:line.bbox}));
 }
-function friendlyError(error:unknown,c:Copy){const message=error instanceof Error?error.message:String(error);if(message.startsWith("NO_TEXT_FOUND:"))return c.noText.replace("{file}",message.slice("NO_TEXT_FOUND:".length));if(message==="TRANSLATE_FAILED"||message==="EMPTY_TRANSLATION_RESULT")return c.translateFailed;if(message==="IMAGE_EXPORT_FAILED")return c.exportFailed;return c.genericError}
+function friendlyError(error:unknown,c:Copy,lang:LingxiLang){
+ const message=error instanceof Error?error.message:String(error);
+ if(message.startsWith("NO_TEXT_FOUND:"))return c.noText.replace("{file}",message.slice("NO_TEXT_FOUND:".length));
+ if(message==="LOCAL_LANGUAGE_UNSUPPORTED")return lang==="zh"?"当前浏览器缺少这组语言的翻译包。请选中文和英文，或使用已安装对应语言包的浏览器。":"This browser lacks a translation pack for this language pair. Try Chinese and English or a browser with the required language pack.";
+ if(message.startsWith("LOCAL_TRANSLATION_"))return c.translateFailed;
+ if(message==="IMAGE_EXPORT_FAILED")return c.exportFailed;
+ return c.genericError;
+}
 
 export default function ImageTranslatorWorkbench(){
  const{lang}=useLingxiLang();const c=COPY[lang]??COPY.en;
  const[files,setFiles]=useState<File[]>([]),[source,setSource]=useState("zh"),[target,setTarget]=useState("en"),[busy,setBusy]=useState(false),[stage,setStage]=useState(""),[error,setError]=useState(""),[outputs,setOutputs]=useState<ToolResultFile[]>([]),[draftId,setDraftId]=useState(""),[draftReady,setDraftReady]=useState(false);
  const approvedFiles=useRef(new WeakSet<File>());
+ const active=useRef<AbortController|null>(null);
+ useEffect(()=>()=>active.current?.abort(),[]);
  const translateAuthorized=isFreeTranslationAcceptanceTool('image-translator')||
   (TOOL_PASS_ENFORCED&&files.length>0&&files.every(file=>approvedFiles.current.has(file)));
  useEffect(()=>{const id=new URLSearchParams(location.search).get("resumeDraft")||"";if(!id){setDraftReady(true);return}void(async()=>{const d=await loadPaidTaskDraft<any>(id),f=draftFiles(d);if(d?.toolId==="image-translator"){setDraftId(id);setFiles(f);setSource(d.state?.source||"zh");setTarget(d.state?.target||"en")}setDraftReady(true)})()},[]);
  useEffect(()=>{if(!draftReady||!files.length)return;const id=draftId||newPaidTaskDraftId();if(!draftId)setDraftId(id);const tm=setTimeout(()=>void savePaidTaskDraft({id,toolId:"image-translator",files,state:{source,target}}),120);return()=>clearTimeout(tm)},[files,source,target,draftId,draftReady]);
  async function run(){
-  setBusy(true);setOutputs([]);setError("");let worker:Worker|null=null;
+  if(active.current||!files.length)return;
+  const controller=new AbortController(),{signal}=controller;
+  active.current=controller;
+  setBusy(true);setOutputs([]);setError("");setStage(c.recognizing);let worker:Worker|null=null;
   let translator:Awaited<ReturnType<typeof createLocalTranslator>>|undefined;
   const translated=new Map<string,string>();
   try{
-   worker=await createOcrWorker(LANGS_BY_SOURCE[source]||"eng");
+   worker=await createOcrWorker(LANGS_BY_SOURCE[source]||"eng",{signal});
    const {PSM}=await import("tesseract.js");
    await worker.setParameters({tessedit_pageseg_mode:PSM.SPARSE_TEXT});
    const all:ToolResultFile[]=[];
    for(let i=0;i<files.length;i++){
     const f=files[i];setStage(`${i+1}/${files.length} · ${c.recognizing}`);
-    const r=await worker.recognize(f,{}, {text:true,blocks:true});
+    const isHeic=/\.(?:heic|heif)$/i.test(f.name)||/image\/(?:heic|heif)/i.test(f.type);
+    const image=isHeic?await awaitLocalOperation(heicToJpeg(f),signal):f;
+    const r=await worker.recognize(image,{}, {text:true,blocks:true});
     const lines=linesFromBlocks(r.data.blocks||[]);
     if(!lines.length)throw new Error(`NO_TEXT_FOUND:${f.name}`);
-    translator??=await createLocalTranslator(source,target,lines.map(line=>line.text).join(" "));
-    const bmp=await createImageBitmap(f),canvas=document.createElement("canvas");canvas.width=bmp.width;canvas.height=bmp.height;const ctx=canvas.getContext("2d");if(!ctx)throw new Error("IMAGE_EXPORT_FAILED");ctx.drawImage(bmp,0,0);bmp.close?.();
+    setStage(`${i+1}/${files.length} · ${c.translating}`);
+    translator??=await createLocalTranslator(source,target,lines.map(line=>line.text).join(" "),{signal,preserveParagraphContext:true});
+    const bmp=await createImageBitmap(image),canvas=document.createElement("canvas");canvas.width=bmp.width;canvas.height=bmp.height;const ctx=canvas.getContext("2d");if(!ctx){bmp.close();throw new Error("IMAGE_EXPORT_FAILED")}ctx.drawImage(bmp,0,0);bmp.close();
     for(let j=0;j<lines.length;j++){
      const line=lines[j],b=line.bbox,x=Math.max(0,Math.floor(b.x0)),y=Math.max(0,Math.floor(b.y0)),w=Math.max(4,Math.ceil(b.x1-b.x0)),h=Math.max(4,Math.ceil(b.y1-b.y0));
      setStage(`${i+1}/${files.length} · ${c.translating} ${j+1}/${lines.length}`);
@@ -77,9 +93,10 @@ export default function ImageTranslatorWorkbench(){
     }
     const blob=await blobOf(canvas);all.push({name:f.name.replace(/\.[^.]+$/,"")+ `-${target}.png`,blob,mime:"image/png",size:blob.size});
    }
+   signal.throwIfAborted();
    setOutputs(all);setStage(c.complete);
-  }catch(e){setError(friendlyError(e,c));setStage("");throw e}
-  finally{translator?.destroy?.();try{await worker?.terminate()}catch{}setBusy(false)}
+  }catch(e){setStage("");if(!signal.aborted){setError(friendlyError(e,c,lang));throw e}}
+  finally{translator?.destroy?.();try{await worker?.terminate()}catch{}active.current=null;setBusy(false)}
  }
  const sameLanguage=source===target;
  const priceLabel=files.length>1?c.priceMany.replace("{count}",String(files.length)):c.priceOne;
@@ -87,14 +104,17 @@ export default function ImageTranslatorWorkbench(){
   setLanguage(value);setOutputs([]);setError("");setStage("");
  }
  return <div className="space-y-4">
-  <FileDropzone accept="image/*,.jpg,.jpeg,.png,.webp,.heic" multiple maxFiles={20} maxSizeMB={30} files={files} onChange={f=>{for(const file of f){if(!files.includes(file))approvedFiles.current.add(file)}setFiles(f);setOutputs([]);setError("");setDraftId("")}} disabled={busy} kind="image"/>
+  <FileDropzone accept="image/*,.jpg,.jpeg,.png,.webp,.heic,.heif" multiple maxFiles={20} maxSizeMB={30} files={files} onChange={f=>{for(const file of f){if(!files.includes(file))approvedFiles.current.add(file)}setFiles(f);setOutputs([]);setError("");setStage("");setDraftId("")}} disabled={busy} kind="image"/>
   <div className="grid gap-3 sm:grid-cols-2">
    <label className="text-sm"><ToolUiText text="图片原文"/><select disabled={busy} value={source} onChange={e=>changeLanguage(setSource,e.target.value)} className="mt-1 w-full rounded-xl border border-[var(--lx-line)] bg-[var(--lx-panel)] px-3 py-2">{LANGS.map(([v,n])=><option key={v} value={v}>{n}</option>)}</select></label>
    <label className="text-sm"><ToolUiText text="翻译为"/><select disabled={busy} value={target} onChange={e=>changeLanguage(setTarget,e.target.value)} className="mt-1 w-full rounded-xl border border-[var(--lx-line)] bg-[var(--lx-panel)] px-3 py-2">{LANGS.map(([v,n])=><option key={v} value={v}>{n}</option>)}</select></label>
   </div>
   {files.length>0&&sameLanguage&&<p role="status" className="rounded-xl bg-[var(--lx-soft)] px-4 py-3 text-sm text-[var(--lx-muted)]">{c.sameLanguage}</p>}
   {files.length>0&&!sameLanguage&&(translateAuthorized?<button type="button" disabled={busy} onClick={()=>void run().catch(()=>{})} className="min-h-11 rounded-xl border px-4 py-2">{lang==="zh"?"开始翻译图片":"Translate image"}</button>:<PaidActionButton toolId="image-translator" quantity={files.length} draftId={draftId} draftReady={draftReady} metadata={{files:files.length,source,target}} onPaid={run} label={priceLabel}/>)}
-  {busy&&<p className="text-sm text-[var(--lx-muted)]">{stage}</p>}
+  {busy&&<div className="flex flex-wrap items-center gap-3">
+   <p role="status" className="text-sm text-[var(--lx-muted)]">{stage}</p>
+   <button type="button" onClick={()=>active.current?.abort()} className="min-h-11 rounded-xl border px-4 py-2"><ToolUiText text="取消"/></button>
+  </div>}
   <p className="text-xs leading-5 text-[var(--lx-faint)]"><ToolUiText text="先识别图片里的文字，再翻译并尽量按原文字区域覆盖。复杂艺术字、弧形字或低清图片可能需要手动微调。"/></p>
   {error&&<p role="alert" className="rounded-xl border border-[var(--lx-danger)] p-4 text-sm text-[var(--lx-danger)]">{error}</p>}
   {outputs.length>0&&<ResultPanel sourceSlug="image-translator" files={outputs} messageZh={c.resultReady} messageEn={c.resultReady}/>}
