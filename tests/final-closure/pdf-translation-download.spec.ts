@@ -42,6 +42,16 @@ for(const layout of ["flow","layout","bilingual"] as const){
   await save.click();
   const downloaded=await waiting;
   expect(downloaded.suggestedFilename()).toBe("zh-two-pages.pdf");
+  if(layout==="flow"){
+   const waitingText=page.waitForEvent("download");
+   await area.getByRole("button",{name:"Save editable translation (TXT)",exact:true}).click();
+   const textDownload=await waitingText;
+   expect(textDownload.suggestedFilename()).toBe("zh-two-pages.txt");
+   const pages=(await readFile((await textDownload.path())!,"utf8")).split("\f");
+   expect(pages).toHaveLength(2);
+   expect(pages[0]).toMatch(/苹果/);
+   expect(pages[1]).toMatch(/门/);
+  }
   const bytes=await readFile((await downloaded.path())!);
   const result=await getDocument({data:new Uint8Array(bytes)}).promise;
   try{

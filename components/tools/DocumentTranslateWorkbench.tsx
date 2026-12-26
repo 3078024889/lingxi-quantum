@@ -7,6 +7,7 @@ import FileDropzone from './FileDropzone';
 import ResultPanel from './ResultPanel';
 import {prepareTranslationDocument,type PdfTranslationLayout,type TranslationDocument} from '@/lib/tools/shared/document-translation';
 import {TRANSLATION_LANGUAGES} from '@/lib/tools/document-translation-contract';
+import {downloadBlob} from "@/lib/tools/shared/download";
 import type {ToolResultFile} from '@/lib/tools/types';
 import {createLocalTranslator,translateDocumentSegmentsLocal} from '@/lib/tools/autonomous/translation-local';
 const names={zh:'中文',en:'English',ja:'日本語',ko:'한국어',fr:'Français',de:'Deutsch',es:'Español',pt:'Português',ar:'العربية'};
@@ -41,12 +42,13 @@ export default function DocumentTranslateWorkbench(){
  const [files,setFiles]=useState<File[]>([]),[source,setSource]=useState('auto'),[target,setTarget]=useState<string>(lang==='en'||lang==='zh'?'zh':'en'),[layout,setLayout]=useState<PdfTranslationLayout>('flow');
  const [busy,setBusy]=useState(false),[status,setStatus]=useState(''),[error,setError]=useState(''),[results,setResults]=useState<ToolResultFile[]>([]);
  const [glossaryText,setGlossaryText]=useState('');
+ const [textCopy,setTextCopy]=useState<{blob:Blob;name:string}|null>(null);
  const [needsLogin,setNeedsLogin]=useState(false);
  const active=useRef<AbortController|null>(null);
  useEffect(()=>()=>active.current?.abort(),[]);
- function clearOutput(){setResults([]);setStatus('');setError('');setNeedsLogin(false)}
+ function clearOutput(){setTextCopy(null);setResults([]);setStatus('');setError('');setNeedsLogin(false)}
  async function run(){
-  if(active.current||!files[0])return;const controller=new AbortController();active.current=controller;setBusy(true);setError('');setNeedsLogin(false);setResults([]);setStatus(t[10]);let document:TranslationDocument|undefined;let translator:Awaited<ReturnType<typeof createLocalTranslator>>|undefined;
+  if(active.current||!files[0])return;const controller=new AbortController();active.current=controller;setBusy(true);setError('');setNeedsLogin(false);setTextCopy(null);setResults([]);setStatus(t[10]);let document:TranslationDocument|undefined;let translator:Awaited<ReturnType<typeof createLocalTranslator>>|undefined;
   try{
    if(source===target)throw Error('TRANSLATION_SAME_LANGUAGE');
    const glossary=glossaryText.split(/\r?\n/).filter(line=>line.trim()).map(line=>{const i=line.indexOf('=');if(i<1)throw Error('GLOSSARY_INVALID');return {source:line.slice(0,i).trim(),target:line.slice(i+1).trim()}});
@@ -57,6 +59,11 @@ export default function DocumentTranslateWorkbench(){
    translator=await createLocalTranslator(source,target,document.segments.slice(0,12).map(x=>x.text).join(' '),{signal:controller.signal,onProgress:setStatus,requireDifferentLanguage:true,preserveParagraphContext:!isSubtitle});
    const translated=await translateDocumentSegmentsLocal(translator,document.segments,glossary,{signal:controller.signal,preserveParagraphContext:!isSubtitle,onProgress:(done,total)=>setStatus(`${done} / ${total}`)});
    setStatus(t[11]);const blob=await document.finish(translated,layout,controller.signal);if(controller.signal.aborted)throw Error('CANCELLED');
+   if(layout==='flow'&&document.flowText){
+    const text=document.flowText(translated,controller.signal);
+    const name=target+'-'+files[0].name.replace(/\.pdf$/i,'.txt');
+    setTextCopy({blob:new Blob([text],{type:'text/plain;charset=utf-8'}),name});
+   }
    setResults([{name:`${target}-${files[0].name}`,blob,mime:blob.type,size:blob.size}]);
    const reviewPages=document.ocrReviewPages;
    setStatus(reviewPages?.length
@@ -80,7 +87,7 @@ export default function DocumentTranslateWorkbench(){
   }finally{translator?.destroy?.();document?.dispose();active.current=null;setBusy(false)}
  }
  return <div className="space-y-4" dir={lang==='ar'?'rtl':'ltr'}>
-  <FileDropzone accept=".pdf,.docx,.pptx,.xlsx,.odt,.epub,.txt,.md,.srt,.vtt" normalizeDocuments={false} files={files} disabled={busy} maxSizeMB={40} onChange={next=>{setFiles(next);setResults([]);setError('');setStatus('')}}/>
+  <FileDropzone accept=".pdf,.docx,.pptx,.xlsx,.odt,.epub,.txt,.md,.srt,.vtt" normalizeDocuments={false} files={files} disabled={busy} maxSizeMB={40} onChange={next=>{setFiles(next);clearOutput()}}/>
   <p className="text-xs text-[var(--lx-muted)]">PDF · DOCX · PPTX · XLSX · ODT · EPUB · TXT · MD · SRT · VTT</p>
   <p className="text-xs text-[var(--lx-muted)]">{limitsCopy[lang]} <Link href="/tools/split-pdf" className="underline">PDF →</Link></p>
   <div className="grid gap-3 sm:grid-cols-2"><label>{t[0]}<select className="mt-1 w-full rounded-lg border bg-[var(--lx-panel)] p-2" disabled={busy} value={source} onChange={e=>{setSource(e.target.value);clearOutput()}}><option value="auto">{t[1]}</option>{TRANSLATION_LANGUAGES.map(x=><option key={x} value={x}>{names[x]}</option>)}</select></label><label>{t[2]}<select className="mt-1 w-full rounded-lg border bg-[var(--lx-panel)] p-2" disabled={busy} value={target} onChange={e=>{setTarget(e.target.value);clearOutput()}}>{TRANSLATION_LANGUAGES.map(x=><option key={x} value={x}>{names[x]}</option>)}</select></label></div>
@@ -93,5 +100,9 @@ export default function DocumentTranslateWorkbench(){
   <details className="text-sm"><summary className="cursor-pointer">{lang==="zh"?"自定义术语（可选）":"Custom terms (optional)"}</summary><label className="mt-2 block">{glossaryLabel[lang]}<textarea disabled={busy} value={glossaryText} maxLength={7260} onChange={e=>{setGlossaryText(e.target.value);clearOutput()}} rows={3} className="mt-2 w-full rounded-lg border bg-[var(--lx-panel)] p-2"/></label></details>
   <button disabled={busy||!files.length} onClick={()=>void run()} className="rounded-xl bg-[var(--lx-ink)] px-5 py-2.5 text-[var(--lx-bg)] disabled:opacity-40">{t[5]}</button>{busy&&<button onClick={()=>active.current?.abort()} className="mx-3 rounded-xl border px-4 py-2">{t[6]}</button>}
   {status&&<p role="status">{status}</p>}{error&&<p role="alert">{error}</p>}{needsLogin&&<Link href="/account" target="_blank" rel="noreferrer" className="inline-block underline">{loginCopy[lang][1]} ↗</Link>}{results.length>0&&<ResultPanel sourceSlug="document-translate" files={results} messageZh="翻译文件已生成，请核对内容与排版。" messageEn="Translation generated. Review the text and layout."/>}
+  {textCopy&&<button type="button" className="rounded-xl border border-[var(--lx-line)] px-4 py-2"
+   onClick={()=>void downloadBlob(textCopy.blob,textCopy.name).catch(()=>setError(lang==='zh'?'未能保存纯文本，请重试。':'Could not save the text file. Try again.'))}>
+   {lang==='zh'?'保存可复制译文（TXT）':'Save editable translation (TXT)'}
+  </button>}
  </div>;
 }
