@@ -1,4 +1,32 @@
 import {test,expect} from './export-test';
+
+test('SIAI distinguishes OpenAI products and filters video editing separately',async({page})=>{
+ test.setTimeout(90000);
+ await page.goto('/siai?lang=zh',{waitUntil:'domcontentloaded'});
+ const table=page.locator('.siai-home-table-scroll table.siai-home-table');
+ const shortcuts=page.getByRole('navigation',{name:'热门搜索',exact:true});
+ const first=table.locator('tbody tr').first();
+ await shortcuts.getByRole('button',{name:'ChatGPT',exact:true}).click();
+ await expect(first).toContainText('ChatGPT');
+ await expect(first).toContainText('OpenAI');
+ await expect(first).toContainText('GPT 系列模型');
+ await shortcuts.getByRole('button',{name:'Codex',exact:true}).click();
+ await expect(first).toContainText('Codex');
+ await expect(first).toContainText('OpenAI');
+ await expect(first).toContainText('运行测试');
+ await shortcuts.getByRole('button',{name:'Muse',exact:true}).click();
+ await expect(first).toContainText('Muse from Meta');
+ await page.locator('.siai-home-search input').fill('');
+ await page.getByRole('button',{name:/^短视频剪辑 \/ 字幕/}).click();
+ await expect(table).toContainText('Captions');
+ await expect(table).not.toContainText('Codex');
+ await shortcuts.getByRole('button',{name:'Codex',exact:true}).click();
+ await expect(first).toContainText('Codex');
+ await page.getByRole('button',{name:/^编程建站/}).click();
+ await expect(first).toContainText('Codex');
+ await shortcuts.getByRole('button',{name:'微信支付的 AI 工具',exact:true}).click();
+ await expect(table).not.toContainText('Muse from Meta');
+});
 test('global SIAI double horizontal rail and inline details',async({page})=>{
  await page.goto('/siai');
  const bar=page.locator('.siai-home-top-scroll'),grid=page.locator('.siai-home-table-scroll');

@@ -15,7 +15,7 @@ const listings:readonly Listing[] = [
  ["NVDA","NVIDIA Corporation",3.07e12,"USD","stocks/nvda",[],["nvidia-nim"]],
  ["AMZN","Amazon.com, Inc.",2.73e12,"USD","stocks/amzn",[],["amazon-bedrock"]],
  ["SPCX","Space Exploration Technologies Corp.",1.97e12,"USD","stocks/spcx",[],["grok","cursor"],"https://www.sec.gov/Archives/edgar/data/1181412/000162828026066880/R29.htm"],
- ["META","Meta Platforms, Inc.",1.76e12,"USD","stocks/meta",[],["meta-ai"]],
+ ["META","Meta Platforms, Inc.",1.76e12,"USD","stocks/meta",[],["meta-ai","meta-muse"]],
  ["ANT","Anthropic, PBC",1.66e12,"USD","stocks/ant",["claude","anthropic-sdk-python"],[],"https://www.anthropic.com/news/ipo-close"],
  ["0700","Tencent Holdings Limited",3.12e12,"HKD","quote/hkg/0700",[],["tencent-hunyuan"]],
  ["ORCL","Oracle Corporation",302.98e9,"USD","stocks/orcl",[],["oracle-oci-generative-ai"]],

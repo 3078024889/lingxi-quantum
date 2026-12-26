@@ -1,6 +1,6 @@
 /** User-facing editorial questions based on product capabilities, not measured search volumes, benchmarks or paid placement. */
 export const SIAI_RESULT_HEADLINES:Readonly<Record<string,string>>={
- chatgpt:'会聊天还不够：能不能把研究、文件和 Codex 开发任务真正做完？',
+ chatgpt:'用 GPT 系列模型对话、写作、研究、分析文件和生成图片。',
  claude:'长文能读，结论就可靠吗？把文档分析、写作和代码放在同一任务里看。',
  gemini:'不只是生成文字：图片、文档和 Google 工作流能否接起来？',
  deepseek:'推理强不强，别只看模型名：先看代码与问题求解的具体交付。',

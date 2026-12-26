@@ -14,6 +14,8 @@ export const TOP_100_ADDITIONS: readonly Selection[] = [
  ["salesforce-agentforce","Agentforce","Salesforce","工作流","客服、销售和 CRM 代理","https://www.salesforce.com/agentforce/","https://www.salesforce.com/agentforce/pricing/"],
  ["sap-joule","Joule","SAP","工作流","SAP 业务数据问答和任务辅助","https://help.sap.com/docs/joule/serviceguide/what-is-joule",null],
  ["meta-ai","Meta AI","Meta","综合助手","对话和多模态创作","https://www.meta.ai/",null],
+ ["meta-muse","Muse from Meta","Meta","工作流","个人智能体，可整理文件、连接日历和应用、分步完成网页任务。", "https://ai.meta.com/muse/",null],
+ ["openai-codex","Codex","OpenAI","编程","编程智能体，可读取项目、定位问题、修改代码、运行测试和审查改动。", "https://openai.com/codex/","https://openai.com/codex/"],
  ["apple-intelligence","Apple Intelligence","Apple","综合助手","设备端写作与通知辅助","https://www.apple.com/apple-intelligence/","https://support.apple.com/en-us/121115"],
  ["huggingface-inference-endpoints","Hugging Face Inference Endpoints","Hugging Face","模型API","托管部署 Hub 模型和扩缩容","https://huggingface.co/inference-endpoints","https://huggingface.co/pricing"],
  ["databricks-foundation-model-apis","Databricks Foundation Model APIs","Databricks","模型API","在数据平台接入和调用基础模型","https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/","https://www.databricks.com/product/pricing"],
@@ -26,8 +28,6 @@ export const TOP_100_ADDITIONS: readonly Selection[] = [
  ["zhipu-bigmodel","智谱开放平台","智谱 AI","模型API","接入 GLM 系列和多模态服务","https://open.bigmodel.cn/","https://open.bigmodel.cn/pricing"],
  ["minimax-api","MiniMax API","MiniMax","模型API","接入文本、语音与多媒体模型","https://platform.minimax.io/docs/guides/quickstart","https://www.minimax.io/"],
  ["cerebras-inference","Cerebras Inference","Cerebras","模型API","低延迟语言模型推理","https://www.cerebras.ai/","https://inference-docs.cerebras.ai/"],
- ["sambanova-cloud","SambaNova Cloud","SambaNova","模型API","托管语言模型和推理 API","https://cloud.sambanova.ai/","https://sambanova.ai/"],
- ["ai21-studio","AI21 Studio","AI21 Labs","模型API","使用 Jamba 等语言模型构建应用","https://docs.ai21.com/",null],
  ["jina-embeddings","Jina AI Search APIs","Jina AI","模型API","文档读取、向量嵌入和重排序","https://jina.ai/","https://jina.ai/reader/"],
  ["voyage-ai","Voyage AI","Voyage AI","模型API","面向检索的嵌入与重排序","https://www.voyageai.com/","https://docs.voyageai.com/"],
  ["pinecone","Pinecone","Pinecone","工作流","托管向量数据库、检索与知识库","https://www.pinecone.io/","https://www.pinecone.io/pricing/"],
@@ -44,7 +44,9 @@ export const TOP_100_ADDITIONS: readonly Selection[] = [
  ["photoroom","Photoroom","Photoroom","图片","商品图抠图、背景替换与批处理","https://www.photoroom.com/","https://www.photoroom.com/pricing"],
  ["deepl","DeepL","DeepL","文档","翻译文档和辅助英文改写","https://www.deepl.com/","https://www.deepl.com/pro"],
  ["veed","VEED","VEED","视频剪辑","浏览器视频剪辑、字幕和转写","https://www.veed.io/","https://www.veed.io/pricing"],
- ["captions","Captions","Captions","视频剪辑","短视频字幕、配音与后期","https://www.captions.ai/","https://www.captions.ai/pricing"]
+ ["captions","Captions","Captions","视频剪辑","短视频字幕、配音与后期","https://www.captions.ai/","https://www.captions.ai/pricing"],
+ ["sambanova-cloud","SambaNova Cloud","SambaNova","模型API","托管语言模型和推理 API","https://cloud.sambanova.ai/","https://sambanova.ai/"],
+ ["ai21-studio","AI21 Studio","AI21 Labs","模型API","使用 Jamba 等语言模型构建应用","https://docs.ai21.com/",null],
 ];
 
 type PublisherFact={
@@ -54,6 +56,7 @@ type PublisherFact={
 };
 const publishers:Readonly<Partial<Record<string,PublisherFact>>>=PUBLISHER_FACTS;
 const paymentRails:Readonly<Partial<Record<string,readonly PaymentFacet[]>>>={
+ "openai-codex":["card","appstore"],
  "moonshot-kimi-api":["wechat","alipay"],"jina-embeddings":["card"],"cerebras-inference":["card"],"oracle-oci-generative-ai":["card"],captions:["appstore"],writer:["card"],"ibm-watsonx-ai":["card"],jasper:["card"],grammarly:["card","paypal"],"huggingface-inference-endpoints":["card"],"zilliz-cloud":["card"],photoroom:["card","paypal"],deepl:["card"],
 };
 const updatedFacts=new Set([
@@ -66,6 +69,7 @@ const updatedFacts=new Set([
  "you-com","zhipu-bigmodel","zilliz-cloud"
 ]);
 const confirmedFreeOffers=new Set([
+ "meta-muse",
  "ibm-watsonx-ai","databricks-foundation-model-apis","moonshot-kimi-api","minimax-api","stability-ai-developer-platform","nvidia-nim","salesforce-agentforce","sap-joule","meta-ai","baidu-qianfan",
  "tencent-hunyuan","cohere-model-api","cerebras-inference","voyage-ai","pinecone","weaviate","qdrant",
  "zilliz-cloud","vercel-ai-gateway","grammarly","writer","you-com","jina-embeddings","photoroom","deepl","veed","captions",
@@ -86,7 +90,7 @@ export function getSiaiTop100Additions():SiaiHomeRow[] {
    companySource:publisher?.source??website,legalSource:publisher?.legalSource??publisher?.source??null,
    listingSource:publisher?.listing?(publisher.listingSource??publisher.source):null,
    yearSource:publisher?.year?publisher.source:null,
-   checkedAt:updatedFacts.has(id)?"2026-12-13":"2026-12-11",recordStatus:"source_preview",
+   checkedAt:id==="meta-muse"||id==="openai-codex"?"2026-12-24":updatedFacts.has(id)?"2026-12-13":"2026-12-11",recordStatus:"source_preview",
    verifiedPaymentRails:paymentRails[id]??[],verifiedFreeOffer:confirmedFreeOffers.has(id),
    free:free?.[0]??"",freeSource:source(free),
    price:price?.[0]??"",priceSource:source(price),

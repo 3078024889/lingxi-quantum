@@ -3,7 +3,7 @@
  * Pure, deterministic and readable without production DB/checkout dependencies.
  * The server supplies the default financial ranking order.
  */
-export type TaskFacet='all'|'video'|'image'|'code'|'research'|'audio'|'agent'|'local';
+export type TaskFacet='all'|'video'|'video_edit'|'image'|'code'|'research'|'audio'|'agent'|'local';
 export type PaymentFacet='any'|'card'|'alipay'|'wechat'|'paypal'|'appstore';
 export type EvidenceFacet='all'|'verified_free'|'listed_parent'|'company'|'open_source';
 export type MarketOrder='catalog'|'name'|'oldest'|'newest';
@@ -18,7 +18,7 @@ export type FacetRow={
  paymentSource:string|null;verifiedPaymentRails?:readonly PaymentFacet[];free:string;freeSource:string|null;verifiedFreeOffer?:boolean;price:string;commercial:string;
  localizedSummary?:string;localizedCategory?:string;
 };
-export const TASK_FACETS:readonly TaskFacet[]=['all','video','image','code','research','audio','agent','local'];
+export const TASK_FACETS:readonly TaskFacet[]=['all','video','video_edit','image','code','research','audio','agent','local'];
 export const PAYMENT_FACETS:readonly PaymentFacet[]=['any','card','alipay','wechat','paypal','appstore'];
 export const EVIDENCE_FACETS:readonly EvidenceFacet[]=['all','verified_free','listed_parent','company','open_source'];
 export const DEFAULT_MARKET_ORDER:MarketOrder='catalog';
@@ -28,6 +28,7 @@ export const SORT_OPTIONS:readonly MarketOrder[]=['catalog','name','oldest','new
  * alone is NOT proof of video generation. One product may have many capabilities. */
 const TASK_MATCH:Record<Exclude<TaskFacet,'all'>,RegExp>={
  video:/视频生成|生成视频|文生视频|图生视频|短剧视频|数字人视频|文本生成视频|视频制作|图片视频生成|AI视频|video generation|text.to.video|image.to.video/i,
+ video_edit:/视频剪辑|短视频编辑|短视频字幕|视频后期|自动字幕|video edit|short.form edit|automatic captions/i,
  image:/图片生成|生成图片|图片创作|AI图片|文生图|文本生图|图像生成|图像创作|绘图|画图|生成插画|实时绘图|设计海报|营销图片|图片设计|图片增强|image generation|text.to.image/i,
  code:/编程|代码|代码开发|网站构建|建网站|建站|网页设计|网页原型|应用搭建|软件开发|开发代理|程序开发|coding|code completion|website builder/i,
  research:/搜索研究|联网搜索|论文搜索|文献|引文|学术研究|资料研究|深度研究|搜索资料|证据综述|文档搜索|资料提取|research|citation|literature/i,
@@ -94,6 +95,9 @@ export function filterMarketRows<T extends FacetRow>(rows:readonly T[],criteria:
   const both=/图片.{0,8}视频|images?.{0,24}videos?|同时做图片和视频|imageandvideo/i.test(compact);
   const imageQuestion=both||/图片生成|图片创作|生成图片|做图片|ai绘画|文生图|imagegeneration|createimages/i.test(compact);
   const videoQuestion=both||/视频生成|生成视频|做视频|制作视频|免费视频|短剧生成|图生视频|videogeneration|videogenerators?|createvideos/i.test(compact);
+  if(!imageQuestion&&!videoQuestion&&/短视频剪辑|短视频制作|视频字幕|自动字幕|short(?:-form)?videoediting|automaticcaptions/i.test(compact)){
+   return taskMatches(row,'video_edit')&&(!/免费|free/i.test(compact)||hasSourcedFreeOffer(row));
+  }
   // Common real task questions are capability intersections, not one literal string.
   if(imageQuestion&&videoQuestion)return taskMatches(row,'image')&&taskMatches(row,'video')&&(!/免费|free/i.test(compact)||hasSourcedFreeOffer(row));
   if(videoQuestion&&/免费|free/i.test(compact))return taskMatches(row,'video')&&hasSourcedFreeOffer(row);
@@ -111,7 +115,11 @@ export function filterMarketRows<T extends FacetRow>(rows:readonly T[],criteria:
    ...row.features].join(' ');
   return norm(text).includes(query);
  });
- if(criteria.sort==='catalog')return filtered;
+ if(criteria.sort==='catalog'){
+  if(!query)return filtered;
+  const priority=(row:T)=>norm(row.name)===query?0:norm(row.name).startsWith(query+' ')?1:2;
+  return filtered.sort((a,b)=>priority(a)-priority(b));
+ }
  const collator=new Intl.Collator(locale,{sensitivity:'base',numeric:true});
  return filtered.sort((a,b)=>{
   if(criteria.sort==='name')return collator.compare(a.name,b.name)||collator.compare(a.id,b.id);

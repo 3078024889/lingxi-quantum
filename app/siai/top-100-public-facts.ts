@@ -60,6 +60,22 @@ export const PRODUCT_FACTS: Readonly<Record<string,readonly [
   ["官网列出 Muse Spark，支持文本、图片和语音理解。","Meta identifies Muse Spark as the model for text, image and voice understanding.","https://ai.meta.com/meta-ai/assistant/"],
   ["Meta AI 助手适用 Meta AI 条款。生成内容按现状提供，消费端条款未明确授予通用商用许可。广告创意和开发者 API 应分别查其专项条款。","The consumer assistant follows Meta AI terms. Output is provided as is and the consumer terms do not expressly grant a general commercial license. Ad creatives and the developer API have separate terms.","https://www.facebook.com/legal/ai-terms"]
  ],
+ "meta-muse": [
+  ["可免费下载，免费用量有限。","Free download with a limited free allowance.","https://ai.meta.com/muse/download/"],
+  ["免费用量用完后，可查看订阅或额外用量选项。","After the free allowance, Muse offers subscription or additional usage options.","https://faq.whatsapp.com/1135041965850388/"],
+  ["提供桌面和手机应用，支持条件以官方入口为准。","Desktop and mobile apps are available. Check the official page for eligibility and availability.","https://ai.meta.com/muse/download/"],
+  ["可通过账户查看升级入口，具体付款选项以结账页为准。","Check the upgrade option in the account for the available checkout methods.","https://faq.whatsapp.com/1135041965850388/"],
+  ["Muse Spark。","Muse Spark.","https://about.fb.com/news/2026/09/introducing-muse-personal-ai-agent/"],
+  ["Muse 条款在登录后可查看。用于企业或商用场景前，请核对账户适用的条款。","The Muse terms require sign-in. Review the applicable terms for your account before business or commercial use.","https://muse.ai/terms"]
+ ],
+ "openai-codex": [
+  ["部分 ChatGPT 方案含 Codex 用量，登录后可查看额度。","Codex usage is included in eligible ChatGPT plans. Sign in to see limits.","https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan"],
+  ["随符合条件的 ChatGPT 方案提供，用量取决于方案。","Included with eligible ChatGPT plans, with usage limits that vary by plan.","https://openai.com/codex/"],
+  ["提供桌面应用、编辑器扩展、命令行与云端。","Available through desktop, editor extension, CLI and cloud.","https://openai.com/codex/"],
+  ["使用 ChatGPT 订阅。个人方案可在网页用信用卡或借记卡结账，应用内可经 Apple App Store 或 Google Play 订阅。","Uses a ChatGPT subscription. Personal plans accept credit or debit cards on the web, and can be billed through the Apple App Store or Google Play in the app.","https://help.openai.com/en/articles/10421635-multicurrency-billing"],
+  ["可用编程模型以 Codex 的模型选择器为准。","See the Codex model picker for available coding models.","https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan"],
+  ["按登录账户和工作区的 OpenAI 条款使用。","Use is governed by the OpenAI terms for the account and workspace.","https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan"]
+ ],
  "apple-intelligence": [
   ["内置于符合条件的 Apple 设备，部分云端功能有每日用量限制。","Built into eligible Apple devices; some cloud-assisted features have daily usage limits.","https://support.apple.com/zh-cn/121115"],
   ["Apple 智能随符合条件的设备提供。通过 Siri 调用第三方模型时，适用第三方套餐。","Apple Intelligence comes with eligible devices; third-party models accessed through Siri may have their own plans.","https://support.apple.com/en-us/121115"],
@@ -339,6 +355,7 @@ export const PUBLISHER_FACTS = {
  "salesforce-agentforce": {legal:"Salesforce, Inc.",scope:"group_parent",year:"1999",listing:"listed_parent",source:"https://investor.salesforce.com/resources/investor-faqs/default.aspx"},
  "sap-joule": {legal:"SAP SE",scope:"group_parent",year:"1972",listing:"listed_parent",source:"https://www.sap.com/about/company/history.html",listingSource:"https://www.sap.com/investors/en/stock/basic-data.html"},
  "meta-ai": {legal:"Meta Platforms, Inc.",scope:"group_parent",year:"2004",listing:"listed_parent",source:"https://www.meta.com/about/company-info/",listingSource:"https://investor.atmeta.com/resources/default.aspx"},
+ "meta-muse": {legal:"Meta Platforms, Inc.",scope:"group_parent",year:"2004",listing:"listed_parent",source:"https://about.fb.com/news/2026/09/introducing-muse-personal-ai-agent/",legalSource:"https://www.meta.com/about/company-info/",listingSource:"https://investor.atmeta.com/resources/default.aspx"},
  "apple-intelligence": {legal:"Apple Inc.",scope:"group_parent",year:"1976",listing:"listed_parent",source:"https://investor.apple.com/faq/default.aspx"},
  "photoroom": {legal:"PHOTOROOM SAS",scope:"service_operator",year:"2019",source:"https://www.photoroom.com/about",legalSource:"https://www.photoroom.com/legal",creator:{zh:"马蒂厄·鲁伊夫 · 埃利奥特·安德烈斯",en:"Matthieu Rouif · Eliot Andres",source:"https://www.photoroom.com/about"}},
  "deepl": {legal:"DeepL SE",scope:"service_operator",year:"2017",source:"https://www.deepl.com/en/about-us",legalSource:"https://www.deepl.com/en/publisher",creator:{zh:"亚罗斯瓦夫·库蒂沃夫斯基",en:"Jaroslaw Kutylowski",source:"https://www.deepl.com/en/about-us"}},

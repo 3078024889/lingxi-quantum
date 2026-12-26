@@ -24,7 +24,9 @@ function getCuratedRows():SiaiHomeRow[]{
    ipoFiling:Boolean(publisher.ipoFiling),year:publisher.year,checkedAt:fact?marketProductReviewedAt(id):null,
    companySource:publisher.companySource,legalSource:publisher.legalEntitySource,
    listingSource:publisher.ipoFilingSource||publisher.listingSource,yearSource:publisher.yearSource,
-   category:platform.category,about:platform.about,
+   category:platform.category,about:id==="chatgpt"
+    ?"OpenAI 的通用 AI 助手，使用 GPT 系列模型阅读文件、写作、搜索研究和生成图片。需要直接修改代码库、运行测试或审查改动时，可查看同属 OpenAI 的 Codex。"
+    :platform.about,
    strength:[productAnswerHeadline(id),capabilityProfile(id)?.differentiator].filter(Boolean).join(" ")||platform.guide?.strengths||platform.about,
    searchTerms:questionForProduct(id),
    features:platform.features,free:fact?.free||platform.free||"—",freeSource:fact?.freeSource||null,
