@@ -14,7 +14,18 @@ for(const width of [1920,1440,1024,768,390,360]){
   await expect(home.locator('.home-business article')).toHaveCount(3);
   await expect(home.locator('.home-business-icon')).toHaveCount(3);
   await expect(home.locator('.home-tools > a')).toHaveCount(8);
-  await expect(home.locator('.home-plans article')).toHaveCount(4);
+  const pass=home.getByRole('complementary',{name:'ToolPass'});
+  await expect(pass).toBeVisible();
+  await expect(pass.locator('.home-pass-prices span')).toHaveCount(2);
+  await expect(pass.getByRole('link')).toHaveAttribute('href',/^\/tools\/pass(?:\?|$)/);
+  expect(await home.evaluate(root=>{
+   const business=root.querySelector('.home-business');
+   const offer=root.querySelector('.home-quick-pass');
+   const tools=root.querySelector('.home-tools');
+   return !!(business&&offer&&tools&&
+    business.compareDocumentPosition(offer)&Node.DOCUMENT_POSITION_FOLLOWING&&
+    offer.compareDocumentPosition(tools)&Node.DOCUMENT_POSITION_FOLLOWING);
+  })).toBe(true);
   await expect(home.locator('.home-faq article')).toHaveCount(16);
   await expect(home.locator('[id^="siai-search-home-"]')).toHaveCount(6);
   await expect(page.locator('.lx-home-hero-art,.lx-home-feature-strip')).toHaveCount(0);
