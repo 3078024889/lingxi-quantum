@@ -17,7 +17,10 @@ test('both homepage routes use one version and keep real catalog and ToolPass so
   assert.match(read('app/page.tsx'), /<HomeV3Server locale="zh"\/>/);
   assert.match(read('app/[locale]/page.tsx'), /<HomeV3Server locale=\{params\.locale as SeoLocale\}\/>/);
   assert.match(read('components/HomeV3Server.tsx'), /publicMarketplaceListings\(\)/);
-  assert.match(read('components/HomeV3.tsx'), /ALL_TOOLS_PASS_CATALOG\.map/);
+  const home = read('components/HomeV3.tsx');
+  assert.match(home, /<HomeTaskLinks[^>]*afterBusiness=\{\s*<aside[^>]*home-quick-pass/);
+  assert.match(home, /ALL_TOOLS_PASS_CATALOG\.slice\(0,2\)\.map/);
+  assert.match(read('app/tools/pass/page.tsx'), /ALL_TOOLS_PASS_CATALOG\.map/);
 });
 
 test('SIAI and Tools content rails use the shared 1600px responsive width', () => {
