@@ -1,4 +1,5 @@
 "use client";
+import {useBundledOnnxRuntime} from "@/lib/tools/autonomous/bundled-onnx-runtime";
 import ToolUiText from "@/components/tools/ToolUiText";
 import {useState} from "react";
 import type {LingxiLang} from "@/lib/lingxi-i18n";
@@ -8,9 +9,12 @@ type Prediction={label:string;score:number};
 type Classifier=(wave:Float32Array)=>Promise<Prediction[]|Prediction>;
 let loading:Promise<Classifier>|null=null;
 function getModel():Promise<Classifier>{
- if(!loading)loading=import("@huggingface/transformers").then(async ({pipeline})=>
-   await pipeline("audio-classification",MODEL,{dtype:"q4"}) as unknown as Classifier
- ).catch(e=>{loading=null;throw e});
+ if(!loading)loading=import("@huggingface/transformers").then(async ({env,pipeline})=>{
+   useBundledOnnxRuntime(env.backends?.onnx?.wasm);
+   env.allowLocalModels=true;
+   env.localModelPath="/models/";
+   return await pipeline("audio-classification",MODEL,{dtype:"q4",device:"wasm",revision:"78a7991b7f413bd6ce15efd7cb27000736acc78a"}) as unknown as Classifier;
+ }).catch(e=>{loading=null;throw e});
  return loading;
 }
 async function extractSpeechSegment(file:File):Promise<Float32Array>{

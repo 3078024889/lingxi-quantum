@@ -17,13 +17,12 @@ test("video dubbing synthesizes speech and exports a playable MP4 and subtitle",
  await page.goto("/tools/video-dubbing?lang=en",{waitUntil:"domcontentloaded"});
  const area=page.locator("[data-tool-workbench]");
  const source=area.locator("select").first();
- await expect(async()=>{
-  await source.selectOption("en");
-  await expect(source).toHaveValue("en",{timeout:1000});
-  const upload=area.locator('input[type="file"]');
-  await upload.setInputFiles({name:"speech-transcription-qa.webm",mimeType:"video/webm",buffer:await readFile(join(fixture!,"speech-transcription-qa.webm"))});
-  await expect(area.getByRole("button",{name:"Start processing",exact:true})).toBeVisible({timeout:2000});
- }).toPass({timeout:45000});
+ const upload=area.locator('input[type="file"]');
+ await expect(upload).toBeEnabled({timeout:60000});
+ await upload.setInputFiles({name:"speech-transcription-qa.webm",mimeType:"video/webm",buffer:await readFile(join(fixture!,"speech-transcription-qa.webm"))});
+ await expect(area.getByRole("button",{name:"Start processing",exact:true})).toBeVisible();
+ await source.selectOption("en");
+ await expect(source).toHaveValue("en");
  await area.locator("summary").filter({hasText:"Use a reviewed source transcript"}).click({timeout:12000});
  await area.getByRole("textbox",{name:/Use a reviewed source transcript/}).fill("1\n00:00:00,500 --> 00:00:03,500\nThe red apple is on the table.");
  await area.getByRole("button",{name:"Start processing",exact:true}).click({timeout:12000});

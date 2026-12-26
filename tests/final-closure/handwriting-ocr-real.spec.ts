@@ -1,0 +1,40 @@
+import {readFile} from "node:fs/promises";
+import JSZip from "jszip";
+import {expect,test} from "./export-test";
+
+test("handwriting OCR reads faint ink and saves edited text in TXT and Word formats",async ({page})=>{
+ const fixture=process.env.LINGXIFIELD_HANDWRITING_PHOTO;
+ const origin=process.env.LINGXIFIELD_HANDWRITING_MODEL_ORIGIN;
+ test.skip(!fixture||!origin,"Set the authorized faint-ink photograph and local model origin");
+ test.setTimeout(150000);
+ await page.route(/\/models\/Xenova\/trocr-small-handwritten\//,route=>{
+  const relative=new URL(route.request().url()).pathname.split("/Xenova/")[1];
+  return route.fulfill({status:307,headers:{location:new URL(relative,origin).href}});
+ });
+ await page.goto("/tools/handwriting-ocr?lang=en",{waitUntil:"domcontentloaded"});
+ const workbench=page.locator("[data-tool-workbench]");
+ const picker=workbench.locator('input[type="file"]');
+ await expect(picker).toBeEnabled({timeout:60000});
+ await picker.setInputFiles({name:"faint-ink.jpg",mimeType:"image/jpeg",buffer:await readFile(fixture!)});
+ const start=workbench.getByTestId("acceptance-read-handwriting");
+ await expect(start).toBeVisible();
+ await workbench.getByRole("checkbox",{name:"Enhance faint ink in a single line"}).check();
+ await start.click();
+ const text=workbench.locator("section textarea");
+ await expect(text.or(workbench.getByRole("alert")).first()).toBeVisible({timeout:90000});
+ await expect(workbench.getByRole("alert")).toHaveCount(0);
+ expect((await text.inputValue()).trim()).toMatch(new RegExp(process.env.LINGXIFIELD_HANDWRITING_EXPECTED||".+","iu"));
+ const marker="Reviewed handwriting sample.";
+ await text.fill(marker);
+ const txtPromise=page.waitForEvent("download");
+ await workbench.getByRole("button",{name:"Save file",exact:true}).click();
+ const txt=await txtPromise;
+ expect(txt.suggestedFilename()).toBe("faint-ink.txt");
+ expect(await readFile((await txt.path())!,"utf8")).toBe(marker);
+ const wordPromise=page.waitForEvent("download");
+ await workbench.getByRole("button",{name:/Word DOCX/}).click();
+ const word=await wordPromise;
+ expect(word.suggestedFilename()).toBe("handwriting-ocr.docx");
+ const contents=await JSZip.loadAsync(await readFile((await word.path())!));
+ expect(await contents.file("word/document.xml")?.async("string")).toContain(marker);
+});

@@ -26,7 +26,22 @@ export default function VideoDubbingWorkbench(){
  const reviewLabel=lang==="zh"?"使用已校对的原文字幕（可选）":"Use a reviewed source transcript (optional)";
  const[files,setFiles]=useState<File[]>([]),[source,setSource]=useState("zh"),[target,setTarget]=useState("en"),[minutes,setMinutes]=useState(0),[busy,setBusy]=useState(false),[stage,setStage]=useState(""),[error,setError]=useState(""),[outputs,setOutputs]=useState<ToolResultFile[]>([]),[subtitles,setSubtitles]=useState<ToolResultFile[]>([]),[draftId,setDraftId]=useState(""),[draftReady,setDraftReady]=useState(false);
  useEffect(()=>{let off=false;(async()=>{let total=0;for(const f of files){try{total+=Math.max(1,Math.ceil((await localMediaDuration(f))/60))}catch{total+=1}}if(!off)setMinutes(total)})();return()=>{off=true}},[files]);
- useEffect(()=>{const id=new URLSearchParams(location.search).get("resumeDraft")||"";if(!id){setDraftReady(true);return}void(async()=>{const d=await loadPaidTaskDraft<any>(id),f=draftFiles(d);if(d?.toolId==="video-dubbing"){setDraftId(id);setFiles(f);setSource(d.state?.source||"zh");setTarget(d.state?.target||"en");setMinutes(Number(d.state?.minutes||0))}setDraftReady(true)})()},[]);
+ useEffect(()=>{
+  const id=new URLSearchParams(location.search).get("resumeDraft");
+  if(!id){setDraftReady(true);return;}
+  let active=true;
+  void loadPaidTaskDraft<{source?:string;target?:string;minutes?:number}>(id).then(draft=>{
+   if(!active||draft?.toolId!=="video-dubbing")return;
+   setDraftId(id);
+   setFiles(draftFiles(draft));
+   setSource(draft.state?.source||"zh");
+   setTarget(draft.state?.target||"en");
+   setMinutes(Number(draft.state?.minutes||0));
+  }).catch(()=>{
+   if(active)setError(lang==="zh"?"无法恢复草稿。请重新选择文件。":"Could not restore the draft. Please choose the file again.");
+  }).finally(()=>{if(active)setDraftReady(true);});
+  return()=>{active=false;};
+ },[]);
  useEffect(()=>{if(!draftReady||!files.length)return;const id=draftId||newPaidTaskDraftId();if(!draftId)setDraftId(id);const tm=setTimeout(()=>void savePaidTaskDraft({id,toolId:"video-dubbing",files,state:{source,target,minutes}}),150);return()=>clearTimeout(tm)},[files,source,target,minutes,draftId,draftReady]);
  const quantity=Math.max(1,minutes);
 
@@ -94,11 +109,11 @@ export default function VideoDubbingWorkbench(){
  }
 
  return <div className="space-y-4">
-  <FileDropzone accept="video/*,audio/*" multiple maxFiles={5} maxSizeMB={500} files={files} onChange={f=>{setAuthorizedInput(Boolean(f[0]));setFiles(f);setSourceSubtitle("");setOutputs([]);setSubtitles([]);setError("");setDraftId("")}} disabled={busy} kind="media"/>
+  <FileDropzone accept="video/*,audio/*" multiple maxFiles={5} maxSizeMB={500} files={files} onChange={f=>{setAuthorizedInput(Boolean(f[0]));setFiles(f);setSourceSubtitle("");setOutputs([]);setSubtitles([]);setError("");setDraftId("")}} disabled={busy||!draftReady} kind="media"/>
   <p className="text-sm">{lang==="zh"?"语音识别、翻译和配音都在你的设备上完成。首次使用需下载模型；目前本地配音支持英语。":"Speech recognition, translation and dubbing run on your device. Models download on first use; local dubbing currently supports English."}</p>
   <div className="grid gap-3 sm:grid-cols-2">
-   <label className="text-sm"><ToolUiText text="原始语言" /><select value={source} disabled={busy} onChange={e=>{setSource(e.target.value);setOutputs([]);setSubtitles([]);setError("")}} className="mt-1 w-full rounded-xl border border-[var(--lx-line)] bg-[var(--lx-panel)] px-3 py-2">{LANGS.map(([v,n])=><option key={v} value={v}>{n}</option>)}</select></label>
-   <label className="text-sm"><ToolUiText text="配音语言" /><select value={target} onChange={e=>setTarget(e.target.value)} className="mt-1 w-full rounded-xl border border-[var(--lx-line)] bg-[var(--lx-panel)] px-3 py-2">{LANGS.map(([v,n])=><option key={v} value={v} disabled={v!=="en"}>{n}</option>)}</select></label>
+   <label className="text-sm"><ToolUiText text="原始语言" /><select value={source} disabled={busy||!draftReady} onChange={e=>{setSource(e.target.value);setOutputs([]);setSubtitles([]);setError("")}} className="mt-1 w-full rounded-xl border border-[var(--lx-line)] bg-[var(--lx-panel)] px-3 py-2">{LANGS.map(([v,n])=><option key={v} value={v}>{n}</option>)}</select></label>
+   <label className="text-sm"><ToolUiText text="配音语言" /><select value={target} disabled={busy||!draftReady} onChange={e=>setTarget(e.target.value)} className="mt-1 w-full rounded-xl border border-[var(--lx-line)] bg-[var(--lx-panel)] px-3 py-2">{LANGS.map(([v,n])=><option key={v} value={v} disabled={v!=="en"}>{n}</option>)}</select></label>
   </div>
   {files.length===1&&<details className="rounded-2xl border border-[var(--lx-line)] p-4">
    <summary className="cursor-pointer text-sm font-medium">{reviewLabel}</summary>

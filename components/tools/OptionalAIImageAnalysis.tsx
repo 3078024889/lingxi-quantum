@@ -1,4 +1,5 @@
 "use client";
+import {useBundledOnnxRuntime} from "@/lib/tools/autonomous/bundled-onnx-runtime";
 import ToolUiText from "@/components/tools/ToolUiText";
 import {useState} from "react";
 import type {LingxiLang} from "@/lib/lingxi-i18n";
@@ -11,9 +12,12 @@ type Classifier=(input:Blob)=>Promise<Prediction[]|Prediction>;
 let classifierPromise:Promise<Classifier>|null=null;
 export async function loadClassifier():Promise<Classifier>{
   if(!classifierPromise){
-    classifierPromise=import("@huggingface/transformers").then(async ({pipeline})=>{
+    classifierPromise=import("@huggingface/transformers").then(async ({env,pipeline})=>{
+      useBundledOnnxRuntime(env.backends?.onnx?.wasm);
+      env.allowLocalModels=true;
+      env.localModelPath="/models/";
       // Explicitly opt-in: downloading ONNX weights can consume considerable bandwidth.
-      const classifier=await pipeline("image-classification",MODEL_ID,{dtype:"q8"});
+      const classifier=await pipeline("image-classification",MODEL_ID,{dtype:"q8",device:"wasm",revision:"e3cfe99f2841930a040a6281682c10c989965603"});
       return classifier as unknown as Classifier;
     }).catch(error=>{classifierPromise=null;throw error});
   }

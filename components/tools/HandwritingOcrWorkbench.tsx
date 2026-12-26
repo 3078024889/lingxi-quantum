@@ -1,5 +1,6 @@
 "use client";
 import {useBundledOnnxRuntime} from "@/lib/tools/autonomous/bundled-onnx-runtime";
+import {extractHandwritingPixels} from "@/lib/tools/document/signature-ink";
 import {createOcrWorker} from '@/lib/tools/shared/ocr-runtime';
 
 import ToolUiText from "@/components/tools/ToolUiText";
@@ -26,11 +27,10 @@ async function canvasToPng(canvas: HTMLCanvasElement) {
   });
 }
 
-async function segmentLines(file: File) {
+async function segmentLines(file: File, enhanceSingleLine: boolean) {
   const bitmap = await createImageBitmap(file);
   try {
-    const maxWidth = 1800;
-    const scale = Math.min(1, maxWidth / bitmap.width);
+    const scale = Math.min(1, 1800 / Math.max(bitmap.width, bitmap.height));
     const width = Math.max(1, Math.round(bitmap.width * scale));
     const height = Math.max(1, Math.round(bitmap.height * scale));
 
@@ -46,6 +46,20 @@ async function segmentLines(file: File) {
     context.drawImage(bitmap, 0, 0, width, height);
 
     const pixels = context.getImageData(0, 0, width, height).data;
+    if (enhanceSingleLine) {
+      const ink = extractHandwritingPixels(pixels, width, height, 75);
+      canvas.width=ink.width;
+      canvas.height=ink.height;
+      const normalized=context.createImageData(ink.width,ink.height);
+      for(let index=0;index<ink.pixels.length;index+=4){
+        const alpha=ink.pixels[index+3]/255;
+        const gray=255-Math.round(255*alpha);
+        normalized.data[index]=normalized.data[index+1]=normalized.data[index+2]=gray;
+        normalized.data[index+3]=255;
+      }
+      context.putImageData(normalized,0,0);
+      return [await canvasToPng(canvas)];
+    }
     const darkPixelsPerRow = new Array<number>(height).fill(0);
     const inkLeft = new Int32Array(height).fill(width);
     const inkRight = new Int32Array(height);
@@ -87,8 +101,9 @@ async function segmentLines(file: File) {
       }
     }
 
+    if(bands.length>120)throw Error("HANDWRITING_TOO_MANY_LINES");
     const blobs: Blob[] = [];
-    for (const [index, [bandTop, bandBottom]] of bands.slice(0, 120).entries()) {
+    for (const [index, [bandTop, bandBottom]] of bands.entries()) {
       const linePadding = Math.max(6, Math.round((bandBottom - bandTop) * 0.35));
       const prevBand = bands[index - 1];
       const nextBand = bands[index + 1];
@@ -143,6 +158,7 @@ export default function HandwritingOcrWorkbench() {
   const processAuthorizedInput=isFreeLocalAcceptanceTool("handwriting-ocr")||
     (TOOL_PASS_ENFORCED&&files.length>0&&files.every(file=>approvedFiles.current.has(file)));
   const [mode, setMode] = useState<Mode>("english-handwriting");
+  const [enhanceSingleLine,setEnhanceSingleLine] = useState(false);
   const [lang, setLang] = useState("chi_sim+eng");
   const [busy, setBusy] = useState(false);
   const [stage, setStage] = useState("");
@@ -190,12 +206,12 @@ export default function HandwritingOcrWorkbench() {
         const pipeline = await transformers.pipeline(
           "image-to-text",
           "Xenova/trocr-small-handwritten",
-          { dtype: "q8", device: "wasm" },
+          { dtype: "q8", device: "wasm", revision:"02bea33ca09a70e2e2d91140a7e6e1a729606a5b" },
         );
 
         try {
           for (let fileIndex = 0; fileIndex < files.length; fileIndex++) {
-            const lines = await segmentLines(files[fileIndex]);
+            const lines = await segmentLines(files[fileIndex],enhanceSingleLine);
             const parts: string[] = [];
 
             for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
@@ -262,6 +278,16 @@ export default function HandwritingOcrWorkbench() {
       setTexts(output);
       setStage("识别完成");
     } catch (cause) {
+      if(cause instanceof Error&&cause.message==="HANDWRITING_TOO_MANY_LINES"){
+        setError(uiLanguage==="zh"?"这一页文字太多。请按段落分成几张图片再识别。":"This page has too many lines. Split it into smaller images and retry.");
+        setStage("");
+        return false;
+      }
+      if(cause instanceof Error&&cause.message==="SIGNATURE_INK_NOT_FOUND"){
+        setError(uiLanguage==="zh"?"没有找到足够清晰的笔迹。请裁剪到文字附近，或关闭单行增强后重试。":"Could not find clear pen strokes. Crop closer to the text or switch off single-line enhancement and retry.");
+        setStage("");
+        return false;
+      }
       setError(uiLanguage==="zh"
         ?"识别暂时未完成。请检查网络后重试，或切换到多语言模式。已选图片可以继续使用。"
         :"Recognition could not finish. Check your connection, retry, or switch to multilingual mode. Your selected files are still available.");
@@ -308,7 +334,7 @@ export default function HandwritingOcrWorkbench() {
           <select
             value={mode}
             disabled={busy}
-            onChange={(event) => setMode(event.target.value as Mode)}
+            onChange={(event) => {setMode(event.target.value as Mode);setTexts([]);setStage("");setError("");}}
             className="mt-1 w-full rounded-xl border border-[var(--lx-line)] bg-[var(--lx-panel)] p-2"
           >
             <option value="english-handwriting"><ToolUiText text="英文手写" /></option>
@@ -322,7 +348,7 @@ export default function HandwritingOcrWorkbench() {
             <select
               value={lang}
               disabled={busy}
-              onChange={(event) => setLang(event.target.value)}
+              onChange={(event) => {setLang(event.target.value);setTexts([]);setStage("");setError("");}}
               className="mt-1 w-full rounded-xl border border-[var(--lx-line)] bg-[var(--lx-panel)] p-2"
             >
               <option value="chi_sim+eng"><ToolUiText text="简体中文 + English" /></option>
@@ -337,6 +363,13 @@ export default function HandwritingOcrWorkbench() {
           </label>
         )}
       </div>
+
+      {mode==="english-handwriting"&&<label className="flex items-center gap-2 text-sm">
+        <input type="checkbox" checked={enhanceSingleLine} disabled={busy} onChange={event=>{
+          setEnhanceSingleLine(event.target.checked);setTexts([]);setStage("");setError("");
+        }}/>
+        {uiLanguage==="zh"?"增强单行照片上的淡笔迹":"Enhance faint ink in a single line"}
+      </label>}
 
       <div className="rounded-xl bg-[var(--lx-soft)] p-3 text-xs leading-5 text-[var(--lx-muted)]">
         <ToolUiText text={mode === "english-handwriting"
