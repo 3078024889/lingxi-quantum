@@ -10,7 +10,10 @@ export default function BurnAfterReadReveal({id}:{id:string}){
  const{lang}=useLingxiLang();const t=(k:string)=>privacyText(lang,k);
  const[value,setValue]=useState(""),[files,setFiles]=useState<Item[]>([]),[status,setStatus]=useState<"idle"|"busy"|"shown"|"gone"|"missing"|"blocked"|"error">("idle"),[seconds,setSeconds]=useState<number|null>(null);
  const pending=useRef<{viewId:string;decoded:string;duration:number|null}|null>(null);
+ const [deadline,setDeadline]=useState<number|null>(null);
+ const [ready,setReady]=useState(false);
  const opening=useRef(false);
+ useEffect(()=>setReady(true),[]);
 
  async function reveal(){
   if(opening.current)return;
@@ -38,12 +41,16 @@ export default function BurnAfterReadReveal({id}:{id:string}){
    // A lost ACK response retries the same receipt, never another view.
    const ack=await fetch("/api/tools/burn-after-read/ack",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({id,revealToken,viewId:pending.current.viewId})});
    const a=await ack.json().catch(()=>({}));
-   if(ack.status===410){setStatus("gone");return}
-   if(ack.status===403){setStatus("blocked");return}
+   if(ack.status===410||ack.status===403){pending.current=null;setStatus(ack.status===410?"gone":"blocked");return}
    if(!ack.ok)throw new Error(a.error||"COMMIT_FAILED");
 
+   const endsAt=pending.current.duration==null?null:Date.parse(a.access_until);
+   if(endsAt!==null&&(!Number.isFinite(endsAt)||endsAt<=Date.now())){
+    pending.current=null;setStatus("gone");return;
+   }
    setValue(pending.current.decoded);setFiles(a.files||[]);
-   setSeconds(pending.current.duration==null?null:Math.max(0,Math.floor((Date.parse(a.access_until)-Date.now())/1000)));
+   setDeadline(endsAt);
+   setSeconds(endsAt===null?null:Math.ceil((endsAt-Date.now())/1000));
    pending.current=null;
    // Keep fragment while viewing: embedded browsers can reload on hash/history changes.
    setStatus("shown");
@@ -53,11 +60,25 @@ export default function BurnAfterReadReveal({id}:{id:string}){
   }finally{opening.current=false}
  }
 
- useEffect(()=>{if(status!=="shown"||seconds==null)return;if(seconds<=0){pending.current=null;setValue("");setFiles([]);setStatus("gone");return}const x=setTimeout(()=>setSeconds(v=>v==null?null:v-1),1000);return()=>clearTimeout(x)},[status,seconds]);
+ useEffect(()=>{
+  if(status!=="shown"||deadline===null)return;
+  const endsAt=deadline;
+  let timer:ReturnType<typeof setTimeout>;
+  function update(){
+   clearTimeout(timer);
+   const remaining=endsAt-Date.now();
+   if(remaining<=0){pending.current=null;setValue("");setFiles([]);setStatus("gone");return}
+   setSeconds(Math.ceil(remaining/1000));
+   timer=setTimeout(update,Math.min(remaining,1000));
+  }
+  update();
+  document.addEventListener("visibilitychange",update);
+  return()=>{clearTimeout(timer);document.removeEventListener("visibilitychange",update)};
+ },[status,deadline]);
 
  return <div className="mx-auto max-w-2xl rounded-3xl border border-[var(--lx-line)] bg-[var(--lx-panel)] p-6">
   <h1 className="text-2xl font-semibold text-[var(--lx-ink)]">{t("recipient")}</h1>
-  {status==="idle"&&<><p className="mt-3 text-sm leading-6 text-[var(--lx-muted)]">{t("recipientD")}</p><button onClick={reveal} className="mt-5 rounded-full bg-[var(--lx-ink)] px-5 py-3 text-sm font-medium text-[var(--lx-bg)]">{t("open")}</button></>}
+  {status==="idle"&&<><p className="mt-3 text-sm leading-6 text-[var(--lx-muted)]">{t("recipientD")}</p><button disabled={!ready} onClick={reveal} className="mt-5 rounded-full bg-[var(--lx-ink)] px-5 py-3 text-sm font-medium text-[var(--lx-bg)] disabled:opacity-50">{t("open")}</button></>}
   {status==="busy"&&<p className="mt-5 text-sm text-[var(--lx-muted)]">{t("opening")}</p>}
   {status==="shown"&&<div className="mt-5 space-y-4">
    {seconds!=null&&<div className="text-sm font-semibold text-[var(--lx-danger)]">{seconds}s · {t("left")}</div>}

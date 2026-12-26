@@ -140,6 +140,12 @@ function FoodEntry({lang,file,selected,setSelected,disabled}:{lang:LingxiLang;fi
  }
  const needsCookingEstimate=selected.some(x=>x.food.preparationMatch==='reference-only');
  const estimate=calculateReferences(selected);
+ const [cookedWeight,setCookedWeight]=useState('');
+ const [servingWeight,setServingWeight]=useState('');
+ const totalCookedGrams=portionValue(cookedWeight);
+ const servingGrams=portionValue(servingWeight);
+ const servingKcal=estimate?.total.kcal!=null&&totalCookedGrams!==null&&servingGrams!==null&&servingGrams<=totalCookedGrams
+  ?estimate.total.kcal*servingGrams/totalCookedGrams:null;
  const additions=[
   {query:'canola oil',label:lang==='zh'?'菜籽油':'Canola oil'},
   {query:'cornstarch',label:lang==='zh'?'玉米淀粉':'Cornstarch'},
@@ -164,6 +170,16 @@ function FoodEntry({lang,file,selected,setSelected,disabled}:{lang:LingxiLang;fi
   <p className="text-sm">{lang==='zh'?'补入实际吃下的油、裹粉与酱汁重量。主食材的可食重量单独填写，避免重复计入。':'Add the oil, coating and sauce actually eaten. Enter the edible weight of the main ingredient separately to avoid counting ingredients twice.'}</p>
   <div className="flex flex-wrap gap-2">{additions.map(({query,label})=><button type="button" key={query} className={button} disabled={disabled} onClick={()=>{setQ(query);setGrams('');void find(query)}}>{label}</button>)}</div>
   {estimate?.total.kcal!=null&&<p role="status" className="text-sm font-medium">{lang==='zh'?'已录入食材估算':'Estimate for entered ingredients'} · {new Intl.NumberFormat(lang,{maximumFractionDigits:0}).format(estimate.total.kcal)} kcal</p>}
+  {estimate?.total.kcal!=null&&<details className="space-y-2 border-t border-[var(--lx-line)] pt-2">
+   <summary className="cursor-pointer text-sm font-medium">{lang==='zh'?'按整道菜的熟重分份':'Calculate one serving from cooked weight'}</summary>
+   <p className="text-xs">{lang==='zh'?'录入整道菜的食材和实际留下的油，再填写成品可食总重及吃下的份量。适用于混合均匀的菜。':'Enter all ingredients and retained oil for the dish, then weigh the edible cooked batch and your portion. This works best for evenly mixed dishes.'}</p>
+   <div className="grid gap-2 sm:grid-cols-2">
+    <label className="text-xs">{lang==='zh'?'成品可食总重（克）':'Cooked batch weight (g)'}<input type="text" inputMode="decimal" value={cookedWeight} onChange={event=>setCookedWeight(event.target.value)} className={field+' mt-1 w-full'}/></label>
+    <label className="text-xs">{lang==='zh'?'吃下的份量（克）':'Your serving weight (g)'}<input type="text" inputMode="decimal" value={servingWeight} onChange={event=>setServingWeight(event.target.value)} className={field+' mt-1 w-full'}/></label>
+   </div>
+   {totalCookedGrams!==null&&servingGrams!==null&&servingGrams>totalCookedGrams&&<p role="status" className="text-xs">{lang==='zh'?'份量不能超过成品总重。':'Your serving cannot exceed the cooked batch weight.'}</p>}
+   {servingKcal!==null&&<p role="status" className="text-sm font-medium">{lang==='zh'?'每份估算':'Estimated energy for your serving'} · {new Intl.NumberFormat(lang,{maximumFractionDigits:0}).format(servingKcal)} kcal</p>}
+  </details>}
  </details>}
  <LabelEntry lang={lang} add={add} disabled={disabled}/>
  {selected.length>0&&<div className="rounded-2xl bg-[var(--lx-soft)] p-3"><h3 className="font-semibold">{t(lang,'meal')}</h3>{selected.map((x,i)=><div key={i} className="mt-3 border-t border-[var(--lx-line)] pt-3"><p className="text-sm leading-6">{name(x.food,lang)}</p>{!x.grams&&<p className="text-xs text-[var(--lx-muted)]">{portionNeeded}</p>}{x.food.portionBasis&&<p className="text-xs text-[var(--lx-muted)]">{ediblePortionNote}</p>}{x.food.preparationMatch==='reference-only'&&<p className="text-xs text-[var(--lx-muted)]">{preparationNote}</p>}<div className="mt-2 flex flex-wrap items-center gap-2"><label className="flex items-center gap-2"><input aria-label={`${name(x.food,lang)} · ${t(lang,'portion')}`} className={field+' w-24'} type="text" inputMode="decimal" value={x.grams} disabled={disabled} onChange={e=>setSelected(selected.map((v,j)=>j===i?{...v,grams:e.target.value}:v))}/><span>g</span></label><input type="range" min="5" max="1000" step="5" aria-label={`${name(x.food,lang)} · ${t(lang,'portion')}`} value={Math.min(1000,Math.max(5,portionValue(x.grams)||100))} disabled={disabled} className="min-h-11 w-40 touch-pan-x" onChange={e=>setSelected(selected.map((v,j)=>j===i?{...v,grams:e.target.value}:v))}/><button type="button" disabled={disabled} className="text-sm underline underline-offset-4" onClick={()=>setSelected(selected.filter((_,j)=>i!==j))}>{t(lang,'remove')}</button></div>{x.food.portions?.length?<div className="mt-2 flex flex-wrap gap-2">{x.food.portions.slice(0,3).map((p,j)=><button type="button" disabled={disabled} key={j} className="rounded-full border border-[var(--lx-line)] px-2 py-1 text-xs" onClick={()=>setSelected(selected.map((v,k)=>k===i?{...v,grams:String(p.grams)}:v))}>{p.label} · {p.grams} g</button>)}</div>:null}</div>)}</div>}

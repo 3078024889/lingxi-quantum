@@ -15,9 +15,10 @@ import styles from "./ToolWorkspace.module.css";
 import {normalizeStoredMail} from "@/lib/tools/temp-mail-message.client";
 import {detectMiniPaymentContext} from '@/lib/mini/payment-client';
 import {TEMP_MAIL_BATCH_SALES_ENABLED} from '@/lib/tools/temp-mail-policy';
+import {safeFilename} from '@/lib/tools/shared/download';
 
 type Box={id:string;address:string;expiresAt:string};
-type Msg={id:string;sender:string;subject:string;text_body:string;received_at:string;size_bytes:number};
+type Msg={id:string;sender:string;subject:string;text_body:string;received_at:string;size_bytes:number;attachment_list?:{name:string;size:number}[]};
 type OwnedBox=Box&{sourceKind?:string;messageCount:number;latestSender:string;latestSubject:string;latestAt:string;latestCode:string};
 
 async function copyText(value:string){try{await navigator.clipboard.writeText(value);return}catch{const area=document.createElement("textarea");area.value=value;area.style.position="fixed";area.style.opacity="0";document.body.appendChild(area);area.focus();area.select();document.execCommand("copy");area.remove();}}
@@ -46,10 +47,16 @@ const PASS_MAIL_BATCH_COPY:Record<string,{button:string;detail:string}>={
 export default function TempMailWorkbench({guide}: {guide?: ReactNode}){
  const{lang}=useLingxiLang();
  const t=(key:Parameters<typeof tempMailText>[1],vars:Record<string,string|number>={})=>tempMailText(lang,key,vars);
- const[box,setBox]=useState<Box|null>(null);
+ const[box,setActiveBox]=useState<Box|null>(null);
+ const boxRef=useRef<Box|null>(null);
+ const setBox=useCallback((value:Box|null)=>{
+  boxRef.current=value;
+  setActiveBox(value);
+ },[]);
  const[messages,setMessages]=useState<Msg[]>([]);
  const[owned,setOwned]=useState<OwnedBox[]>([]);
  const[error,setError]=useState("");
+ const[attachmentError,setAttachmentError]=useState("");
  const[busy,setBusy]=useState(false);
  const[restoring,setRestoring]=useState(true);
  const[now,setNow]=useState(Date.now());
@@ -75,17 +82,23 @@ const remaining=useMemo(()=>box?Math.max(0,new Date(box.expiresAt).getTime()-now
  }
 
  const destroyedBoxIds=useRef(new Set<string>());
- const refresh=useCallback(async (current:Box|null=box)=>{
-  if(!current||destroyedBoxIds.current.has(current.id))return;
+ const refreshVersion=useRef(0);
+ const refresh=useCallback(async (current:Box|null=boxRef.current)=>{
+  if(!current||boxRef.current!==current||destroyedBoxIds.current.has(current.id))return;
+  const version=++refreshVersion.current;
   const r=await fetch(`/api/tools/temp-mail/inbox?id=${encodeURIComponent(current.id)}`,{cache:"no-store"});
   const d=await r.json().catch(()=>({}));
   if(!r.ok)throw new Error(d.error||"INBOX_READ_FAILED");
   // An in-flight poll must not resurrect a mailbox after the user destroys it.
-  if(destroyedBoxIds.current.has(current.id))return;
-  if(d.expired){setBox(null);setMessages([]);return}
+  if(version!==refreshVersion.current||boxRef.current!==current||destroyedBoxIds.current.has(current.id))return;
+  if(d.expired){localStorage.removeItem("lingxifield:temp-mail");setBox(null);setMessages([]);return}
   setMessages(d.messages||[]);
-  if(d.expiresAt)setBox({...current,expiresAt:d.expiresAt});
- },[box]);
+  if(d.expiresAt&&d.expiresAt!==current.expiresAt){
+   const next={...current,expiresAt:d.expiresAt};
+   setBox(next);
+   localStorage.setItem("lingxifield:temp-mail",JSON.stringify(next));
+  }
+ },[setBox]);
 
  const loadOwned=useCallback(async ()=>{
   const r=await fetch("/api/tools/temp-mail/mine",{cache:"no-store"});
@@ -115,7 +128,7 @@ const remaining=useMemo(()=>box?Math.max(0,new Date(box.expiresAt).getTime()-now
    }
    await loadOwned();
   }finally{setRestoring(false)}
- },[loadOwned,refresh]);
+ },[loadOwned,refresh,setBox]);
  async function create(){
   setBusy(true);setError("");
   try{
@@ -136,8 +149,11 @@ const remaining=useMemo(()=>box?Math.max(0,new Date(box.expiresAt).getTime()-now
    const r=await fetch("/api/tools/temp-mail/extend",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({id:box.id})});
    const d=await r.json().catch(()=>({}));
    if(!r.ok)throw new Error(d.error||"EXTEND_FAILED");
-   const next={...box,expiresAt:d.expiresAt};setBox(next);
-   localStorage.setItem("lingxifield:temp-mail",JSON.stringify(next));await loadOwned();
+   if(boxRef.current?.id===box.id){
+    const next={...boxRef.current,expiresAt:d.expiresAt};setBox(next);
+    localStorage.setItem("lingxifield:temp-mail",JSON.stringify(next));
+   }
+   await loadOwned();
   }catch{setError(t("extendFailed"))}finally{setBusy(false)}
  }
 
@@ -147,7 +163,7 @@ const remaining=useMemo(()=>box?Math.max(0,new Date(box.expiresAt).getTime()-now
   try{
    const response=await fetch("/api/tools/temp-mail/destroy",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({id:target.id})});
    if(!response.ok)throw new Error("TEMP_MAIL_DESTROY_FAILED");
-   if(box?.id===target.id){localStorage.removeItem("lingxifield:temp-mail");setBox(null);setMessages([])}
+   if(boxRef.current?.id===target.id){localStorage.removeItem("lingxifield:temp-mail");setBox(null);setMessages([])}
    setOwned(v=>v.filter(x=>x.id!==target.id));setError("");
   }catch{
    destroyedBoxIds.current.delete(target.id);
@@ -157,9 +173,27 @@ const remaining=useMemo(()=>box?Math.max(0,new Date(box.expiresAt).getTime()-now
 
  async function copy(value:string,key:string){await copyText(value);setCopied(key);setTimeout(()=>setCopied(""),1400)}
 
+ async function downloadAttachment(current:Box,messageId:string,index:number,name:string){
+  setAttachmentError("");
+  try{
+   const query=new URLSearchParams({id:current.id,message:messageId,index:String(index)});
+   const response=await fetch(`/api/tools/temp-mail/attachment?${query}`,{cache:"no-store"});
+   if(!response.ok)throw Error("ATTACHMENT_UNAVAILABLE");
+   const blob=await response.blob();
+   if(boxRef.current?.id!==current.id||Date.parse(boxRef.current.expiresAt)<=Date.now())return;
+   const url=URL.createObjectURL(blob);
+   const link=document.createElement("a");
+   link.href=url;link.download=safeFilename(name,"attachment");
+   document.body.appendChild(link);link.click();link.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }catch{
+   if(boxRef.current?.id===current.id)setAttachmentError(lang==="zh"?"附件暂时无法下载，请确认邮箱仍有效后重试。":"The attachment could not be downloaded. Check the inbox is still active and try again.");
+  }
+ }
+
  async function openOwned(item:OwnedBox){
   const next={id:item.id,address:item.address,expiresAt:item.expiresAt};
-  setBox(next);setMessages([]);localStorage.setItem("lingxifield:temp-mail",JSON.stringify(next));
+  setBox(next);setMessages([]);setAttachmentError("");localStorage.setItem("lingxifield:temp-mail",JSON.stringify(next));
   await refresh(next).catch(()=>setError(t("refreshFailed")));
   window.scrollTo({top:0,behavior:"smooth"});
  }
@@ -243,7 +277,6 @@ const remaining=useMemo(()=>box?Math.max(0,new Date(box.expiresAt).getTime()-now
  const refreshRef=useRef(refresh);refreshRef.current=refresh;
  const loadOwnedRef=useRef(loadOwned);loadOwnedRef.current=loadOwned;
  const createPaidBatchRef=useRef(createPaidBatch);createPaidBatchRef.current=createPaidBatch;
- const boxRef=useRef<Box|null>(box);boxRef.current=box;
 
  useEffect(()=>{
   void recoverRef.current();
@@ -256,12 +289,17 @@ const remaining=useMemo(()=>box?Math.max(0,new Date(box.expiresAt).getTime()-now
  },[]);
 
  useEffect(()=>{
-  if(!box)return;
-  const current=box;
-  void refreshRef.current(current).catch(()=>{});
-  const inboxPoll=setInterval(()=>void refreshRef.current(current).catch(()=>{}),5000);
-  return()=>clearInterval(inboxPoll);
- },[box]);
+  if(!box?.id)return;
+  let polling=false;
+  const poll=async()=>{
+   if(document.hidden||polling)return;
+   polling=true;
+   try{await refreshRef.current()}catch{}finally{polling=false}
+  };
+  const inboxPoll=setInterval(()=>void poll(),5000);
+  document.addEventListener("visibilitychange",poll);
+  return()=>{clearInterval(inboxPoll);document.removeEventListener("visibilitychange",poll)};
+ },[box?.id]);
 
  useEffect(()=>{
   const current=boxRef.current;
@@ -271,7 +309,7 @@ const remaining=useMemo(()=>box?Math.max(0,new Date(box.expiresAt).getTime()-now
    setMessages([]);
    void loadOwnedRef.current();
   }
- },[remaining]);
+ },[remaining,setBox]);
 
  useEffect(()=>{
   if(!pendingQuote)return;
@@ -319,11 +357,17 @@ const remaining=useMemo(()=>box?Math.max(0,new Date(box.expiresAt).getTime()-now
 
     <section className="rounded-3xl border border-[var(--lx-line)] bg-[var(--lx-panel)] p-6">
      <div className="flex items-center justify-between gap-3"><h2 className="text-lg font-semibold text-[var(--lx-ink)]">{t("inbox")}</h2><span className="text-xs text-[var(--lx-faint)]">{messages.length} {t("messages")} · {t("autoRefresh")}</span></div>
+     {attachmentError&&<p role="alert" className="mt-3 text-sm text-[var(--lx-danger)]">{attachmentError}</p>}
      {!messages.length?<div className="mt-5 rounded-2xl bg-[var(--lx-soft)] px-4 py-4"><b className="text-sm text-[var(--lx-ink)]"><ToolUiText text={"邮箱已就绪，正在等待新邮件"} /></b><p className="mt-1 text-xs leading-5 text-[var(--lx-muted)]"><ToolUiText text={"验证码或通知到达后会自动显示；无需刷新页面。"} /></p></div>:
       <div className="mt-4 space-y-3">{messages.map(m=>{const clean=normalizeStoredMail(m.subject,m.text_body),code=extractCode(clean.subject,clean.text);return <details key={m.id} className="rounded-2xl border border-[var(--lx-line)] p-4">
        <summary className="cursor-pointer list-none"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><b className="block truncate text-[var(--lx-ink)]">{clean.subject||"—"}</b><span className="mt-1 block truncate text-xs text-[var(--lx-faint)]">{m.sender}</span></div><time className="shrink-0 text-xs text-[var(--lx-faint)]">{new Date(m.received_at).toLocaleTimeString(lang,{hour:"2-digit",minute:"2-digit"})}</time></div></summary>
        {code&&<div className="mt-4 flex items-center justify-between gap-3 rounded-xl bg-[var(--lx-soft)] px-4 py-3"><div><span className="block text-xs text-[var(--lx-muted)]">{t("code")}</span><b className="mt-1 block font-mono text-2xl tracking-[.15em] text-[var(--lx-ink)]">{code}</b></div><button onClick={()=>void copy(code,`code-${m.id}`)} className="rounded-full border border-[var(--lx-line)] bg-[var(--lx-panel)] px-4 py-2 text-sm">{copied===`code-${m.id}`?t("copied"):t("copyCode")}</button></div>}
        <pre className="mt-4 whitespace-pre-wrap break-words text-sm leading-6 text-[var(--lx-muted)]">{clean.text||"—"}</pre>
+       {!!m.attachment_list?.length&&<ul className="mt-4 space-y-2">{m.attachment_list.map((item,index)=><li key={index}>
+        <button type="button" onClick={()=>void downloadAttachment(box,m.id,index,item.name)} className="break-all text-start text-sm underline underline-offset-4">
+         {item.name} · {new Intl.NumberFormat(lang,{style:"unit",unit:"kilobyte",maximumFractionDigits:1}).format(item.size/1000)}
+        </button>
+       </li>)}</ul>}
       </details>})}</div>}
     </section>
    </>

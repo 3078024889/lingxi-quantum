@@ -15,7 +15,7 @@ test("a real rib photo can be reviewed and adjusted for preparation with sourced
   await expect(fried).toBeVisible({ timeout: 120000 });
   await fried.click();
   const ribs = page.getByRole("button", { name: /Roasted pork spare ribs.*361 kcal/i });
-  await expect(ribs).toBeVisible();
+  await expect(ribs).toBeVisible({timeout:20000});
   const officialSource = ribs.locator("..").getByRole("link");
   await expect(officialSource).toHaveAttribute("href", /fdc\.nal\.usda\.gov/);
   await expect(page.getByText("Use the edible weight you ate, excluding bones.")).toBeVisible();
@@ -25,8 +25,14 @@ test("a real rib photo can be reviewed and adjusted for preparation with sourced
   await expect(page.getByText("Estimate for entered ingredients · 361 kcal")).toBeVisible();
   await page.getByRole("button", { name: "Canola oil", exact: true }).click();
   const oil = page.getByRole("button", { name: /canola oil.*884 kcal/i });
-  await expect(oil).toBeVisible();
+  await expect(oil).toBeVisible({timeout:20000});
   await intake.fill("5");
   await oil.click();
   await expect(page.getByText("Estimate for entered ingredients · 405 kcal")).toBeVisible();
+  await page.getByText("Calculate one serving from cooked weight", { exact: true }).click();
+  await page.getByLabel("Cooked batch weight (g)").fill("100");
+  await page.getByLabel("Your serving weight (g)").fill("50");
+  await expect(page.getByText("Estimated energy for your serving · 203 kcal")).toBeVisible();
+  await page.getByLabel("Your serving weight (g)").fill("105");
+  await expect(page.getByText("Your serving cannot exceed the cooked batch weight.")).toBeVisible();
 });

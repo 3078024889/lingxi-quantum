@@ -56,12 +56,13 @@ for(const layout of ["flow","layout","bilingual"] as const){
   const result=await getDocument({data:new Uint8Array(bytes)}).promise;
   try{
    expect(result.numPages).toBe(layout==="bilingual"?4:2);
-   // Translation pages are currently rasterized. OCR the image embedded in the
-   // actual download so a preview or empty PDF cannot satisfy the test.
+   // Inspect both selectable text and the visual layer in the actual download.
    const ocr=await createWorker("chi_sim",1,{langPath:join(process.cwd(),"public/media/ocr-7.0.0-v1/lang"),cacheMethod:"none"});
    try{
     for(const [index,needle] of [/苹果/,/门/].entries()){
      const sheet=await result.getPage(layout==="bilingual"?index*2+2:index+1);
+     const selectable=await sheet.getTextContent();
+     expect(selectable.items.map(item=>"str" in item?item.str:"").join("").replace(/\s/g,"")).toMatch(needle);
      const operators=await sheet.getOperatorList();
      const imageIndex=operators.fnArray.indexOf(OPS.paintImageXObject);
      expect(imageIndex).toBeGreaterThanOrEqual(0);

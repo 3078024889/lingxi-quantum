@@ -25,3 +25,17 @@ test('incorrect decrypt key does not acknowledge or display file links',async({p
  await page.goto('/tools/burn-after-read/12345678-1234-4234-8234-123456789012?lang=zh#k='+Buffer.alloc(32).toString('base64url')+'&t=signed-test-token');
  await page.getByRole('button',{name:'打开内容',exact:true}).click();await expect(page.getByRole('alert').filter({hasText:'暂时无法打开'})).toBeVisible();expect(acks).toBe(0);await expect(page.getByText('Private text recovered without a second view',{exact:true})).toHaveCount(0);
 });
+
+test("timed content and attachments disappear when the server deadline passes in the background",async({page})=>{
+ const data=await encrypted();
+ await page.clock.install();
+ await page.route('**/api/tools/burn-after-read/consume',r=>r.fulfill({json:{ciphertext:data.ciphertext,iv:data.iv,has_files:true,view_duration_seconds:10}}));
+ await page.route('**/api/tools/burn-after-read/ack',r=>r.fulfill({json:{ok:true,access_until:new Date(Date.now()+10000).toISOString(),files:[{id:'file',name:'private.txt',size:100,type:'text/plain',url:'https://example.test/committed-file'}]}}));
+ await page.goto('/tools/burn-after-read/12345678-1234-4234-8234-123456789012?lang=zh#k='+data.key+'&t=signed-test-token');
+ await page.getByRole('button',{name:'打开内容',exact:true}).click();
+ await expect(page.getByText('Private text recovered without a second view',{exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:/private.txt/})).toBeVisible();
+ await page.clock.fastForward(15000);
+ await expect(page.getByText('Private text recovered without a second view',{exact:true})).toHaveCount(0);
+ await expect(page.getByRole('button',{name:/private.txt/})).toHaveCount(0);
+});

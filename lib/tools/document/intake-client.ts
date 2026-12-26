@@ -66,9 +66,16 @@ async function viaSameOrigin(file:File,receipt?:ConversionReceipt){
 }
 export async function normalizeDocumentFile(file:File,receipt?:ConversionReceipt){
  if(!isOfficeDocument(file))return file;
- const ticket=await ticketFor(file,receipt);
- if(file.size>ticket.maxBytes)throw new Error("DOCUMENT_DIRECT_GATEWAY_REQUIRED");
- const blob=ticket.mode==="direct"?await viaDirectGateway(file,ticket):await viaSameOrigin(file,receipt);
+ let blob:Blob;
+ try{
+  const ticket=await ticketFor(file,receipt);
+  if(file.size>ticket.maxBytes)throw new Error("DOCUMENT_DIRECT_GATEWAY_REQUIRED");
+  blob=ticket.mode==="direct"?await viaDirectGateway(file,ticket):await viaSameOrigin(file,receipt);
+ }catch(error){
+  if(error instanceof DOMException&&error.name==="AbortError")throw new Error("DOCUMENT_CONVERSION_TIMEOUT");
+  if(error instanceof TypeError)throw new Error("DOCUMENT_CONVERSION_UNAVAILABLE");
+  throw error;
+ }
  const head=new Uint8Array(await blob.slice(0,5).arrayBuffer());
  if(head.length<5||head[0]!==0x25||head[1]!==0x50||head[2]!==0x44||head[3]!==0x46||head[4]!==0x2d)throw new Error("DOCUMENT_CONVERSION_INVALID");
  const base=file.name.replace(/\.[^.]+$/,"")||"document";

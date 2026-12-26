@@ -3,6 +3,7 @@ import {PDFDocument} from 'pdf-lib';
 import {loadPdfJs,openPdf,renderPdfPage,canvasToBlob} from '@/lib/tools/pdf-render-client';
 import type {TranslationSegment} from '@/lib/tools/document-translation-contract';
 import {subtitleBlocks,rebuildSubtitles} from './subtitle-document';
+import {addPdfSearchableText,type PdfSearchLine} from './pdf-searchable-text';
 
 type PdfText={text:string;x:number;y:number;width:number;height:number;fontSize:number;bodyX?:number};
 type PdfBlock=Omit<PdfText,'text'>&{id:string;literal:string};
@@ -157,11 +158,19 @@ export async function prepareTranslationDocument(file:File,signal:AbortSignal,op
  return {segments,pages:pdf.numPages,ocrPages,ocrReviewPages,dispose,flowText,finish:async(values,layout,s)=>{
   const out=await PDFDocument.create();
   const original=layout==='bilingual'?await PDFDocument.load(await file.arrayBuffer()):null;
+  const searchPages:Parameters<typeof addPdfSearchableText>[1]=[];
   let expectedPages=0;
-  async function addImagePage(canvas:HTMLCanvasElement){
+  function paintSearchLine(ctx:CanvasRenderingContext2D,lines:PdfSearchLine[],text:string,anchor:number,top:number,size:number,maxWidth:number){
+   const width=Math.min(maxWidth,ctx.measureText(text).width);
+   ctx.fillText(text,anchor,top,maxWidth);
+   lines.push({text,width:width/2,x:(ctx.direction==='rtl'?anchor-width:anchor)/2,
+    baseline:(ctx.canvas.height-top-size)/2,size:size/2});
+  }
+  async function addImagePage(canvas:HTMLCanvasElement,lines:PdfSearchLine[]){
    const image=await out.embedPng(await (await canvasToBlob(canvas,'image/png')).arrayBuffer());
    const page=out.addPage([canvas.width/2,canvas.height/2]);
    page.drawImage(image,{x:0,y:0,width:canvas.width/2,height:canvas.height/2});
+   searchPages.push({page,lines});
    expectedPages++;
   }
   async function addReadablePages(canvas:HTMLCanvasElement,parts:string[]){
@@ -171,6 +180,7 @@ export async function prepareTranslationDocument(file:File,signal:AbortSignal,op
    const lineHeight=Math.max(1,Math.ceil(size*1.4));
    const maxWidth=canvas.width-2*inset;
    let y=inset;
+   let searchLines:PdfSearchLine[]=[];
    function reset(){
     ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
     ctx.fillStyle='#14171c';ctx.font=`${size}px Arial, "Microsoft YaHei", "PingFang SC", sans-serif`;
@@ -178,10 +188,10 @@ export async function prepareTranslationDocument(file:File,signal:AbortSignal,op
    }
    async function drawLine(line:string){
     checkpoint(s);
-    if(y+lineHeight>canvas.height-inset&&y>inset){await addImagePage(canvas);reset()}
+    if(y+lineHeight>canvas.height-inset&&y>inset){await addImagePage(canvas,searchLines);searchLines=[];reset()}
     ctx.direction=/[\u0600-\u06FF]/.test(line)?'rtl':'ltr';
     ctx.textAlign=ctx.direction==='rtl'?'right':'left';
-    ctx.fillText(line,ctx.direction==='rtl'?canvas.width-inset:inset,y,maxWidth);
+    paintSearchLine(ctx,searchLines,line,ctx.direction==='rtl'?canvas.width-inset:inset,y,size,maxWidth);
     y+=lineHeight;
    }
    reset();
@@ -200,7 +210,7 @@ export async function prepareTranslationDocument(file:File,signal:AbortSignal,op
     }
     y+=Math.floor(lineHeight/2);
    }
-   await addImagePage(canvas);
+   await addImagePage(canvas,searchLines);
   }
   for(let n=1;n<=pdf.numPages;n++){
    checkpoint(s);
@@ -215,6 +225,7 @@ export async function prepareTranslationDocument(file:File,signal:AbortSignal,op
    const rendered=await renderPdfPage(pdf,n,2),canvas=rendered.canvas,ctx=canvas.getContext('2d')!;
    if(original){const [copy]=await out.copyPages(original,[n-1]);out.addPage(copy);expectedPages++;}
    try{
+    const searchLines:PdfSearchLine[]=[];
     for(const block of blocks[n-1]){
      const x=Math.max(0,block.x*2-1),y=Math.max(0,block.y*2-1),w=Math.min(canvas.width-x,block.width*2+2),h=Math.min(canvas.height-y,block.height*2+2);
      if(w<=0||h<=0)throw Error('PDF_LAYOUT_REVIEW_REQUIRED');
@@ -229,14 +240,15 @@ export async function prepareTranslationDocument(file:File,signal:AbortSignal,op
      for(;size>=12;size-=.5){const candidate=wrap();if(candidate){lines=candidate;break}}
      if(size<12)throw Error('PDF_LAYOUT_REVIEW_REQUIRED');
      ctx.fillStyle=`rgb(${dominant.join(',')})`;ctx.fillRect(x,y,w,h);ctx.fillStyle=dominant.reduce((a,b)=>a+b,0)>384?'#111':'#fff';ctx.font=font(size);ctx.textBaseline='top';ctx.direction=/[\u0600-\u06FF]/.test(translated)?'rtl':'ltr';ctx.textAlign=ctx.direction==='rtl'?'right':'left';
-     lines.forEach((line,i)=>ctx.fillText(line,ctx.direction==='rtl'?x+w-1:x+1,y+1+i*size*1.18));
+     lines.forEach((line,i)=>paintSearchLine(ctx,searchLines,line,ctx.direction==='rtl'?x+w-1:x+1,y+1+i*size*1.18,size,w-2));
     }
-    await addImagePage(canvas);
+    await addImagePage(canvas,searchLines);
    }catch(error){
     if(!original||!(error instanceof Error)||error.message!=='PDF_LAYOUT_REVIEW_REQUIRED')throw error;
     await addReadablePages(canvas,blocks[n-1].map(block=>translatedValue(values,block.id)));
    }finally{canvas.width=canvas.height=1}
   }
+  checkpoint(s);addPdfSearchableText(out,searchPages);
   const bytes=await out.save();checkpoint(s);const verified=await PDFDocument.load(bytes);if(verified.getPageCount()!==expectedPages||expectedPages<pdf.numPages*(original?2:1))throw Error('TRANSLATION_OUTPUT_INVALID');
   return new Blob([new Uint8Array(bytes)],{type:'application/pdf'});
  }};

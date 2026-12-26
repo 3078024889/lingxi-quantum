@@ -259,16 +259,18 @@ export default function PdfEditorWorkbench({signingOnly=false}:{signingOnly?:boo
  }
  function deleteNativeImage(o:Overlay){setOverlays(items=>items.map(v=>v.id===o.id?{...v,nativeImageDeleted:true}:v));setSelectedOverlayId(null)}
  const [signInFile,setSignInFile]=useState<File|null>(null);
- async function load(f:File,uploadConfirmed=false){
+ const [conversionRetry,setConversionRetry]=useState<{file:File;requestId:string|undefined}|null>(null);
+ async function load(f:File,uploadConfirmed=false,retryRequestId?:string){
   if(!hydrated||busy||loadingDocument.current||(!uploadConfirmed&&!confirmDocumentUpload([f],lang)))return;
   setSignInFile(null);
+  setConversionRetry(null);
   setDoneNote("");setError("");
   if(!isDocumentInputFile(f)){setError(c.unsupported);return}
   loadingDocument.current=true;
   setBusy(true);
+  let accessRequestId=retryRequestId;
   try{
-   let accessRequestId:string|undefined;
-   try{accessRequestId=(await claimToolStart(toolId,1)).requestId}catch(e){
+   try{accessRequestId??=(await claimToolStart(toolId,1)).requestId}catch(e){
     if(e instanceof ToolAccessError&&e.code==="LOGIN_REQUIRED")setSignInFile(f);
     setError(toolAccessMessage(lang,e instanceof ToolAccessError?e.code:"TOOL_ACCESS_UNAVAILABLE"));
     return;
@@ -285,6 +287,9 @@ export default function PdfEditorWorkbench({signingOnly=false}:{signingOnly?:boo
    setSelectedPage(1);setSelectedPageInput("1");setPageRange(`1-${count}`);
   }catch(e){
    if(e instanceof ToolAccessError&&e.code==="LOGIN_REQUIRED")setSignInFile(f);
+   if(e instanceof Error&&["DOCUMENT_CONVERSION_TIMEOUT","DOCUMENT_CONVERSION_UNAVAILABLE","DOCUMENT_CONVERSION_FAILED","DOCUMENT_CONVERSION_INVALID"].includes(e.message)){
+    setConversionRetry({file:f,requestId:accessRequestId});
+   }
    setError(e instanceof ToolAccessError?toolAccessMessage(lang,e.code):
     e instanceof Error&&e.message.startsWith("DOCUMENT_")?documentIntakeError(lang,e):plainText(lang,"pdfError"));
   }finally{loadingDocument.current=false;setBusy(false)}
@@ -447,7 +452,7 @@ export default function PdfEditorWorkbench({signingOnly=false}:{signingOnly?:boo
  finally{try{await pdf?.destroy?.()}catch{}setBusy(false)}
 }
  // PDF_PAID_TASK_RESET_V46
- async function resetPaidTask(){const old=draftId;setSignInFile(null);setDraftSaved(false);setFile(null);setPages(0);setDraftId("");setAuthorizedDraftId("");setOverlays([]);setSourceImageRegions([]);setEditingTextId(null);setSelectedPage(1);setSelectedPageInput("1");setText("");setError("");setPageRange("");setStamp(null);setInkPreview(null);setInkError("");setPageImage("");setPreviewImages([]);setPreviewNote("");setSeamNote("");if(old)await deletePaidTaskDraft(old).catch(()=>{});try{const u=new URL(location.href);u.searchParams.delete("resumeQuote");u.searchParams.delete("resumeDraft");history.replaceState(null,"",u.pathname+(u.search?u.search:"")+u.hash)}catch{}}
+ async function resetPaidTask(){const old=draftId;setSignInFile(null);setConversionRetry(null);setDraftSaved(false);setFile(null);setPages(0);setDraftId("");setAuthorizedDraftId("");setOverlays([]);setSourceImageRegions([]);setEditingTextId(null);setSelectedPage(1);setSelectedPageInput("1");setText("");setError("");setPageRange("");setStamp(null);setInkPreview(null);setInkError("");setPageImage("");setPreviewImages([]);setPreviewNote("");setSeamNote("");if(old)await deletePaidTaskDraft(old).catch(()=>{});try{const u=new URL(location.href);u.searchParams.delete("resumeQuote");u.searchParams.delete("resumeDraft");history.replaceState(null,"",u.pathname+(u.search?u.search:"")+u.hash)}catch{}}
  async function buildExport(){return {blob:blobBytes(await build()),name:`lingxifield-${file?.name||"edited.pdf"}`}}
  async function exportNow(){setBusy(true);setError("");try{const result=await buildExport();setOutput(result);pendingDownload.current=result;await savePaidTaskDraft({id:resultKey,toolId:resultKey,file:result.blob,fileName:result.name,fileType:result.blob.type,state:{ready:true}}).catch(()=>{});setDoneNote(deliveryText(lang,"ready"))}catch(e){setError(plainText(lang,"fileError"));throw e}finally{setBusy(false)}}
  async function saveLocalPdf(){
@@ -569,7 +574,7 @@ function stopPointer(e:React.PointerEvent){
  if(activeTouchRef.current===null)gestureRef.current=null;
 }
 function cancelPointer(){if(activeTouchRef.current===null)gestureRef.current=null}
- return <div className="space-y-5">{output&&<section data-testid="paid-export-result" className="rounded-2xl border p-5 space-y-3"><h2 className="font-semibold">{deliveryText(lang,"complete")}</h2><p className="break-all">{output.name}</p><p className="text-sm">{deliveryText(lang,"ready")}</p><div className="flex flex-wrap gap-3"><ResultFileActions blob={output.blob} name={output.name}/><button className="rounded-xl border px-4 py-3" onClick={()=>{setOutput(null);setDoneNote("");void deletePaidTaskDraft(resultKey);void resetPaidTask()}}>{deliveryText(lang,"fresh")}</button></div></section>}{!output&&doneNote&&<div role="status" className="rounded-2xl border border-[var(--lx-line)] bg-[var(--lx-soft)] px-4 py-3 text-sm"><b>{doneNote}</b></div>}<label onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();const f=e.dataTransfer.files?.[0];if(f)void load(f)}} className="block cursor-pointer rounded-2xl border border-dashed border-[var(--lx-line)] bg-[var(--lx-soft)] p-7 text-center"><input type="file" accept={DOCUMENT_INPUT_ACCEPT} disabled={!hydrated||busy} className="hidden" onChange={e=>{const f=e.target.files?.[0];e.target.value="";if(f)void load(f)}}/><b>{busy&&!file?c.opening:c.upload}</b></label>{signInFile&&<ContinueDocumentAfterSignIn disabled={busy} onContinue={()=>void load(signInFile,true)}/>}
+ return <div className="space-y-5">{output&&<section data-testid="paid-export-result" className="rounded-2xl border p-5 space-y-3"><h2 className="font-semibold">{deliveryText(lang,"complete")}</h2><p className="break-all">{output.name}</p><p className="text-sm">{deliveryText(lang,"ready")}</p><div className="flex flex-wrap gap-3"><ResultFileActions blob={output.blob} name={output.name}/><button className="rounded-xl border px-4 py-3" onClick={()=>{setOutput(null);setDoneNote("");void deletePaidTaskDraft(resultKey);void resetPaidTask()}}>{deliveryText(lang,"fresh")}</button></div></section>}{!output&&doneNote&&<div role="status" className="rounded-2xl border border-[var(--lx-line)] bg-[var(--lx-soft)] px-4 py-3 text-sm"><b>{doneNote}</b></div>}<label onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();const f=e.dataTransfer.files?.[0];if(f)void load(f)}} className="block cursor-pointer rounded-2xl border border-dashed border-[var(--lx-line)] bg-[var(--lx-soft)] p-7 text-center"><input type="file" accept={DOCUMENT_INPUT_ACCEPT} disabled={!hydrated||busy} className="hidden" onChange={e=>{const f=e.target.files?.[0];e.target.value="";if(f)void load(f)}}/><b>{busy&&!file?c.opening:c.upload}</b></label>{signInFile&&<ContinueDocumentAfterSignIn disabled={busy} onContinue={()=>void load(signInFile,true)}/>}{conversionRetry&&<button type="button" disabled={busy} className="rounded-xl border px-4 py-2" onClick={()=>void load(conversionRetry.file,true,conversionRetry.requestId)}>{lang==="zh"?"重试转换同一文件":"Retry conversion for the same file"}</button>}
 {file&&<><div className="flex flex-wrap items-center gap-2 text-sm"><span data-testid="pdf-source-page-count" className="rounded-full bg-[var(--lx-soft)] px-3 py-2">{plainText(lang,"pageCount",{count:pages})}</span><button disabled={selectedPage<=1} onClick={()=>{const n=Math.max(1,selectedPage-1);setSelectedPage(n);setSelectedPageInput(String(n))}} className="rounded-full border px-3 py-2">{c.prev}</button><label className="rounded-full border px-3 py-2">{c.page} <input data-testid="pdf-page-number-input" aria-label={c.page} inputMode="numeric" value={selectedPageInput} onChange={e=>setSelectedPageInput(e.target.value)} onBlur={commitPageInput} onKeyDown={e=>{if(e.key==="Enter")commitPageInput()}} className="w-12 bg-transparent text-center"/></label><button disabled={selectedPage>=pages} onClick={()=>{const n=Math.min(pages,selectedPage+1);setSelectedPage(n);setSelectedPageInput(String(n))}} className="rounded-full border px-3 py-2">{c.next}</button><button disabled={busy||visible.length>0} aria-describedby={visible.length>0?"pdf-rotate-before-edit":undefined} onClick={()=>void rotateCurrent()} className="rounded-full border px-3 py-2 disabled:opacity-40">{c.rotate}</button>{visible.length>0&&<p id="pdf-rotate-before-edit" className="basis-full text-xs text-[var(--lx-muted)]">{ROTATE_BEFORE_EDIT[lang]||ROTATE_BEFORE_EDIT.en}</p>}{!signingOnly&&<button type="button" disabled={!pageImage||busy||recognizingPage} onClick={()=>void recognizeScannedPage()} className="rounded-full border px-3 py-2 disabled:opacity-40">{recognizingPage?sourceUi.scanning:sourceUi.scan}</button>}</div>{!signingOnly&&sourceTextRegions.length>0&&<p className="text-xs text-[var(--lx-muted)]">{sourceUi.hint} · {nativeCopy.explain}</p>}{recognitionMessage&&<p role="status" className="text-xs text-[var(--lx-muted)]">{recognitionMessage}</p>}<section className="rounded-2xl border bg-[var(--lx-soft)] p-3 sm:p-5"
  onPointerDown={e=>{
   if(e.target instanceof Element&&e.target.closest('button, [role="group"]'))return;

@@ -30,6 +30,7 @@ test('PDF cover OCR excludes low-confidence clutter and flags the source page fo
   '@/lib/files/bounded-archive':{},
   'pdf-lib':{},
   './subtitle-document':{},
+  './pdf-searchable-text':{},
   '@/lib/tools/pdf-render-client':{
    openPdf:async()=>({numPages:1,getPage:async()=>imagePage,destroy:async()=>{}}),
    loadPdfJs:async()=>({OPS:{paintImageXObject:1}}),
@@ -61,7 +62,7 @@ test('PDF text extraction keeps the continuation of a hanging bullet in the same
   ]}),
  };
  const {prepareTranslationDocument}=compile('../lib/tools/shared/document-translation.ts',{
-  '@/lib/files/bounded-archive':{},'pdf-lib':{},'./subtitle-document':{},
+  '@/lib/files/bounded-archive':{},'pdf-lib':{},'./subtitle-document':{},'./pdf-searchable-text':{},
   '@/lib/tools/pdf-render-client':{openPdf:async()=>({numPages:1,getPage:async()=>page,destroy:async()=>{}})},
  });
  const document=await prepareTranslationDocument({name:'outline.pdf',size:100},new AbortController().signal,{layout:'flow'});
