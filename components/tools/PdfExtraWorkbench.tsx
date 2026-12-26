@@ -3,6 +3,7 @@ import ToolUiText from "@/components/tools/ToolUiText";
 import EditableNumberInput from "@/components/ui/EditableNumberInput";
 
 import {useState} from "react";
+import Link from "next/link";
 import {preparePdfLabel} from "@/lib/tools/shared/pdf-label";
 import {PDFDocument,StandardFonts,rgb,degrees} from "pdf-lib";
 import FileDropzone from "@/components/tools/FileDropzone";
@@ -83,6 +84,6 @@ export default function PdfExtraWorkbench({mode}:{mode:Mode}){
  {(mode==="text"||mode==="markdown")&&<p className="text-sm text-[var(--lx-muted)]"><ToolUiText text="提取已有文本层；扫描 PDF 请先使用 PDF OCR 或 PDF 转 Word 的自动 OCR。" /></p>}
  {comparisonSummary&&<p role="status">{comparisonSummary}</p>}
  <button disabled={busy||files.length<(multi?2:1)} onClick={run} className="rounded-xl bg-[var(--lx-ink)] px-5 py-2.5 text-sm text-[var(--lx-bg)] disabled:opacity-40"><ToolUiText text={busy?"处理中…":title} /></button>{results.length>0&&<ResultPanel files={results} messageZh={`${title}完成。`} messageEn="Done."/>}
- {pagesWithoutText.length>0&&<p role="status" className="text-sm text-[var(--lx-muted)]"><ToolUiText text="没有可选文字的页码"/> · {pagesWithoutText.join(', ')} · <a href="/tools/pdf-ocr" className="underline">PDF OCR</a></p>}
- {error==='PDF_NO_SELECTABLE_TEXT'?<p role="alert" className="text-sm text-[var(--lx-danger)]"><ToolUiText text="此文件没有可选文字。请先识别扫描文字。"/> <a href="/tools/pdf-ocr" className="underline">PDF OCR</a></p>:error&&<p role="alert" className="text-sm text-[var(--lx-danger)]"><ToolUiText text={error==='CROP_MARGIN_EXCEEDS_PAGE'?'裁边距必须小于每页宽度和高度的一半。':error}/></p>}</div>
+ {pagesWithoutText.length>0&&<p role="status" className="text-sm text-[var(--lx-muted)]"><ToolUiText text="没有可选文字的页码"/> · {pagesWithoutText.join(', ')} · <Link href="/tools/pdf-ocr" className="underline">PDF OCR</Link></p>}
+ {error==='PDF_NO_SELECTABLE_TEXT'?<p role="alert" className="text-sm text-[var(--lx-danger)]"><ToolUiText text="此文件没有可选文字。请先识别扫描文字。"/> <Link href="/tools/pdf-ocr" className="underline">PDF OCR</Link></p>:error&&<p role="alert" className="text-sm text-[var(--lx-danger)]"><ToolUiText text={error==='CROP_MARGIN_EXCEEDS_PAGE'?'裁边距必须小于每页宽度和高度的一半。':error}/></p>}</div>
 }

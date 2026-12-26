@@ -1,5 +1,5 @@
 "use client";
-import {useBundledOnnxRuntime} from "@/lib/tools/autonomous/bundled-onnx-runtime";
+import {configureBundledOnnxRuntime} from "@/lib/tools/autonomous/bundled-onnx-runtime";
 import ToolUiText from "@/components/tools/ToolUiText";
 import {useState} from "react";
 import type {LingxiLang} from "@/lib/lingxi-i18n";
@@ -13,7 +13,7 @@ let classifierPromise:Promise<Classifier>|null=null;
 export async function loadClassifier():Promise<Classifier>{
   if(!classifierPromise){
     classifierPromise=import("@huggingface/transformers").then(async ({env,pipeline})=>{
-      useBundledOnnxRuntime(env.backends?.onnx?.wasm);
+      configureBundledOnnxRuntime(env.backends?.onnx?.wasm);
       env.allowLocalModels=true;
       env.localModelPath="/models/";
       // Explicitly opt-in: downloading ONNX weights can consume considerable bandwidth.

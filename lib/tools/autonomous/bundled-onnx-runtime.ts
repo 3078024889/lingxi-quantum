@@ -1,5 +1,5 @@
 /** Keep inference on the version-matched ONNX assets bundled with the site. */
-export function useBundledOnnxRuntime(wasm:object|undefined) {
+export function configureBundledOnnxRuntime(wasm:object|undefined) {
  if (!wasm) return;
  Object.assign(wasm,{
   numThreads:1,

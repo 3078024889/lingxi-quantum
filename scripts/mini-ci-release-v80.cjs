@@ -13,7 +13,9 @@ if(mode==='upload'){
  if(build.sourceDirty!==false||build.sourceSha!==head||release.sha!==head||release.state!=='READY'||release.smokePassed!==true)throw Error('Committed source and verified web deployment must precede Mini Program upload');
 }
 const project=new ci.Project({appid:expected,type:'miniProgram',projectPath:build.projectPath,privateKeyPath:key,ignores:['node_modules/**/*','project.private.config.json']});
-const options={project,version,desc:target==='main'?'修复数字输入、SASI对话恢复与文件交付，新增可分享首页、消息及工具入口':'临时邮箱、实用工具、账户公告、主小程序及官网充值入口',setting:{useProjectConfig:true},robot:1,threads:2,onProgressUpdate:()=>{}};
+const description=process.env.LINGXI_MINI_RELEASE_DESCRIPTION?.trim()||
+ (target==='main'?'修复数字输入、SASI对话恢复与文件交付，新增可分享首页、消息及工具入口':'临时邮箱、实用工具、账户公告、主小程序及官网充值入口');
+const options={project,version,desc:description,setting:{useProjectConfig:true},robot:1,threads:2,onProgressUpdate:()=>{}};
 (async()=>{
  const data=mode==='compile'?await ci.getCompiledResult(options,path.join(root,target+'-'+version+'-compiled.zip')):await ci.upload(options);
  const receipt={at:new Date().toISOString(),target,appId:expected,version,mode,sourceSha:build.sourceSha,success:true,files:mode==='compile'?Object.keys(data):undefined};

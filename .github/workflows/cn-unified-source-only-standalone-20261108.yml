@@ -117,7 +117,7 @@ permissions:
   contents: write
   actions: read
 concurrency:
-  group: lingxifield-cn-unified-candidate-20261115
+  group: lingxifield-unified-candidate-${{ inputs.site || 'cn' }}
   cancel-in-progress: false
 jobs:
   build:

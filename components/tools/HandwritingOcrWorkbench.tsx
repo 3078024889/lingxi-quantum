@@ -1,5 +1,5 @@
 "use client";
-import {useBundledOnnxRuntime} from "@/lib/tools/autonomous/bundled-onnx-runtime";
+import {configureBundledOnnxRuntime} from "@/lib/tools/autonomous/bundled-onnx-runtime";
 import {extractHandwritingPixels} from "@/lib/tools/document/signature-ink";
 import {createOcrWorker} from '@/lib/tools/shared/ocr-runtime';
 
@@ -200,7 +200,7 @@ export default function HandwritingOcrWorkbench() {
         transformers.env.useBrowserCache = true;
         transformers.env.allowLocalModels = true;
         transformers.env.localModelPath = "/models/";
-        useBundledOnnxRuntime(transformers.env.backends?.onnx?.wasm);
+        configureBundledOnnxRuntime(transformers.env.backends?.onnx?.wasm);
 
         setStage("首次使用正在加载手写识别模型…");
         const pipeline = await transformers.pipeline(
