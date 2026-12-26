@@ -1,3 +1,5 @@
+import {additionalToolPassProducts} from "./toolpass-reference-products";
+
 export const comparisonCategories = {
  pdf: ["PDF", "PDF"], translation: ["翻译", "Translation"], image: ["图片", "Images"],
  photo: ["证件照", "ID photos"], video: ["视频", "Video"], audio: ["音频与字幕", "Audio & subtitles"],
@@ -14,7 +16,7 @@ export type ComparisonPrice = {
  plan: string;
  currency: "USD" | "EUR";
  minor: number;
- cycle: "monthly" | "annual" | "credits" | "week" | "hour";
+ cycle: "monthly" | "annual" | "credits" | "week" | "hour" | "one-time";
  market: string;
  credits?: number;
  terms?: Label;
@@ -136,4 +138,4 @@ const sourceRows: Omit<ToolComparison, "verifiedOn">[] = [
 
 ];
 
-export const toolComparisons: ToolComparison[] = sourceRows.map(row => ({...row, verifiedOn}));
+export const toolComparisons: ToolComparison[] = [...sourceRows,...additionalToolPassProducts].map(row => ({...row, verifiedOn}));

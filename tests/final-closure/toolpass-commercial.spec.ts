@@ -29,6 +29,8 @@ test("ToolPass placement, comparisons, cost and checkout use the live page",asyn
  const table=page.getByRole("table");
  await page.getByRole("button",{name:"查看全部匹配项目"}).click();
  await expect(table.getByRole("rowheader",{name:"OnlineOCR",exact:true})).toBeVisible();
+ await expect(table.getByRole("rowheader",{name:"Cronometer",exact:true})).toBeVisible();
+ expect(await table.locator("tbody tr").count()).toBeGreaterThanOrEqual(100);
  await page.getByRole("button",{name:"PDF",exact:true}).click();
  await expect(table.getByRole("rowheader",{name:"Adobe Acrobat"})).toBeVisible();
  await expect(table.getByRole("rowheader",{name:"DeepL"})).toHaveCount(0);
@@ -50,6 +52,15 @@ test("ToolPass placement, comparisons, cost and checkout use the live page",asyn
  await expect(calculator.getByText(/已核价小计/)).toContainText("288.76");
  await calculator.getByRole("checkbox",{name:/可使用免费版/}).check();
  await expect(calculator.getByText(/已核价小计/)).toContainText("288.76");
+ await calculator.getByRole("checkbox",{name:/可使用免费版/}).uncheck();
+ const costSearch=calculator.getByRole("searchbox",{name:"查找可估价产品"});
+ await costSearch.fill("WatermarkRemover");
+ await calculator.getByRole("checkbox",{name:/WatermarkRemover/}).check();
+ await calculator.getByRole("spinbutton",{name:"需要的积分数"}).fill("70");
+ await expect(calculator.getByText(/已核价小计/)).toContainText("306.74");
+ await costSearch.fill("DocHub");
+ await calculator.getByRole("checkbox",{name:/DocHub/}).check();
+ await expect(calculator.getByText(/已核价小计.*EUR/)).toContainText("96.00");
 
  await page.getByRole("searchbox",{name:"搜索工具名称"}).fill("food-calorie");
  await expect(page.locator('[aria-labelledby="pass-directory"] a[href="/tools/food-calorie"]')).toBeVisible();

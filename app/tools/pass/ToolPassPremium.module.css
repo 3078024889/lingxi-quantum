@@ -258,3 +258,5 @@
 }
 .breadcrumbs {font-size:.84rem;margin-bottom:10px;color:var(--lx-muted)}
 .breadcrumbs a {text-decoration:underline;text-underline-offset:3px}
+.productSearch {grid-column:1/-1}
+.productSearch input {width:100%}
