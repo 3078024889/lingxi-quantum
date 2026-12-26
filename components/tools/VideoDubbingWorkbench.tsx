@@ -89,7 +89,7 @@ export default function VideoDubbingWorkbench(){
     setStage("");
     return;
    }
-   setError(lang==="zh"?"本地处理未完成。首次使用需下载模型；当前本地配音仅支持英语，不会转用收费服务。": "Local processing did not finish. Download models first. Local dubbing currently supports English only; no paid fallback is used.");setStage("");throw e}
+   setError(lang==="zh"?"配音未完成。请重试。首次使用需要下载模型，目前支持英语配音。": "Dubbing could not finish. Try again. Models download on first use, and dubbing currently supports English.");setStage("");throw e}
   finally{setBusy(false)}
  }
 

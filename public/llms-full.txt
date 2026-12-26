@@ -94,9 +94,9 @@ It does not claim access to private Google/Bing/Search Console query-volume data
 - Public share links carry bounded attribution labels only; private files, prompts and account identifiers are not placed in URLs.
 
 ## Value-first tool and membership model
-- Free tools let visitors complete a first task and verify the output before choosing a paid plan.
-- ToolPass supports recurring use, multiple files and sustained workflows across the practical-tool catalog.
-- The platform does not subsidize unpredictable third-party model-token costs; paid processing and applicable API costs must be disclosed before execution.
+- On ToolPass-enabled tools, sign in for one free use per tool each day.
+- An active ToolPass covers recurring manual use and batch processing across the practical-tool catalogue.
+- SASI and third-party model or API services have their own checkout and pricing.
 ## Tool index
 - pdf-workspace | PDF 页面整理 | Organize PDF pages | local
   - zh: https://lingxifield.com/tools/pdf-workspace

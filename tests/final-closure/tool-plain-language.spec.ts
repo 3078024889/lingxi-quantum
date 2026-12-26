@@ -84,3 +84,17 @@ test("public tool guide hides implementation labels and keeps user-facing steps"
  await expect(main).not.toContainText("image/*");
  await expect(main).not.toContainText("支持范围");
 });
+
+test("ToolPass tool pages consistently explain the daily allowance without legacy prices",async({page})=>{
+ test.skip(process.env.NEXT_PUBLIC_TOOL_PASS_ENFORCED!=="true","Use a ToolPass-enabled build");
+ test.setTimeout(150000);
+ for(const slug of ["food-calorie","image-translator","document-translate","e-sign-pdf","id-photo-ai","temp-mail","video-watermark-remover","video-translate","video-dubbing"]){
+  await page.goto("/tools/"+slug+"?lang=zh",{waitUntil:"domcontentloaded"});
+  const content=page.locator("body");
+  await expect(content).toContainText("这项工具每天可免费使用 1 次");
+  await expect(content).not.toContainText(/每单位 ¥2|每张.{0,10}收费|超出后请确认导出价格|收费处理前先确认价格|个起始分钟/);
+ }
+ await page.goto("/tools/food-calorie?lang=en",{waitUntil:"domcontentloaded"});
+ await expect(page.locator("body")).toContainText("Sign in for one free use of this tool each day.");
+ await expect(page.locator("body")).not.toContainText(/$2 per photo|confirm the export price beyond the allowance/);
+});

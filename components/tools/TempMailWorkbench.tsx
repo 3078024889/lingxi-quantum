@@ -9,6 +9,7 @@ import {useCallback,useEffect,useMemo,useRef,useState} from "react";
 import {useLingxiLang} from "@/lib/lingxi-i18n";
 import {tempMailText} from "@/lib/temp-mail-i18n";
 import {TOOL_PASS_ENFORCED,claimToolStart,ToolAccessError,toolAccessMessage} from "@/lib/tools/commerce/tool-start-client";
+import {toolPassUsageNotice} from "@/lib/tools/commerce/acceptance-copy";
 import ToolWorkspaceFrame from "./ToolWorkspaceFrame";
 import styles from "./ToolWorkspace.module.css";
 import {normalizeStoredMail} from "@/lib/tools/temp-mail-message.client";
@@ -295,7 +296,7 @@ const remaining=useMemo(()=>box?Math.max(0,new Date(box.expiresAt).getTime()-now
   :!box?
    <section className="rounded-3xl border border-[var(--lx-line)] bg-[var(--lx-panel)] p-6">
     <div className="flex flex-wrap items-center justify-between gap-4">
-     <div><p className="text-sm text-[var(--lx-muted)]">{t("start")}</p><p className="mt-2 text-xs text-[var(--lx-faint)]">{t("freeDaily")}</p></div>
+     <div><p className="text-sm text-[var(--lx-muted)]">{t("start")}</p><p className="mt-2 text-xs text-[var(--lx-faint)]">{TOOL_PASS_ENFORCED?toolPassUsageNotice(lang):t("freeDaily")}</p></div>
      <button onClick={create} disabled={busy} className="rounded-full bg-[var(--lx-ink)] px-5 py-3 text-sm font-medium text-[var(--lx-bg)] disabled:opacity-50">{busy?t("generating"):t("generate")}</button>
     </div>
     {freeRemaining!=null&&<p className="mt-3 text-xs text-[var(--lx-muted)]">{t("freeLeft",{count:freeRemaining})}</p>}

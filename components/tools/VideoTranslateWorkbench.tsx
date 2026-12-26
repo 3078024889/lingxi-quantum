@@ -132,7 +132,7 @@ export default function VideoTranslateWorkbench(){
     setStage("");
     return;
    }
-   setError(lang==="zh"?"本地处理未完成。首次使用需下载模型；当前本地配音仅支持英语，不会转用收费服务。": "Local processing did not finish. Download models first. Local dubbing currently supports English only; no paid fallback is used.");setStage("");throw e}
+   setError(lang==="zh"?"视频处理未完成。请重试。首次使用需要下载模型，配音目前支持英语。": "The video could not be processed. Try again. Models download on first use, and dubbing currently supports English.");setStage("");throw e}
   finally{setBusy(false)}
  }
  return <div className="space-y-5">
@@ -156,13 +156,12 @@ export default function VideoTranslateWorkbench(){
   </div>
 
   <section className="rounded-2xl border border-[var(--lx-line)] p-4">
-   <div className="text-sm font-medium"><ToolUiText text="目标语言" /> <span className="text-xs font-normal text-[var(--lx-faint)]"><ToolUiText text="最多同时 3 种。在设备上处理，不调用收费翻译服务。" /></span></div>
+   <div className="text-sm font-medium"><ToolUiText text="目标语言" /> <span className="text-xs font-normal text-[var(--lx-faint)]">{lang==="zh"?"最多选择 3 种。":"Choose up to 3."}</span></div>
    <div className="mt-3 flex flex-wrap gap-2">{LANGS.map(([v,n])=><button type="button" key={v} aria-pressed={targets.includes(v)} disabled={busy||(!targets.includes(v)&&targets.length>=3)} onClick={()=>addTarget(v)} className={`rounded-full border px-4 py-2 text-sm ${targets.includes(v)?"bg-[var(--lx-ink)] text-[var(--lx-bg)]":"border-[var(--lx-line)]"}`}><ToolUiText text={n}/></button>)}</div>
   </section>
 
   {files.length>0&&<section className="rounded-2xl border border-[var(--lx-line)] bg-[var(--lx-soft)] p-4 text-sm">
-   <b>{files.length} <ToolUiText text="个视频 ·" /> {startedMinutes} <ToolUiText text="个起始分钟 ·" /> {targets.length} <ToolUiText text="个目标语言" /></b>
-   <p className="mt-1 text-[var(--lx-muted)]"><ToolUiText text="处理时长：" />{startedMinutes} × {targets.length} = {quantity} <ToolUiText text="分钟。文件在本设备处理。" /></p>
+   <b>{files.length} <ToolUiText text="个视频 ·" /> {targets.length} <ToolUiText text="个目标语言" /></b>
    {!persistFiles&&<p className="mt-2 text-xs text-[var(--lx-faint)]"><ToolUiText text="这批视频较大，为避免浏览器数据库保存超大文件，处理期间请保持当前页面打开。" /></p>}
   </section>}
 

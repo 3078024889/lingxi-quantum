@@ -12,3 +12,16 @@ const COPY:Record<SeoLocale,string>={
  ar:'يمكنك حالياً استخدام هذه الأداة مجاناً مراراً دون شراء ToolPass. لا يُحتسب حفظ النتيجة نفسها أو مشاركتها مرة أخرى.',
 };
 export function acceptanceNotice(locale:SeoLocale){return COPY[locale]||COPY.en}
+
+const PASS_USAGE:Record<SeoLocale,string>={
+ zh:'登录后，这项工具每天可免费使用 1 次。用完后可开通全场工具包。',
+ en:'Sign in for one free use of this tool each day. Get a ToolPass when you need more.',
+ ja:'ログインすると、このツールを毎日1回無料で使えます。追加で使う場合はツールパスをご利用ください。',
+ ko:'로그인하면 이 도구를 하루 한 번 무료로 이용할 수 있습니다. 추가 이용은 도구 이용권으로 가능합니다.',
+ fr:'Connectez-vous pour utiliser cet outil gratuitement une fois par jour. Un ToolPass permet de continuer.',
+ de:'Nach der Anmeldung ist dieses Tool einmal täglich kostenlos. Für weitere Nutzungen gibt es den ToolPass.',
+ es:'Inicia sesión para usar esta herramienta gratis una vez al día. Si necesitas más usos, puedes activar ToolPass.',
+ pt:'Inicie sessão para usar esta ferramenta gratuitamente uma vez por dia. Para mais utilizações, pode ativar o ToolPass.',
+ ar:'سجّل الدخول لاستخدام هذه الأداة مجانًا مرة واحدة يوميًا. للاستخدام الإضافي، يمكنك تفعيل ToolPass.',
+};
+export function toolPassUsageNotice(locale:SeoLocale){return PASS_USAGE[locale]||PASS_USAGE.en}

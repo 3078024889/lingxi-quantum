@@ -7,7 +7,7 @@ import {allToolBillingPolicies} from '@/lib/pricing/tool-policy-data';
 import {documentUploadDisclosure} from '@/lib/tools/document/upload-disclosure';
 import {TEMP_MAIL_BATCH_SALES_ENABLED} from '@/lib/tools/temp-mail-policy';
 import {isFreeLocalAcceptanceTool,isFreeTranslationAcceptanceTool} from '@/lib/tools/commerce/free-acceptance';
-import {acceptanceNotice} from '@/lib/tools/commerce/acceptance-copy';
+import {acceptanceNotice,toolPassUsageNotice} from '@/lib/tools/commerce/acceptance-copy';
 export type {SeoLocale} from './global-seo';
 
 const LOCALES:SeoLocale[]=['zh','en','ja','ko','fr','de','es','pt','ar'];
@@ -17,7 +17,8 @@ const CN_SITE='https://lingxifield.cn';
 export const GEO_PAGE_IDS=['home','products','tools','about','sasi','sasi-pricing','discoveries'] as const;
 export const GEO_TOOL_SLUGS=GLOBAL_TOOL_CATALOG.map(t=>t.slug);
 type PageId=(typeof GEO_PAGE_IDS)[number];
-type FactKind='free-local'|'free-online'|'paid-local'|'paid-online'|'later';
+type FactKind='free-local'|'free-online'|'paid-local'|'paid-online'|'pass'|'later';
+const PASS_ENABLED=process.env.NEXT_PUBLIC_TOOL_PASS_ENFORCED==='true';
 export type GeoFact={title:string;description:string;question:string;answer:string;com:string;cn:string;kind?:FactKind};
 const LOCAL=['在浏览器本地处理，文件不会上传。','Processing runs in your browser; files are not uploaded.','ブラウザ内で処理し、ファイルはアップロードしません。','브라우저에서 처리하며 파일은 업로드되지 않습니다.','Le traitement se fait dans le navigateur ; les fichiers ne sont pas téléversés.','Die Verarbeitung erfolgt im Browser; Dateien werden nicht hochgeladen.','El procesamiento se realiza en el navegador; los archivos no se suben.','O processamento ocorre no navegador; os arquivos não são enviados.','تجري المعالجة في المتصفح ولا تُرفع الملفات.'];
 const ONLINE=['使用在线处理，请先查看页面中的隐私说明。','Uses online processing; review the privacy information on the page first.','オンライン処理を使用します。事前にプライバシー説明を確認してください。','온라인 처리를 사용합니다. 먼저 페이지의 개인정보 안내를 확인하세요.','Utilise un traitement en ligne ; consultez d’abord les informations de confidentialité.','Nutzt Online-Verarbeitung; prüfe zuerst die Datenschutzhinweise der Seite.','Utiliza procesamiento en línea; consulta primero la información de privacidad.','Usa processamento online; confira primeiro as informações de privacidade.','يستخدم المعالجة عبر الإنترنت؛ راجع معلومات الخصوصية في الصفحة أولاً.'];
@@ -35,12 +36,20 @@ export function toolGeoFact(slug:string,locale:SeoLocale):GeoFact|null{
  const tool=GLOBAL_TOOL_CATALOG.find(t=>t.slug===slug);if(!tool)return null;
  if(slug==='document-translate'){
   const acceptance=isFreeTranslationAcceptanceTool(slug);
-  const description=[toolDescription(locale,tool),DOCUMENT_TRANSLATION_PRIVACY[locale],acceptance?acceptanceNotice(locale):text(FREE,locale)].join(' ');
-  return fact(toolTitle(locale,tool),description,'/tools/'+slug,locale,'free-local');
+  const pass=PASS_ENABLED&&!acceptance;
+  const description=[toolDescription(locale,tool),DOCUMENT_TRANSLATION_PRIVACY[locale],pass?toolPassUsageNotice(locale):acceptance?acceptanceNotice(locale):text(FREE,locale)].join(' ');
+  return fact(toolTitle(locale,tool),description,'/tools/'+slug,locale,pass?'pass':'free-local');
  }
  if(isFreeLocalAcceptanceTool(slug)||isFreeTranslationAcceptanceTool(slug)){
   const privacy=['video-toolkit','video-watermark-remover','video-translate'].includes(slug)?text(ONLINE,locale):text(LOCAL,locale);
   return fact(toolTitle(locale,tool),[toolDescription(locale,tool),privacy,acceptanceNotice(locale)].join(' '),'/tools/'+slug,locale,'free-local');
+ }
+ if(PASS_ENABLED&&!['ai-image-check','ai-video-audio-check','video-watermark-remover'].includes(slug)&&getTool(slug)?.status!=='planned'){
+  const deviceOnly=['id-photo-ai','image-translator','subtitle-translate','audio-transcription','video-transcription','video-dubbing'].includes(slug);
+  const local=deviceOnly||(POLICY.get(slug)?.executionMode??tool.mode)==='local';
+  const pdf=local&&(getTool(slug)?.category==='pdf'||slug.startsWith('pdf-')||['e-sign-pdf','merge-pdf','split-pdf','compress-pdf'].includes(slug));
+  const privacy=pdf?documentUploadDisclosure(locale).notice:text(local?LOCAL:ONLINE,locale);
+  return fact(toolTitle(locale,tool),[toolDescription(locale,tool),privacy,toolPassUsageNotice(locale)].join(' '),'/tools/'+slug,locale,'pass');
  }
  if(slug==='video-dubbing'){
   const allowance=['登录后可按每日额度试用，用完可选购全场工具包。','Sign in to use your daily allowance. A tools pass is available when it runs out.','ログインすると毎日の利用枠を使えます。上限に達したらツールパスを購入できます。','로그인하면 일일 이용 한도가 적용됩니다. 소진 후 도구 이용권을 구매할 수 있습니다.','Connectez-vous pour utiliser votre quota quotidien. Un pass est disponible une fois ce quota épuisé.','Melde dich an, um dein Tageskontingent zu nutzen. Danach ist ein Tool-Pass erhältlich.','Inicia sesión para usar tu cuota diaria. Al agotarla, puedes adquirir un pase.','Entre para usar sua cota diária. Ao esgotá-la, você pode comprar um passe.','سجّل الدخول لاستخدام حصتك اليومية، ويمكنك شراء حزمة الأدوات عند نفادها.'];
@@ -52,7 +61,19 @@ export function toolGeoFact(slug:string,locale:SeoLocale):GeoFact|null{
  }
  if(slug==="video-watermark-remover"){
   const copy={"zh":"上传本地文件后由浏览器中的 FFmpeg 处理；如从公开视频链接载入，则先由服务器获取公开视频再送回浏览器。收费处理前先确认价格。仅适用于固定位置的水印。","en":"Uploaded files are processed by browser FFmpeg. Public video links are fetched server-side and returned to the browser. Price confirmation precedes paid processing. Best for fixed-position watermarks.","ja":"ローカルファイルはブラウザのFFmpegで処理。公開リンクはサーバーで取得し、ブラウザへ返します。有料処理前に料金を確認。固定位置の透かし向けです。","ko":"로컬 파일은 브라우저 FFmpeg로 처리합니다. 공개 링크는 서버가 가져와 브라우저로 보냅니다. 유료 처리 전에 요금을 확인합니다. 고정 워터마크에 적합합니다.","fr":"Les fichiers importés sont traités par FFmpeg dans le navigateur ; les liens publics sont récupérés par le serveur. Le prix est confirmé avant traitement. Filigranes fixes uniquement.","de":"Dateien werden im Browser per FFmpeg verarbeitet; öffentliche Links ruft der Server ab. Vor der Verarbeitung wird der Preis bestätigt. Nur für feste Wasserzeichen.","es":"Los archivos se procesan en el navegador con FFmpeg; los enlaces públicos los recupera el servidor. El precio se confirma antes de procesar. Solo marcas fijas.","pt":"Os ficheiros são processados no navegador por FFmpeg; links públicos são obtidos pelo servidor. O preço é confirmado antes de processar. Apenas marcas fixas.","ar":"تُعالج الملفات عبر FFmpeg في المتصفح؛ أما الروابط العامة فيجلبها الخادم أولًا. يؤكد السعر قبل المعالجة. مناسب للعلامات الثابتة فقط."};
-  return fact(toolTitle(locale,tool),toolDescription(locale,tool)+" "+copy[locale],"/tools/"+slug,locale,"paid-online");
+  const passCopy=[
+   '本机视频在浏览器中处理。使用公开链接时，服务器获取视频后交给浏览器处理。',
+   'Local videos are processed in the browser. Public video links are fetched by the server for browser processing.',
+   'ローカル動画はブラウザ内で処理します。公開リンクの動画はサーバーで取得してからブラウザで処理します。',
+   '내 기기의 동영상은 브라우저에서 처리합니다. 공개 링크의 동영상은 서버에서 가져와 브라우저에서 처리합니다.',
+   'Les vidéos locales sont traitées dans le navigateur. Le serveur récupère les vidéos des liens publics pour le traitement dans le navigateur.',
+   'Lokale Videos werden im Browser verarbeitet. Öffentliche Videolinks ruft der Server zur Verarbeitung im Browser ab.',
+   'Los videos locales se procesan en el navegador. El servidor obtiene los videos de enlaces públicos para procesarlos en el navegador.',
+   'Os vídeos locais são processados no navegador. O servidor obtém os vídeos de links públicos para processamento no navegador.',
+   'تُعالج مقاطع الفيديو المحلية في المتصفح، ويجلب الخادم المقاطع من الروابط العامة ليعالجها المتصفح.',
+  ];
+  const usage=PASS_ENABLED?text(passCopy,locale)+" "+toolPassUsageNotice(locale):copy[locale];
+  return fact(toolTitle(locale,tool),toolDescription(locale,tool)+" "+usage,"/tools/"+slug,locale,PASS_ENABLED?"pass":"paid-online");
  }
  if(slug==='temp-mail'&&!TEMP_MAIL_BATCH_SALES_ENABLED){const copy=['每天免费 10 个，同时按 IP 和账户限制。批量生成暂未开放，不接受新的批量付费。','10 free inboxes daily, limited by both IP and account. Batch purchases are paused.','1日10個まで無料。IPとアカウントで制限。一括購入は停止中。','하루 무료 10개, IP와 계정별 제한. 일괄 구매 중단.','10 boîtes gratuites par jour, limitées par IP et compte. Achats par lot suspendus.','10 kostenlose Postfächer täglich, begrenzt nach IP und Konto. Stapelkäufe pausiert.','10 buzones gratis diarios, limitados por IP y cuenta. Compras por lotes suspendidas.','10 caixas gratuitas diárias, limitadas por IP e conta. Compras em lote suspensas.','10 صناديق مجانية يومياً بحدود لعنوان IP والحساب. شراء الدفعات معلق.'];return fact(toolTitle(locale,tool),[toolDescription(locale,tool),text(ONLINE,locale),text(copy,locale)].join(' '),'/tools/'+slug,locale,'free-online');}
  const billingSlug=slug==='burn-after-read'?'burn-after-read-file':slug==='temp-mail'?'temp-mail-batch':slug;
