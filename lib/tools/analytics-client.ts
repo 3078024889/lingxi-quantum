@@ -1,6 +1,6 @@
 /** Best-effort usage telemetry must never interrupt a local tool or file delivery. */
 export function trackToolEvent(
- eventType:"tool_open"|"file_selected"|"process_started"|"process_completed"|"process_failed"|"export_clicked",
+ eventType:"tool_open"|"file_selected"|"process_started"|"process_completed"|"process_failed"|"export_clicked"|"pass_offer_selected"|"pass_tool_clicked"|"pass_checkout_started",
  toolId:string, metadata:Record<string,unknown>={}
 ){
  try{

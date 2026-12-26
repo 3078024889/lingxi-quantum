@@ -3,8 +3,8 @@ import type {ReactNode} from "react";
 import {absolutePrimary} from "@/lib/seo/site-domains";
 import {SHARE_IMAGE_URL} from "@/lib/share-image";
 
-const title = "灵犀场工具包会员 ToolPass｜PDF、图片与音视频工具";
-const description = "经常处理文件？使用灵犀场工具包，合并 PDF、压缩图片、整理字幕。查看 7 天、30 天、90 天和 365 天方案及开通方式。";
+const title = "灵犀场 ToolPass｜100+ 实用工具、全球价格对比与费用计算器";
+const description = "查看灵犀场 ToolPass 的四档套餐，试用 PDF、图片、视频、字幕和 OCR 工具。按官方来源比较全球工具的功能、计费周期与实际使用费用。";
 const url = absolutePrimary("/tools/pass");
 
 export const metadata: Metadata = {

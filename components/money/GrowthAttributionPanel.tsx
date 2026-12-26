@@ -2,7 +2,10 @@
 import {useEffect,useState} from "react";
 import type {GrowthSnapshot,GrowthToolFunnel} from "@/lib/analytics/growth-attribution";
 
+import type {summarizeToolPassJourney} from "@/lib/analytics/growth-site-report";
+
 type ResponseData=GrowthSnapshot&GrowthToolFunnel&{
+ toolPassJourney?:ReturnType<typeof summarizeToolPassJourney>;
  windowDays:number;generatedAt:string;unknownEventHosts:number;siteSampleIncomplete:boolean;
  daily:{date:string;views:number}[];pages:{path:string;views:number;sessions:number}[];
 };
@@ -49,6 +52,11 @@ export default function GrowthAttributionPanel({days,site=null,showPages=false}:
      <strong style={{fontSize:25,fontVariantNumeric:"tabular-nums",display:"block",marginTop:5}}>{Number(value).toLocaleString("zh-CN")}</strong>
     </div>)}
    </div>
+   {data.toolPassJourney&&<section style={{...card,marginTop:12}} aria-label="ToolPass 购买前行为">
+    <h3 className="mb-2 font-bold">ToolPass 购买前行为</h3>
+    <p className="text-sm">页面浏览 {data.toolPassJourney.views} · 体验入口点击 {data.toolPassJourney.toolClicks} · 来自价格对比 {data.toolPassJourney.comparisonClicks} · 发起结账 {data.toolPassJourney.checkoutStarts}</p>
+    <ul className="mt-2 flex flex-wrap gap-3 text-sm">{data.toolPassJourney.planSelections.map(plan=><li key={plan.days}>{plan.days} 天套餐选择 {plan.count}</li>)}</ul>
+   </section>}
    {site&&data.unknownEventHosts>0&&<p role="status" className="mt-3 text-sm">有 {data.unknownEventHosts} 条历史工具事件无法归属站点，已排除出单站统计。</p>}
    {data.siteSampleIncomplete&&<p role="status" className="mt-3 text-sm">本次查询达到取样上限，单站指标仅覆盖已分析记录。</p>}
    {showPages&&<section className="mt-5 grid gap-4 xl:grid-cols-2">

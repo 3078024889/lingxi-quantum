@@ -30,6 +30,7 @@ const groups: { href: string; key: K; icon: LingxiIconName }[][] = [
     { href: "/", key: "home", icon: "home" },
     { href: "/siai", key: "home", icon: "tools" },
     { href: "/tools", key: "tools", icon: "tools" },
+    { href: "/tools/pass", key: "tools", icon: "tools" },
   ],
   [
     { href: "/sasi", key: "studio", icon: "sasi" },
@@ -43,10 +44,12 @@ const groups: { href: string; key: K; icon: LingxiIconName }[][] = [
 
 const softwareNavNames:Record<LingxiLang,string>={zh:"SASI 智能软件市场",en:"SASI Intelligent Software Marketplace",ja:"SASI インテリジェントソフトウェア市場",ko:"SASI 지능형 소프트웨어 마켓",fr:"Marché de logiciels intelligents SASI",de:"SASI-Marktplatz für intelligente Software",es:"Mercado de software inteligente SASI",pt:"Mercado de software inteligente SASI",ar:"سوق برامج SASI الذكية"};
 const sellerNavNames:Record<LingxiLang,string>={zh:"卖家",en:"Seller",ja:"出品者",ko:"판매자",fr:"Vendeur",de:"Verkäufer",es:"Vendedor",pt:"Vendedor",ar:"البائع"};
+const passNavNames:Record<LingxiLang,string>={zh:"全场实用工具包",en:"All-tools Pass",ja:"全ツール共通パス",ko:"전체 도구 이용권",fr:"Pass tous outils",de:"Werkzeug-Pass",es:"Pase de herramientas",pt:"Passe de ferramentas",ar:"باقة جميع الأدوات"};
 const marketNavNames:Record<LingxiLang,string>={zh:"全球SIAI百强排行榜",en:"Global SIAI Top 100",ja:"世界の SIAI ランキング",ko:"글로벌 SIAI 순위",fr:"Classement mondial SIAI",de:"Globales SIAI-Ranking",es:"Ranking mundial SIAI",pt:"Ranking global SIAI",ar:"ترتيب SIAI العالمي"};
 function active(pathname: string, href: string) {
  const path=href.split("?")[0];
  if(path==="/")return pathname==="/";
+ if(path==="/tools"&&pathname==="/tools/pass")return false;
  if(path==="/sasi/pricing")return pathname==="/sasi/pricing";
  if(path==="/sasi")return pathname==="/sasi"||pathname==="/sasi/delivery"||pathname.startsWith("/sasi/marketplace/");
  if(path==="/sasi/seller")return pathname==="/sasi/seller"||pathname.startsWith("/sasi/seller/");
@@ -193,18 +196,15 @@ export default function Nav({homeLayout=false}:{homeLayout?:boolean}={}) {
             {group.map((item) => (
               <Link
                 key={item.href}
-                href={item.href}
+                href={item.href==="/tools/pass"&&lang!=="zh"?item.href+"?lang="+lang:item.href}
                 className={`lx11-link ${active(pathname, item.href) ? "is-active" : ""}`}
               >
                 <LingxiMiniIcon name={item.icon} size="nav" className="lx11-nav-icon"/>
-                <span>{item.href==="/siai"?marketNavNames[lang]:item.href==="/sasi"?softwareNavNames[lang]:item.href==="/sasi/seller"?sellerNavNames[lang]:t(item.key)}</span>
+                <span>{item.href==="/tools/pass"?passNavNames[lang]:item.href==="/siai"?marketNavNames[lang]:item.href==="/sasi"?softwareNavNames[lang]:item.href==="/sasi/seller"?sellerNavNames[lang]:t(item.key)}</span>
               </Link>
             ))}
           </section>
         ))}
-        <Link href="/tools/pass" className={`lx11-link ${pathname==="/tools/pass"?"is-active":""}`}><LingxiMiniIcon name="tools" size="nav" className="lx11-nav-icon"/><span>{({
-          zh:"全场实用工具包",en:"All-tools Pass",ja:"全ツール共通パス",ko:"전체 도구 이용권",fr:"Pass tous outils",de:"Werkzeug-Pass",es:"Pase de herramientas",pt:"Passe de ferramentas",ar:"باقة جميع الأدوات"
-        } as Record<typeof lang,string>)[lang]}</span></Link>
         {isMoneyAdmin&&<Link href="/account/money-admin" className={`lx11-link ${active(pathname,"/account/money-admin")?"is-active":""}`}><LingxiMiniIcon name="wallet" size="nav"/><span>{moneyText(lang,"moneyAdmin")}</span></Link>}
         {!isMoneyAdmin&&signedIn&&isComHost&&<a href="https://lingxifield.cn/account/money-admin" className="lx11-link" title={lang==="zh"?"海外站尚未完成管理员后端配置，转至共用数据库的国内安全控制台":"Global admin backend pending; open China control plane"}><LingxiMiniIcon name="wallet" size="nav"/><span>{lang==="zh"?"管理后台备用入口 ↗":"Admin backup console ↗"}</span></a>}
       </div>

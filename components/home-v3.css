@@ -217,3 +217,19 @@ html[data-theme="dark"] .home-v3 {
  .home-v3 .home-business-icon {display:block}
  .home-v3 .home-section-head {margin-bottom:10px}
 }
+
+.home-v3 .home-quick-pass {
+ display:grid;
+ grid-template-columns:minmax(180px,1fr) minmax(150px,1.2fr) auto auto;
+ gap:8px 18px;
+ padding:11px 14px;
+ border-color:color-mix(in srgb,var(--home-accent,#6442d6) 28%,var(--lx-line));
+}
+.home-quick-pass > p { max-width:34ch; }
+.home-pass-prices {display:flex;flex-wrap:wrap;gap:6px;color:var(--lx-ink)}
+.home-pass-prices span {padding:6px 9px;border-radius:8px;background:color-mix(in srgb,#7552e8 11%,var(--lx-panel));white-space:nowrap;font-size:12px}
+.home-pass-prices b {font-size:16px}
+.home-quick-pass > a {justify-self:end;text-align:center}
+@media(max-width:1250px){.home-v3 .home-quick-pass{grid-template-columns: minmax(175px,1fr) minmax(140px,1fr) auto}.home-quick-pass > a{grid-column:3}.home-quick-pass > p{grid-row:span 2;max-width:none}}
+@media(max-width:700px){.home-v3 .home-quick-pass{grid-template-columns:1fr 1fr;gap:8px}.home-quick-pass > p{grid-column:1/-1;grid-row:auto}.home-quick-pass > a{grid-column:1/-1;justify-self:start}.home-pass-prices{justify-content:flex-end;grid-column:2;grid-row:1}}
+@media(max-width:390px){.home-v3 .home-quick-pass{grid-template-columns:1fr}.home-pass-prices{grid-column:1;grid-row:auto;justify-content:flex-start}}

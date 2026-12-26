@@ -92,11 +92,14 @@ export default function HomeV3({initialLocale,initialCurrency,listings}:{initial
      <nav className="home-links home-quick-links" aria-label={zh?"常见需求":"Popular searches"}>
       {zh&&<span>常见需求</span>}{quickLinks.map(([href,label])=><Link key={href} href={href}>{label}</Link>)}
      </nav>
-     <HomeTaskLinks locale={locale}/>
-     <div className="home-card home-quick-pass">
-      <div><strong>{growth.passTitle} · {zh?"全场 100+ 工具畅用":growth.passBenefits[0]}</strong><p>{growth.planDays[0]} {money(ALL_TOOLS_PASS_CATALOG[0].price)} · {growth.passBenefits[3]}</p></div>
-      <div className="home-actions"><Link className="home-button" href={pass}>{zh?"查看方案与价格":growth.planCta}</Link><Link className="home-button home-strong" href={wallet}>{zh?"余额与充值":t("recharge")} →</Link></div>
-     </div>
+     <HomeTaskLinks locale={locale} afterBusiness={
+      <aside className="home-card home-quick-pass" aria-label="ToolPass">
+       <div><strong>{zh?"全场实用工具包 ToolPass":"ToolPass"}</strong><p>{zh?"100+ 在线实用工具，一个工具包":"100+ online tools, one pass"}</p></div>
+       <p>{zh?"每日免费额度 · 有效期内不限次数手动使用权益范围内工具":"Daily free allowance · Unlimited manual use of eligible tools while active"}</p>
+       <div className="home-pass-prices">{ALL_TOOLS_PASS_CATALOG.slice(0,2).map((offer,index)=><span key={offer.sku}><b>{money(offer.price)}</b> / {growth.planDays[index]}</span>)}</div>
+       <Link className="home-button home-primary" href={pass}>{zh?"查看工具包与全球价格对比":"View ToolPass and compare global prices"} →</Link>
+      </aside>
+     }/>
     </section>
 
     <section className="home-section" aria-labelledby="lx-home-siai-categories-title" data-testid="home-siai-categories">
@@ -138,12 +141,6 @@ export default function HomeV3({initialLocale,initialCurrency,listings}:{initial
 
     <section className="home-section" id="toolpass-membership" aria-labelledby="lx-home-toolpass-title">
      <div className="home-section-head"><div><h2 id="lx-home-toolpass-title">{growth.passTitle}</h2><p>{growth.passBenefits.join(" · ")}</p></div><Link href={pass}>{zh?"完整权益说明":growth.planCta} →</Link></div>
-     <div className="home-grid home-four home-plans">
-      {ALL_TOOLS_PASS_CATALOG.map((offer,index)=><article key={offer.sku} className={"home-card home-plan"+(index===1?" home-featured":"")}>
-       <h3>{growth.planDays[index]}</h3><strong>{money(offer.price)}</strong>
-       <div><p>{growth.planDescriptions[index]}</p><Link className={"home-button"+(index===1?" home-primary":"")} href={pass+"#"+offer.sku}>{growth.planCta} →</Link></div>
-      </article>)}
-     </div>
      <ol className="home-grid home-three home-steps" aria-label={editorial.stepsHeading.replace(/^\d+\s*\|\s*/,"")}>
       {editorial.steps.map((step,index)=><li className="home-card" key={step}><h3>{String(index+1).padStart(2,"0")} {zh?stepsZh[index][0]:step}</h3>{zh&&<p>{stepsZh[index][1]} {step}</p>}</li>)}
      </ol>

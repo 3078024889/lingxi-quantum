@@ -3,7 +3,7 @@ import {moneyAdministrator} from "@/lib/money/operator-settings";
 import {createAdminClient} from "@/lib/supabase/admin";
 import {summarizeGrowthVisits,summarizeGrowthToolFunnel,type GrowthToolEvent} from "@/lib/analytics/growth-attribution";
 
-import {growthSite,siteGrowthRecords,summarizeLandingPages,type GrowthSiteVisit} from "@/lib/analytics/growth-site-report";
+import {growthSite,siteGrowthRecords,summarizeLandingPages,type GrowthSiteVisit,summarizeToolPassJourney} from "@/lib/analytics/growth-site-report";
 
 export const dynamic="force-dynamic";
 export const runtime="nodejs";
@@ -38,7 +38,7 @@ export async function GET(req:NextRequest){
   const funnel=summarizeGrowthToolFunnel(visits,events,site?events.length:eventsTotal);
   return NextResponse.json({windowDays:days,generatedAt:now.toISOString(),...report,...funnel,
    site,unknownEventHosts,siteSampleIncomplete:Boolean(site&&(visitsTotal>allVisits.length||eventsTotal>allEvents.length)),
-   ...summarizeLandingPages(visits,now,days)},
+   ...summarizeLandingPages(visits,now,days),toolPassJourney:summarizeToolPassJourney(visits,events)},
    {headers:privateHeaders});
  }catch{
   return NextResponse.json({error:"GROWTH_STATS_UNAVAILABLE"},{status:503,headers:privateHeaders});

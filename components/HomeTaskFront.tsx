@@ -53,7 +53,7 @@ export function HomeTaskHeading({locale}:{locale:SeoLocale}) {
  </header>;
 }
 
-export function HomeTaskLinks({locale}:{locale:SeoLocale}) {
+export function HomeTaskLinks({locale,afterBusiness}:{locale:SeoLocale;afterBusiness:React.ReactNode}) {
  const [online,ranking,market,popular]=sections[locale];
  const names=[`100+ ${online}`,ranking,market];
  return <>
@@ -70,6 +70,7 @@ export function HomeTaskLinks({locale}:{locale:SeoLocale}) {
     </article>;
    })}
   </div>
+  {afterBusiness}
   <div className="home-section-head home-tool-heading"><h2>{popular}</h2><Link href={localePath(locale,"/tools")}>{locale==="zh"?"查看全部 100+ 工具":`100+ ${online}`} →</Link></div>
   <div className="home-grid home-four home-tools">
    {HOME_TOOL_SHORTCUTS.map(({slug,icon,zh,leadZh})=>{

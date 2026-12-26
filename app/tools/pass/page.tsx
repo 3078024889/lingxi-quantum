@@ -9,6 +9,8 @@ import {useLingxiLang} from "@/lib/lingxi-i18n";
 import {toolPassUiText} from "@/lib/tools/commerce/toolpass-premium-copy";
 import {usePreferredCurrency} from "@/components/CurrencyPreferenceProvider";
 import {ALL_TOOLS_PASS_CATALOG,allToolsPassOffer,type AllToolsPassSku} from "@/lib/tools/commerce/all-tools-pass";
+import {trackToolEvent} from "@/lib/tools/analytics-client";
+import {ToolPassCommercial,ToolPassPopular} from "./ToolPassCommercial";
 import premium from "./ToolPassPremium.module.css";
 
 type Language="zh"|"en"|"ja"|"ko"|"fr"|"de"|"es"|"pt"|"ar";
@@ -145,6 +147,7 @@ export default function AllToolsPassPage(){
  ]).filter(choice=>inMiniProgram===false||choice.id==="wallet");
  const selectedChoice=choices.find(x=>x.id===method);
  function openOffer(offer:Offer){
+  trackToolEvent("pass_offer_selected","toolpass",{quantity:offer.days});
   setSelected(offer);setMethod(null);setMessage("");setRequest(null);
   void refresh();
  }
@@ -154,6 +157,7 @@ export default function AllToolsPassPage(){
    setMessage(toolPassUiText(lang,"当前支付方式暂不可用，请选择其他方式。","This payment option is currently unavailable."));
    return;
   }
+  trackToolEvent("pass_checkout_started","toolpass",{quantity:selected.days});
   if(method==="wechat"||method==="alipay"){
    const query=new URLSearchParams({productId:selected.sku,redirect:"/tools/pass",method});
    window.location.assign("/checkout?"+query.toString());
@@ -190,27 +194,19 @@ export default function AllToolsPassPage(){
   finally{setBusy(false);}
  }
  return <main dir={rtl?"rtl":"ltr"} className={premium.root}>
+  <nav className={premium.breadcrumbs} aria-label={toolPassUiText(lang,"面包屑导航","Breadcrumb")}>
+   <Link href={"/tools"+(zh?"":"?lang="+lang)}><LxText zh="实用工具" en="Tools"/></Link>
+   <span aria-hidden="true"> / </span><span aria-current="page">ToolPass</span>
+  </nav>
   <div className={premium.frame}>
    <section className={premium.hero} aria-labelledby="toolpass-membership-title">
     <div className={premium.heroCopy}>
-
-     <h1 className={premium.title} id="toolpass-membership-title">{zh?"工具包会员":c.title}<span>ToolPass</span></h1>
-     <p className={premium.lead}>{toolPassUiText(lang,"畅享 100+ 实用工具，划算又高效","Unlock 100+ practical tools. One membership, more possibilities.")}</p>
-     <ul className={premium.benefits}>
-      <li><span className={premium.check} aria-hidden="true">✓</span><b>{toolPassUiText(lang,"全站 100+ 工具","100+ practical tools")}</b><span>{toolPassUiText(lang,"一站畅用","All in one place")}</span></li>
-      <li><span className={premium.check} aria-hidden="true">✓</span><b>{toolPassUiText(lang,"持续更新","Always evolving")}</b><span>{toolPassUiText(lang,"新工具同步加入","New tools included")}</span></li>
-      <li><span className={premium.check} aria-hidden="true">✓</span><b>{toolPassUiText(lang,"高性价比","More value")}</b><span>{toolPassUiText(lang,"创作、办公与日常处理都适用","Built for work and everyday tasks")}</span></li>
-     </ul>
-    </div>
-    <div className={premium.art} aria-hidden="true">
-     <span className={premium.tool+" "+premium.toolPhoto}>▧</span>
-     <span className={premium.tool+" "+premium.toolCut}>✂</span>
-     <span className={premium.tool+" "+premium.toolPdf}>PDF</span>
-     <span className={premium.tool+" "+premium.toolVideo}>▶</span>
-     <div className={premium.box}><span className={premium.boxCrown}>♛</span><span className={premium.boxLabel}>100+ {toolPassUiText(lang,"工具","tools")}</span></div>
+     <h1 className={premium.title} id="toolpass-membership-title"><LxText zh="100+ 实用工具，一个工具包。" en="100+ practical tools. One ToolPass." ja="100以上の実用ツールを、ひとつのパスで。" ko="100개 이상의 실용 도구를 하나의 패스로." fr="Plus de 100 outils pratiques. Un seul pass." de="Über 100 praktische Tools. Ein ToolPass." es="Más de 100 herramientas. Un solo ToolPass." pt="Mais de 100 ferramentas. Um só ToolPass." ar="أكثر من 100 أداة عملية في باقة واحدة."/></h1>
+     <p className={premium.lead}><LxText zh="PDF、图片、视频、音频、字幕和文档，一站处理。" en="Work with PDFs, images, video, audio, subtitles and documents in one place."/></p>
+     <Link className={premium.primaryAction} href={"/tools"+(zh?"":"?lang="+lang)} onClick={()=>trackToolEvent("pass_tool_clicked","toolpass",{entry:"free"})}><LxText zh="先用免费额度" en="Try the free allowance"/> →</Link>
     </div>
    </section>
-   <div className={premium.toolbar}>
+   <div className={premium.toolbar} id="pass-plans">
     <div><h2><LxText zh="选择工具包方案" en="Choose a ToolPass plan" ja="プランを選択" ko="이용권 선택" fr="Choisir un forfait" de="Pass auswählen" es="Elegir un plan" pt="Escolher um plano" ar="اختر خطة الباقة"/></h2>
     {expiry&&<p>{c.existing} · {new Date(expiry).toLocaleDateString(dateLocale)}</p>}</div>
     <label className="flex items-center gap-2 text-sm"><span className="text-[var(--lx-muted)]">{c.currency}</span>
@@ -221,19 +217,16 @@ export default function AllToolsPassPage(){
    </div>
    <div className={premium.plans} aria-label={toolPassUiText(lang,"工具包会员方案","ToolPass plans")}>
     {ALL_TOOLS_PASS_CATALOG.map((offer,i)=><section key={offer.sku} id={offer.sku} className={premium.plan+" "+(i===1?premium.planFeatured:"")}>
-     {i===1&&<span className={premium.planBadge}>{toolPassUiText(lang,"♛ 热门推荐","♛ Most popular")}</span>}
-     <h2 className={premium.planDuration}>{i===0&&zh?"7 天体验":[c.week,c.month,c.quarter,c.year][i]}</h2>
+     <h3 className={premium.planDuration}>{[c.week,c.month,c.quarter,c.year][i]}</h3>
      <strong className={premium.planPrice}>{currency==="CNY"?"¥":"$"}{offer.price}</strong>
-     <p className={premium.planDesc}>{[toolPassUiText(lang,"短期使用 · 轻松上手","Try it for a week"),toolPassUiText(lang,"畅享全站工具","Access all tools"),toolPassUiText(lang,"更优惠 · 更省心","Even better value"),toolPassUiText(lang,"长期使用 · 超值之选","Ideal for long-term use")][i]}</p>
-     <button type="button" onClick={()=>openOffer(offer)} className={premium.planBuy+" "+(i===1?premium.planBuyFeatured:"")}>{zh?"立即购买":c.buy}</button>
+     <p className={premium.planDesc}><LxText zh="日均约" en="About" ja="1日あたり約" ko="하루 약" fr="Environ" de="Ca." es="Aprox." pt="Cerca de" ar="نحو"/> {new Intl.NumberFormat(dateLocale,{style:"currency",currency,minimumFractionDigits:2,maximumFractionDigits:2}).format(offer.price/offer.days)} / {c.days}</p>
+     <button type="button" onClick={()=>openOffer(offer)} className={premium.planBuy+" "+(i===1?premium.planBuyFeatured:"")}>{zh?"开通 "+[c.week,c.month,c.quarter,c.year][i]:c.buy}</button>
     </section>)}
    </div>
-   <div className={premium.subFooter}>
-    <span><b>∞</b>{toolPassUiText(lang,"100+ 实用工具随心用","100+ practical tools")}</span>
-    <span><b>⟳</b>{toolPassUiText(lang,"新增工具持续更新","New tools always included")}</span>
-    <span><b>ϟ</b>{toolPassUiText(lang,"即买即用 · 高效省心","Instant access after verified purchase")}</span>
-   </div>
+   <p className={premium.subFooter}><LxText zh="有效期内不限次数手动使用权益范围内工具，套餐期限与适用范围以订单为准。" en="Unlimited manual use of eligible tools while your pass is active. See your order for the term and scope."/></p>
   </div>
+  <ToolPassPopular lang={lang}/>
+  <ToolPassCommercial lang={lang} currency={currency} locale={dateLocale}/>
   <h2 className={premium.sectionHeading}><LxText zh="账户余额与购买" en="Balance and purchase" ja="残高と購入" ko="잔액 및 구매" fr="Solde et achat" de="Guthaben und Kauf" es="Saldo y compra" pt="Saldo e compra" ar="الرصيد والشراء"/></h2>
   <section className={premium.lowerPanels}>
    <div className={premium.lowerCard}>
@@ -267,6 +260,7 @@ export default function AllToolsPassPage(){
    <section className={premium.lowerCard}>
     <h2><LxText zh="常见问题" en="Frequently asked questions" ja="よくある質問" ko="자주 묻는 질문" fr="Questions fréquentes" de="Häufige Fragen" es="Preguntas frecuentes" pt="Perguntas frequentes" ar="الأسئلة الشائعة"/></h2>
     <dl className={premium.faq}>
+     <div><dt><LxText zh="免费额度如何计算？" en="How does the free allowance work?"/></dt><dd><LxText zh="符合条件的工具每天可免费使用 1 次。上传并开始处理时计次，具体额度以工具页提示为准。" en="Eligible tools include one free use per day. Starting file processing counts toward the allowance. Check the tool page for details."/></dd></div>
      <div><dt><LxText zh="充值后是否已开通工具包？" en="Does a top-up activate ToolPass?" ja="チャージだけでToolPassは有効になりますか？" ko="충전하면 ToolPass가 활성화되나요?" fr="Une recharge active-t-elle ToolPass ?" de="Aktiviert eine Aufladung den ToolPass?" es="¿Una recarga activa ToolPass?" pt="Uma recarga ativa o ToolPass?" ar="هل يؤدي شحن الرصيد إلى تفعيل الباقة؟"/></dt><dd><LxText zh="需要完成工具包购买，系统确认后会激活对应权益。" en="Complete your ToolPass purchase to activate the membership." ja="ToolPassの購入を完了すると利用権が有効になります。" ko="ToolPass 구매를 완료하면 이용권이 활성화됩니다." fr="L’abonnement s’active une fois l’achat ToolPass terminé." de="Der ToolPass wird nach abgeschlossenem Kauf aktiviert." es="Completa la compra de ToolPass para activar la membresía." pt="Conclua a compra do ToolPass para ativar a licença." ar="أكمل شراء الباقة لتفعيل العضوية."/></dd></div>
      <div><dt><LxText zh="如何查看剩余会员时间？" en="Where can I check my remaining time?" ja="残りの利用期間はどこで確認できますか？" ko="남은 이용 기간은 어디서 확인하나요?" fr="Où consulter la durée restante ?" de="Wo sehe ich die verbleibende Laufzeit?" es="¿Dónde consulto el tiempo restante?" pt="Onde consulto o tempo restante?" ar="أين يمكنني معرفة المدة المتبقية؟"/></dt><dd><Link href="/account"><LxText zh="在账户内查看实际权益和有效期。" en="See your current membership and expiration date in your account." ja="アカウントで利用権と有効期限を確認できます。" ko="계정에서 이용권과 만료일을 확인하세요." fr="Consultez votre abonnement et sa date d’expiration dans votre compte." de="Laufzeit und Ablaufdatum stehen in Ihrem Konto." es="Consulta tu membresía y fecha de vencimiento en tu cuenta." pt="Consulte a licença e a data de expiração na sua conta." ar="راجع العضوية وتاريخ انتهائها في حسابك."/></Link></dd></div>
     </dl>
@@ -283,6 +277,11 @@ export default function AllToolsPassPage(){
      </Link>):<p className={premium.lowerFootnote}>{toolPassUiText(lang,"最新公告可在公告中心查看。","Visit announcements for platform updates.")}</p>}
     </div>
    </div>
+  </section>
+  <section className={premium.closing} aria-labelledby="pass-closing">
+   <h2 id="pass-closing"><LxText zh="一个工具包，解决多种工作需求。" en="One pass for everyday file tasks."/></h2>
+   <Link className={premium.outlineAction} href={"/tools"+(zh?"":"?lang="+lang)} onClick={()=>trackToolEvent("pass_tool_clicked","toolpass",{entry:"free"})}><LxText zh="免费体验" en="Try for free"/></Link>
+   <a className={premium.primaryAction} href="#pass-plans"><LxText zh="开通工具包" en="Choose a ToolPass"/></a>
   </section>
   <div className={premium.discovery}><SiteDiscoveryPanels/></div>
   {message&&!selected&&<p role="status" className="mt-4 rounded-xl border border-[var(--lx-line)] p-4 text-sm">{message}</p>}

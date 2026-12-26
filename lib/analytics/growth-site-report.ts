@@ -44,3 +44,16 @@ export function summarizeLandingPages(visits:GrowthSiteVisit[],now:Date,days:num
    .map(([path,data])=>({path,views:data.views,sessions:data.sessions.size}))
  };
 }
+
+export function summarizeToolPassJourney(visits:readonly GrowthSiteVisit[],events:readonly GrowthToolEvent[]){
+ const views=visits.filter(visit=>visit.path.split(/[?#]/,1)[0]==="/tools/pass").length;
+ const clicks=events.filter(event=>event.event_type==="pass_tool_clicked");
+ const selections=events.filter(event=>event.event_type==="pass_offer_selected");
+ return {
+  views,
+  toolClicks:clicks.length,
+  comparisonClicks:clicks.filter(event=>event.metadata?.entry==="compare").length,
+  checkoutStarts:events.filter(event=>event.event_type==="pass_checkout_started").length,
+  planSelections:[7,30,90,365].map(days=>({days,count:selections.filter(event=>event.metadata?.quantity===days).length})),
+ };
+}
