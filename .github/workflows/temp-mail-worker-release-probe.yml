@@ -1,0 +1,41 @@
+name: Verify the existing production mail worker
+on:
+  push:
+    branches: [ops/temp-mail-worker-closure-20261226]
+    paths: ['.github/workflows/temp-mail-worker-release-probe.yml']
+permissions:
+  contents: read
+jobs:
+  inspect:
+    environment: cloudflare-production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with: {node-version: '24'}
+      - name: Check active email worker and expected bindings
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          node --input-type=module <<'JS'
+          const {CLOUDFLARE_ACCOUNT_ID: account,CLOUDFLARE_API_TOKEN: token}=process.env;
+          if(!account||!token) throw Error('Cloudflare production environment is unavailable');
+          const worker='lingxifield-temp-mail';
+          const base='https://api.cloudflare.com/client/v4/accounts/'+account+'/workers/scripts/'+worker;
+          async function read(path){
+            const res=await fetch(base+path,{headers:{Authorization:'Bearer '+token}});
+            const data=await res.json();
+            if(!res.ok||!data.success)throw Error(path+' check returned HTTP '+res.status+' with Cloudflare code '+(data.errors?.[0]?.code||'unknown'));
+            return data.result;
+          }
+          const settings=await read('/settings');
+          const bindings=new Map((settings.bindings||[]).map(item=>[item.name,item]));
+          const url=bindings.get('INGEST_URL');
+          if(url?.type!=='plain_text'||url.text!=='https://lingxifield.com/api/tools/temp-mail/inbound')throw Error('Production ingest target differs from the documented route');
+          if(bindings.get('INGEST_SECRET')?.type!=='secret_text')throw Error('Ingest secret binding is unavailable');
+          const deployments=await read('/deployments');
+          const versions=deployments.deployments?.[0]?.versions||[];
+          if(versions.length!==1||versions[0].percentage!==100)throw Error('Expected one active worker version');
+          console.log('Verified the active mail worker, its existing ingest route and secret binding. Rollback version '+versions[0].version_id);
+          JS
