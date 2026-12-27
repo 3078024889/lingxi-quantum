@@ -16,10 +16,11 @@ export type ComparisonPrice = {
  plan: string;
  currency: "USD" | "EUR";
  minor: number;
- cycle: "monthly" | "annual" | "credits" | "week" | "hour" | "one-time";
+ cycle: "monthly" | "annual" | "credits" | "week" | "hour" | "one-time" | "per-thousand" | "per-million-characters" | "per-thousand-pages";
  market: string;
  credits?: number;
  terms?: Label;
+ annualCommitment?: boolean;
 };
 
 export type ToolComparison = {
@@ -35,10 +36,10 @@ export type ToolComparison = {
  batch?: boolean;
  free?: Label;
  prices?: ComparisonPrice[];
- verifiedOn: string;
+ verifiedOn?: string;
+ enterpriseQuote?: boolean;
 };
 
-const verifiedOn = "2026-12-26";
 const sourceRows: Omit<ToolComparison, "verifiedOn">[] = [
  {name:"Adobe Acrobat",vendor:"Adobe",official:"https://www.adobe.com/acrobat/pricing.html",category:"pdf",
   tools:["e-sign-pdf","pdf-editor","pdf-compress"],tasks:["编辑 PDF、填写与签名","Edit, fill and sign PDFs"],billing:["monthly","annual"],platform:["web","desktop","mobile"],
@@ -138,4 +139,122 @@ const sourceRows: Omit<ToolComparison, "verifiedOn">[] = [
 
 ];
 
-export const toolComparisons: ToolComparison[] = [...sourceRows,...additionalToolPassProducts].map(row => ({...row, verifiedOn}));
+const verifiedOn = "2026-12-27";
+const verifiedPricing: Record<string, Pick<ToolComparison,"prices"|"free"|"enterpriseQuote"> & {official?:string}> = {
+ "Adobe Acrobat": {prices:[
+  {plan:"Acrobat Pro",currency:"EUR",minor:2439,cycle:"monthly",market:"EU",annualCommitment:true,
+   terms:["含增值税；年度合约，按月支付","VAT included; annual commitment, billed monthly"]},
+ ]},
+ "iLovePDF": {prices:[{plan:"Premium",currency:"USD",minor:6000,cycle:"annual",market:"US",
+  terms:["年付总价，折合 US$5/月","Paid yearly, equivalent to US$5/month"]}],
+  free:["基础工具，文档处理受限","Basic tools with limited document processing"],enterpriseQuote:true},
+ "DeepL": {official:"https://www.deepl.com/en/pro/change-plan",prices:[{plan:"Individual",currency:"USD",minor:10488,cycle:"annual",market:"US",
+  terms:["折合 US$8.74/月；每月 30 万字符、3 份文档","Equivalent to US$8.74/month; 300,000 characters and 3 files per month"]}],enterpriseQuote:true},
+ "Canva": {official:"https://www.canva.com/learn/canva-pro-vs-canva-enterprise/",prices:[
+  {plan:"Pro",currency:"USD",minor:1800,cycle:"monthly",market:"US",terms:["个人，每月付费","Individual, month-to-month"]},
+  {plan:"Pro",currency:"USD",minor:14400,cycle:"annual",market:"US",terms:["个人，折合 US$12/月","Individual, equivalent to US$12/month"]},
+ ]},
+ "WatermarkRemover.io": {prices:[
+  {plan:"36 Credits",currency:"USD",minor:899,cycle:"credits",market:"US",credits:36,terms:["一次购买，积分有效期 1 年","One-time purchase; credits valid for 1 year"]},
+  {plan:"60 Credits",currency:"USD",minor:1199,cycle:"credits",market:"US",credits:60,terms:["一次购买，积分有效期 1 年","One-time purchase; credits valid for 1 year"]},
+ ],free:["每月 3 积分和 3 次下载","3 credits and 3 downloads per month"],enterpriseQuote:true},
+ "PhotoAiD": {official:"https://photoaid.com/us-visa-photo",prices:[
+  {plan:"US Visa Digital",currency:"USD",minor:1695,cycle:"one-time",market:"US",terms:["每张美国签证数字照片，含人工核验","Per US visa digital photo with human verification"]},
+  {plan:"US Visa Prints",currency:"USD",minor:1995,cycle:"one-time",market:"US",terms:["美国签证照片印刷件，含人工核验","US visa photo prints with human verification"]},
+ ]},
+ "Kapwing": {prices:[
+  {plan:"Pro",currency:"USD",minor:2400,cycle:"monthly",market:"US",terms:["月付方案","Monthly billing"]},
+  {plan:"Pro",currency:"USD",minor:19200,cycle:"annual",market:"US",terms:["年付总价，折合 US$16/月","Paid yearly, equivalent to US$16/month"]},
+ ]},
+ "Descript": {prices:[
+  {plan:"Hobbyist",currency:"USD",minor:2400,cycle:"monthly",market:"US",terms:["每人每月；每月 400 AI 积分","Per person per month; 400 AI credits per month"]},
+  {plan:"Hobbyist",currency:"USD",minor:19200,cycle:"annual",market:"US",terms:["每人年付，折合 US$16/月；每月 400 AI 积分","Per person yearly, equivalent to US$16/month; 400 AI credits per month"]},
+ ]},
+ "Google Cloud Vision": {prices:[{plan:"Text Detection API",currency:"USD",minor:150,cycle:"per-thousand",market:"US",
+  terms:["第 1,001 至 5,000,000 单位；其后 US$0.60/千单位","Units 1,001–5,000,000; US$0.60/1,000 above that tier"]}],
+  free:["每月前 1,000 单位免费","First 1,000 units each month are free"]},
+ "Convertio": {prices:[
+  {plan:"Lite",currency:"USD",minor:1199,cycle:"monthly",market:"US",terms:["每月 1,000 转换积分，单文件最大 1 GB","1,000 conversion credits/month; 1 GB per file"]},
+  {plan:"Lite",currency:"USD",minor:8388,cycle:"annual",market:"US",terms:["年付总价，折合 US$6.99/月；每月 1,000 积分","Paid yearly, equivalent to US$6.99/month; 1,000 credits/month"]},
+ ]},
+ "Privnote": {official:"https://privnote.com/info/privacy",free:["免费创建一次性阅读链接","Free notes with one-time links"]},
+ "PDF24": {free:["免费在线 PDF 工具；另有 Windows 离线版","Free online PDF tools; an offline Windows edition is also available"]},
+ "DocHub": {official:"https://dochub.com/pricing/org/",prices:[
+  {plan:"Basic",currency:"EUR",minor:800,cycle:"monthly",market:"EU"},
+  {plan:"Pro",currency:"EUR",minor:1200,cycle:"monthly",market:"EU"},
+ ],free:["主要功能合计每月 3 次","Core features share 3 uses per month"],enterpriseQuote:true},
+ "Sonix": {official:"https://help.sonix.ai/en/articles/4705360-how-does-sonix-pricing-work",prices:[
+  {plan:"Standard",currency:"USD",minor:1000,cycle:"hour",market:"US",terms:["按转录素材时长计费","Billed by media duration"]},
+ ],enterpriseQuote:true},
+ "Sejda": {official:"https://www.sejda.com/en/upgrade",prices:[
+  {plan:"Web Week Pass",currency:"USD",minor:500,cycle:"week",market:"US",terms:["单人、网页端","One user, web access"]},
+  {plan:"Web Monthly",currency:"USD",minor:750,cycle:"monthly",market:"US",terms:["单人、网页端","One user, web access"]},
+  {plan:"Desktop + Web Annual",currency:"USD",minor:6300,cycle:"annual",market:"US",terms:["单人、桌面及网页端","One user, desktop and web access"]},
+ ]},
+ "Tinify": {prices:[
+  {plan:"Web Pro",currency:"USD",minor:3900,cycle:"annual",market:"US",terms:["单人许可证，单张图片最大 75 MB","One user; up to 75 MB per image"]},
+  {plan:"Web Ultra",currency:"USD",minor:14900,cycle:"annual",market:"US",terms:["单人许可证","One-user license"]},
+ ],free:["网页端免费压缩；以当前单次和文件上限为准","Free web compression, subject to current batch and file limits"]},
+ "OCR.space": {prices:[{plan:"PRO",currency:"USD",minor:3000,cycle:"monthly",market:"US"},{plan:"PRO PDF",currency:"USD",minor:6000,cycle:"monthly",market:"US"}],
+  free:["免费 API 每个 IP 每天 500 次请求","Free API allows 500 requests per IP per day"]},
+ "CloudConvert": {free:["每天 10 个转换积分，单文件最大 1 GB","10 conversion credits daily; 1 GB per file"],enterpriseQuote:true},
+ "Auphonic": {free:["每月免费处理 2 小时，输出含品牌提示音","2 free processing hours per month, with a branded jingle"],enterpriseQuote:true},
+ "FreeConvert": {official:"https://www.freeconvert.com/pricing/",prices:[
+  {plan:"Basic",currency:"USD",minor:1299,cycle:"monthly",market:"US",terms:["每月 1,500 转换分钟，单文件最大 1.5 GB","1,500 conversion minutes/month; 1.5 GB per file"]},
+ ]},
+ "Otter.ai": {official:"https://otter.ai/pricing?geo=US",prices:[
+  {plan:"Pro",currency:"USD",minor:1699,cycle:"monthly",market:"US",terms:["每位用户","Per user"]},
+ ],free:["免费版每位用户每月 300 分钟","300 minutes per user per month on the free plan"],enterpriseQuote:true},
+ "SignWell": {prices:[
+  {plan:"Light",currency:"USD",minor:1200,cycle:"monthly",market:"US",terms:["含 1 位发送者","Includes one sender"]},
+  {plan:"Light",currency:"USD",minor:12000,cycle:"annual",market:"US",terms:["含 1 位发送者，折合 US$10/月","One sender, equivalent to US$10/month"]},
+ ],free:["免费方案每月可发送 3 份文档","Free plan includes 3 documents per month"],enterpriseQuote:true},
+ "PDFsam Basic": {free:["免费的开源桌面工具","Free and open-source desktop tools"]},
+ "GIMP": {official:"https://www.gimp.org/about/",free:["免费桌面图像编辑器","Free desktop image editor"]},
+ "Inkscape": {free:["免费矢量设计工具","Free vector design tool"]},
+ "ImageOptim": {free:["免费 macOS 应用；网页服务另计","Free macOS app; separate web service"]},
+ "ImageMagick": {official:"https://imagemagick.org/script/license.php",free:["软件免费，可自备运行环境","Free software; bring your own runtime"]},
+ "Shotcut": {official:"https://www.shotcut.org/FAQ/",free:["免费开源桌面视频编辑器","Free and open-source desktop video editor"]},
+ "Kdenlive": {free:["免费开源桌面视频编辑器","Free and open-source desktop video editor"]},
+ "Audacity": {official:"https://www.audacityteam.org/faq/",free:["免费桌面录音和剪辑软件","Free desktop audio recording and editing software"]},
+ "OpenShot": {official:"https://www.openshot.org/download/",free:["免费下载桌面版","Free desktop download"]},
+ "Aegisub": {free:["免费字幕编辑与定时软件","Free subtitle editing and timing software"]},
+ "LibreOffice": {free:["免费开源桌面办公套件","Free and open-source desktop office suite"]},
+ "Squoosh": {free:["免费的浏览器本地图片压缩","Free on-device image compression in the browser"]},
+ "LosslessCut": {free:["手动下载安装免费；应用商店版本另议","Free manual downloads; store editions are separate"]},
+ "Subtitle Edit": {free:["免费开源、离线字幕编辑","Free and open-source offline subtitle editor"]},
+ "OCRmyPDF": {free:["免费开源，需自行安装运行","Free and open-source; install and run locally"]},
+ "Tesseract": {free:["免费的开源 OCR 引擎","Free and open-source OCR engine"]},
+ "Pandoc": {free:["免费开源命令行转换器","Free and open-source command-line converter"]},
+ "PrivateBin": {free:["自托管开源软件免费，主机费用另计","Free self-hosted open-source software; hosting is separate"]},
+ "Maildrop": {free:["免费公共邮箱，无需注册","Free public inbox without sign-up"]},
+ "Bitwarden Send": {official:"https://bitwarden.com/help/create-send/",free:["文本可免费分享；文件分享需符合付费账户条件","Text sharing is free; file sharing requires an eligible paid account"]},
+ "Google Cloud Translation": {prices:[
+  {plan:"Neural Machine Translation API",currency:"USD",minor:2000,cycle:"per-million-characters",market:"US",
+   terms:["每月 50 万至 10 亿字符的阶梯","Tier for 500,000 to 1 billion characters per month"]},
+ ],free:["通用 NMT 每月前 50 万字符","First 500,000 characters monthly on general NMT"]},
+ "Amazon Translate": {prices:[
+  {plan:"Standard Text Translation",currency:"USD",minor:1500,cycle:"per-million-characters",market:"US"},
+ ],free:["符合 AWS 免费层资格时，每月 200 万字符，最长 12 个月","2 million characters monthly for up to 12 months if eligible for AWS Free Tier"]},
+ "Amazon Textract": {prices:[
+  {plan:"Detect Document Text API",currency:"USD",minor:150,cycle:"per-thousand-pages",market:"US",
+   terms:["美国西部俄勒冈区，前 100 万页；其后 US$0.60/千页","US West (Oregon), first million pages; US$0.60 per 1,000 thereafter"]},
+ ]},
+ "MyFitnessPal": {official:"https://blog.myfitnesspal.com/myfitnesspal-membership-pricing-tiers/",prices:[
+  {plan:"Premium",currency:"USD",minor:1999,cycle:"monthly",market:"US"},
+  {plan:"Premium",currency:"USD",minor:7999,cycle:"annual",market:"US"},
+ ],free:["免费版提供基础饮食记录","The free plan includes basic meal tracking"]},
+};
+
+const comparisonRecords: Omit<ToolComparison,"verifiedOn">[] = [...sourceRows,...additionalToolPassProducts,{
+ name:"MyFitnessPal",vendor:"MyFitnessPal",official:"https://www.myfitnesspal.com/",category:"food",
+ tools:["food-calorie"],tasks:["记录饮食、扫描餐食与营养目标","Meal logging, meal scans and nutrition goals"],
+ billing:["free","monthly","annual"],platform:["web","mobile"],
+}];
+export const toolComparisons: ToolComparison[] = comparisonRecords.map(row => {
+ const evidence=verifiedPricing[row.name];
+ // Catalog links and older notes do not establish a current price.
+ const {prices:previousPrices,free:previousFree,...record}=row;
+ void previousPrices;void previousFree;
+ return evidence?{...record,...evidence,verifiedOn}:record;
+});

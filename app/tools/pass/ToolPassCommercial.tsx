@@ -7,7 +7,7 @@ import {type LingxiLang} from "@/lib/lingxi-i18n";
 import {toolCategoryLabel} from "@/lib/tools/hub-copy-v1470";
 import {publicToolSurface} from "@/lib/tools/public-surface";
 import {ALL_TOOLS_PASS_CATALOG} from "@/lib/tools/commerce/all-tools-pass";
-import {comparisonCategories, toolComparisons, type ToolComparison} from "@/lib/tools/commerce/toolpass-comparisons";
+import {comparisonCategories, toolComparisons, type ComparisonPrice, type ToolComparison} from "@/lib/tools/commerce/toolpass-comparisons";
 import {trackToolEvent} from "@/lib/tools/analytics-client";
 import styles from "./ToolPassPremium.module.css";
 
@@ -18,6 +18,8 @@ const labels = {
  free:["有免费方案","Has a free option"], monthly:["月付","Monthly"], annual:["年付或年度合约","Annual"],
  credits:["积分","Credits"], "one-time":["单次付费","One-off"], api:["API","API"],
  week:["7 天","7 days"], hour:["小时","hour"], metered:["按用量","Usage-based"], upgrade:["付费升级","Paid upgrade"],
+ "per-thousand":["千单位","1,000 units"], "per-million-characters":["百万字符","million characters"],
+ "per-thousand-pages":["千页","1,000 pages"],
  web:["浏览器","Browser"], desktop:["桌面","Desktop"], mobile:["移动端","Mobile"],
  local:["本地","On-device"], cloud:["云端","Cloud"],
 } as const;
@@ -34,6 +36,7 @@ const cases = [
  {title:["报名照片需要换底色？","Need a different background for an ID photo?"],steps:["id-photo-ai"],detail:["按报名要求选规格和底色，先预览位置，再保存。","Use the application's size and background requirements, preview the placement and save." ]},
  {title:["视频需要导出字幕再翻译？","Need to translate a video's captions?"],steps:["video-transcription","subtitle-translate"],detail:["转录视频并保存字幕，单独上传字幕翻译，复查时间轴后下载。","Transcribe the video and save captions, then upload the subtitle file for translation. Check timing before downloading."]},
 ] as const;
+const calculatorCycles: ComparisonPrice["cycle"][]=["monthly","annual","credits","week","hour","one-time"];
 
 function toolHref(slug:string,lang:LingxiLang) {
  const tool = bySlug.get(slug);
@@ -70,51 +73,89 @@ export function ToolPassCommercial({lang,currency,locale}:{lang:LingxiLang;curre
  const [processing,setProcessing] = useState("all");
  const [batch,setBatch] = useState(false);
  const [market,setMarket] = useState("all");
+ const [priceCurrency,setPriceCurrency] = useState("all");
+ const [priceStatus,setPriceStatus] = useState("all");
+ const [priceSort,setPriceSort] = useState("featured");
+ const [maxMonthly,setMaxMonthly] = useState("");
  const [expanded,setExpanded] = useState(false);
  const [days,setDays] = useState(30);
  const [selected,setSelected] = useState<string[]>([]);
+ const [chosenPlans,setChosenPlans] = useState<Record<string,string>>({});
+ const [usdRate,setUsdRate] = useState("7.00");
+ const [eurRate,setEurRate] = useState("");
  const [allowFree,setAllowFree] = useState(false);
  const [costQuery,setCostQuery] = useState("");
  const [usage,setUsage] = useState("");
  const [hours,setHours] = useState("");
  const [directory,setDirectory] = useState("");
  const search = query.trim().toLowerCase();
+ const publicCurrency = priceCurrency === "all" ? "USD" : priceCurrency;
+ const monthlyCost = (row:ToolComparison) => {
+  const prices=row.prices?.filter(price=>price.currency===publicCurrency&&(price.cycle==="monthly"||price.cycle==="annual"))||[];
+  return Math.min(...prices.map(price=>price.minor/(price.cycle==="annual"?12:1)));
+ };
+ const displayOrder=["Adobe Acrobat","DeepL","Canva","WatermarkRemover.io","PhotoAiD","Kapwing","Descript","Google Cloud Vision","Convertio","Privnote","MyFitnessPal","iLovePDF"];
+ const position=(row:ToolComparison)=>{const index=displayOrder.indexOf(row.name);return index<0?displayOrder.length:index};
+ const pricePending=(row:ToolComparison)=>!row.verifiedOn||
+  !row.prices?.length&&row.billing.some(key=>key!=="free"&&key!=="api");
  const results = toolComparisons.filter(row =>
   (category === "all" || row.category === category) &&
   (billing === "all" || row.billing.some(value=>value===billing) || (billing === "paid" && row.billing.some(value=>value!=="free"))) &&
   (platform === "all" || row.platform.some(value=>value===platform)) &&
   (processing === "all" || row.processing?.some(value=>value===processing)) &&
   (!batch || row.batch === true) &&
-  (market === "all" || row.prices?.some(price=>price.market===market)) &&
-  (!search || [row.name,row.vendor,...row.tasks,...row.tools.map(slug=>toolName(slug,lang))].some(value=>value.toLowerCase().includes(search)))
- );
+  ((market==="all"&&priceCurrency==="all")||row.prices?.some(price=>
+   (market==="all"||price.market===market)&&(priceCurrency==="all"||price.currency===priceCurrency))) &&
+  (priceStatus==="all" || priceStatus==="verified"&&Boolean(row.verifiedOn) || priceStatus==="free"&&Boolean(row.free) ||
+   priceStatus==="quote"&&row.enterpriseQuote || priceStatus==="pending"&&pricePending(row)) &&
+  (maxMonthly==="" || monthlyCost(row)<=Number(maxMonthly)*100) &&
+  (!search || [row.name,row.vendor,...row.tasks,...(row.prices||[]).map(price=>price.plan),...row.tools.map(slug=>toolName(slug,lang))].some(value=>value.toLowerCase().includes(search)))
+ ).sort((a,b)=>{
+  if(priceSort==="featured")return position(a)-position(b);
+  const left=monthlyCost(a),right=monthlyCost(b);
+  if(!Number.isFinite(left)||!Number.isFinite(right))return Number(!Number.isFinite(left))-Number(!Number.isFinite(right));
+  return priceSort==="low"?left-right:right-left;
+ });
  const pass = ALL_TOOLS_PASS_CATALOG.find(offer => offer.days === days)!;
  const pricedRows = toolComparisons
-  .filter(row=>row.prices?.length || row.billing.includes("free"))
-  .sort((a,b)=>Number(Boolean(b.prices?.length))-Number(Boolean(a.prices?.length)));
+  .filter(row=>row.prices?.some(price=>calculatorCycles.includes(price.cycle))||
+   row.free&&(allowFree||row.billing.every(key=>key==="free")))
+  .sort((a,b)=>position(a)-position(b));
  const productSearch = costQuery.trim().toLowerCase();
  const matchingCosts = productSearch
   ? pricedRows.filter(row=>[row.name,...row.tasks].some(term=>term.toLowerCase().includes(productSearch)))
-  : pricedRows.slice(0,8);
+  : pricedRows.slice(0,6);
  const productChoices = [...new Set([...matchingCosts,...pricedRows.filter(row=>selected.includes(row.name))])];
  const months = days === 365 ? 12 : Math.ceil(days / 30);
  const selectedRows = pricedRows.filter(row=>selected.includes(row.name));
+ function planKey(price:ComparisonPrice){return [price.plan,price.currency,price.cycle,price.market].join(":");}
  const quotes = selectedRows.map(row=>{
-  if (row.billing.length === 1 && row.billing[0] === "free" || allowFree && row.billing.includes("free")) return {row,cost:0};
+  const options=(row.prices||[]).filter(price=>calculatorCycles.includes(price.cycle));
+  if (row.free && (row.billing.every(key=>key==="free") || allowFree && !chosenPlans[row.name])) return {row,cost:0,options};
   const cycle = days === 7 ? "week" : days === 365 ? "annual" : "monthly";
-  const price = row.prices?.find(item => item.cycle === cycle)
-   ?? row.prices?.find(item => item.cycle === "monthly")
-   ?? row.prices?.find(item => item.cycle === "hour" || item.cycle === "credits" && item.credits);
-  if (!price) return {row};
+  const price = options.find(item=>planKey(item)===chosenPlans[row.name])
+   ?? options.find(item => item.cycle === cycle)
+   ?? options.find(item => item.cycle === "monthly")
+   ?? options.find(item => item.cycle === "annual")
+   ?? options[0];
+  if (!price) return {row,options};
   const units = Number(usage);
-  if (price.cycle === "credits" && (!Number.isSafeInteger(units) || units <= 0 || units > 1000000)) return {row};
+  if ((price.cycle === "credits" || price.cycle==="one-time") && (!Number.isSafeInteger(units) || units <= 0 || units > 1000000)) return {row,price,options};
   const mediaHours = Number(hours);
-  if (price.cycle === "hour" && (!Number.isFinite(mediaHours) || mediaHours <= 0 || mediaHours > 100000)) return {row};
-  const cycles = price.cycle === "monthly" ? months : price.cycle === "credits" ? Math.ceil(units / price.credits!) : price.cycle === "hour" ? mediaHours : 1;
-  return {row,cost:Math.round(price.minor*cycles),currency:price.currency,price,cycles};
+  if (price.cycle === "hour" && (!Number.isFinite(mediaHours) || mediaHours <= 0 || mediaHours > 100000)) return {row,price,options};
+  const cycles = price.cycle === "monthly" ? (price.annualCommitment?Math.max(12,months):months)
+   : price.cycle === "credits" ? Math.ceil(units / price.credits!) : price.cycle === "hour" ? mediaHours
+   : price.cycle==="week"?Math.ceil(days/7):price.cycle==="one-time"?units:1;
+  return {row,cost:Math.round(price.minor*cycles),currency:price.currency,price,cycles,options};
  });
  const totals = new Map<string,number>();
  for (const quote of quotes) if (quote.currency && quote.cost !== undefined) totals.set(quote.currency,(totals.get(quote.currency) ?? 0)+quote.cost);
+ const rates={USD:Number(usdRate),EUR:Number(eurRate)};
+ const convertible =
+  [...totals.keys(),currency].every(iso=>iso==="CNY"||rates[iso as keyof typeof rates]>0&&rates[iso as keyof typeof rates]<=10000);
+ const fullQuote=quotes.length>0&&quotes.every(quote=>quote.cost!==undefined);
+ const referenceRmb=fullQuote&&convertible?[...totals].reduce((sum,[iso,total])=>sum+total*rates[iso as keyof typeof rates],0):null;
+ const difference=referenceRmb===null?null:Math.round(referenceRmb-pass.price*100*(currency==="USD"?rates.USD:1));
  const directoryQuery = directory.trim().toLowerCase();
 
  function selectRow(row:ToolComparison) {
@@ -125,12 +166,26 @@ export function ToolPassCommercial({lang,currency,locale}:{lang:LingxiLang;curre
   <section className={styles.commercialSection} id="price-comparison" aria-labelledby="pass-comparison">
    <h2 id="pass-comparison">{zh?"全球实用工具价格与功能对比":"Global tool pricing and features"}</h2>
    <p>{zh?"按实际任务比较。价格按原币种和付款周期展示，地区、税费及功能范围请核对官网。":"Compare by task. Prices retain their original currency and billing terms. Check regional availability, taxes and scope on each official site."}</p>
+   <aside className={styles.compareOffer} aria-label={zh?"ToolPass 套餐总览":"ToolPass plans at a glance"}>
+    <strong>灵犀场 ToolPass</strong>
+    <ul>{ALL_TOOLS_PASS_CATALOG.map(offer=><li key={offer.sku}><a href={"#"+offer.sku}><b>{money(offer.price*100,currency,locale)}</b> / {offer.days}{zh?"天":" days"}</a></li>)}</ul>
+    <span>{zh?"一次开通 · 100+ 实用工具":"One purchase · 100+ tools"}<small>{zh?"有效期内，正常人工不限次数使用权益内工具":"Unlimited normal manual use of included tools during the pass"}</small></span>
+    <a className={styles.primaryAction} href="#pass-plans">{zh?"查看全部套餐":"See all plans"}</a>
+   </aside>
    <div className={styles.filters}>
     <div className={styles.chips} aria-label={zh?"工具类别":"Tool category"}>
      {[["all",zh?"全部类别":"All categories"],...Object.entries(comparisonCategories).map(([key,label])=>[key,pick(label)])].map(([key,label])=>
       <button key={key} type="button" aria-pressed={category===key} onClick={()=>{setCategory(key);setExpanded(false);}}>{label}</button>)}
     </div>
     <input type="search" aria-label={zh?"搜索品牌或功能":"Search brands or features"} placeholder={zh?"搜索品牌或功能":"Search brands or features"} value={query} onChange={e=>{setQuery(e.target.value);setExpanded(false);}}/>
+    <label>{zh?"原币种":"Original currency"}<select value={priceCurrency} onChange={e=>setPriceCurrency(e.target.value)}>
+     <option value="all">{zh?"全部币种":"All currencies"}</option><option value="USD">USD</option><option value="EUR">EUR</option>
+    </select></label>
+    <label>{zh?"价格排序":"Price sort"}<select value={priceSort} onChange={e=>setPriceSort(e.target.value)}>
+     <option value="featured">{zh?"代表性方案":"Representative plans"}</option>
+     <option value="low">{publicCurrency} {zh?"月均低到高":"monthly equivalent ↑"}</option>
+     <option value="high">{publicCurrency} {zh?"月均高到低":"monthly equivalent ↓"}</option>
+    </select></label>
    </div>
    <details className={styles.advancedFilters}>
     <summary>{zh?"更多筛选":"More filters"}</summary>
@@ -148,34 +203,51 @@ export function ToolPassCommercial({lang,currency,locale}:{lang:LingxiLang;curre
      <label>{zh?"已核价地区":"Verified price market"}<select value={market} onChange={e=>setMarket(e.target.value)}>
       <option value="all">{zh?"全部":"All"}</option><option value="US">{zh?"美国":"United States"}</option><option value="EU">{zh?"欧元区参考":"Euro-area reference"}</option>
      </select></label>
+     <label>{zh?"价格与免费额度":"Prices and free allowance"}<select value={priceStatus} onChange={e=>setPriceStatus(e.target.value)}>
+      <option value="all">{zh?"全部":"All"}</option>
+      <option value="verified">{zh?"已核验":"Verified"}</option>
+      <option value="free">{zh?"已核验免费方案":"Verified free option"}</option>
+      <option value="quote">{zh?"有企业询价方案":"Has enterprise quotes"}</option>
+      <option value="pending">{zh?"价格待核验":"Price pending verification"}</option>
+     </select></label>
+     <label>{zh?"月均价格上限":"Maximum monthly equivalent"} ({publicCurrency})
+      <input type="number" min="0" step="any" value={maxMonthly} onChange={e=>setMaxMonthly(e.target.value)}/>
+     </label>
      <label className={styles.checkLabel}><input type="checkbox" checked={batch} onChange={e=>setBatch(e.target.checked)}/>{zh?"已确认支持批量":"Confirmed batch support"}</label>
     </div>
    </details>
    <div className={styles.tableScroll} tabIndex={0} role="region" aria-labelledby="pass-comparison">
     <table className={styles.comparisonTable}>
-     <thead><tr>{(zh?["品牌","主要任务","计费方式","官方价格与来源","灵犀场"]:["Brand","Main tasks","Billing","Official prices & sources","Lingxifield"]).map(label=><th key={label} scope="col">{label}</th>)}</tr></thead>
-     <tbody>{results.slice(0,expanded?results.length:6).map(row=>{
-      const slug = row.tools.find(item=>bySlug.has(item));
-      const href = slug && toolHref(slug,lang);
+     <thead><tr>{(zh?["类别","品牌与套餐","主要任务","官方价格","额度与计费条件","灵犀场对应工具"]:["Category","Brand and plans","Main tasks","Official price","Allowance and billing","Related tools"]).map(label=><th key={label} scope="col">{label}</th>)}</tr></thead>
+     <tbody>{results.slice(0,expanded?results.length:12).map(row=>{
+      const availablePrices=row.prices?.filter(price=>(priceCurrency==="all"||price.currency===priceCurrency)&&(market==="all"||price.market===market))||[];
       return <tr key={row.name}>
-       <th scope="row">{row.name}</th><td>{pick(row.tasks)}{row.free&&<small>{pick(row.free)}</small>}</td>
-       <td>{row.billing.map(key=>pick(labels[key])).join(" · ")}</td>
+       <td>{pick(comparisonCategories[row.category])}</td>
+       <th scope="row"><span>{row.name}</span><small><a href={row.official} target="_blank" rel="noopener noreferrer">{zh?"官方资料":"Official source"}</a>{row.verifiedOn&&<> · <time dateTime={row.verifiedOn}>{row.verifiedOn}</time></>}</small></th>
+       <td>{pick(row.tasks)}</td>
        <td>
-        {row.prices?.map(price=><span className={styles.priceLine} key={price.plan+"-"+price.cycle}>{price.plan} · {price.currency} {money(price.minor,price.currency,locale)} / {pick(labels[price.cycle])} ({price.market}){price.terms&&<small>{pick(price.terms)}</small>}</span>)}
-        {!row.prices?.length && row.billing.some(key=>key!=="free") && <span className={styles.priceLine}>{zh?"以官网结账页面为准":"See official checkout"}</span>}
-        <a href={row.official} target="_blank" rel="noopener noreferrer">{zh?"官方资料":"Official source"}</a> <time dateTime={row.verifiedOn}>{row.verifiedOn}</time>
+        {availablePrices.map(price=><span className={styles.priceLine} key={planKey(price)}><small>{price.plan} · {price.market}</small>
+         <strong>{price.currency} {money(price.minor,price.currency,locale)}</strong> / {price.cycle==="credits"&&price.credits ? price.credits+" "+(zh?"积分":"credits") : pick(labels[price.cycle])}
+        </span>)}
+        {row.free&&<strong className={styles.freePrice}>{zh?"0 元 · 免费方案":"0 · Free option"}</strong>}
+        {row.enterpriseQuote&&<small>{zh?"企业方案需询价":"Enterprise quote available"}</small>}
+        {pricePending(row)&&<small>{row.free?(zh?"付费价格待核验":"Paid prices pending verification"):(zh?"价格待核验":"Price pending verification")}</small>}
        </td>
-       <td>{href&&slug&&<Link className={styles.outlineAction} href={href} onClick={()=>trackToolEvent("pass_tool_clicked",slug,{entry:"compare"})}>{zh?"立即体验":"Try the tool"}</Link>}</td>
+       <td>{availablePrices.map(price=>price.terms&&<small key={planKey(price)}>{price.plan} · {pick(price.terms)}</small>)}
+        {row.free&&<small>{pick(row.free)}</small>}
+        {!row.verifiedOn&&<small>{row.billing.map(key=>pick(labels[key])).join(" · ")}</small>}
+       </td>
+       <td className={styles.relatedTools}>{row.tools.map(slug=>{const href=toolHref(slug,lang);return href&&<Link key={slug} href={href} onClick={()=>trackToolEvent("pass_tool_clicked",slug,{entry:"compare"})}>{toolName(slug,lang)} →</Link>})}</td>
       </tr>;
      })}</tbody>
     </table>
    </div>
-   <p role="status">{results.length ? (zh ? "匹配 "+results.length+" 条 · 共 "+toolComparisons.length+" 条官网资料" : results.length+" matching entries out of "+toolComparisons.length) : (zh?"没有符合当前筛选的产品。":"No tools match these filters.")}</p>
-   {results.length>6&&<button type="button" className={styles.outlineAction} aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>{expanded?(zh?"收起":"Show fewer"):(zh?"查看全部匹配项目":"Show all matches")}</button>}
+   <p role="status">{results.length ? (zh ? "匹配 "+results.length+" 条 · "+toolComparisons.length+" 条产品记录，已核验 "+toolComparisons.filter(row=>row.verifiedOn).length+" 条" : results.length+" matches · "+toolComparisons.filter(row=>row.verifiedOn).length+" of "+toolComparisons.length+" records verified") : (zh?"没有符合当前筛选的产品。":"No tools match these filters.")}</p>
+   {results.length>12&&<button type="button" className={styles.outlineAction} aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>{expanded?(zh?"收起":"Show fewer"):(zh?"查看全部匹配项目":"Show all matches")}</button>}
   </section>
   <section className={styles.commercialSection} id="cost-calculator" aria-labelledby="pass-calculator">
    <h2 id="pass-calculator">{zh?"全球工具使用成本计算器":"Tool cost calculator"}</h2>
-   <p>{zh?"选择用得上的产品和周期。按购买所需的完整账期计算，跨币种费用分开显示。":"Select the products and period you need. Estimates use whole billing periods and keep currencies separate."}</p>
+   <p>{zh?"选择真实套餐和购买周期，账期与年度合约按实际购买条件计入。":"Select real plans and a period. Billing periods and annual commitments count in full."}</p>
    <div className={styles.calculatorGrid}>
     <div>
      <label>{zh?"使用周期":"Usage period"} <select value={days} onChange={e=>setDays(Number(e.target.value))}>{ALL_TOOLS_PASS_CATALOG.map(offer=>
@@ -189,25 +261,40 @@ export function ToolPassCommercial({lang,currency,locale}:{lang:LingxiLang;curre
       {productChoices.map(row=><label key={row.name}><input type="checkbox" checked={selected.includes(row.name)} onChange={()=>selectRow(row)}/><span>{row.name}<small>{pick(row.tasks)}</small>{allowFree&&row.free&&<small>{pick(row.free)}</small>}</span></label>)}
      </fieldset>
      <label className={styles.checkLabel}><input type="checkbox" checked={allowFree} onChange={e=>setAllowFree(e.target.checked)}/>{zh?"可使用免费版的额度和功能":"Free tiers meet my limits and feature needs"}</label>
-     {selectedRows.some(row=>row.prices?.some(price=>price.cycle==="credits"))&&
-      <label>{zh?"需要的积分数":"Credits needed"} <input type="number" min={1} max={1000000} step={1} value={usage} onChange={e=>setUsage(e.target.value)}/></label>}
+     {quotes.some(quote=>quote.price?.cycle==="credits"||quote.price?.cycle==="one-time")&&
+      <label>{zh?"每项所需积分或购买份数":"Credits or purchases per item"} <input type="number" min={1} max={1000000} step={1} value={usage} onChange={e=>setUsage(e.target.value)}/></label>}
      {selectedRows.some(row=>row.prices?.some(price=>price.cycle==="hour"))&&
       <label>{zh?"需要转录的小时数":"Hours of transcription"} <input type="number" min={0.01} max={100000} step="any" value={hours} onChange={e=>setHours(e.target.value)}/></label>}
     </div>
     <div className={styles.quote} aria-live="polite">
      <strong>ToolPass · {days} {zh?"天":"days"}</strong>
      <p className={styles.quotePrice}>{currency} {money(pass.price*100,currency,locale)}</p>
-     {quotes.length>0&&<ul>{quotes.map(quote=><li key={quote.row.name}><b>{quote.row.name}</b>
+     <p>{zh?"一次开通，覆盖权益内 100+ 实用工具。":"One purchase covers 100+ included tools."}</p>
+     {quotes.length>0&&<ul className={styles.selectedPlans}>{quotes.map(quote=><li key={quote.row.name}><b>{quote.row.name}</b>
+      {quote.options.length>0&&<select aria-label={quote.row.name+" "+(zh?"套餐":"plan")} value={chosenPlans[quote.row.name]||""} onChange={e=>setChosenPlans({...chosenPlans,[quote.row.name]:e.target.value})}>
+       <option value="">{zh?"按周期匹配套餐":"Match the selected period"}</option>
+       {quote.options.map(price=><option value={planKey(price)} key={planKey(price)}>{price.plan} · {money(price.minor,price.currency,locale)} / {pick(labels[price.cycle])} · {price.market}</option>)}
+      </select>}
       {quote.cost===undefined?(quote.row.prices?.every(price=>price.cycle==="annual")&&quote.row.prices.length
        ?(zh?" · 已核价的方案按年计费":" · Verified plan is billed annually")
-       :(zh?" · 需到官网确认":" · Check official pricing")):
-       quote.currency?( " · "+quote.currency+" "+money(quote.cost,quote.currency,locale)+" · "+(quote.price?.cycle==="monthly"?(zh?quote.cycles+" 个账期":quote.cycles+" billing periods"):quote.price?.cycle==="credits"?(zh?quote.cycles+" 份积分包":quote.cycles+" credit packs"):quote.price?.terms?pick(quote.price.terms):pick(labels[quote.price!.cycle]))):
+       :(zh?" · 请填写用量再计算":" · Enter usage to calculate")):
+       quote.currency?(" · "+quote.currency+" "+money(quote.cost,quote.currency,locale)):
         (zh?" · 免费方案":" · Free tier")}
+      {quote.price?.terms&&<small>{pick(quote.price.terms)}</small>}
+      {quote.price?.annualCommitment&&<small>{zh?"预算计入完整 12 个月合约":"Budget includes the full 12-month commitment"}</small>}
      </li>)}</ul>}
      {Array.from(totals,([iso,total])=><p key={iso}>{zh?"已核价小计":"Verified subtotal"} · {iso} <strong>{money(total,iso,locale)}</strong></p>)}
      <p>{zh?"参考价格以各方案的计费条件估算。功能、限额、税费和授权请核对官网。":"Estimates use each plan’s billing terms. Check official features, usage caps, taxes and licensing."}</p>
      <a className={styles.outlineAction} href="#pass-plans">{zh?"查看套餐":"See plans"}</a>
     </div>
+   </div>
+   <div className={styles.exchangeSummary}>
+    <label>{zh?"示例汇率 · 1 USD = 人民币":"Example rate · CNY per USD"} <input type="number" min="0.0001" max="10000" step="any" value={usdRate} onChange={e=>setUsdRate(e.target.value)}/></label>
+    {totals.has("EUR")&&<label>{zh?"1 EUR = 人民币":"CNY per EUR"} <input type="number" min="0.0001" max="10000" step="any" value={eurRate} onChange={e=>setEurRate(e.target.value)}/></label>}
+    {referenceRmb!==null&&difference!==null&&<p aria-live="polite">
+     {zh?"分别购买参考":"Separate purchase estimate"} <strong>{money(Math.round(referenceRmb),"CNY",locale)}</strong> · {zh?"同币种预算差额":"Budget difference in CNY"} <strong>{money(difference,"CNY",locale)}</strong>
+    </p>}
+    <small>{zh?"示例汇率可调整，非实时汇率。不同产品的功能、额度和服务深度可能不同。":"Adjust the example rates. They are not live rates. Features, quotas and service levels vary."}</small>
    </div>
   </section>
   <section className={styles.commercialSection} aria-labelledby="pass-directory">
