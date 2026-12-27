@@ -28,8 +28,12 @@ async function search(q:string,signal?:AbortSignal):Promise<FoodChoice[]>{
 }
 // Browser WASM models share a session: don't run twenty inferences at once.
 let visionQueue:Promise<unknown>=Promise.resolve();
-function queuedVision(file:File,signal:AbortSignal,onPreview:(rows:FoodVisionPrediction[])=>void){
- const work=visionQueue.then(()=>recognizeFoodImage(file,undefined,onPreview,signal));
+function queuedVision(file:File,signal:AbortSignal,onStart:()=>void,onPreview:(rows:FoodVisionPrediction[])=>void){
+ const work=visionQueue.then(()=>{
+  signal.throwIfAborted();
+  onStart();
+  return recognizeFoodImage(file,undefined,onPreview,signal);
+ });
  visionQueue=work.catch(()=>[]);
  return work;
 }
@@ -134,15 +138,17 @@ function FoodEntry({lang,file,selected,setSelected,disabled}:{lang:LingxiLang;fi
   const controller=new AbortController();
   visionJob.current=controller;
   setRecognizing(true);setVisionSlow(false);setPredictions([]);
-  const slowTimer=window.setTimeout(()=>setVisionSlow(true),12_000);
-  const stopTimer=window.setTimeout(()=>{controller.abort();setRecognizing(false);},60_000);
+  let slowTimer:number|undefined,stopTimer:number|undefined;
   const clearTimers=()=>{window.clearTimeout(slowTimer);window.clearTimeout(stopTimer);};
   controller.signal.addEventListener('abort',clearTimers,{once:true});
   const show=(rows:FoodVisionPrediction[])=>{
    const candidates=rows.filter(row=>row.score>=.08).slice(0,8).map(row=>row.label);
    if(!controller.signal.aborted&&candidates.length)setPredictions(candidates);
   };
-  void queuedVision(file,controller.signal,show).then(show).catch(()=>{}).finally(()=>{
+  void queuedVision(file,controller.signal,()=>{
+   slowTimer=window.setTimeout(()=>setVisionSlow(true),12_000);
+   stopTimer=window.setTimeout(()=>{controller.abort();setRecognizing(false);},60_000);
+  },show).then(show).catch(()=>{}).finally(()=>{
    clearTimers();
     controller.signal.removeEventListener('abort',clearTimers);
    if(!controller.signal.aborted)setRecognizing(false);
@@ -209,13 +215,15 @@ function FoodEntry({lang,file,selected,setSelected,disabled}:{lang:LingxiLang;fi
  </div>}
  <form onSubmit={e=>{e.preventDefault();void find()}} className="space-y-2"><label className="block text-sm font-medium">{t(lang,'search')}<input value={q} maxLength={120} onChange={e=>{setQ(e.target.value);request.current?.abort();setSearching(false);setHits([]);setMessage('')}} placeholder={t(lang,'input')} className={field+' mt-2 w-full'} disabled={disabled}/></label><p className="text-xs text-[var(--lx-muted)]">{t(lang,'searchHint')}</p><div className="flex items-end gap-2"><label className="min-w-0 flex-1 text-xs">{t(lang,'portion')}<input type="text" inputMode="decimal" autoComplete="off" value={grams} onChange={e=>setGrams(e.target.value)} className={field+' mt-1 w-full'} disabled={disabled}/></label><button className={button} disabled={searching||disabled||!q.trim()}>{t(lang,searching?'working':'search')}</button></div></form>
  {message&&<p role="status" className="text-sm leading-6">{message}</p>}{hits.some(food=>food.preparationMatch==='reference-only')&&<p role="status" className="text-sm text-[var(--lx-muted)]">{preparationNote}</p>}
+ {hits.some(food=>food.referenceContext==='ingredients')&&<p role="status" className="text-sm text-[var(--lx-muted)]">{t(lang,'recipeIngredients')}</p>}
+ {hits.some(food=>food.referenceContext==='similar-dish')&&<p role="status" className="text-sm text-[var(--lx-muted)]">{t(lang,'similarDish')}</p>}
  {hits.some(food=>food.portionBasis)&&<p className="text-xs text-[var(--lx-muted)]">{ediblePortionNote}</p>}
  {hits.length>0&&<ul className="max-h-80 overflow-y-auto rounded-xl border border-[var(--lx-line)]">{hits.map(food=><li key={food.food_id} className="border-b border-[var(--lx-line)] last:border-b-0"><button type="button" disabled={disabled} onClick={()=>add(food)} className="flex w-full items-center justify-between gap-3 p-3 text-start hover:bg-[var(--lx-soft)]"><span className="min-w-0"><span className="block text-sm">{name(food,lang)}</span><small className="text-[var(--lx-muted)]">{food.source}{food.per100?.kcal!=null?` · ${food.per100.kcal} kcal / 100 g`:''}</small></span><span aria-label={t(lang,'add')}>＋</span></button>{food.source_url&&<a href={food.source_url} target="_blank" rel="noreferrer" className="inline-block px-3 pb-3 text-xs underline underline-offset-4">{t(lang,'source')} ↗</a>}</li>)}</ul>}
+ {estimate?.total.kcal!=null&&<p role="status" className="text-sm font-medium">{t(lang,'ingredientEstimate')} · {new Intl.NumberFormat(lang,{maximumFractionDigits:0}).format(estimate.total.kcal)} kcal</p>}
  {selected.some(x=>x.food.per100)&&<details open={needsCookingEstimate||undefined} className="space-y-2 rounded-xl border border-[var(--lx-line)] p-3">
   <summary className="cursor-pointer text-sm font-medium">{lang==='zh'?'按做法补充食材':'Adjust for preparation'}</summary>
   <p className="text-sm">{lang==='zh'?'补入实际吃下的油、裹粉与酱汁重量。主食材的可食重量单独填写，避免重复计入。':'Add the oil, coating and sauce actually eaten. Enter the edible weight of the main ingredient separately to avoid counting ingredients twice.'}</p>
   <div className="flex flex-wrap gap-2">{additions.map(({query,label})=><button type="button" key={query} className={button} disabled={disabled} onClick={()=>{setQ(query);setGrams('');void find(query)}}>{label}</button>)}</div>
-  {estimate?.total.kcal!=null&&<p role="status" className="text-sm font-medium">{lang==='zh'?'已录入食材估算':'Estimate for entered ingredients'} · {new Intl.NumberFormat(lang,{maximumFractionDigits:0}).format(estimate.total.kcal)} kcal</p>}
   {estimate?.total.kcal!=null&&<details className="space-y-2 border-t border-[var(--lx-line)] pt-2">
    <summary className="cursor-pointer text-sm font-medium">{lang==='zh'?'按整道菜的熟重分份':'Calculate one serving from cooked weight'}</summary>
    <p className="text-xs">{lang==='zh'?'录入整道菜的食材和实际留下的油，再填写成品可食总重及吃下的份量。适用于混合均匀的菜。':'Enter all ingredients and retained oil for the dish, then weigh the edible cooked batch and your portion. This works best for evenly mixed dishes.'}</p>

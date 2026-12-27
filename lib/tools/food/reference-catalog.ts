@@ -37,7 +37,23 @@ const namedReferences = new Map<number,{zh:string;en:string;portionBasis?:FoodCh
  [2706320,{zh:'烤罗非鱼',en:'Grilled tilapia'}],
  [173423,{zh:'煎鸡蛋',en:'Fried whole egg'}],
  [173424,{zh:'水煮鸡蛋（全熟）',en:'Hard-boiled whole egg'}],
+ [2709153,{zh:'拉面（通用参考）',en:'Ramen bowl (generic reference)'}],
+ [2709158,{zh:'肉蛋拉面',en:'Ramen bowl with meat and egg'}],
+ [2709156,{zh:'鱼肉拉面',en:'Ramen bowl with fish'}],
+ [2709157,{zh:'蔬菜拉面',en:'Vegetarian ramen bowl'}],
+ [170457,{zh:'生红番茄',en:'Raw red tomato'}],
+ [168409,{zh:'生黄瓜（带皮）',en:'Raw cucumber with peel'}],
+ [170427,{zh:'生青椒',en:'Raw green bell pepper'}],
+ [790577,{zh:'生红洋葱',en:'Raw red onion'}],
+ [173420,{zh:'菲达奶酪',en:'Feta cheese'}],
+ [169094,{zh:'罐装熟橄榄',en:'Canned ripe olives'}],
+ [2710186,{zh:'橄榄油',en:'Olive oil'}],
+ [2709830,{zh:'希腊沙拉（不含酱汁）',en:'Greek salad, no dressing'}],
 ]);
+const dishReferences: {aliases:string[];ids:number[];wholeDishId?:number;context:NonNullable<FoodChoice['referenceContext']>}[]=[
+ {aliases:['miso ramen','sapporo miso ramen','味噌拉面','味噌拉麵','味噌ラーメン','札幌味噌拉面'],ids:[2709153,2709158,2709156,2709157],context:'similar-dish'},
+ {aliases:['greek salad','horiatiki','horiatiki salata','希腊沙拉','希臘沙拉','ギリシャ風サラダ','salade grecque','ensalada griega'],ids:[2709830,170457,168409,170427,790577,173420,169094,2710186],wholeDishId:2709830,context:'ingredients'},
+];
 const preparedFoodQueries = [
  {aliases:['baby back ribs','baby back rib','back ribs','backribs','pork back ribs','猪背肋排','烤猪背肋排','烤猪肋排','豬背肋排'],ids:[168300]},
  {aliases:['pork ribs','pork rib','猪排骨','排骨','猪肋排','猪肋骨','豬排骨','豬肋排','豬肋骨'],ids:[2705894,168300,169178,167854]},
@@ -56,6 +72,7 @@ const preparedFoodQueries = [
  {aliases:['grilled tilapia','烤罗非鱼','烤吳郭魚','烤台灣鯛'],ids:[2706320]},
  {aliases:['fried egg','fried eggs','煎鸡蛋','煎雞蛋','煎荷包蛋'],ids:[173423]},
  {aliases:['hard boiled egg','hard boiled eggs','水煮鸡蛋','水煮雞蛋','水煮蛋'],ids:[173424]},
+ {aliases:['ramen','ramen bowl','拉面','拉麵','ラーメン','라멘'],ids:[2709153,2709158,2709156,2709157]},
 ];
 const preparationKey=(s:string)=>normalizeAlias(s).replace(/[-‐‑–—]+/g,' ').replace(/\s+/g,' ');
 const pantryQueries = [
@@ -65,6 +82,11 @@ const pantryQueries = [
 ];
 export function searchSpecificReferences(raw:string):FoodChoice[]{
  const query=preparationKey(raw);
+ const dish=dishReferences.find(group=>group.aliases.some(alias=>preparationKey(alias)===query));
+ if(dish)return dish.ids.flatMap(id=>{
+  const item=referenceFoodById(BASE+id);
+  return item?[{...item,manualOnly:true,...(id===dish.wholeDishId?{}:{referenceContext:dish.context})}]:[];
+ });
  const match=[...preparedFoodQueries,...pantryQueries].find(group=>group.aliases.includes(query));
  if(!match)return [];
  return match.ids.flatMap(id=>{
@@ -93,8 +115,16 @@ export function searchReferenceFoods(raw:string,limit=16):FoodChoice[]{
  if(specific.length)return specific.slice(0,limit);
  const identity=GLOBAL_FOOD_IDENTITIES.find(f=>[f.key,...f.aliases].some(a=>normalizeAlias(a)===normalizeAlias(raw)));
  const native=normalizeAlias(identity?.names.zh||raw);
- const regional=(taiwan as {id:number;name_zh:string;name_en:string;aliases:string[];n:Nutrients}[]).filter(f=>[f.name_zh,f.name_en,...f.aliases].some(a=>a&&normalizeAlias(a).includes(native))).sort((a,b)=>Number(b.name_zh===raw)-Number(a.name_zh===raw)).slice(0,limit).map(f=>({food_id:f.id,name_zh:f.name_zh,name_en:f.name_en||f.name_zh,source:'Taiwan FDA · Open Government Data License 1.0',source_url:'https://data.gov.tw/dataset/8543',manualOnly:true,per100:f.n}));
  const query=referenceSearchTerm(raw),normalized=normalizeReferenceQuery(query);
+ const regional=(taiwan as {id:number;name_zh:string;name_en:string;aliases:string[];n:Nutrients}[]).map(food=>{
+  const score=Math.max(...[food.name_zh,food.name_en,...food.aliases].filter(Boolean).map(alias=>{
+   const local=normalizeAlias(alias),english=normalizeReferenceQuery(alias);
+   if(local===native||normalized&&english===normalized)return 3;
+   if(normalized&&` ${english} `.includes(` ${normalized} `))return 2;
+   return /[^\x00-\x7F]/.test(native)&&local.startsWith(native)?1:0;
+  }),0);
+  return {food,score};
+ }).filter(row=>row.score>0).sort((a,b)=>b.score-a.score).slice(0,limit).map(({food:f})=>({food_id:f.id,name_zh:f.name_zh,name_en:f.name_en||f.name_zh,source:'Taiwan FDA · Open Government Data License 1.0',source_url:'https://data.gov.tw/dataset/8543',manualOnly:true,per100:f.n}));
  if(!normalized||/[^\x00-\x7F]/.test(query))return regional;
  const tokens=normalized.split(' ').filter(Boolean).map(x=>x.endsWith('ies')?x.slice(0,-3)+'y':x.length>3&&x.endsWith('s')?x.slice(0,-1):x);
  const international=index.map(({food,text})=>{

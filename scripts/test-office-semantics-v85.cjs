@@ -10,6 +10,17 @@ async function file(files,name){const zip=new JSZip();for(const [key,text] of Ob
  const intake=await parseGenericDocument(xlsx);assert(intake.text.includes('B2\t🌍 &quot;'));assert(intake.text.includes('A3\t42'));assert(!intake.text.includes('A2\t🌍'));
  const shared=await file({'xl/sharedStrings.xml':'<sst><si/><si><t>Expected</t></si></sst>','xl/worksheets/sheet1.xml':'<worksheet><row r="1"><c r="A1" t="s"><v>1</v></c></row></worksheet>'},'shared.xlsx');assert.equal(await (await xlsxToCsvFiles(shared))[0].blob.text(),'Expected');assert((await parseGenericDocument(shared)).text.includes('A1\tExpected'));
  const dup=await file({'xl/worksheets/sheet1.xml':'<worksheet><row r="1"><c r="A1"/><c r="A1"><v>7</v></c></row></worksheet>'},'duplicate.xlsx');await assert.rejects(()=>xlsxToCsvFiles(dup),/XLSX_CELL_DUPLICATE/);
+ const relationshipType='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+ const reordered=await file({
+  'xl/workbook.xml':`<workbook xmlns:r="${relationshipType}"><sheets><sheet name="Q2" r:id="second"/><sheet name="Chart" r:id="chart"/><sheet name="Q1" r:id="first"/></sheets></workbook>`,
+  'xl/_rels/workbook.xml.rels':`<Relationships><Relationship Target="worksheets/sheet1.xml" Id="first" Type="${relationshipType}/worksheet"/><Relationship Id="second" Type="${relationshipType}/worksheet" Target="/xl/worksheets/quarter-two.xml"/><Relationship Id="chart" Type="${relationshipType}/chartsheet" Target="chartsheets/sheet1.xml"/></Relationships>`,
+  'xl/worksheets/sheet1.xml':'<worksheet><row><c><v>1</v></c></row></worksheet>',
+  'xl/worksheets/quarter-two.xml':'<worksheet><row><c><v>2</v></c></row></worksheet>',
+  'xl/worksheets/sheet9.xml':'<worksheet><row><c><v>9</v></c></row></worksheet>',
+ },'quarters.xlsx');
+ const reorderedOutputs=await xlsxToCsvFiles(reordered);
+ assert.deepEqual(Array.from(reorderedOutputs,output=>output.name),['quarters-sheet1.csv','quarters-sheet2.csv']);
+ assert.deepEqual(await Promise.all(reorderedOutputs.map(output=>output.blob.text())),['2','1']);
  const {decodeXmlEntities}=load('lib/files/xml-entities.ts');
  for(const value of ['literal &quot;','世界 🌍','&amp;lt;','<tag>','double "quote"',"apostrophe '"]){const escaped=value.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');assert.equal(decodeXmlEntities(escaped),value)}
  assert.equal(decodeXmlEntities('&#128768; &#x4e16;'),'🜀 世');await assert.rejects(async()=>decodeXmlEntities('&#x110000;'),/XML_CHARACTER_INVALID/);

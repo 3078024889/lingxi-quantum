@@ -224,13 +224,18 @@ export async function xlsxToCsvFiles(file: File) {
   const sharedXml = await readArchiveText(zip,"xl/sharedStrings.xml");
   const shared = sharedXml ? sharedStrings(sharedXml) : [];
 
-  const sheetPaths = Object.keys(zip.files)
+  const standardSheetPaths = Object.keys(zip.files)
     .filter((name) => /^xl\/worksheets\/sheet\d+\.xml$/i.test(name))
     .sort((a, b) => {
       const na = Number(a.match(/sheet(\d+)/i)?.[1] || 0);
       const nb = Number(b.match(/sheet(\d+)/i)?.[1] || 0);
       return na - nb;
     });
+  const workbook = await readArchiveText(zip,"xl/workbook.xml");
+  const relationships = await readArchiveText(zip,"xl/_rels/workbook.xml.rels");
+  const sheetPaths = workbook && relationships
+    ? workbookSheetPaths(workbook, relationships)
+    : standardSheetPaths;
 
   if (!sheetPaths.length) throw new Error("XLSX_WORKSHEET_MISSING");
 
@@ -239,7 +244,7 @@ export async function xlsxToCsvFiles(file: File) {
 
   for (let i = 0; i < sheetPaths.length; i++) {
     const xml = await readArchiveText(zip,sheetPaths[i]);
-    if (!xml) continue;
+    if (!xml) throw new Error("XLSX_WORKSHEET_MISSING");
     const rows = sheetToRows(xml, shared);
     const csv = "\uFEFF" + rows.map((row) => row.map(csvEscape).join(",")).join("\r\n");
     const blob = new Blob([encoder.encode(csv)], { type: "text/csv;charset=utf-8" });
@@ -252,6 +257,36 @@ export async function xlsxToCsvFiles(file: File) {
   }
 
   return outputs;
+}
+
+function workbookSheetPaths(workbook: string, relationships: string) {
+  const parser = new DOMParser();
+  const manifest = parser.parseFromString(workbook, "application/xml");
+  const links = parser.parseFromString(relationships, "application/xml");
+  if (manifest.querySelector("parsererror") || links.querySelector("parsererror")) {
+    throw new Error("XLSX_WORKBOOK_INVALID");
+  }
+  const byId = new Map(Array.from(links.getElementsByTagNameNS("*", "Relationship"))
+    .map(link => [link.getAttribute("Id"), link] as const));
+  const pathSet = new Set<string>();
+  for (const sheet of Array.from(manifest.getElementsByTagNameNS("*", "sheet"))) {
+    const id = Array.from(sheet.attributes).find(attribute => attribute.localName === "id" && attribute.namespaceURI?.endsWith("/relationships"))?.value;
+    const link = id && byId.get(id);
+    if (!link) throw new Error("XLSX_WORKBOOK_INVALID");
+    if (!link.getAttribute("Type")?.endsWith("/worksheet")) continue;
+    const target = link.getAttribute("Target");
+    if (!target || link.getAttribute("TargetMode")?.toLowerCase() === "external") {
+      throw new Error("XLSX_WORKBOOK_INVALID");
+    }
+    const url = new URL(target, "https://xlsx-package.invalid/xl/workbook.xml");
+    const path = decodeURIComponent(url.pathname.slice(1));
+    if (url.origin !== "https://xlsx-package.invalid" || url.search || url.hash ||
+        !/^xl\/worksheets\/[^/]+\.xml$/i.test(path) || pathSet.has(path)) {
+      throw new Error("XLSX_WORKBOOK_INVALID");
+    }
+    pathSet.add(path);
+  }
+  return [...pathSet];
 }
 
 export async function docxToText(file: File) {

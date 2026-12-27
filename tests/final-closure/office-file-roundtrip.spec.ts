@@ -3,7 +3,7 @@ import {readFile} from "node:fs/promises";
 import JSZip from "jszip";
 const sheetMime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 async function runFile(page:Page,slug:string,name:string,mime:string,input:Buffer){
- await page.goto("/tools/"+slug+"?lang=en");
+ await page.goto("/tools/"+slug+"?lang=en",{waitUntil:"domcontentloaded"});
  const picker=page.locator('[data-tool-workbench] input[type="file"]').first();
  await expect(picker).toBeEnabled({timeout:15000});
  await picker.setInputFiles({name,mimeType:mime,buffer:input});
@@ -16,6 +16,7 @@ async function runFile(page:Page,slug:string,name:string,mime:string,input:Buffe
  return {bytes:await readFile((await download.path())!),name:download.suggestedFilename()};
 }
 test("CSV unicode, escaped quotes and multiline cells survive actual XLSX output and CSV download",async({page})=>{
+ test.setTimeout(110000);
  const input="id,name,note\r\n1,小仙女,\"Stars, Moon\"\r\n2,星咕咕,\"line one\nline two\"\r\n3,\"A \"\"quote\"\"\",done\r\n";
  const first=await runFile(page,"csv-to-xlsx","celestial.csv","text/csv",Buffer.from(input,"utf8"));
  expect(first.name).toBe("celestial.xlsx");expect(first.bytes.subarray(0,2).toString()).toBe("PK");

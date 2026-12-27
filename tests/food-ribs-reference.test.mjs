@@ -85,3 +85,26 @@ test('common cooked foods resolve to their distinct USDA food and preparation re
   }
   assert.equal(searchReferenceFoods('炸豆腐')[0].displayNames.zh, '炸豆腐');
 });
+
+test('fruit names match words and keep apples distinct from pineapple', () => {
+  for (const query of ['apple','苹果','manzana']) {
+    const foods=searchReferenceFoods(query);
+    assert(foods.length>0);
+    assert.match(foods[0].name_en,/\bapples?\b/i);
+    assert(foods.every(food=>!/pineapple/i.test(food.name_en)));
+  }
+});
+
+test('similar prepared dishes and individual recipe ingredients carry separate source labels', () => {
+  const ramen=searchReferenceFoods('味噌拉面');
+  assert.equal(ramen[0].food_id,1002709153);
+  assert.equal(ramen[0].referenceContext,'similar-dish');
+  assert(!ramen.some(food=>/dry/i.test(food.name_en)));
+  const salad=searchReferenceFoods('ensalada griega');
+  assert.equal(salad[0].food_id,1002709830);
+  assert(salad.slice(1).every(food=>food.referenceContext==='ingredients'&&food.source_url.includes('fdc.nal.usda.gov')));
+  const feta=salad.find(food=>food.food_id===1000173420);
+  const tomato=salad.find(food=>food.food_id===1000170457);
+  assert(feta&&tomato);
+  assert.equal(calculateReferences([{food:feta,grams:'20'},{food:tomato,grams:'100'}]).total.kcal,71);
+});

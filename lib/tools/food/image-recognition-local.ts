@@ -51,12 +51,27 @@ async function clip(){
 }
 function norm(raw:any[],source:"food101"|"clip-zero-shot"){return(Array.isArray(raw)?raw:[]).map(x=>({label:alias(String(x.label||"")),score:Number(x.score||0),source})).filter(x=>x.label&&Number.isFinite(x.score)&&x.score>0)}
 async function imageViews(file:File){
- const full=await toDataUrl(file);try{
-  const bmp=await createImageBitmap(file),w=bmp.width,h=bmp.height;if(w<320||h<320){bmp.close();return[full]}
-  const specs=[["center",.14,.14,.72,.72],["tl",0,0,.62,.62],["tr",.38,0,.62,.62],["bl",0,.38,.62,.62],["br",.38,.38,.62,.62]] as const;
-  const out=[full];for(const[,x,y,cw,ch]of specs){const canvas=document.createElement("canvas"),W=Math.max(224,Math.round(w*cw)),H=Math.max(224,Math.round(h*ch));canvas.width=Math.min(512,W);canvas.height=Math.min(512,H);const ctx=canvas.getContext("2d");if(!ctx)continue;ctx.drawImage(bmp,w*x,h*y,w*cw,h*ch,0,0,canvas.width,canvas.height);out.push(canvas.toDataURL("image/jpeg",.9))}
-  bmp.close();return out;
- }catch{return[full]}
+ try{
+  const bitmap=await createImageBitmap(file);
+  try{
+   const {width,height}=bitmap;
+   const regions:[number,number,number,number][]=[[0,0,1,1]];
+   if(width>=320&&height>=320)regions.push([.14,.14,.72,.72],[0,0,.62,.62],[.38,0,.62,.62],[0,.38,.62,.62],[.38,.38,.62,.62]);
+   const canvas=document.createElement("canvas");
+   const context=canvas.getContext("2d");
+   if(!context)throw new Error("IMAGE_CANVAS_UNAVAILABLE");
+   return regions.map(([x,y,w,h])=>{
+    const cropWidth=width*w,cropHeight=height*h;
+    const scale=Math.min(1,512/Math.max(cropWidth,cropHeight));
+    canvas.width=Math.max(1,Math.round(cropWidth*scale));
+    canvas.height=Math.max(1,Math.round(cropHeight*scale));
+    context.fillStyle="#fff";
+    context.fillRect(0,0,canvas.width,canvas.height);
+    context.drawImage(bitmap,width*x,height*y,cropWidth,cropHeight,0,0,canvas.width,canvas.height);
+    return canvas.toDataURL("image/jpeg",.9);
+   });
+  }finally{bitmap.close()}
+ }catch{return[await toDataUrl(file)]}
 }
 function mergeViews(viewRows:FoodVisionPrediction[][]){
  const m=new Map<string,{sum:number;max:number;views:Set<number>;sources:Set<string>}>();
