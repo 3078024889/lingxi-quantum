@@ -69,7 +69,7 @@ test('current product copy and global styles do not expose retired SASI creation
  const legal=readFileSync('components/SasiLegalBody.tsx','utf8');
  const mini=readFileSync('miniapp/README.md','utf8');
  const css=readFileSync('app/globals.css','utf8');
- const llms=readFileSync('public/llms.txt','utf8')+'\n'+readFileSync('public/llms-full.txt','utf8');
+ const llms=readFileSync('app/llms.txt/route.ts','utf8')+'\n'+readFileSync('public/llms-full.txt','utf8');
  assert.doesNotMatch(home,/ai短剧|短剧生成/);
  assert.doesNotMatch(legal,/短剧|short drama|Kurzdrama|séries courtes|dramas y vídeos|dramas e vídeos|الدراما والفيديو الجديدة|동영상 신규 생성/i);
  assert.doesNotMatch(mini,/SASI 创作|短剧|书本|学习|科研|资料智库/);

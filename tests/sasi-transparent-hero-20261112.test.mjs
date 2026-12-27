@@ -49,9 +49,8 @@ test('SASI GEO facts describe software products and SIAI keeps independent video
 
 test('LLM discovery exposes SASI seller and delivery facts',()=>{
  const dynamic=readFileSync('app/llms.txt/route.ts','utf8');
- const published=readFileSync('public/llms.txt','utf8');
  assert.match(dynamic,/SASI seller workspace/);
  assert.match(dynamic,/SASI delivery policy/);
- assert.match(published,/SASI 卖家工作台/);
- assert.match(published,/SASI 软件交付说明/);
+ assert.match(dynamic,/SASI 卖家工作台/);
+ assert.match(dynamic,/SASI 软件交付说明/);
 });

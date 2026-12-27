@@ -18,7 +18,6 @@ on:
       - 'app/robots.ts'
       - 'scripts/seo/audit-global.cjs'
       - 'tests/seo-fullsite-coverage.test.mjs'
-      - 'public/llms.txt'
       - 'components/SasiOpenMarketplace.tsx'
       - 'components/SasiOpenMarketplace.module.css'
       - 'components/Nav.tsx'

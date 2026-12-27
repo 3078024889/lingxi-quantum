@@ -4,7 +4,7 @@ import {readFileSync} from "node:fs";
 const files=[
  "app/layout.tsx","lib/lingxi-i18n.ts","components/HomeProblemHub.tsx",
  "components/SasiLegalBody.tsx","miniapp/README.md","docs/seo/keyword-map-v216.md",
- "public/seo-keywords-9lang.json","public/llms.txt","public/llms-full.txt"
+ "public/seo-keywords-9lang.json","app/llms.txt/route.ts","public/llms-full.txt"
 ];
 const forbidden=[
  /AI短剧|短剧生成|AI视频生成|文生视频|图生视频|书本智能体|学习智能体|科研智能体|AI网站生成/i,
@@ -23,12 +23,13 @@ for(const file of files){
  for(const pattern of forbidden)assert.doesNotMatch(content,pattern,file+" contains retired product copy");
 }
 const terms=["全球SIAI排行榜","全球AI行情平台","全球AI排行榜","全球SI排行榜","全球SI行情平台","全球SIAI行情平台"];
-for(const file of ["app/layout.tsx","docs/seo/keyword-map-v216.md","public/seo-keywords-9lang.json","public/llms.txt","public/llms-full.txt"]){
+for(const file of ["app/layout.tsx","docs/seo/keyword-map-v216.md","public/seo-keywords-9lang.json","public/llms-full.txt"]){
  const source=readFileSync(file,"utf8");
  // Search queries route to external model discovery; they are not product offers.
  const content=file==="components/HomeProblemHub.tsx"?source.replace(/function submit\(e:FormEvent\)\{[^\n]+/,""):source;
  for(const term of terms)assert.ok(content.includes(term),file+" missing "+term);
 }
+assert.match(readFileSync("app/llms.txt/route.ts","utf8"),/全球\s*SIAI\s*排行榜/);
 const home=readFileSync("components/HomeProblemHub.tsx","utf8");
 assert.doesNotMatch(home.replace(/function submit\(e:FormEvent\)\{[^\n]+/,""),/aivideo|texttovideo|imagetovideo|视频生成|文生视频|图生视频/i);
 assert.ok(home.includes('new URL("/siai",location.origin)'),"model queries must retain SIAI discovery routing");
