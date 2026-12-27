@@ -91,17 +91,23 @@ test("ToolPass placement, comparisons, cost and checkout use the live page",asyn
 test("a late currency preference response cannot undo the user's ToolPass currency",async({page})=>{
  test.setTimeout(120000);
  let release:()=>void=()=>{};
+ let requestStarted:()=>void=()=>{};
  const pending=new Promise<void>(resolve=>{release=resolve;});
+ const began=new Promise<void>(resolve=>{requestStarted=resolve;});
  await page.route("**/api/preferences/currency",async route=>{
   if(route.request().method()==="POST")return route.fulfill({json:{ok:true}});
+  requestStarted();
   await pending;
   return route.fulfill({json:{recommendedCurrency:"USD"}});
  });
  try{
   await page.goto("/tools/pass",{waitUntil:"domcontentloaded"});
+  await began;
   const select=page.locator("#pass-plans").getByRole("combobox");
   await select.selectOption("USD");
+  await expect(page.locator("#tool_pass_30d")).toContainText("$99");
   await select.selectOption("CNY");
+  await expect(page.locator("#tool_pass_30d")).toContainText("¥99");
   const lateResponse=page.waitForResponse(response=>response.url().endsWith("/api/preferences/currency")&&response.request().method()==="GET");
   release();
   await lateResponse;
