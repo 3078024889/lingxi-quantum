@@ -243,6 +243,16 @@ jobs:
           pnpm exec playwright test -c playwright.final.config.ts --project=desktop-chromium --project=mobile-chromium --workers=2 tests/final-closure/dual-premium-new-visual.spec.ts
           LINGXIFIELD_E2E_BASE_URL=http://127.0.0.1:3000 NEXT_PUBLIC_SITE_URL=${{ inputs.site == 'com' && 'https://lingxifield.com' || 'https://lingxifield.cn' }} pnpm exec playwright test -c playwright.final.config.ts --project=desktop-chromium tests/final-closure/home-white-glass-20261115.spec.ts
           echo 'CN3194_NEW_VISUAL_DESKTOP_MOBILE_CHROME_PASS'
+      - name: Verify Originals in the exact production build
+        if: inputs.originals
+        env:
+          NEXT_PUBLIC_TOOL_PASS_ENFORCED: 'true'
+          NEXT_PUBLIC_LX_ORIGINALS_RELEASE: 'true'
+          NEXT_PUBLIC_SITE_URL: ${{ inputs.site == 'com' && 'https://lingxifield.com' || 'https://lingxifield.cn' }}
+        run: |
+          set -Eeuo pipefail
+          node scripts/seo/audit-global.cjs
+          pnpm exec playwright test -c playwright.final.config.ts --project=desktop-chromium --project=mobile-chromium --workers=2 tests/final-closure/originals-nine-languages.spec.ts
       - name: Build the WeChat miniapp with the same OG master
         shell: bash
         run: |
