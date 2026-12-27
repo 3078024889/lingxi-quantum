@@ -55,14 +55,14 @@ test("ToolPass placement, comparisons, cost and checkout use the live page",asyn
  await expect(calculator.getByText(/CNY.*899/)).toBeVisible();
  await costSearch.fill("Sonix");
  await calculator.getByRole("checkbox",{name:/Sonix/}).check();
- await calculator.getByRole("spinbutton",{name:"需要转录的小时数"}).fill("2.5");
+ await calculator.getByRole("spinbutton",{name:/Sonix.*转录小时数/}).fill("2.5");
  await expect(calculator.getByText(/已核价小计/)).toContainText("252.88");
  await calculator.getByRole("checkbox",{name:/可使用免费版/}).check();
  await expect(calculator.getByText(/已核价小计/)).toContainText("252.88");
  await calculator.getByRole("checkbox",{name:/可使用免费版/}).uncheck();
  await costSearch.fill("WatermarkRemover");
  await calculator.getByRole("checkbox",{name:/WatermarkRemover/}).check();
- await calculator.getByRole("spinbutton",{name:"每项所需积分或购买份数"}).fill("70");
+ await calculator.getByRole("spinbutton",{name:/WatermarkRemover.*积分数/}).fill("70");
  await expect(calculator.getByText(/已核价小计/)).toContainText("270.86");
  await costSearch.fill("DocHub");
  await calculator.getByRole("checkbox",{name:/DocHub/}).check();

@@ -1,6 +1,8 @@
 import type {LingxiLang} from '@/lib/lingxi-i18n';
 const languages=['zh','en','ja','ko','fr','de','es','pt','ar'];
 const rows:Record<string,string[]>={
+ visionStop:['停止识别','Stop recognition','認識を停止','인식 중지','Arrêter la reconnaissance','Erkennung stoppen','Detener reconocimiento','Parar reconhecimento','إيقاف التعرّف'],
+ visionRetry:['重新识别这张照片','Retry this photo','この写真を再認識','이 사진 다시 인식','Réessayer cette photo','Foto erneut analysieren','Reintentar con esta foto','Tentar esta foto novamente','إعادة محاولة هذه الصورة'],
  search:['搜索食物','Search foods','食品を検索','음식 검색','Rechercher','Lebensmittel suchen','Buscar alimentos','Buscar alimentos','ابحث عن الطعام'],
  searchHint:['搜索名称或原料，选择最接近实际做法的一项','Search a food or ingredient; choose the closest preparation','食品や材料を検索し、調理法を確認','음식이나 재료를 검색하고 조리법을 확인하세요','Cherchez un aliment et vérifiez sa préparation','Lebensmittel suchen und Zubereitung prüfen','Busca un alimento y comprueba su preparación','Busque um alimento e confira o preparo','ابحث عن الطعام وتحقق من طريقة تحضيره'],
  noMatch:['没有找到可靠的对应资料。可拆成原料分别加入，或按包装营养表添加。','No reliable match. Add the ingredients separately or enter the package nutrition label.','一致する資料がありません。材料別または包装の栄養表示で入力できます。','일치하는 자료가 없습니다. 재료별로 또는 영양표로 입력하세요.','Aucune correspondance fiable. Ajoutez les ingrédients ou les valeurs de l’étiquette.','Kein verlässlicher Treffer. Zutaten einzeln oder Nährwerte vom Etikett eingeben.','Sin coincidencia fiable. Añade ingredientes o los valores de la etiqueta.','Sem correspondência confiável. Adicione ingredientes ou valores do rótulo.','لا توجد نتيجة موثوقة. أضف المكونات أو قيم الملصق الغذائي.'],

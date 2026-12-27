@@ -278,6 +278,8 @@
 .exchangeSummary p {margin:0}
 .selectedPlans li {padding:7px 0;border-bottom:1px solid var(--lx-line)}
 .selectedPlans select {display:block;max-width:100%;margin:4px 0}
+.quoteQuantity {display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-block:6px;font-size:.88rem}
+.quoteQuantity input {width:min(100%,115px)}
 .quote {background:color-mix(in srgb,var(--pass-accent) 7%,var(--lx-panel))}
 @container toolpass (max-width:540px) {
  .compareOffer > :last-child {margin-inline-start:0}

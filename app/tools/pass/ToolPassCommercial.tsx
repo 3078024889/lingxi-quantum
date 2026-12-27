@@ -85,8 +85,7 @@ export function ToolPassCommercial({lang,currency,locale}:{lang:LingxiLang;curre
  const [eurRate,setEurRate] = useState("");
  const [allowFree,setAllowFree] = useState(false);
  const [costQuery,setCostQuery] = useState("");
- const [usage,setUsage] = useState("");
- const [hours,setHours] = useState("");
+ const [quantities,setQuantities] = useState<Record<string,string>>({});
  const [directory,setDirectory] = useState("");
  const search = query.trim().toLowerCase();
  const publicCurrency = priceCurrency === "all" ? "USD" : priceCurrency;
@@ -139,9 +138,10 @@ export function ToolPassCommercial({lang,currency,locale}:{lang:LingxiLang;curre
    ?? options.find(item => item.cycle === "annual")
    ?? options[0];
   if (!price) return {row,options};
-  const units = Number(usage);
+  const quantityKey=row.name+":"+planKey(price);
+  const units = Number(quantities[quantityKey]??"");
   if ((price.cycle === "credits" || price.cycle==="one-time") && (!Number.isSafeInteger(units) || units <= 0 || units > 1000000)) return {row,price,options};
-  const mediaHours = Number(hours);
+  const mediaHours = units;
   if (price.cycle === "hour" && (!Number.isFinite(mediaHours) || mediaHours <= 0 || mediaHours > 100000)) return {row,price,options};
   const cycles = price.cycle === "monthly" ? (price.annualCommitment?Math.max(12,months):months)
    : price.cycle === "credits" ? Math.ceil(units / price.credits!) : price.cycle === "hour" ? mediaHours
@@ -261,10 +261,6 @@ export function ToolPassCommercial({lang,currency,locale}:{lang:LingxiLang;curre
       {productChoices.map(row=><label key={row.name}><input type="checkbox" checked={selected.includes(row.name)} onChange={()=>selectRow(row)}/><span>{row.name}<small>{pick(row.tasks)}</small>{allowFree&&row.free&&<small>{pick(row.free)}</small>}</span></label>)}
      </fieldset>
      <label className={styles.checkLabel}><input type="checkbox" checked={allowFree} onChange={e=>setAllowFree(e.target.checked)}/>{zh?"可使用免费版的额度和功能":"Free tiers meet my limits and feature needs"}</label>
-     {quotes.some(quote=>quote.price?.cycle==="credits"||quote.price?.cycle==="one-time")&&
-      <label>{zh?"每项所需积分或购买份数":"Credits or purchases per item"} <input type="number" min={1} max={1000000} step={1} value={usage} onChange={e=>setUsage(e.target.value)}/></label>}
-     {selectedRows.some(row=>row.prices?.some(price=>price.cycle==="hour"))&&
-      <label>{zh?"需要转录的小时数":"Hours of transcription"} <input type="number" min={0.01} max={100000} step="any" value={hours} onChange={e=>setHours(e.target.value)}/></label>}
     </div>
     <div className={styles.quote} aria-live="polite">
      <strong>ToolPass · {days} {zh?"天":"days"}</strong>
@@ -275,6 +271,16 @@ export function ToolPassCommercial({lang,currency,locale}:{lang:LingxiLang;curre
        <option value="">{zh?"按周期匹配套餐":"Match the selected period"}</option>
        {quote.options.map(price=><option value={planKey(price)} key={planKey(price)}>{price.plan} · {money(price.minor,price.currency,locale)} / {pick(labels[price.cycle])} · {price.market}</option>)}
       </select>}
+      {quote.price&&(["credits","one-time","hour"].includes(quote.price.cycle))&&(()=>{
+       const price=quote.price,quantityKey=quote.row.name+":"+planKey(price);
+       const isHour=price.cycle==="hour";
+       const unit=zh?(isHour?"转录小时数":price.cycle==="credits"?"积分数":"购买份数"):
+        (isHour?"Hours of transcription":price.cycle==="credits"?"Credits needed":"Quantity to purchase");
+       return <label className={styles.quoteQuantity}>{quote.row.name} · {unit}
+        <input type="number" min={isHour ? .01 : 1} max={isHour ? 100000 : 1000000} step={isHour?"any":1} value={quantities[quantityKey]??""}
+         onChange={event=>{const value=event.target.value;setQuantities(previous=>({...previous,[quantityKey]:value}));}}/>
+       </label>;
+      })()}
       {quote.cost===undefined?(quote.row.prices?.every(price=>price.cycle==="annual")&&quote.row.prices.length
        ?(zh?" · 已核价的方案按年计费":" · Verified plan is billed annually")
        :(zh?" · 请填写用量再计算":" · Enter usage to calculate")):

@@ -141,6 +141,46 @@ const sourceRows: Omit<ToolComparison, "verifiedOn">[] = [
 
 const verifiedOn = "2026-12-27";
 const verifiedPricing: Record<string, Pick<ToolComparison,"prices"|"free"|"enterpriseQuote"> & {official?:string}> = {
+ "PDF Expert": {prices:[
+  {plan:"Essential",currency:"USD",minor:4999,cycle:"annual",market:"US",terms:["每月 50 次 PDF Copilot 提问","50 PDF Copilot questions per month"]},
+  {plan:"Pro",currency:"USD",minor:7999,cycle:"annual",market:"US",terms:["每月 200 次 PDF Copilot 提问","200 PDF Copilot questions per month"]},
+  {plan:"Lifetime",currency:"USD",minor:13999,cycle:"one-time",market:"US",terms:["仅 Mac；后续新增功能可能单独收费","Mac only; some future features may cost extra"]},
+ ],enterpriseQuote:true},
+ "Nitro PDF": {enterpriseQuote:true},
+ "Xodo": {official:"https://xodo.com/pdf-studio",prices:[
+  {plan:"PDF Studio",currency:"USD",minor:1999,cycle:"monthly",market:"US",terms:["桌面版单用户许可","Desktop single-user license"]},
+  {plan:"PDF Studio",currency:"USD",minor:11988,cycle:"annual",market:"US",terms:["折合 US$9.99/月，桌面版单用户许可","US$9.99/month equivalent; desktop single-user license"]},
+  {plan:"PDF Studio Perpetual",currency:"USD",minor:24000,cycle:"one-time",market:"US",terms:["桌面版，每用户一次付费","One-time desktop license per user"]},
+ ],enterpriseQuote:true},
+ "PDF Candy": {official:"https://static.pdfcandy.com/help.html",prices:[
+  {plan:"Web Monthly",currency:"USD",minor:600,cycle:"monthly",market:"US",terms:["网页端，单个任务最大 500 MB","Web access; up to 500 MB per task"]},
+  {plan:"Desktop + Web Lifetime",currency:"USD",minor:9900,cycle:"one-time",market:"US"},
+ ],free:["可免费使用，处理有额度限制","Free access with processing limits"]},
+ "Cleanup.pictures": {official:"https://cleanup.pictures/support",prices:[
+  {plan:"Pro",currency:"USD",minor:500,cycle:"monthly",market:"US"},
+  {plan:"Pro",currency:"USD",minor:3600,cycle:"annual",market:"US",terms:["年付，折合 US$3/月","Billed yearly, equivalent to US$3/month"]},
+ ],free:["可免费试用，输出分辨率受限","Free use with limited output resolution"]},
+ "Clideo": {free:["可免费使用部分功能，适用单独额度限制","Some features are free with separate usage limits"]},
+ "VEED": {official:"https://www.veed.io/tools/video-editor",free:["免费项目支持基础裁剪、缩放和添加文字","Free projects include basic trimming, resizing and adding text"]},
+ "Onetime Secret": {official:"https://docs.onetimesecret.com/en/pricing/",free:["一次性链接，有效期最长 14 天；含 1 个自定义域名","One-time links up to 14 days; includes one custom domain"]},
+ "PDF-XChange Editor": {official:"https://www.pdf-xchange.com/product/pdf-xchange-editor/pricing",prices:[
+  {plan:"Single User License",currency:"USD",minor:6200,cycle:"one-time",market:"US",terms:["包含 1 年维护","Includes one year of maintenance"]},
+ ],free:["提供免费版，部分高级功能需许可","Free version available; some advanced features require a license"]},
+ "ABBYY FineReader": {official:"https://pdf.abbyy.com/pricing/?country=US",prices:[
+  {plan:"FineReader PDF Standard",currency:"USD",minor:1600,cycle:"monthly",market:"US",terms:["单机许可，常规价","Standalone license, regular price"]},
+  {plan:"FineReader PDF Standard",currency:"USD",minor:9900,cycle:"annual",market:"US",terms:["单机许可，常规价","Standalone license, regular price"]},
+ ]},
+ "123apps Online Video Cutter": {official:"https://123apps.com/pricing",prices:[
+  {plan:"Premium",currency:"USD",minor:600,cycle:"monthly",market:"US",terms:["订阅覆盖其网页工具","Subscription covers its web tools"]},
+  {plan:"Premium",currency:"USD",minor:4800,cycle:"annual",market:"US",terms:["订阅覆盖其网页工具","Subscription covers its web tools"]},
+ ],free:["提供免费方案，不同工具限制各异","Free plan; limits vary by tool"]},
+ "Filmora": {official:"https://filmora.wondershare.com/product-facts.html",prices:[
+  {plan:"Basic (Windows)",currency:"USD",minor:4999,cycle:"annual",market:"US",terms:["适用 Windows，平台价格不同","Windows edition; prices vary by platform"]},
+  {plan:"Basic (macOS)",currency:"USD",minor:6999,cycle:"annual",market:"US",terms:["适用 macOS","macOS edition"]},
+ ],free:["桌面免费版导出带水印","Free desktop exports include a watermark"]},
+ "PDFgear": {official:"https://www.pdfgear.com/edit-pdf/",free:["网页和桌面编辑免费，网页编辑器单文件最多 100 MB","Free web and desktop editing; web editor accepts PDFs up to 100 MB"]},
+ "HandBrake": {official:"https://github.com/HandBrake/HandBrake/wiki/Application-%26-Project-Information",free:["免费开源桌面转码","Free and open-source desktop transcoding"]},
+ "LibreTranslate": {official:"https://docs.libretranslate.com/guides/faq/",free:["自托管软件免费；托管 API 密钥另计","Self-hosted software is free; hosted API access is separate"]},
  "Adobe Acrobat": {prices:[
   {plan:"Acrobat Pro",currency:"EUR",minor:2439,cycle:"monthly",market:"EU",annualCommitment:true,
    terms:["含增值税；年度合约，按月支付","VAT included; annual commitment, billed monthly"]},

@@ -34,3 +34,31 @@ test("PDF compare reports text, image-only and extra-page changes", async ({page
   await page.reload();
   expect(await compare({...a, name: "identical.pdf"})).toContain("Compared 2 pages. 0 pages differ.");
 });
+
+test("PDF comparison can be stopped during loading and restarted with the same files",async({page})=>{
+ test.setTimeout(120000);
+ const doc=await PDFDocument.create();
+ doc.addPage().drawText("This page is retained after cancellation");
+ const bytes=Buffer.from(await doc.save());
+ let release:()=>void=()=>{};
+ const pending=new Promise<void>(resolve=>{release=resolve;});
+ await page.route("**/pdfjs/pdf.worker.min.mjs",async route=>{await pending;await route.continue().catch(()=>{});});
+ try{
+  await page.goto("/tools/pdf-compare?lang=en",{waitUntil:"domcontentloaded"});
+  const area=page.locator("[data-tool-workbench]");
+  const picker=area.locator('input[type="file"]').first();
+  await expect(picker).toBeEnabled({timeout:45000});
+  await picker.setInputFiles(["a.pdf","b.pdf"].map(name=>({name,mimeType:"application/pdf",buffer:bytes})));
+  const compare=area.getByRole("button",{name:"Compare PDFs",exact:true});
+  await compare.click();
+  await area.getByRole("button",{name:"Cancel",exact:true}).click();
+  release();
+  await expect(area.getByText("Comparison stopped. You can start again with the same files.")).toBeVisible({timeout:40000});
+  await expect(area.getByRole("button",{name:"Save file",exact:true})).toHaveCount(0);
+  await compare.click();
+  await expect(area.getByText("Compared 1 pages. 0 pages differ.")).toBeVisible({timeout:45000});
+  const download=page.waitForEvent("download");
+  await area.getByRole("button",{name:"Save file",exact:true}).click();
+  expect(await readFile((await (await download).path())!,"utf8")).toContain("0 pages differ.");
+ }finally{release();}
+});

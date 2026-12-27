@@ -2,7 +2,7 @@
 import ToolUiText from "@/components/tools/ToolUiText";
 import EditableNumberInput from "@/components/ui/EditableNumberInput";
 
-import {useState} from "react";
+import {useEffect,useRef,useState} from "react";
 import Link from "next/link";
 import {preparePdfLabel} from "@/lib/tools/shared/pdf-label";
 import {PDFDocument,StandardFonts,rgb,degrees} from "pdf-lib";
@@ -38,8 +38,15 @@ export default function PdfExtraWorkbench({mode}:{mode:Mode}){
  const[files,setFiles]=useState<File[]>([]),[busy,setBusy]=useState(false),[error,setError]=useState(""),[results,setResults]=useState<ToolResultFile[]>([]),[text,setText]=useState("CONFIDENTIAL"),[opacity,setOpacity]=useState(.35),[size,setSize]=useState(42),[margin,setMargin]=useState(20),[crop,setCrop]=useState(10);
  const [comparisonSummary,setComparisonSummary]=useState("");
  const [pagesWithoutText,setPagesWithoutText]=useState<number[]>([]);
+ const [comparisonProgress,setComparisonProgress]=useState<{page:number;total:number}|null>(null);
+ const [comparisonStopped,setComparisonStopped]=useState(false);
+ const currentRun=useRef<AbortController|null>(null);
+ useEffect(()=>()=>currentRun.current?.abort(),[]);
  const multi=mode==="compare";
- async function run(){setBusy(true);setError("");setResults([]);setComparisonSummary("");setPagesWithoutText([]);try{
+ async function run(){
+  if(currentRun.current)return;
+  const controller=new AbortController();currentRun.current=controller;
+  setBusy(true);setError("");setResults([]);setComparisonSummary("");setPagesWithoutText([]);setComparisonStopped(false);try{
   if((mode==="compare"&&files.length<2)||(!multi&&!files[0]))throw new Error("FILE_REQUIRED");
   if(mode==="watermark"){const d=await PDFDocument.load(await files[0].arrayBuffer()),label=await preparePdfLabel(d,text,size,rgb(.35,.35,.35));for(const p of d.getPages()){const{width,height}=p.getSize();label.draw(p,{x:width*.18,y:height*.48,opacity,rotate:degrees(-30)})}const b=blob(await d.save());setResults([{name:"watermarked-"+files[0].name,blob:b,mime:"application/pdf",size:b.size}])}
   if(mode==="page-numbers"){const d=await PDFDocument.load(await files[0].arrayBuffer()),font=await d.embedFont(StandardFonts.Helvetica),ps=d.getPages();ps.forEach((p,i)=>{const{width}=p.getSize(),s=String(i+1),w=font.widthOfTextAtSize(s,10);p.drawText(s,{x:(width-w)/2,y:Math.max(8,margin),size:10,font,color:rgb(.2,.2,.2)})});const b=blob(await d.save());setResults([{name:"numbered-"+files[0].name,blob:b,mime:"application/pdf",size:b.size}])}
@@ -47,7 +54,9 @@ export default function PdfExtraWorkbench({mode}:{mode:Mode}){
   if(mode==="flatten"){const d=await PDFDocument.load(await files[0].arrayBuffer());d.getForm().flatten();if(d.getForm().getFields().length)throw Error('PDF_FLATTEN_INCOMPLETE');const b=blob(await d.save({useObjectStreams:true}));setResults([{name:"flattened-"+files[0].name,blob:b,mime:"application/pdf",size:b.size}])}
   if(mode==="compare"){
    const {comparePdfFiles}=await import("@/lib/tools/pdf-compare-client");
-   const {pages,changes}=await comparePdfFiles(files[0],files[1]);
+   const {pages,changes}=await comparePdfFiles(files[0],files[1],{
+    signal:controller.signal,onProgress:(page,total)=>setComparisonProgress({page,total}),
+   });
    const summary=zh?`比较了 ${pages} 页，${changes.length} 页有差异。`:`Compared ${pages} pages. ${changes.length} pages differ.`;
    const lines=[summary,`A — ${files[0].name}\nB — ${files[1].name}`];
    for(const change of changes){
@@ -73,7 +82,10 @@ export default function PdfExtraWorkbench({mode}:{mode:Mode}){
    const output=new Blob([content],{type:`${mime};charset=utf-8`});
    setResults([{name:`${files[0].name.replace(/\.pdf$/i,'')}.${ext}`,blob:output,mime,size:output.size}]);
   }
- }catch(e){setError(e instanceof Error?e.message:String(e))}finally{setBusy(false)}}
+ }catch(e){
+  if(controller.signal.aborted)setComparisonStopped(true);
+  else setError(e instanceof Error?e.message:String(e));
+ }finally{currentRun.current=null;setComparisonProgress(null);setBusy(false);}}
  const title={watermark:"PDF 加水印","page-numbers":"PDF 加页码",crop:"PDF 裁边",flatten:"PDF 扁平化",compare:"PDF 比较",text:"PDF 转 TXT",markdown:"PDF 转 Markdown"}[mode];
  return <div className="space-y-4"><FileDropzone accept="application/pdf,.pdf" multiple={multi} append={multi} maxFiles={multi?2:1} maxSizeMB={200} files={files} onChange={f=>{setFiles(multi?f.slice(0,2):f.slice(0,1));setResults([]);setError("");setComparisonSummary("");setPagesWithoutText([])}} disabled={busy} kind="pdf"/>
  {mode==="watermark"&&<div className="grid gap-3 sm:grid-cols-3"><label className="text-sm"><ToolUiText text="水印文字" /><input value={text} onChange={e=>setText(e.target.value)} className="mt-1 w-full rounded-xl border p-2"/></label><label className="text-sm"><ToolUiText text="字号" /><EditableNumberInput type="number" min={8} max={120} value={size} onChange={e=>setSize(Number(e.target.value))} className="mt-1 w-full rounded-xl border p-2"/></label><label className="text-sm"><ToolUiText text="透明度" /> {Math.round(opacity*100)}%<input type="range" min=".05" max=".8" step=".01" value={opacity} onChange={e=>setOpacity(Number(e.target.value))} className="mt-3 w-full"/></label></div>}
@@ -83,6 +95,9 @@ export default function PdfExtraWorkbench({mode}:{mode:Mode}){
  {mode==="compare"&&<p className="text-sm text-[var(--lx-muted)]"><ToolUiText text="按页比较文字和画面，扫描件也能比较画面。" /></p>}
  {(mode==="text"||mode==="markdown")&&<p className="text-sm text-[var(--lx-muted)]"><ToolUiText text="提取已有文本层；扫描 PDF 请先使用 PDF OCR 或 PDF 转 Word 的自动 OCR。" /></p>}
  {comparisonSummary&&<p role="status">{comparisonSummary}</p>}
+ {comparisonProgress&&<p role="status">{zh?"正在比较":"Comparing"} · {comparisonProgress.page} / {comparisonProgress.total}</p>}
+ {comparisonStopped&&<p role="status">{zh?"已停止比较，可用原文件重新开始。":"Comparison stopped. You can start again with the same files."}</p>}
+ {multi&&busy&&<button type="button" className="rounded-xl border px-4 py-2.5" onClick={()=>currentRun.current?.abort()}><ToolUiText text="取消"/></button>}
  <button disabled={busy||files.length<(multi?2:1)} onClick={run} className="rounded-xl bg-[var(--lx-ink)] px-5 py-2.5 text-sm text-[var(--lx-bg)] disabled:opacity-40"><ToolUiText text={busy?"处理中…":title} /></button>{results.length>0&&<ResultPanel files={results} messageZh={`${title}完成。`} messageEn="Done."/>}
  {pagesWithoutText.length>0&&<p role="status" className="text-sm text-[var(--lx-muted)]"><ToolUiText text="没有可选文字的页码"/> · {pagesWithoutText.join(', ')} · <Link href="/tools/pdf-ocr" className="underline">PDF OCR</Link></p>}
  {error==='PDF_NO_SELECTABLE_TEXT'?<p role="alert" className="text-sm text-[var(--lx-danger)]"><ToolUiText text="此文件没有可选文字。请先识别扫描文字。"/> <Link href="/tools/pdf-ocr" className="underline">PDF OCR</Link></p>:error&&<p role="alert" className="text-sm text-[var(--lx-danger)]"><ToolUiText text={error==='CROP_MARGIN_EXCEEDS_PAGE'?'裁边距必须小于每页宽度和高度的一半。':error}/></p>}</div>
