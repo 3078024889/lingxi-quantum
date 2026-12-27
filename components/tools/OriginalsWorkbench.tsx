@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
-import {ORIGINALS_TOOLS,type OriginalsTool} from "@/lib/tools/originals/catalog";
+import {ORIGINALS_TOOLS,originalsUsageSlug,type OriginalsTool} from "@/lib/tools/originals/catalog";
+import {claimToolStart,ToolAccessError,toolAccessMessage} from "@/lib/tools/commerce/tool-start-client";
 import {runOriginalsJob} from "@/lib/tools/originals/local-job";
 import {cleanLocalName,verifyFileBatch} from "@/lib/tools/originals/file-policy";
 import {validateRecipe,type Recipe,type RecipeStep} from "@/lib/tools/originals/recipe-contract";
@@ -76,6 +77,8 @@ export default function OriginalsWorkbench({tool,initialLimitMiB}:{tool:Original
  const [assetView,setAssetView]=useState<"all"|"duplicates"|"similar"|"related">("all");
  const [assetYear,setAssetYear]=useState<number|null>(null);
  const active=useRef<AbortController|null>(null);
+ const usageRequest=useRef<string|null>(null);
+ const [accessError,setAccessError]=useState("");
 
  useEffect(()=>{
    setHydrated(true);
@@ -87,6 +90,7 @@ export default function OriginalsWorkbench({tool,initialLimitMiB}:{tool:Original
  function select(input:File[]){
    try{
      verifyFileBatch(input);setFiles(input);setResults([]);setDelivery(null);setAssets(null);setAssetYear(null);setAssetView("all");setError("");
+     usageRequest.current=null;setAccessError("");
    }catch(e){setError(e instanceof Error?e.message:"FILE_INVALID");}
  }
  useIncomingToolFiles(select);
@@ -99,11 +103,17 @@ export default function OriginalsWorkbench({tool,initialLimitMiB}:{tool:Original
  async function execute(){
    if(active.current||!files.length)return;
    const controller=new AbortController();
-   active.current=controller;setBusy(true);setError("");setProgress("");setResults([]);
+   active.current=controller;setBusy(true);setError("");setAccessError("");setProgress("");setResults([]);
    const started=Date.now();
    let outputBytes=0, failure:null|string=null;
    const update=(a:number,b:number)=>setProgress(a+" / "+b);
+   let claimed=false;
    try{
+     const selectedRecipe=tool==="fusion"?validateRecipe(recipe):null;
+     usageRequest.current??=crypto.randomUUID();
+     await claimToolStart(originalsUsageSlug(tool),1,usageRequest.current);
+     claimed=true;
+     controller.signal.throwIfAborted();
      if(tool==="inspector"){
        const byteLimit=Math.round(limit*mb);
        const result=await runOriginalsJob<DeliveryFileReport[]>({operation:"delivery",files,byteLimit},controller.signal,update);
@@ -118,7 +128,7 @@ export default function OriginalsWorkbench({tool,initialLimitMiB}:{tool:Original
        setParent(snapshot.id);setSnapshots(await listSnapshots());outputBytes=file.size;
        setRightVersion(snapshot.id);
      }else{
-       let task:Recipe=recipe;
+       let task:Recipe=selectedRecipe??recipe;
        if(tool==="universal-fit"){
          const fit:RecipeStep[]=sizes.map(index=>{
            const [,width,height]=availableSizes[index];
@@ -130,11 +140,18 @@ export default function OriginalsWorkbench({tool,initialLimitMiB}:{tool:Original
        outputBytes=output.reduce((total,file)=>total+file.size,0);
        setResults(output);
      }
-   }catch(e){failure=e instanceof Error?e.message:"JOB_FAILED";setError(failure);}
+     usageRequest.current=null;
+   }catch(e){
+     failure=e instanceof Error?e.message:"JOB_FAILED";
+     if(e instanceof ToolAccessError){setAccessError(e.code);setError(toolAccessMessage(lang,e.code));}
+     else setError(failure);
+   }
    finally{
      active.current=null;setBusy(false);
-     await recordOriginalsJob({id:crypto.randomUUID(),tool,started,elapsed:Date.now()-started,inputBytes:files.reduce((sum,file)=>sum+file.size,0),outputBytes,error:failure}).catch(()=>{});
-     await listOriginalsHistory().then(setHistory).catch(()=>{});
+     if(claimed){
+       await recordOriginalsJob({id:crypto.randomUUID(),tool,started,elapsed:Date.now()-started,inputBytes:files.reduce((sum,file)=>sum+file.size,0),outputBytes,error:failure}).catch(()=>{});
+       await listOriginalsHistory().then(setHistory).catch(()=>{});
+     }
    }
  }
  async function restore(snapshot:Snapshot){
@@ -179,6 +196,8 @@ export default function OriginalsWorkbench({tool,initialLimitMiB}:{tool:Original
      {progress&&<span role="status">{progress}</span>}
    </section>
    {error&&<p className={box+" text-red-700"} role="alert">{errorLabels[error]||error}</p>}
+   {accessError==="LOGIN_REQUIRED"&&<a className={button} target="_blank" rel="noopener noreferrer" href={`/account?next=${encodeURIComponent("/tools/originals/"+tool)}`}>{lang==="zh"?"登录后在此重试":"Sign in, then retry here"}</a>}
+   {["DAILY_TOOL_FREE_USED","TOOL_PASS_REQUIRED"].includes(accessError)&&<a className={button} href="/tools/pass">{lang==="zh"?"查看全场实用工具包":"View ToolPass"}</a>}
    {tool==="fusion"&&<section className={box+" space-y-3"}>
      <h2 className="font-semibold">工作流与模板</h2>
      <div className="flex flex-wrap gap-2">

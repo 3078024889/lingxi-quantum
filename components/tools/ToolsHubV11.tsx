@@ -4,6 +4,7 @@ import Link from "next/link";
 import {useEffect,useMemo,useRef,useState} from "react";
 import {coreToolSurface,coreToolIcon} from "@/lib/tools/core-workspaces";
 import OriginalsCards from "./OriginalsCards";
+import {ORIGINALS_VISIBLE} from "@/lib/tools/originals/catalog";
 import {publicToolSurface,type PublicToolSurfaceItem} from "@/lib/tools/public-surface";
 import {useLingxiLang,type LingxiLang} from "@/lib/lingxi-i18n";
 import {toolTitle} from "@/lib/tools/card-i18n";
@@ -119,7 +120,7 @@ export default function ToolsHubV11({initialSearch={}}:{initialSearch?:Search}){
      <button className={styles.primary} type="submit">{labels("search")}</button>
     </form>
     <div className={styles.chips} role="group" aria-label={labels("help")}>
-     {process.env.NODE_ENV!=="production"&&<Link href="#lingxifield-originals">{lang==="zh"?"灵犀场原创":"Originals"}</Link>}
+     {ORIGINALS_VISIBLE&&<Link href="#lingxifield-originals">{lang==="zh"?"灵犀场原创":"Originals"}</Link>}
      {TOOL_DISPLAY_CATEGORIES.map(id=><button type="button" key={id} disabled={!ready} onClick={()=>setCategory(id)} aria-pressed={category===id}>{toolCategoryLabel(lang,id)}</button>)}
     </div>
     <div className={styles.filters}>
@@ -130,7 +131,7 @@ export default function ToolsHubV11({initialSearch={}}:{initialSearch?:Search}){
     </div>
    </section>
 
-   {process.env.NODE_ENV!=="production"&&!q.trim()&&category==="all"&&!freeOnly&&<OriginalsCards lang={lang}/>}
+   {ORIGINALS_VISIBLE&&!q.trim()&&category==="all"&&!freeOnly&&<OriginalsCards lang={lang}/>}
    <RecentTools/>
 
    <section id="tool-results" className={styles.results} aria-labelledby="tools-directory-heading">

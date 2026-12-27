@@ -8,6 +8,9 @@ import {publicToolBySlug} from "@/lib/tools/platform/tool-registry";
 import {isSameOriginWithInternationalBackup} from "@/lib/sasi/request-security";
 import {enforceAbuseGuard} from "@/lib/security/abuse-guard";
 import {toolPassBackendReady} from "@/lib/tools/commerce/tool-server-receipt";
+import {isOriginalsUsageSlug,ORIGINALS_VISIBLE} from "@/lib/tools/originals/catalog";
+import {trustedClientIp} from "@/lib/security/trusted-client-ip";
+import {createHmac} from "node:crypto";
 
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
@@ -33,8 +36,22 @@ export async function POST(req:NextRequest){
  const toolSlug=quotaToolSlug(String(input?.toolSlug||""));
  const requestId=String(input?.requestId||"");
  const units=Number(input?.units);
- if(!validTool(toolSlug)||!UUID.test(requestId)||!Number.isSafeInteger(units)||units<1||units>1000)
+ const originals=ORIGINALS_VISIBLE&&isOriginalsUsageSlug(toolSlug);
+ if(!(originals||validTool(toolSlug))||!UUID.test(requestId)||!Number.isSafeInteger(units)||units<1||units>1000||(originals&&units!==1))
    return NextResponse.json({error:"INVALID_TOOL_USE"},{status:400});
+ if(originals){
+  const ip=trustedClientIp(req);
+  const secret=process.env.LINGXIFIELD_PRIVACY_HASH_SECRET;
+  if(ip==="unknown"||!secret)return respond({error:"TOOL_ACCESS_UNAVAILABLE"},503);
+  const limited=await enforceAbuseGuard(req,{scope:"tool-pass-use",userId:user.id,accountLimit:500,ipLimit:2000});
+  if(!limited.ok)return respond({error:limited.error},limited.status);
+  const {data,error}=await createAdminClient().rpc("lingxi_claim_tool_use",{
+   p_request_id:requestId,p_user_id:user.id,p_ip_hash:createHmac("sha256",secret).update("originals:"+ip).digest("hex"),
+   p_tool_slug:toolSlug,p_units:units
+  });
+  if(error||!data)return respond({error:"TOOL_ACCESS_UNAVAILABLE"},503);
+  return respond(data,data.ok?200:data.error==="DAILY_TOOL_FREE_USED"||data.error==="TOOL_PASS_REQUIRED"?402:409);
+ }
  const currentDevice=device(req);
  if(currentDevice.token)return respond({error:"DEVICE_SESSION_READY"},409,currentDevice.token);
  const limited=await enforceAbuseGuard(req,{scope:"tool-pass-use",userId:user.id,accountLimit:500,ipLimit:2000});
