@@ -56,7 +56,7 @@ test("PDF comparison can be stopped during loading and restarted with the same f
   await expect(area.getByText("Comparison stopped. You can start again with the same files.")).toBeVisible({timeout:40000});
   await expect(area.getByRole("button",{name:"Save file",exact:true})).toHaveCount(0);
   await compare.click();
-  await expect(area.getByText("Compared 1 pages. 0 pages differ.")).toBeVisible({timeout:45000});
+  await expect(area.getByText("Compared 1 pages. 0 pages differ.",{exact:true})).toBeVisible({timeout:45000});
   const download=page.waitForEvent("download");
   await area.getByRole("button",{name:"Save file",exact:true}).click();
   expect(await readFile((await (await download).path())!,"utf8")).toContain("0 pages differ.");
