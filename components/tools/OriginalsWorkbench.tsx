@@ -1,9 +1,10 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
+import Link from "next/link";
 import {ORIGINALS_TOOLS,originalsUsageSlug,type OriginalsTool} from "@/lib/tools/originals/catalog";
 import {claimToolStart,ToolAccessError,toolAccessMessage} from "@/lib/tools/commerce/tool-start-client";
 import {runOriginalsJob} from "@/lib/tools/originals/local-job";
-import {cleanLocalName,verifyFileBatch} from "@/lib/tools/originals/file-policy";
+import {cleanLocalName,fingerprintFile,verifyFileBatch} from "@/lib/tools/originals/file-policy";
 import {validateRecipe,type Recipe,type RecipeStep} from "@/lib/tools/originals/recipe-contract";
 import {DELIVERY_RULES_VERSION,type DeliveryFileReport} from "@/lib/tools/originals/delivery-inspection";
 import type {scanAssets} from "@/lib/tools/originals/asset-scan";
@@ -166,8 +167,9 @@ export default function OriginalsWorkbench({tool,initialLimitMiB,initialLang}:{t
    if(active.current)return;
    const controller=new AbortController();active.current=controller;setBusy(true);setError("");
    try{
-     const result=await runOriginalsJob<{sha256:string}>({operation:"identify",file:snapshot.file},controller.signal);
-     if(result.sha256!==snapshot.sha256)throw Error("SNAPSHOT_INTEGRITY_FAILED");
+     const digest=await fingerprintFile(snapshot.file);
+     if(controller.signal.aborted)throw Error("JOB_CANCELLED");
+     if(digest!==snapshot.sha256)throw Error("SNAPSHOT_INTEGRITY_FAILED");
      saveLocal(snapshot.file,snapshot.name);
    }catch(e){setError(e instanceof Error?e.message:"RESTORE_FAILED");}
    finally{active.current=null;setBusy(false);}
@@ -223,7 +225,7 @@ export default function OriginalsWorkbench({tool,initialLimitMiB,initialLang}:{t
    </section>
    {error&&<p className={box+" text-red-700"} role="alert" data-error-code={accessError||(/^[A-Z_]{3,64}$/.test(error)?error:"JOB_FAILED")}>{accessError?error:formatError(error)}</p>}
    {accessError==="LOGIN_REQUIRED"&&<a className={button} target="_blank" rel="noopener noreferrer" href={`/account?next=${encodeURIComponent("/tools/originals/"+tool)}`}>{t("登录后在此重试")}</a>}
-   {["DAILY_TOOL_FREE_USED","TOOL_PASS_REQUIRED"].includes(accessError)&&<a className={button} href="/tools/pass">{t("查看全场实用工具包")}</a>}
+   {["DAILY_TOOL_FREE_USED","TOOL_PASS_REQUIRED"].includes(accessError)&&<Link className={button} href={lang==="zh"?"/tools/pass":`/tools/pass?lang=${lang}`}>{t("查看全场实用工具包")}</Link>}
    {tool==="fusion"&&<section className={box+" space-y-3"}>
      <h2 className="font-semibold">{t("工作流与模板")}</h2>
      <div className="flex flex-wrap gap-2">

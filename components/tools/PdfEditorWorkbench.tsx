@@ -167,15 +167,25 @@ export default function PdfEditorWorkbench({signingOnly=false}:{signingOnly?:boo
   const page=await pdf.getPage(pageNumber),bounds=page.getViewport({scale:1});
   const scale=pdfEditorPreviewScale(bounds.width,bounds.height,window.devicePixelRatio||1,"editor");
   const result=await renderPdfPage(pdf,pageNumber,scale);
-  const nativeText=signingOnly?[]:await page.getTextContent().then((content:any)=>pdfNativeTextRegions(content,page.getViewport({scale:1}))).catch(()=>[]);
-  const nativeImages=!signingOnly?await import("@/lib/tools/pdf-native/native-image-edit").then(async m=>m.locateEditableNativeImages(new Uint8Array(await f.arrayBuffer()),pageNumber-1)).catch(()=>[]):[];
-  if(ticket===renderRevision.current){
+  try{
+   if(ticket!==renderRevision.current)return;
    setPageImage(result.canvas.toDataURL("image/png"));
-   setSourceTextRegions(nativeText);
-   setSourceImageRegions(nativeImages);
    setPageImageSize({width:result.canvas.width,height:result.canvas.height});
+  }finally{
+   result.canvas.width=result.canvas.height=1;
   }
-  result.canvas.width=result.canvas.height=1;
+  if(signingOnly)return;
+  await Promise.all([
+   page.getTextContent().then((content:any)=>{
+    if(ticket===renderRevision.current)setSourceTextRegions(pdfNativeTextRegions(content,bounds));
+   }).catch(()=>{}).finally(()=>{
+    if(ticket===renderRevision.current)setRendering(false);
+   }),
+   import("@/lib/tools/pdf-native/native-image-edit").then(async m=>{
+    const images=await m.locateEditableNativeImages(new Uint8Array(await f.arrayBuffer()),pageNumber-1);
+    if(ticket===renderRevision.current)setSourceImageRegions(images);
+   }).catch(()=>{}),
+  ]);
  }catch{
   if(ticket===renderRevision.current){setPageImage("");setError("previewError")}
  }finally{
@@ -452,7 +462,7 @@ export default function PdfEditorWorkbench({signingOnly=false}:{signingOnly?:boo
  finally{try{await pdf?.destroy?.()}catch{}setBusy(false)}
 }
  // PDF_PAID_TASK_RESET_V46
- async function resetPaidTask(){const old=draftId;setSignInFile(null);setConversionRetry(null);setDraftSaved(false);setFile(null);setPages(0);setDraftId("");setAuthorizedDraftId("");setOverlays([]);setSourceImageRegions([]);setEditingTextId(null);setSelectedPage(1);setSelectedPageInput("1");setText("");setError("");setPageRange("");setStamp(null);setInkPreview(null);setInkError("");setPageImage("");setPreviewImages([]);setPreviewNote("");setSeamNote("");if(old)await deletePaidTaskDraft(old).catch(()=>{});try{const u=new URL(location.href);u.searchParams.delete("resumeQuote");u.searchParams.delete("resumeDraft");history.replaceState(null,"",u.pathname+(u.search?u.search:"")+u.hash)}catch{}}
+ async function resetPaidTask(){const old=draftId;renderRevision.current++;recognitionAbort.current?.abort();setRendering(false);setSourceTextRegions([]);setSignInFile(null);setConversionRetry(null);setDraftSaved(false);setFile(null);setPages(0);setDraftId("");setAuthorizedDraftId("");setOverlays([]);setSourceImageRegions([]);setEditingTextId(null);setSelectedPage(1);setSelectedPageInput("1");setText("");setError("");setPageRange("");setStamp(null);setInkPreview(null);setInkError("");setPageImage("");setPreviewImages([]);setPreviewNote("");setSeamNote("");if(old)await deletePaidTaskDraft(old).catch(()=>{});try{const u=new URL(location.href);u.searchParams.delete("resumeQuote");u.searchParams.delete("resumeDraft");history.replaceState(null,"",u.pathname+(u.search?u.search:"")+u.hash)}catch{}}
  async function buildExport(){return {blob:blobBytes(await build()),name:`lingxifield-${file?.name||"edited.pdf"}`}}
  async function exportNow(){setBusy(true);setError("");try{const result=await buildExport();setOutput(result);pendingDownload.current=result;await savePaidTaskDraft({id:resultKey,toolId:resultKey,file:result.blob,fileName:result.name,fileType:result.blob.type,state:{ready:true}}).catch(()=>{});setDoneNote(deliveryText(lang,"ready"))}catch(e){setError(plainText(lang,"fileError"));throw e}finally{setBusy(false)}}
  async function saveLocalPdf(){
