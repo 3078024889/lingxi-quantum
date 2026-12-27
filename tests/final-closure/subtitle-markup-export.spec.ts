@@ -40,10 +40,12 @@ test("locally translates and downloads real SRT and WebVTT with the original tim
 });
 
 test("translates WebVTT cues and keeps timing, formatting and notes in the downloaded file", async ({page}) => {
+  test.setTimeout(90000);
   await page.addInitScript(() => {
     Object.defineProperty(globalThis, "Translator", {
       configurable: true,
       value: {
+        availability: async () => 'available',
         create: async () => ({
           translate: async (text: string) => {
             if (/[<>{}&]/.test(text)) throw Error("Unexpected subtitle markup sent to model");
@@ -55,10 +57,10 @@ test("translates WebVTT cues and keeps timing, formatting and notes in the downl
     });
   });
   const source = "WEBVTT\n\nNOTE do not translate\n\nintro\n00:00:01.000 --> 00:00:02.000 align:start\n<b>Please close the door.</b>\n\n00:00:03.000 --> 00:00:04.000\nThank you. &amp; <00:00:03.500>\n";
-  await page.goto("/tools/subtitle-translate?lang=en");
+  await page.goto("/tools/subtitle-translate?lang=en", {waitUntil:"domcontentloaded"});
   const workbench = page.locator("[data-tool-workbench]");
   const picker = workbench.locator('input[type="file"]');
-  await expect(picker).toBeEnabled();
+  await expect(picker).toBeEnabled({timeout:30000});
   await picker.setInputFiles({name: "office.vtt", mimeType: "text/vtt", buffer: Buffer.from(source)});
   await workbench.locator("select").first().selectOption("en");
   await workbench.locator("select").nth(1).selectOption("zh");

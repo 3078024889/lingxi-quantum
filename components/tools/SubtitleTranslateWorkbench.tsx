@@ -6,8 +6,9 @@ import LxText from '@/components/LxText';
 import FileDropzone from './FileDropzone';
 import PaidActionButton from './PaidActionButton';
 import {isFreeTranslationAcceptanceTool} from '@/lib/tools/commerce/free-acceptance';
-import {TOOL_PASS_ENFORCED} from '@/lib/tools/commerce/tool-start-client';
+import {claimToolStart,TOOL_PASS_ENFORCED,ToolAccessError,toolAccessMessage} from '@/lib/tools/commerce/tool-start-client';
 import ResultFileActions from './ResultFileActions';
+import ToolPassUpgradeLink from './ToolPassUpgradeLink';
 import {useLingxiLang} from '@/lib/lingxi-i18n';
 import {plainText} from '@/lib/tools/plain-copy';
 import {translateSubtitleLocal} from '@/lib/tools/autonomous/subtitle-local';
@@ -30,37 +31,84 @@ export default function SubtitleTranslateWorkbench(){
  const [files,setFiles]=useState<File[]>([]),[target,setTarget]=useState('en'),[source,setSource]=useState('zh'),[busy,setBusy]=useState(false),[out,setOut]=useState(''),[name,setName]=useState('translated.srt'),[charCount,setCharCount]=useState(0),[error,setError]=useState(''),[draftId,setDraftId]=useState(''),[draftReady,setDraftReady]=useState(false),[restored,setRestored]=useState(false),[needsLogin,setNeedsLogin]=useState(false),[delivered,setDelivered]=useState<{blob:Blob;name:string}|null>(null);
  const active=useRef<AbortController|null>(null);
  const authorizedFile=useRef<File|null>(null);
- const downloadAuthorized=isFreeTranslationAcceptanceTool('subtitle-translate')||
-  (TOOL_PASS_ENFORCED&&Boolean(files[0])&&files[0]===authorizedFile.current);
+ const exporting=useRef(false);
+ const [exportBusy,setExportBusy]=useState(false);
+ const [passRequired,setPassRequired]=useState(false);
+ const passDownload=TOOL_PASS_ENFORCED||isFreeTranslationAcceptanceTool('subtitle-translate');
  useEffect(()=>{const id=new URLSearchParams(location.search).get('resumeDraft');if(!id){setRestored(true);return}void loadPaidTaskDraft<any>(id).then(d=>{if(d?.toolId==='subtitle-translate'){setFiles(draftFiles(d).slice(0,1));setDraftId(id);setSource(d.state?.source||'zh');setTarget(d.state?.target||'en');setOut(d.state?.out||'');setName(d.state?.name||'translated.srt');setCharCount(Number(d.state?.charCount||0));}setRestored(true)}).catch(()=>{setRestored(true);setError(c[2])});return()=>active.current?.abort()},[]);
  async function persist(){if(!files[0]||!draftId)throw Error('NO_SUBTITLE_DRAFT');await savePaidTaskDraft({id:draftId,toolId:'subtitle-translate',files:files.slice(0,1),state:{source,target,out,name,charCount,online:false}})}
  useEffect(()=>{setDraftReady(false);if(!restored||!files[0]||!draftId)return;let live=true;const timer=setTimeout(()=>{void persist().then(()=>{if(live)setDraftReady(true)}).catch(()=>{if(live)setError(c[2])})},120);return()=>{live=false;clearTimeout(timer)}},[files,source,target,out,name,charCount,draftId,restored]);
- async function run(){if(!files[0]||busy)return;const controller=new AbortController();active.current=controller;setBusy(true);setError('');setOut('');setNeedsLogin(false);try{const text=await files[0].text();setCharCount(text.length);let translated:string;
-   translated=await translateSubtitleLocal(text,target,source,controller.signal);
-   controller.signal.throwIfAborted();setOut(translated);setName('translated-'+files[0].name)}catch(e){if(!controller.signal.aborted){const auth=e instanceof Error&&e.message==='AUTH_REQUIRED';setNeedsLogin(auth);setError(auth?c[3]:c[2])}}finally{active.current=null;setBusy(false)}}
+ async function authorizeDraft(file:File){
+  if(!TOOL_PASS_ENFORCED||file===authorizedFile.current)return;
+  // The draft ID identifies the original operation. The server checks the
+  // current account and device again before restoring its authorization.
+  await claimToolStart('subtitle-translate',1,draftId);
+  authorizedFile.current=file;
+ }
+ function showFailure(error:unknown){
+  const code=error instanceof ToolAccessError?error.code:null;
+  setNeedsLogin(code==='LOGIN_REQUIRED');
+  setPassRequired(code==='DAILY_TOOL_FREE_USED'||code==='TOOL_PASS_REQUIRED');
+  setError(code==='LOGIN_REQUIRED'?c[3]:code?toolAccessMessage(lang,code):c[2]);
+ }
+ async function run(){
+  const file=files[0];
+  if(!file||active.current||exporting.current)return;
+  const controller=new AbortController();
+  active.current=controller;setBusy(true);setError('');setNeedsLogin(false);setPassRequired(false);
+  try{
+   await authorizeDraft(file);
+   controller.signal.throwIfAborted();
+   const text=await file.text();
+   const translated=await translateSubtitleLocal(text,target,source,controller.signal);
+   controller.signal.throwIfAborted();
+   setCharCount(text.length);setOut(translated);setName('translated-'+file.name);setDelivered(null);
+  }catch(error){if(!controller.signal.aborted)showFailure(error)}
+  finally{active.current=null;setBusy(false)}
+ }
  async function exportPaid(){if(!out)throw Error('SUBTITLE_RESULT_MISSING');const blob=new Blob([out],{type:name.toLowerCase().endsWith('.vtt')?'text/vtt':'application/x-subrip'});await downloadBlob(blob,name);setDelivered({blob,name})}
+ async function exportWithPass(){
+  if(exporting.current||active.current||!files[0])return;
+  exporting.current=true;setExportBusy(true);setError('');setNeedsLogin(false);setPassRequired(false);
+  try{
+   await authorizeDraft(files[0]);
+   await exportPaid();
+  }catch(error){showFailure(error)}
+  finally{exporting.current=false;setExportBusy(false)}
+ }
  function changeLanguage(setLanguage:(language:string)=>void,language:string){
-  setLanguage(language);setOut('');setDelivered(null);setError('');
+  setLanguage(language);setOut('');setDelivered(null);setError('');setNeedsLogin(false);setPassRequired(false);
  }
  return <div className="space-y-4">
   {delivered&&<ResultFileActions blob={delivered.blob} name={delivered.name}/>}
-  <FileDropzone accept=".srt,.vtt,text/plain" files={files} normalizeDocuments={false} maxSizeMB={1} onChange={n=>{authorizedFile.current=n[0]||null;setFiles(n.slice(0,1));setOut('');setDelivered(null);setCharCount(0);setError('');setDraftId(n[0]?newPaidTaskDraftId():'')}} disabled={busy||!restored} kind="subtitle"/>
-  <div className="grid gap-3 sm:grid-cols-2">{([['原语言',source,setSource],['目标语言',target,setTarget]] as const).map(([label,value,change])=><label className="text-sm" key={label}><ToolUiText text={label}/><select disabled={busy} value={value} onChange={e=>changeLanguage(change,e.target.value)} className="ml-2 rounded-xl border px-3 py-2">{Object.entries(LANGS).map(([id,name])=><option value={id} key={id}>{name}</option>)}</select></label>)}</div>
-  <p className="text-sm text-[var(--lx-muted)]">{lang==='zh'?'字幕文字在你的设备上翻译，不上传文字。首次使用需要下载语言包；翻译后可先查看内容再保存。':'Subtitle text is translated on your device. Language packs download on first use. Review the translation before saving.'}</p>
+  <FileDropzone accept=".srt,.vtt,text/plain" files={files} normalizeDocuments={false} maxSizeMB={1} onChange={(n,requestId)=>{authorizedFile.current=requestId?n[0]:null;setPassRequired(false);setNeedsLogin(false);setFiles(n.slice(0,1));setOut('');setDelivered(null);setCharCount(0);setError('');setDraftId(n[0]?(requestId||newPaidTaskDraftId()):'')}} disabled={busy||exportBusy||!restored} kind="subtitle"/>
+  <div className="grid gap-3 sm:grid-cols-2">{([['原语言',source,setSource],['目标语言',target,setTarget]] as const).map(([label,value,change])=><label className="text-sm" key={label}><ToolUiText text={label}/><select disabled={busy||exportBusy} value={value} onChange={e=>changeLanguage(change,e.target.value)} className="ml-2 rounded-xl border px-3 py-2">{Object.entries(LANGS).map(([id,name])=><option value={id} key={id}>{name}</option>)}</select></label>)}</div>
+  <p className="text-sm text-[var(--lx-muted)]"><LxText
+   zh="字幕在你的设备上翻译。首次使用需下载语言包。核对译文后即可保存。"
+   en="Subtitles are translated on your device. First use may download a language pack. Review the translation before saving."
+   ja="字幕は端末上で翻訳されます。初回は言語パックのダウンロードが必要な場合があります。翻訳を確認してから保存してください。"
+   ko="자막은 기기에서 번역됩니다. 처음에는 언어 팩을 내려받을 수 있습니다. 번역을 확인한 후 저장하세요."
+   fr="Les sous-titres sont traduits sur votre appareil. Un module de langue peut être téléchargé au premier usage. Relisez la traduction avant de l’enregistrer."
+   de="Untertitel werden auf deinem Gerät übersetzt. Bei der ersten Nutzung kann ein Sprachpaket geladen werden. Prüfe die Übersetzung vor dem Speichern."
+   es="Los subtítulos se traducen en tu dispositivo. El primer uso puede descargar un paquete de idioma. Revisa la traducción antes de guardarla."
+   pt="As legendas são traduzidas no seu dispositivo. O primeiro uso pode baixar um pacote de idioma. Revise a tradução antes de salvar."
+   ar="تُترجم الترجمة النصية على جهازك. قد يُنزّل التطبيق حزمة لغة عند الاستخدام الأول. راجع الترجمة قبل الحفظ."
+  /></p>
   {files.length>0&&source===target&&<p role="status"><ToolUiText text="原文语言和目标语言相同，请选择不同的目标语言。"/></p>}
-  {files.length>0&&<button disabled={busy||source===target} onClick={()=>void run()} className="rounded-xl border px-4 py-2 disabled:opacity-50">
+  {files.length>0&&<button disabled={busy||exportBusy||source===target} onClick={()=>void run()} className="rounded-xl border px-4 py-2 disabled:opacity-50">
    {busy?plainText(lang,'working'):<LxText zh="开始翻译" en="Start translation" ja="翻訳を開始" ko="번역 시작" fr="Lancer la traduction" de="Übersetzung starten" es="Iniciar traducción" pt="Iniciar tradução" ar="ابدأ الترجمة"/>}
   </button>}
   {busy&&<button onClick={()=>active.current?.abort()} className="ml-2 rounded-xl border px-4 py-2"><ToolUiText text="取消"/></button>}
   {out&&<>
    <textarea aria-label={plainText(lang,"text")} value={out} readOnly rows={12} className="w-full rounded-2xl border bg-[var(--lx-soft)] p-4 text-sm"/>
-   {downloadAuthorized
-    ?<button type="button" data-testid="acceptance-subtitle-download" onClick={()=>void exportPaid().catch(()=>setError(c[2]))} className="min-h-11 rounded-xl bg-[var(--lx-ink)] px-5 py-2.5 text-[var(--lx-bg)]">{lang==='zh'?'下载译文字幕':'Download translated subtitles'}</button>
+   {passDownload
+    ?<button type="button" data-testid="acceptance-subtitle-download" disabled={busy||exportBusy} onClick={()=>void exportWithPass()} className="min-h-11 rounded-xl bg-[var(--lx-ink)] px-5 py-2.5 text-[var(--lx-bg)]"><LxText zh="下载译文字幕" en="Download translated subtitles" ja="翻訳済み字幕をダウンロード" ko="번역 자막 다운로드" fr="Télécharger les sous-titres traduits" de="Übersetzte Untertitel herunterladen" es="Descargar subtítulos traducidos" pt="Baixar legendas traduzidas" ar="تنزيل الترجمة النصية المترجمة"/></button>
     :<>
      <p className="text-xs text-[var(--lx-muted)]"><ToolUiText text="源字幕约"/> {charCount.toLocaleString()} <ToolUiText text="字符；每 5,000 字符 ¥1 / $1。"/></p>
      <PaidActionButton toolId="subtitle-translate" quantity={Math.max(1,charCount)} draftId={draftId} draftReady={draftReady} beforePayment={persist} metadata={{source,target,characters:charCount}} onPaid={exportPaid} label="查看字幕导出价格"/>
     </>}
   </>}
   {error&&<p role="alert" className="text-sm text-[var(--lx-danger)]">{error}</p>}{needsLogin&&<Link target="_blank" rel="noreferrer" href="/account" className="underline">{c[4]} ↗</Link>}
+  {passRequired&&<ToolPassUpgradeLink/>}
  </div>;
 }

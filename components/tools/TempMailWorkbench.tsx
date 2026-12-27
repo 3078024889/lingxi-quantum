@@ -86,11 +86,11 @@ const remaining=useMemo(()=>box?Math.max(0,new Date(box.expiresAt).getTime()-now
  const refresh=useCallback(async (current:Box|null=boxRef.current)=>{
   if(!current||boxRef.current!==current||destroyedBoxIds.current.has(current.id))return;
   const version=++refreshVersion.current;
-  const r=await fetch(`/api/tools/temp-mail/inbox?id=${encodeURIComponent(current.id)}`,{cache:"no-store"});
-  const d=await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error(d.error||"INBOX_READ_FAILED");
+  const r=await fetch(`/api/tools/temp-mail/inbox?id=${encodeURIComponent(current.id)}`,{cache:"no-store"}).catch(()=>null);
+  const d=await r?.json().catch(()=>({}));
   // An in-flight poll must not resurrect a mailbox after the user destroys it.
   if(version!==refreshVersion.current||boxRef.current!==current||destroyedBoxIds.current.has(current.id))return;
+  if(!r?.ok)throw new Error(d?.error||"INBOX_READ_FAILED");
   if(d.expired){localStorage.removeItem("lingxifield:temp-mail");setBox(null);setMessages([]);return}
   setMessages(d.messages||[]);
   if(d.expiresAt&&d.expiresAt!==current.expiresAt){
@@ -110,23 +110,24 @@ const remaining=useMemo(()=>box?Math.max(0,new Date(box.expiresAt).getTime()-now
  const recover=useCallback(async ()=>{
   setRestoring(true);
   try{
-   const r=await fetch("/api/tools/temp-mail/recover",{cache:"no-store"});
-   const d=await r.json().catch(()=>({}));
-   if(r.ok&&d.box){
+   const r=await fetch("/api/tools/temp-mail/recover",{cache:"no-store"}).catch(()=>null);
+   const d=await r?.json().catch(()=>({}));
+   if(r?.ok&&d.box){
      setBox(d.box);
      localStorage.setItem("lingxifield:temp-mail",JSON.stringify(d.box));
      await refresh(d.box).catch(()=>{});
    }else{
      const raw=localStorage.getItem("lingxifield:temp-mail");
      if(raw){
-       const saved=JSON.parse(raw) as Box;
+       let saved:Box|null=null;
+       try{saved=JSON.parse(raw)}catch{localStorage.removeItem("lingxifield:temp-mail")}
        if(saved?.id&&new Date(saved.expiresAt).getTime()>Date.now()){
          setBox(saved);
          await refresh(saved).catch(()=>{});
        }else localStorage.removeItem("lingxifield:temp-mail");
      }
    }
-   await loadOwned();
+   await loadOwned().catch(()=>{});
   }finally{setRestoring(false)}
  },[loadOwned,refresh,setBox]);
  async function create(){

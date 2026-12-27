@@ -24,7 +24,7 @@ function fileMatchesAccept(file:File,accept:string){
   return rules.some(rule=>rule.startsWith(".")?ext===rule:rule.endsWith("/*")?mime.startsWith(rule.slice(0,-1)):mime===rule);
 }
 function fileIdentity(file:File){return`${file.name}\u0000${file.size}\u0000${file.lastModified}`}
-type Props={accept?:string;multiple?:boolean;maxFiles?:number;maxSizeMB?:number;files:File[];onChange:(files:File[])=>void;disabled?:boolean;kind?:"file"|"image"|"media"|"pdf"|"subtitle";append?:boolean;normalizeDocuments?:boolean;authorize?:boolean;picker?:{className:string;action:ReactNode}};
+type Props={accept?:string;multiple?:boolean;maxFiles?:number;maxSizeMB?:number;files:File[];onChange:(files:File[],localRequestId?:string)=>void;disabled?:boolean;kind?:"file"|"image"|"media"|"pdf"|"subtitle";append?:boolean;normalizeDocuments?:boolean;authorize?:boolean;picker?:{className:string;action:ReactNode}};
 type Preview={key:string;name:string;url:string};
 
 export default function FileDropzone({
@@ -76,6 +76,7 @@ export default function FileDropzone({
       const officeFiles=pdfDocumentMode?incoming.filter(isOfficeDocument):[];
       const uniqueOfficeFiles=[...new Map(officeFiles.map(file=>[fileIdentity(file),file])).values()];
       let toolSlug:string|null=null;
+      let localRequestId:string|undefined;
       if(TOOL_PASS_ENFORCED&&authorize){
         toolSlug=toolSlugFromPathname(location.pathname);
         if(!toolSlug)throw new ToolAccessError("INVALID_TOOL_USE");
@@ -93,7 +94,7 @@ export default function FileDropzone({
           const officeUnits=multiple&&append?uniqueOfficeFiles.length:officeFiles.length;
           const localUnits=newUnits-officeUnits;
           if(officeUnits>0&&newUnits>1)await checkToolBatchAllowance(toolSlug,newUnits);
-          if(localUnits>0)await claimToolStart(toolSlug,localUnits);
+          if(localUnits>0)localRequestId=(await claimToolStart(toolSlug,localUnits)).requestId;
           setAuthorizing(false);
         }
       }
@@ -116,7 +117,7 @@ export default function FileDropzone({
       if(!multiple&&unique.length>1){setError(plainText(lang,"oneFile"));return}
       if(multiple&&unique.length>maxFiles){setError(plainText(lang,"fileLimit",{count:maxFiles}));return}
       setError(null);
-      onChange(multiple?unique:unique.slice(0,1));
+      onChange(multiple?unique:unique.slice(0,1),localRequestId);
     }catch(e){
       setPassRequired(e instanceof ToolAccessError&&["DAILY_TOOL_FREE_USED","TOOL_PASS_REQUIRED"].includes(e.code));
       if(e instanceof ToolAccessError&&e.code==='LOGIN_REQUIRED')setLoginFiles(incoming);
