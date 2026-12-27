@@ -12,7 +12,7 @@ const required = [
   "package.json",
   "lib/seo/global-seo.ts",
   "lib/seo/search-intent-faq.ts",
-  "public/llms.txt",
+  "app/llms.txt/route.ts",
   "scripts/seo/growth/audit-seo-growth.mjs",
   "scripts/seo/growth/generate-llms-full.mjs",
   "scripts/seo/growth/indexnow-submit.mjs"

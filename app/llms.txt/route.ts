@@ -2,6 +2,7 @@ import {SIAI_DISCOVERY} from '@/lib/siai-search-discovery';
 import {GLOBAL_TOOL_CATALOG,SEO_LOCALES,SEO_TOPICS,SITE,localePath,type SeoLocale,type SeoTopic} from '@/lib/seo/global-seo';
 import {SERVICE_FACTS} from '@/lib/seo/service-facts';
 import {GEO_PAGE_IDS,GEO_TOOL_SLUGS,pageGeoFact,toolGeoFact} from '@/lib/seo/site-facts';
+import {originalsDiscoveryLines} from '@/lib/seo/originals';
 
 export const dynamic='force-static';
 export function GET(){
@@ -22,10 +23,11 @@ export function GET(){
  const lines=[
   '# 灵犀场 LINGXIFIELD',
   '',
-  `> LINGXIFIELD provides online tools for PDF, image, video and audio tasks, an official-source directory of AI models, and software listings with licensing and delivery information. The China homepage is https://lingxifield.cn/ and its regional model directory is https://lingxifield.cn/siai. Other public tool and guide canonical URLs are on https://lingxifield.com. Chinese URLs have no language prefix; localized public pages use en, ja, ko, fr, de, es, pt and ar.`,
+  `> LINGXIFIELD provides online tools for PDF, image, video and audio tasks, an official-source directory of AI models, and software listings with licensing and delivery information. The China homepage is https://lingxifield.cn/ and its regional model directory is https://lingxifield.cn/siai. The public guide directory is on https://lingxifield.com. Localized public pages use en, ja, ko, fr, de, es, pt and ar.`,
   '',
   '## Public pages',
   ...pages,
+  '- [Complete public tool and topic index](https://lingxifield.com/llms-full.txt).',
   '- [Announcements](https://lingxifield.com/announcements): dated service and product notices.',
   '- [Release information](https://lingxifield.com/release): WeChat Mini Program release version, changes and publication date.',
   '',
@@ -50,6 +52,7 @@ export function GET(){
   '- Batch Image Tools: resize and convert static JPG, PNG and WebP images, then download the batch. https://lingxifield.com/tools/batch-image',
   '- Batch PDF Workspace: apply document operations across multiple PDF files. https://lingxifield.com/tools/batch-pdf',
   ...tools,
+  ...originalsDiscoveryLines(),
   '',
   '## Topic pages',
   ...topics,

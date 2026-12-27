@@ -221,7 +221,7 @@ export default function OriginalsWorkbench({tool,initialLimitMiB,initialLang}:{t
      {busy&&<button type="button" className={button} onClick={()=>active.current?.abort()}>{t("取消")}</button>}
      {progress&&<span role="status">{progress}</span>}
    </section>
-   {error&&<p className={box+" text-red-700"} role="alert">{accessError?error:formatError(error)}</p>}
+   {error&&<p className={box+" text-red-700"} role="alert" data-error-code={accessError||(/^[A-Z_]{3,64}$/.test(error)?error:"JOB_FAILED")}>{accessError?error:formatError(error)}</p>}
    {accessError==="LOGIN_REQUIRED"&&<a className={button} target="_blank" rel="noopener noreferrer" href={`/account?next=${encodeURIComponent("/tools/originals/"+tool)}`}>{t("登录后在此重试")}</a>}
    {["DAILY_TOOL_FREE_USED","TOOL_PASS_REQUIRED"].includes(accessError)&&<a className={button} href="/tools/pass">{t("查看全场实用工具包")}</a>}
    {tool==="fusion"&&<section className={box+" space-y-3"}>

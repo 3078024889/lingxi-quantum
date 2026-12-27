@@ -20,10 +20,7 @@ const {buildSiteSitemap}=load('lib/seo/sitemap-build.ts');
 const {seoSiteForRequest,siaiLanguageAlternates}=load('lib/seo/siai-domain-policy.ts');
 const siaiPolicy=load('lib/siai-seo-policy.ts');
 const llmsSource=fs.readFileSync('app/llms.txt/route.ts','utf8');
-const publicLlms=fs.readFileSync('public/llms.txt','utf8');
-assert.match(publicLlms,/SASI Software Marketplace/,'public llms.txt must describe the live software marketplace');
-assert.match(publicLlms,/Software Licensing & Automatic Delivery/,'public llms.txt must describe automatic software delivery');
-assert.doesNotMatch(publicLlms,/AI 短剧|AI Short Drama Generator|网站构建|书本、学习与科研创作/,'public llms.txt must not promote retired creation-era modules');
+assert(!fs.existsSync(path.join(root,'public/llms.txt')),'a static file would conflict with the llms.txt route');
 assert.match(llmsSource,/SASI Software Marketplace/,'llms.txt must describe the live software marketplace');
 assert.doesNotMatch(llmsSource,/Retired short-drama|website-generation and knowledge-agent/,'llms.txt must not promote retired creation-era product names');
 const sitemap=buildSiteSitemap(seo.SITE,true);
@@ -34,7 +31,17 @@ assert.equal(siaiPolicy.siaiLandingShouldIndex({NODE_ENV:'development'}),false,'
 assert.equal(siaiPolicy.siaiLandingShouldIndex({NODE_ENV:'development',VERCEL_ENV:'production'}),true,'explicit Vercel production remains indexable');
 assert.equal(siaiPolicy.siaiSeoEnabled({NODE_ENV:'production',SIAI_MAIN_INDEX_READY:'1'}),true,'Cloudflare/ECS production may index only when the evidence gate is enabled');
 assert.equal(siaiPolicy.siaiSeoEnabled({NODE_ENV:'production',VERCEL_ENV:'preview',SIAI_MAIN_INDEX_READY:'1'}),false,'preview deployments never index SIAI details');
-assert.deepEqual(cnSitemap.map(x=>x.url),['https://lingxifield.cn/siai']);
+assert.deepEqual(cnSitemap.filter(row=>!row.url.includes('/tools/originals/')).map(row=>row.url),
+ ['https://lingxifield.cn/','https://lingxifield.cn/siai']);
+const originals=[...cnSitemap,...sitemap].filter(row=>row.url.includes('/tools/originals/'));
+const originalsEnabled=process.env.NEXT_PUBLIC_LX_ORIGINALS_RELEASE==='true'&&process.env.NEXT_PUBLIC_TOOL_PASS_ENFORCED==='true';
+assert.equal(originals.length,originalsEnabled?45:0);
+for(const row of originals){
+ const urls=Object.values(row.alternates.languages);
+ assert.equal(urls.length,10);
+ assert(urls.includes(row.url));
+ for(const alternate of urls)assert(originals.some(other=>other.url===alternate));
+}
 assert.equal(seoSiteForRequest('lingxifield.cn'),'https://lingxifield.cn');
 assert.equal(seoSiteForRequest('www.lingxifield.cn'),'https://lingxifield.cn');
 assert.equal(seoSiteForRequest('lingxifield.com','lingxifield.cn'),'https://lingxifield.cn');

@@ -13,7 +13,7 @@ const mustExist = [
   "components/seo/GlobalSeoJsonLd.tsx",
   "lib/seo/search-intent-faq.ts",
   "lib/seo/search-tool-metadata.ts",
-  "public/llms.txt",
+  "app/llms.txt/route.ts",
   "lib/seo/site-domains.ts",
 ];
 let failed = false;
@@ -32,7 +32,6 @@ const localePage = read("app/[locale]/tools/[slug]/page.tsx");
 const facts = read("components/seo/ToolFacts.tsx");
 const jsonld = read("components/seo/GlobalSeoJsonLd.tsx");
 const domains = read("lib/seo/site-domains.ts");
-const llms = read("public/llms.txt");
 
 if (layout.includes('href="/llms.txt"') && layout.includes('rel="describedby"')) pass("llms.txt is advertised in the document head");
 else fail("missing llms.txt describedby link");

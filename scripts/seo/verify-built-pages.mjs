@@ -63,7 +63,8 @@ async function run(){
   alternate(page,"en","https://lingxifield.com/en/siai");
   assert(!/noindex/i.test(String(page.headers["x-robots-tag"]??"")),host+" noindex header");
   assert(!/rel=["']?canonical/i.test(String(page.headers["link"]??"")),host+" conflicting HTTP canonical");
-  if(host==="lingxifield.cn")assert.deepEqual(urls,[site+"/siai"],"CN sitemap contains mirrored duplicate paths");
+  if(host==="lingxifield.cn")assert.deepEqual(urls.filter(url=>!url.includes("/tools/originals/")),
+    [site+"/",site+"/siai"],"CN sitemap contains mirrored duplicate paths");
   console.log("SSR SEO PASS",host,"sitemap URLs",urls.length);
  }
  const cases=[

@@ -69,8 +69,8 @@ export async function enforceAbuseGuard(
       ? null
       : Math.max(1, Math.min(100000, Math.floor(options.accountLimit)));
 
-  const ip=options.ipSource==="originals"?trustedOriginalsIp(request):trustedClientIp(request);
-  const ipKey = `abuse:${scope}:ip:${digest(ip)}`;
+  const clientAddress=options.ipSource==="originals"?trustedOriginalsIp(request):trustedClientIp(request);
+  const ipKey = `abuse:${scope}:ip:${digest(clientAddress)}`;
   const ip = await bucket(ipKey, ipLimit, windowSeconds);
   if (ip.unavailable) return { ok: false, status: 503, error: "ABUSE_GUARD_UNAVAILABLE" };
   if (!ip.ok) return { ok: false, status: 429, error: "RATE_LIMITED" };

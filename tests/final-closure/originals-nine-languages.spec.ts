@@ -34,6 +34,13 @@ for(const [lang,pickerLabel,runLabel,exportLabel] of cases){
   await originals.locator('a[href^="/tools/originals/inspector"]').click();
   const picker=page.getByLabel(pickerLabel,{exact:true});
   await expect(picker).toBeEnabled({timeout:45000});
+  const path="/tools/originals/inspector";
+  const canonical=lang==="zh"?`https://lingxifield.cn${path}`:`https://lingxifield.com${path}?lang=${lang}`;
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href",canonical);
+  await expect(page.locator(`link[rel="alternate"][hreflang="${lang==="zh"?"zh-CN":lang}"]`)).toHaveAttribute("href",canonical);
+  await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute("href",`https://lingxifield.com${path}?lang=en`);
+  const schema=await page.locator('script[type="application/ld+json"]').allTextContents();
+  expect(schema.map(text=>JSON.parse(text)).some(item=>item["@type"]==="WebApplication"&&item.url===canonical)).toBe(true);
   if(lang==="ar")await expect(picker.locator('xpath=ancestor::*[@dir="rtl"]').first()).toBeVisible();
   const pdf=await PDFDocument.create();
   pdf.addPage();
