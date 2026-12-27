@@ -2,7 +2,8 @@ import type {MetadataRoute} from "next";
 import {GLOBAL_TOOL_CATALOG,SEO_LOCALES,SEO_TOPICS,localePath,languageAlternates,type SeoLocale} from "./global-seo";
 import {CHINA_SITE,PRIMARY_SITE} from "./site-domains";
 import {homeLanguageAlternates,siaiLanguageAlternates} from "./siai-domain-policy";
-import {ORIGINALS_PUBLISHED,ORIGINALS_TOOLS} from "../tools/originals/catalog";
+import {ORIGINALS_PUBLISHED,ORIGINALS_TOOLS,type OriginalsTool} from "../tools/originals/catalog";
+import {originalsCanonical,originalsLanguageUrls} from "./originals";
 
 /**
  * Keep two independently verified sitemap hosts consistent with their canonical signals.
@@ -37,7 +38,10 @@ export function buildSiteSitemap(site:string,siaiIndexable:boolean):MetadataRout
   // Only pages responding with their own public content belong in the XML sitemap.
   // Retired SASI creation routes and the old marketplace root redirect; only canonical public pages are listed.
   if(ORIGINALS_PUBLISHED){
-    for(const tool of Object.keys(ORIGINALS_TOOLS))rows.push({url:PRIMARY_SITE+"/tools/originals/"+tool});
+    for(const tool of Object.keys(ORIGINALS_TOOLS) as OriginalsTool[]){
+      const alternates={languages:originalsLanguageUrls(tool)};
+      for(const locale of Object.keys(SEO_LOCALES) as SeoLocale[])rows.push({url:originalsCanonical(tool,locale),alternates});
+    }
   }
   for(const path of ["/tools/pass","/sasi","/sasi/delivery","/about","/privacy","/terms","/refunds","/legal/sasi","/release","/announcements","/partners"])
     rows.push({url:PRIMARY_SITE+path});

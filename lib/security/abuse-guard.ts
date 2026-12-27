@@ -2,7 +2,7 @@ import "server-only";
 
 import { createHash } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
-import {trustedClientIp} from "@/lib/security/trusted-client-ip";
+import {trustedClientIp,trustedOriginalsIp} from "@/lib/security/trusted-client-ip";
 
 export type AbuseGuardOptions = {
   scope: string;
@@ -10,13 +10,12 @@ export type AbuseGuardOptions = {
   accountLimit?: number;
   ipLimit: number;
   windowSeconds?: number;
+  ipSource?:"originals";
 };
 
 export type AbuseGuardResult =
   | { ok: true }
   | { ok: false; status: 429 | 503; error: "RATE_LIMITED" | "ABUSE_GUARD_UNAVAILABLE" };
-
-function clientIp(request: Request) { return trustedClientIp(request); }
 
 function digest(value: string) {
   return createHash("sha256").update(value).digest("hex");
@@ -70,7 +69,8 @@ export async function enforceAbuseGuard(
       ? null
       : Math.max(1, Math.min(100000, Math.floor(options.accountLimit)));
 
-  const ipKey = `abuse:${scope}:ip:${digest(clientIp(request))}`;
+  const ip=options.ipSource==="originals"?trustedOriginalsIp(request):trustedClientIp(request);
+  const ipKey = `abuse:${scope}:ip:${digest(ip)}`;
   const ip = await bucket(ipKey, ipLimit, windowSeconds);
   if (ip.unavailable) return { ok: false, status: 503, error: "ABUSE_GUARD_UNAVAILABLE" };
   if (!ip.ok) return { ok: false, status: 429, error: "RATE_LIMITED" };

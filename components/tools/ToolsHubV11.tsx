@@ -5,8 +5,9 @@ import {useEffect,useMemo,useRef,useState} from "react";
 import {coreToolSurface,coreToolIcon} from "@/lib/tools/core-workspaces";
 import OriginalsCards from "./OriginalsCards";
 import {ORIGINALS_VISIBLE} from "@/lib/tools/originals/catalog";
+import {originalsCopy} from "@/lib/tools/originals/copy";
 import {publicToolSurface,type PublicToolSurfaceItem} from "@/lib/tools/public-surface";
-import {useLingxiLang,type LingxiLang} from "@/lib/lingxi-i18n";
+import {isLingxiLang,useLingxiLang,type LingxiLang} from "@/lib/lingxi-i18n";
 import {toolTitle} from "@/lib/tools/card-i18n";
 import {toolCategoryLabel,toolHubCopy,toolCardLine} from "@/lib/tools/hub-copy-v1470";
 import {TOOL_DISPLAY_CATEGORIES,toolDisplayCategories,type ToolDisplayCategory} from "@/lib/tools/display-taxonomy";
@@ -51,7 +52,7 @@ const featuredHrefs = new Set(featured.map(tool=>tool.href));
 const localized = GLOBAL_TOOL_CATALOG.filter(tool=>tool.slug!=="image-to-pdf-pro");
 
 export default function ToolsHubV11({initialSearch={}}:{initialSearch?:Search}){
- const {lang,t}=useLingxiLang();
+ const {lang,t}=useLingxiLang(isLingxiLang(initialSearch.lang)?initialSearch.lang:undefined);
  const labels=(key:keyof typeof COPY)=>COPY[key][lang];
  const initialCategory=TOOL_DISPLAY_CATEGORIES.find(id=>id===initialSearch.category)??"all";
  const [q,setQ]=useState(typeof initialSearch.q==="string"?initialSearch.q.slice(0,160):"");
@@ -120,7 +121,7 @@ export default function ToolsHubV11({initialSearch={}}:{initialSearch?:Search}){
      <button className={styles.primary} type="submit">{labels("search")}</button>
     </form>
     <div className={styles.chips} role="group" aria-label={labels("help")}>
-     {ORIGINALS_VISIBLE&&<Link href="#lingxifield-originals">{lang==="zh"?"灵犀场原创":"Originals"}</Link>}
+     {ORIGINALS_VISIBLE&&<Link href="#lingxifield-originals">{originalsCopy(lang,"灵犀场原创")}</Link>}
      {TOOL_DISPLAY_CATEGORIES.map(id=><button type="button" key={id} disabled={!ready} onClick={()=>setCategory(id)} aria-pressed={category===id}>{toolCategoryLabel(lang,id)}</button>)}
     </div>
     <div className={styles.filters}>

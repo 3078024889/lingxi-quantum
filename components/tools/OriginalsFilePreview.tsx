@@ -1,7 +1,10 @@
 "use client";
 import {useEffect,useState} from "react";
+import {useLingxiLang} from "@/lib/lingxi-i18n";
+import {originalsCopy} from "@/lib/tools/originals/copy";
 
 export default function OriginalsFilePreview({file,mode="contain",focalX=.5,focalY=.5,className="",pdfPage}:{file:File;mode?:"cover"|"contain";focalX?:number;focalY?:number;className?:string;pdfPage?:number}){
+ const {lang}=useLingxiLang();
  const [url,setUrl]=useState("");
  const image=/^image\/(?:jpeg|png|gif|webp)$/i.test(file.type);
  const pdf=Boolean(pdfPage&&(/\.pdf$/i.test(file.name)||file.type==="application/pdf"));
@@ -30,6 +33,6 @@ export default function OriginalsFilePreview({file,mode="contain",focalX=.5,foca
  return <div className={"flex min-h-24 flex-col items-center justify-center overflow-hidden rounded-xl bg-[var(--lx-soft)] p-2 "+className}>
    {url?<img src={url} alt={file.name} className="h-full w-full min-h-0" style={{objectFit:mode,objectPosition:`${focalX*100}% ${focalY*100}%`}}/>:<strong className="rounded-xl bg-violet-100 px-3 py-2 text-violet-800">{file.name.split(".").at(-1)?.toUpperCase().slice(0,8)||"FILE"}</strong>}
    {!image&&!url&&<span className="max-w-full break-all pt-3 text-center text-sm">{file.name}</span>}
-   {failed&&<span className="text-sm">此页无法预览，可下载后打开。</span>}
+   {failed&&<span className="text-sm">{originalsCopy(lang,"此页无法预览，可下载后打开。")}</span>}
  </div>;
 }

@@ -19,6 +19,13 @@ function withMiniContext(path){
  return WEB_BASE+route+separator+'mini=1&ads=0'+currencyParam+hash
 }
 const SHARE_TITLES={'/':'灵犀场 · 全球智能服务与实用工具','/siai':'灵犀场 · 全球 SIAI 排行榜','/sasi':'灵犀场 · SASI 智能软件市场','/tools':'灵犀场 · 100+ 实用工具'}
+Object.assign(SHARE_TITLES,{
+ '/tools/originals/fusion':'灵犀场 · 超级工具合成器',
+ '/tools/originals/time-machine':'灵犀场 · 数字文件时光机',
+ '/tools/originals/archaeology':'灵犀场 · 数字资产考古仪',
+ '/tools/originals/inspector':'灵犀场 · 全球文件交付检测仪',
+ '/tools/originals/universal-fit':'灵犀场 · 全球平台规格适配器',
+})
 function shareTitleFor(path){return SHARE_TITLES[publicWebPath(path)]||'灵犀场 LINGXIFIELD'}
 function shareablePath(options,fallback){
  const current=options&&typeof options.webViewUrl==='string'?options.webViewUrl:''

@@ -14,6 +14,10 @@ test.beforeEach(async({context,baseURL})=>{
    const url=new URL(route.request().url());
    return url.origin!==new URL(baseURL!).origin||route.request().method()!=="GET"?route.abort():route.continue();
  });
+ await context.route("**/api/tools/access",route=>{
+   const {requestId}=route.request().postDataJSON();
+   return route.fulfill({json:{ok:true,accessKind:"daily_free",requestId}});
+ });
 });
 async function load(page:import("playwright/test").Page,path:string,files:string|string[]){
  await page.goto("/tools/originals/"+path,{waitUntil:"domcontentloaded"});
@@ -93,7 +97,7 @@ test("fusion rejects a cyclic recipe and can still run a saved local recipe",asy
  await page.getByRole("button",{name:"PDF 合并与整理"}).click();
  await page.getByRole("button",{name:"保存到本机"}).click();
  await page.getByLabel("导入配方").setInputFiles({name:"cycle.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify({version:1,steps:[{id:"cycle",operation:"zip",from:["cycle"]}],output:"cycle"}))});
- await expect(page.getByRole("alert").filter({hasText:"RECIPE_INVALID"})).toBeVisible();
+ await expect(page.getByRole("alert").filter({hasText:"配方无效，请检查各步骤和输入格式。"})).toBeVisible();
  await page.getByRole("button",{name:"读取上次配方"}).click();
  await page.getByRole("button",{name:"运行工作流"}).click();
  await expect(page.getByRole("button",{name:"下载文件"})).toBeVisible({timeout:45000});
@@ -114,6 +118,15 @@ test("inspector flags a mislabeled picture and inspects the next file normally",
 
 test("inspector sends a real PDF to compression and keeps the same delivery rule on return",async({page})=>{
  test.setTimeout(150000);
+ const inspectorClaims:string[]=[];
+ await page.route("**/api/tools/access",route=>{
+   const {toolSlug,requestId}=route.request().postDataJSON();
+   if(toolSlug==="originals-inspector"){
+     inspectorClaims.push(requestId);
+     if(inspectorClaims[0]!==requestId)return route.fulfill({status:402,json:{error:"DAILY_TOOL_FREE_USED"}});
+   }
+   return route.fulfill({json:{ok:true,accessKind:"daily_free",requestId}});
+ });
  // Keep the local file journey independent of paid services and production quota.
  await page.route("**/api/tools/free-export",route=>{
    const {id,units}=route.request().postDataJSON();
@@ -130,4 +143,8 @@ test("inspector sends a real PDF to compression and keeps the same delivery rule
  await expect(page.getByLabel("体积上限（MiB）")).toHaveValue("0.1",{timeout:45000});
  await page.getByRole("button",{name:"开始检测"}).click({timeout:45000});
  await expect(page.getByText("PDF 页数 · 通过 8")).toBeVisible({timeout:45000});
+ if(process.env.LINGXIFIELD_ORIGINALS_METERED==="1"){
+   expect(inspectorClaims).toHaveLength(2);
+   expect(inspectorClaims[1]).toBe(inspectorClaims[0]);
+ }
 });

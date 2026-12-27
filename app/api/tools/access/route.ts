@@ -9,7 +9,7 @@ import {isSameOriginWithInternationalBackup} from "@/lib/sasi/request-security";
 import {enforceAbuseGuard} from "@/lib/security/abuse-guard";
 import {toolPassBackendReady} from "@/lib/tools/commerce/tool-server-receipt";
 import {isOriginalsUsageSlug,ORIGINALS_VISIBLE} from "@/lib/tools/originals/catalog";
-import {trustedClientIp} from "@/lib/security/trusted-client-ip";
+import {trustedOriginalsIp} from "@/lib/security/trusted-client-ip";
 import {createHmac} from "node:crypto";
 
 export const runtime="nodejs";
@@ -40,10 +40,10 @@ export async function POST(req:NextRequest){
  if(!(originals||validTool(toolSlug))||!UUID.test(requestId)||!Number.isSafeInteger(units)||units<1||units>1000||(originals&&units!==1))
    return NextResponse.json({error:"INVALID_TOOL_USE"},{status:400});
  if(originals){
-  const ip=trustedClientIp(req);
+  const ip=trustedOriginalsIp(req);
   const secret=process.env.LINGXIFIELD_PRIVACY_HASH_SECRET;
   if(ip==="unknown"||!secret)return respond({error:"TOOL_ACCESS_UNAVAILABLE"},503);
-  const limited=await enforceAbuseGuard(req,{scope:"tool-pass-use",userId:user.id,accountLimit:500,ipLimit:2000});
+  const limited=await enforceAbuseGuard(req,{scope:"originals-tool-use",userId:user.id,accountLimit:500,ipLimit:2000,ipSource:"originals"});
   if(!limited.ok)return respond({error:limited.error},limited.status);
   const {data,error}=await createAdminClient().rpc("lingxi_claim_tool_use",{
    p_request_id:requestId,p_user_id:user.id,p_ip_hash:createHmac("sha256",secret).update("originals:"+ip).digest("hex"),

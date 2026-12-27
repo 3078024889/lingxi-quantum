@@ -1,5 +1,6 @@
 import Link from "next/link";
 import {ORIGINALS_TOOLS,type OriginalsTool} from "@/lib/tools/originals/catalog";
+import {originalsCopy} from "@/lib/tools/originals/copy";
 import styles from "./Originals.module.css";
 
 const icons:Record<OriginalsTool,number>={fusion:0,"time-machine":1,archaeology:2,inspector:3,"universal-fit":4};
@@ -8,13 +9,13 @@ export function OriginalsIcon({tool}:{tool:OriginalsTool}){
 }
 export default function OriginalsCards({lang="zh"}:{lang?:string}){
   return <section className={styles.directory} id="lingxifield-originals" aria-labelledby="originals-title">
-    <h2 id="originals-title">{lang==="zh"?"灵犀场原创 · LINGXIFIELD ORIGINALS":"LINGXIFIELD ORIGINALS"}</h2>
+    <h2 id="originals-title">{lang==="zh"?"灵犀场原创 · LINGXIFIELD ORIGINALS":originalsCopy(lang,"灵犀场原创")}</h2>
     <div className={styles.cards}>
       {(Object.keys(ORIGINALS_TOOLS) as OriginalsTool[]).map(tool=>{
         const entry=ORIGINALS_TOOLS[tool];
         return <Link key={tool} href={"/tools/originals/"+tool+(lang==="zh"?"":"?lang="+lang)} className={styles.card}>
           <OriginalsIcon tool={tool}/>
-          <div><strong>{lang==="zh"?entry.zh:entry.en}</strong><p>{lang==="zh"?entry.lead:entry.leadEn}</p></div>
+          <div><strong>{originalsCopy(lang,entry.zh)}</strong><p>{originalsCopy(lang,entry.lead)}</p></div>
           <span className={styles.arrow} aria-hidden="true">→</span>
         </Link>;
       })}

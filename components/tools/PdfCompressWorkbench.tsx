@@ -17,6 +17,8 @@ import {claimToolStart,TOOL_PASS_ENFORCED,ToolAccessError,toolAccessMessage} fro
 import {consumeToolHandoff,createToolHandoff,readToolHandoff} from "@/lib/tools/workspace/handoff";
 import {ensureToolExportAccess} from "@/lib/tools/commerce/export-access-client";
 import {recordRecentToolResult} from "@/lib/tools/workspace/recent-tools";
+import {ORIGINALS_VISIBLE} from "@/lib/tools/originals/catalog";
+import {originalsCopy} from "@/lib/tools/originals/copy";
 import styles from "./PdfWorkspace.module.css";
 
 type C={light:string;recommended:string;strong:string;warning:string;compress:string;busy:string;cancel:string;done:string;error:string;before:string;after:string;change:string};
@@ -93,7 +95,7 @@ export default function PdfCompressWorkbench({slug="pdf-compress"}:{slug?:PdfSlu
  const [result,setResult]=useState<{file:ToolResultFile;retainedOriginal:boolean}|null>(null);
  const [error,setError]=useState("");
  const [passRequired,setPassRequired]=useState(false);
- const [returnToInspector,setReturnToInspector]=useState(false);
+ const [returnToInspector,setReturnToInspector]=useState<string|null>(null);
  const [handoffRetry,setHandoffRetry]=useState(false);
  const [handoffAttempt,setHandoffAttempt]=useState(0);
  const controller=useRef<AbortController|null>(null);
@@ -113,6 +115,7 @@ export default function PdfCompressWorkbench({slug="pdf-compress"}:{slug?:PdfSlu
  }
 
  function accept(next:File[]){
+  setReturnToInspector(null);
   uploaded.current=next[0]??null;
   processed.current=null;
   setFiles(next);
@@ -142,7 +145,7 @@ export default function PdfCompressWorkbench({slug="pdf-compress"}:{slug?:PdfSlu
    if(!active||uploaded.current)return;
    if(!received?.files.length)throw Error("HANDOFF_READ_FAILED");
    accept([received.files[0]]);
-   setReturnToInspector(process.env.NODE_ENV!=="production"&&data.sourceSlug==="originals-inspector");
+   if(ORIGINALS_VISIBLE&&received.sourceSlug==="originals-inspector")setReturnToInspector(received.inspectorRequestId||null);
    url.searchParams.delete("handoff");
    history.replaceState(history.state,"",url.pathname+url.search+url.hash);
   }).catch(error=>{
@@ -234,11 +237,11 @@ export default function PdfCompressWorkbench({slug="pdf-compress"}:{slug?:PdfSlu
    {returnToInspector&&<button className={styles.primary} type="button" onClick={async()=>{
     try{
      await ensureToolExportAccess(result.file.blob,result.file.name);
-     const handoff=await createToolHandoff(slug,[result.file]);
+     const handoff=await createToolHandoff(slug,[result.file],{inspectorRequestId:returnToInspector});
      const limit=new URLSearchParams(location.search).get("maxMiB");
-     location.assign("/tools/originals/inspector?"+new URLSearchParams({handoff,maxMiB:limit||"10"}));
+     location.assign("/tools/originals/inspector?"+new URLSearchParams({handoff,maxMiB:limit||"10",lang}));
     }catch{setError(lang==="zh"?"暂时无法将该结果交回复检。":"Could not send the result back for inspection.");}
-   }}>{lang==="zh"?"返回交付检测仪复检":"Return to File Inspector"}</button>}
+   }}>{originalsCopy(lang,"返回交付检测仪复检")}</button>}
   </div>}
  </div>;
 }

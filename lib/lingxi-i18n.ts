@@ -326,7 +326,7 @@ const AR:Partial<Record<Key,string>>={
 
 const dictionaries:Record<LingxiLang,Partial<Record<Key,string>>>={zh:ZH,en:EN,ja:JA,ko:KO,fr:FR,de:DE,es:ES,pt:PT,ar:AR};
 export function tr(lang:LingxiLang,key:Key){return dictionaries[lang][key]??EN[key]??ZH[key]}
-function isLingxiLang(value:unknown):value is LingxiLang{return typeof value==="string"&&Object.prototype.hasOwnProperty.call(LANG_NAMES,value)}
+export function isLingxiLang(value:unknown):value is LingxiLang{return typeof value==="string"&&Object.prototype.hasOwnProperty.call(LANG_NAMES,value)}
 export function setLingxiLang(lang:LingxiLang){
  const safe: LingxiLang = isLingxiLang(lang) ? lang : "zh";
  try{localStorage.setItem("lx-lang",safe)}catch{}
@@ -337,11 +337,11 @@ export function setLingxiLang(lang:LingxiLang){
  root.classList.remove("lang-en");
  window.dispatchEvent(new CustomEvent("lingxi:lang",{detail:safe}));
 }
-export function useLingxiLang(){
+export function useLingxiLang(initialLang?:LingxiLang){
  const pathname=usePathname();
  const[lang,setLangState]=useState<LingxiLang>(()=>{
   const routeLang=pathname?.split("/")[1] as LingxiLang;
-  return isLingxiLang(routeLang)?routeLang:"zh";
+  return isLingxiLang(routeLang)?routeLang:initialLang??"zh";
  });
  useEffect(()=>{
   const routeLang=pathname?.split("/")[1] as LingxiLang;
