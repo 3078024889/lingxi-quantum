@@ -1,0 +1,305 @@
+{
+  "schema": "sia_global_company_leads_v1",
+  "date": "2026-12-27",
+  "source": "huggingface_hub_api",
+  "scope": "unverified_organization_leads_not_legal_companies",
+  "maxCandidates": 20,
+  "candidates": [
+    {
+      "namespace": "AquaLaboratoryCorp",
+      "displayName": "AquaLaboratoryCorp",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-27",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/AquaLaboratoryCorp",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/AquaLaboratoryCorp/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/AquaLaboratoryCorp/ornith-9b-calm-encoder"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "devprimez",
+      "displayName": "devprimez",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-27",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/devprimez",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/devprimez/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/devprimez/devprimez-titanium-1-uncensored"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "contexa",
+      "displayName": "contexa",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-27",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/contexa",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/contexa/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/contexa/contexa-community-4b"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "spellbreak",
+      "displayName": "spellbreak",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-27",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/spellbreak",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/spellbreak/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/spellbreak/Cydonia-24B-v4.3-uncensored"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "nexiloopofficial",
+      "displayName": "nexiloopofficial",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-27",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/nexiloopofficial",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/nexiloopofficial/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/nexiloopofficial/nexi-s2"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "Lightricks",
+      "displayName": "Lightricks",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-27",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/Lightricks",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/Lightricks/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/Lightricks/LTX-Video"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "popular_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    }
+  ],
+  "reviewGroups": [
+    {
+      "name": "group_a",
+      "candidates": [
+        "AquaLaboratoryCorp",
+        "devprimez",
+        "contexa",
+        "spellbreak",
+        "nexiloopofficial",
+        "Lightricks"
+      ]
+    },
+    {
+      "name": "group_b",
+      "candidates": []
+    }
+  ],
+  "stats": {
+    "discovered": 6,
+    "probed": 90,
+    "profileMisses": 84,
+    "lookupErrors": 0,
+    "excludedKnown": 336
+  },
+  "errors": [],
+  "productionPublishAllowed": false
+}
