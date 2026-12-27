@@ -12,8 +12,16 @@ const sourceLines=["The red apple is on the table.","Please close the door befor
 for(const layout of ["flow","layout","bilingual"] as const){
  test(`PDF translation ${layout} saves a readable PDF with every source page represented`,async({page})=>{
   test.setTimeout(180000);
+  if(layout==="flow"){
+   await page.addInitScript(()=>{
+    Object.defineProperty(globalThis,"Translator",{configurable:true,value:{
+     availability:async()=>"downloadable",
+     create:()=>{document.documentElement.dataset.nativeTranslationRequested="true";throw Error("Test browser model requires a download");},
+    }});
+   });
+  }
   if(modelDirectory){
-   await page.addInitScript(()=>Object.defineProperty(globalThis,"Translator",{value:undefined,configurable:true}));
+   if(layout!=="flow")await page.addInitScript(()=>Object.defineProperty(globalThis,"Translator",{value:undefined,configurable:true}));
    await page.route(/\/models\/Xenova\/opus-mt-en-zh\/(?:config\.json|generation_config\.json|tokenizer(?:_config)?\.json|onnx\/(?:encoder_model_quantized|decoder_model_merged_quantized)\.onnx)$/,async route=>{
     const relative=new URL(route.request().url()).pathname.split("/opus-mt-en-zh/")[1];
     await route.fulfill({path:join(modelDirectory,relative),contentType:relative.endsWith(".json")?"application/json":"application/octet-stream"});
@@ -38,6 +46,7 @@ for(const layout of ["flow","layout","bilingual"] as const){
   const error=area.getByRole("alert");
   await expect(save.or(error).first()).toBeVisible({timeout:140000});
   await expect(error).toHaveCount(0);
+  if(layout==="flow")await expect(page.locator("html[data-native-translation-requested]")).toHaveCount(0);
   const waiting=page.waitForEvent("download");
   await save.click();
   const downloaded=await waiting;

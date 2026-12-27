@@ -270,6 +270,7 @@ export async function createLocalTranslator(source:string,target:string,sample:s
   return {translate:async text=>text};
  }
  const native=(globalThis as unknown as {Translator?:NativeFactory}).Translator;
+ const hasFallback=Boolean(models[`${from}:${target}`]);
  if(native?.create){
   options.onProgress?.('正在检查本机语言包…');
   const controller=new AbortController();
@@ -281,16 +282,18 @@ export async function createLocalTranslator(source:string,target:string,sample:s
    options.onProgress?.(progress>=100?'语言包已下载，正在准备翻译…':`正在准备本地语言包 ${progress}%`);
   })};
   try{
-   if(await awaitLocalOperation(Promise.resolve(native.availability?.(config)),options.signal,15_000)!=='unavailable'){
+   const availability=await awaitLocalOperation(Promise.resolve(native.availability?.(config)),options.signal,hasFallback?3_000:15_000);
+   // With a known local model, avoid waiting for a second model download in the browser.
+   if(availability==="available"||(!hasFallback&&availability!=="unavailable")){
     const pending=native.create(config);
     // Some implementations resolve after abort. Do not retain that instance.
     void pending.then(engine=>{if(controller.signal.aborted)engine.destroy?.()},()=>{});
-    const engine=await awaitLocalOperation(pending,options.signal,180_000);
+    const engine=await awaitLocalOperation(pending,options.signal,hasFallback?10_000:180_000);
     options.onProgress?.('语言包已就绪，正在翻译…');
     const guarded=guardedEngine(engine,target,options);
     return {...guarded,destroy:()=>{options.signal?.removeEventListener('abort',abort);controller.abort();engine.destroy?.()}};
    }
-  }catch(error){controller.abort();options.signal?.removeEventListener('abort',abort);options.signal?.throwIfAborted();if(!models[`${from}:${target}`])throw error}
+  }catch(error){controller.abort();options.signal?.removeEventListener('abort',abort);options.signal?.throwIfAborted();if(!hasFallback)throw error}
   options.signal?.removeEventListener('abort',abort);
   controller.abort();
  }
