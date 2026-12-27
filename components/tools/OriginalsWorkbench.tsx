@@ -49,7 +49,7 @@ function saveLocal(file:Blob,name:string){
 }
 function jsonFile(data:unknown,name:string){saveLocal(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),name);}
 
-export default function OriginalsWorkbench({tool}:{tool:OriginalsTool}){
+export default function OriginalsWorkbench({tool,initialLimitMiB}:{tool:OriginalsTool;initialLimitMiB:number}){
  const entry=ORIGINALS_TOOLS[tool];
  const {lang}=useLingxiLang();
  const [files,setFiles]=useState<File[]>([]),[error,setError]=useState(""),[busy,setBusy]=useState(false),[progress,setProgress]=useState("");
@@ -59,7 +59,7 @@ export default function OriginalsWorkbench({tool}:{tool:OriginalsTool}){
  const [history,setHistory]=useState<LocalRecord[]>([]);
  const [recipe,setRecipe]=useState(example);
  const [recipeSaved,setRecipeSaved]=useState(false);
- const [limit,setLimit]=useState(10);
+ const [limit,setLimit]=useState(initialLimitMiB);
  const [hydrated,setHydrated]=useState(false);
  const [sizes,setSizes]=useState<number[]>([0,1,2]);
  const [mode,setMode]=useState<"contain"|"cover">("contain");
@@ -82,8 +82,6 @@ export default function OriginalsWorkbench({tool}:{tool:OriginalsTool}){
    listSnapshots().then(setSnapshots).catch(()=>{});
    listOriginalsHistory().then(setHistory).catch(()=>{});
    try{setRecipeSaved(Boolean(localStorage.getItem("lingxifield-originals-recipe")));}catch{}
-   const target=Number(new URLSearchParams(location.search).get("maxMiB"));
-   if(Number.isFinite(target)&&target>0&&target<=128)setLimit(target);
    return ()=>active.current?.abort();
  },[]);
  function select(input:File[]){

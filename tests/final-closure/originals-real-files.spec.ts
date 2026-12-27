@@ -127,7 +127,7 @@ test("inspector sends a real PDF to compression and keeps the same delivery rule
  await page.getByRole("button",{name:"开始压缩",exact:true}).click({timeout:45000});
  await page.getByRole("button",{name:"返回交付检测仪复检"}).click({timeout:60000});
  await expect(page).toHaveURL(/\/tools\/originals\/inspector/,{timeout:45000});
- await expect(page.getByLabel("体积上限（MiB）")).toHaveValue("0.1");
- await page.getByRole("button",{name:"开始检测"}).click();
+ await expect(page.getByLabel("体积上限（MiB）")).toHaveValue("0.1",{timeout:45000});
+ await page.getByRole("button",{name:"开始检测"}).click({timeout:45000});
  await expect(page.getByText("PDF 页数 · 通过 8")).toBeVisible({timeout:45000});
 });

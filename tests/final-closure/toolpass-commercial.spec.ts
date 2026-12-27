@@ -87,3 +87,25 @@ test("ToolPass placement, comparisons, cost and checkout use the live page",asyn
  await expect(dialog).toHaveCount(0);
  if (isMobile) expect(await page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth)).toBeLessThanOrEqual(2);
 });
+
+test("a late currency preference response cannot undo the user's ToolPass currency",async({page})=>{
+ test.setTimeout(120000);
+ let release:()=>void=()=>{};
+ const pending=new Promise<void>(resolve=>{release=resolve;});
+ await page.route("**/api/preferences/currency",async route=>{
+  if(route.request().method()==="POST")return route.fulfill({json:{ok:true}});
+  await pending;
+  return route.fulfill({json:{recommendedCurrency:"USD"}});
+ });
+ try{
+  await page.goto("/tools/pass?lang=zh",{waitUntil:"domcontentloaded"});
+  const select=page.locator("#pass-plans").getByRole("combobox");
+  await select.selectOption("USD");
+  await select.selectOption("CNY");
+  const lateResponse=page.waitForResponse(response=>response.url().endsWith("/api/preferences/currency")&&response.request().method()==="GET");
+  release();
+  await lateResponse;
+  await expect(select).toHaveValue("CNY");
+  await expect(page.locator("#tool_pass_30d")).toContainText("¥99");
+ }finally{release();}
+});
