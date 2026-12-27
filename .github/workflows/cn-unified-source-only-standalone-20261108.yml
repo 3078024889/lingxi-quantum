@@ -351,5 +351,5 @@ jobs:
           gh release create "$tag" cn-20261115-unified-standalone.tar.gz cn-20261115-unified-standalone.sha256 cn-20261115-social-assets.sha256 lingxifield-miniapp-main-*.zip \
             --repo "$GH_REPO" --target "$GITHUB_SHA" --prerelease \
             --title "LINGXIFIELD standalone website + miniapp OG exact source ${GITHUB_SHA:0:12} - STAGING ONLY" \
-            --notes "Exact-source build, responsive browser tests, public OG image checks and miniapp package verification passed. NOT deployed. CN production upstream remains 127.0.0.1:3194; isolated candidate is 3196; rollback baseline is 3193. The standalone archive is for ENS staging only. The miniapp ZIP is a separate WeChat DevTools upload package and has not been submitted or published. Payment credentials, production database and DNS are unchanged."
+            --notes "Exact-source build, responsive browser tests, public OG image checks and miniapp package verification passed. This workflow publishes candidate artifacts for isolated staging. The miniapp ZIP is a separate WeChat DevTools upload package. Consult the release audit for production and WeChat review status."
           echo "CN_ARTIFACT_PUBLISHED_NOT_DEPLOYED:${tag}"

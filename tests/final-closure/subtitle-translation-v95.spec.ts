@@ -80,7 +80,9 @@ test('restored subtitle draft retries the same ToolPass request and keeps the tr
   const area = await choose(page);
   const preview = area.getByRole('textbox', {name: 'Text'});
   await expect(preview).toHaveValue(translated);
-  const draft = await page.waitForFunction(async expected => {
+  expect(requests).toHaveLength(1);
+  const [id] = requests;
+  await expect.poll(() => page.evaluate(async expected => {
     const id = localStorage.getItem('lingxifield:paid-draft:latest:subtitle-translate');
     if (!id) return '';
     return new Promise(resolve => {
@@ -93,9 +95,7 @@ test('restored subtitle draft retries the same ToolPass request and keeps the tr
         row.onerror = () => { db.close(); resolve(''); };
       };
     });
-  }, translated);
-  const id = await draft.jsonValue();
-  expect(requests).toEqual([id]);
+  }, translated), {timeout: 10000}).toBe(id);
   await page.goto(url + '&resumeDraft=' + id, {waitUntil: 'domcontentloaded'});
   await expect(preview).toHaveValue(translated, {timeout: 30000});
   const save = page.getByTestId('acceptance-subtitle-download');
