@@ -1,12 +1,20 @@
 import { PDFDict, PDFDocument, PDFName, PDFArray, PDFRef } from "pdf-lib";
 import { inspectPdfMetadata } from "../shared/pdf-metadata";
 import { inspectPdfStructure } from "../shared/pdf-structure";
-import { fingerprintFile, identifyFile, verifyFileBatch } from "./file-policy";
+import { fingerprintFile, identifyFile, verifyFileBatch, type FileKind } from "./file-policy";
 import {inspectImageHeader} from "./image-file-info";
 
-export const DELIVERY_RULES_VERSION = "1.0";
+export const DELIVERY_RULES_VERSION = "1.1";
 export type DeliveryCheck = { id: string; result: "pass" | "review" | "fail" | "unchecked"; value?: string | number };
 export type DeliveryFileReport = {name:string; bytes:number; sha256:string; kind:string; checks:DeliveryCheck[]};
+
+function declaredKind(file:File):FileKind|undefined{
+  const extension=file.name.split(".").pop()?.toLowerCase();
+  if(extension==="pdf")return "pdf";
+  if(extension&&["gif","jpg","jpeg","png","webp"].includes(extension))return "image";
+  if(extension&&["zip","docx","xlsx","pptx","odt","ods","odp","epub"].includes(extension))return "zip";
+  if(extension&&["txt","csv","tsv","md","json"].includes(extension))return "text";
+}
 
 export async function inspectDelivery(files: File[], byteLimit: number): Promise<DeliveryFileReport[]> {
   verifyFileBatch(files);
@@ -14,10 +22,10 @@ export async function inspectDelivery(files: File[], byteLimit: number): Promise
   const reports:DeliveryFileReport[] = [];
   for (const file of files) {
     const [kind, sha256] = await Promise.all([identifyFile(file),fingerprintFile(file)]);
-    const reportedPdf = /\.pdf$/i.test(file.name) || file.type === "application/pdf";
+    const declared=declaredKind(file);
     const checks:DeliveryCheck[] = [
       {id:"file-size",result:file.size<=byteLimit?"pass":"fail",value:byteLimit},
-      {id:"signature",result:kind==="unknown"||reportedPdf&&kind!=="pdf"?"review":"pass",value:kind},
+      {id:"signature",result:kind==="unknown"||declared&&kind!==declared?"review":"pass",value:kind},
     ];
     if (kind==="pdf") {
       try {
@@ -58,7 +66,7 @@ export async function inspectDelivery(files: File[], byteLimit: number): Promise
       if(image)checks.push({id:"image-size",result:"pass",value:image.width+" × "+image.height},
         {id:"image-exif",result:image.exif==="unchecked"?"unchecked":image.exif==="present"?"review":"pass"},
         {id:"image-gps",result:image.gps==="unchecked"?"unchecked":image.gps==="present"?"review":"pass"});
-      else checks.push({id:"image-size",result:"unchecked"});
+      else checks.push({id:"image-size",result:"review",value:"unreadable-image-header"});
     } else {
       checks.push({id:"format-structure",result:"unchecked"});
     }

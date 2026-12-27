@@ -98,3 +98,36 @@ test("fusion rejects a cyclic recipe and can still run a saved local recipe",asy
  await page.getByRole("button",{name:"运行工作流"}).click();
  await expect(page.getByRole("button",{name:"下载文件"})).toBeVisible({timeout:45000});
 });
+
+test("inspector flags a mislabeled picture and inspects the next file normally",async({page})=>{
+ test.setTimeout(120000);
+ await load(page,"inspector",pdf!);
+ const picker=page.getByLabel("选择文件",{exact:true});
+ await picker.setInputFiles({name:"picture.png",mimeType:"image/png",buffer:Buffer.from("Plain text pretending to be a picture.")});
+ await page.getByRole("button",{name:"开始检测"}).click();
+ await expect(page.getByText("文件格式签名 · 待核对 text",{exact:true})).toBeVisible({timeout:45000});
+ await picker.setInputFiles(image!);
+ await page.getByRole("button",{name:"开始检测"}).click();
+ await expect(page.getByText(/^图片尺寸 · 通过 \d+ × \d+/)).toBeVisible({timeout:45000});
+ await expect(page.getByText("文件格式签名 · 通过 image",{exact:true})).toBeVisible();
+});
+
+test("inspector sends a real PDF to compression and keeps the same delivery rule on return",async({page})=>{
+ test.setTimeout(150000);
+ // Keep the local file journey independent of paid services and production quota.
+ await page.route("**/api/tools/free-export",route=>{
+   const {id,units}=route.request().postDataJSON();
+   return route.fulfill({json:{id,allowed:true,freeUnits:units,paidUnits:0,loginRequired:false}});
+ });
+ await load(page,"inspector",pdf!);
+ await page.getByLabel("体积上限（MiB）").fill("0.1");
+ await page.getByRole("button",{name:"开始检测"}).click();
+ await page.getByRole("button",{name:"用 PDF 压缩处理"}).click();
+ await expect(page).toHaveURL(/\/tools\/compress-pdf/,{timeout:45000});
+ await page.getByRole("button",{name:"开始压缩",exact:true}).click({timeout:45000});
+ await page.getByRole("button",{name:"返回交付检测仪复检"}).click({timeout:60000});
+ await expect(page).toHaveURL(/\/tools\/originals\/inspector/,{timeout:45000});
+ await expect(page.getByLabel("体积上限（MiB）")).toHaveValue("0.1");
+ await page.getByRole("button",{name:"开始检测"}).click();
+ await expect(page.getByText("PDF 页数 · 通过 8")).toBeVisible({timeout:45000});
+});

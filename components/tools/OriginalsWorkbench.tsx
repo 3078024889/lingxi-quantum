@@ -53,7 +53,7 @@ export default function OriginalsWorkbench({tool}:{tool:OriginalsTool}){
  const entry=ORIGINALS_TOOLS[tool];
  const {lang}=useLingxiLang();
  const [files,setFiles]=useState<File[]>([]),[error,setError]=useState(""),[busy,setBusy]=useState(false),[progress,setProgress]=useState("");
- const [results,setResults]=useState<File[]>([]),[delivery,setDelivery]=useState<{files:DeliveryFileReport[];byteLimit:number;time:string}|null>(null);
+ const [results,setResults]=useState<File[]>([]),[delivery,setDelivery]=useState<{files:DeliveryFileReport[];byteLimit:number;limitMiB:number;time:string}|null>(null);
  const [assets,setAssets]=useState<Awaited<ReturnType<typeof scanAssets>>|null>(null);
  const [snapshots,setSnapshots]=useState<Snapshot[]>([]),[parent,setParent]=useState("");
  const [history,setHistory]=useState<LocalRecord[]>([]);
@@ -109,7 +109,7 @@ export default function OriginalsWorkbench({tool}:{tool:OriginalsTool}){
      if(tool==="inspector"){
        const byteLimit=Math.round(limit*mb);
        const result=await runOriginalsJob<DeliveryFileReport[]>({operation:"delivery",files,byteLimit},controller.signal,update);
-       setDelivery({files:result,byteLimit,time:new Date().toISOString()});
+       setDelivery({files:result,byteLimit,limitMiB:limit,time:new Date().toISOString()});
      }else if(tool==="archaeology"){
        setAssets(await runOriginalsJob<Awaited<ReturnType<typeof scanAssets>>>({operation:"assets",files},controller.signal,update));
      }else if(tool==="time-machine"){
@@ -153,7 +153,8 @@ export default function OriginalsWorkbench({tool}:{tool:OriginalsTool}){
    try {
      const file=files[index];
      const id=await createToolHandoff("originals-inspector",[{name:file.name,blob:file,mime:file.type,size:file.size}]);
-     location.assign("/tools/"+slug+"?handoff="+id+"&maxMiB="+(delivery?.byteLimit??limit*mb)/mb);
+     const query=new URLSearchParams({handoff:id,maxMiB:String(delivery?.limitMiB??limit)});
+     location.assign("/tools/"+slug+"?"+query);
    }catch{setError("HANDOFF_FAILED");}
  }
  async function deleteSnapshot(item:Snapshot){
@@ -174,8 +175,8 @@ export default function OriginalsWorkbench({tool}:{tool:OriginalsTool}){
      <label>选择文件 <input aria-label="选择文件" type="file" multiple={tool!=="time-machine"} disabled={!hydrated||busy} onChange={e=>select(Array.from(e.currentTarget.files||[]))}/></label>
      {tool==="archaeology"&&<label>选择文件夹 <input aria-label="选择文件夹" type="file" multiple {...folderProps} disabled={!hydrated||busy} onChange={e=>select(Array.from(e.currentTarget.files||[]))}/></label>}
      {files.length>0&&<span>{files.length} 个文件 · {(files.reduce((sum,file)=>sum+file.size,0)/mb).toFixed(2)} MiB</span>}
-     {tool==="inspector"&&<label>体积上限（MiB） <input className={button+" w-24"} type="number" min="1" max="128" value={limit} onChange={e=>setLimit(Number(e.target.value))}/></label>}
-     <button type="button" className={primary} disabled={busy||!files.length||tool==="universal-fit"&&!sizes.length} onClick={()=>void execute()}>{tool==="inspector"?"开始检测":tool==="time-machine"?"创建快照":tool==="archaeology"?"扫描文件":tool==="fusion"?"运行工作流":"批量生成"}</button>
+     {tool==="inspector"&&<label>体积上限（MiB） <input className={button+" w-24"} type="number" min="0.001" max="128" step="any" disabled={busy} value={limit} onChange={e=>setLimit(Number(e.target.value))}/></label>}
+     <button type="button" className={primary} disabled={busy||!files.length||tool==="universal-fit"&&!sizes.length||tool==="inspector"&&(limit<.001||limit>128)} onClick={()=>void execute()}>{tool==="inspector"?"开始检测":tool==="time-machine"?"创建快照":tool==="archaeology"?"扫描文件":tool==="fusion"?"运行工作流":"批量生成"}</button>
      {busy&&<button type="button" className={button} onClick={()=>active.current?.abort()}>取消</button>}
      {progress&&<span role="status">{progress}</span>}
    </section>

@@ -23,13 +23,27 @@ export async function createToolHandoff(sourceSlug:string,files:Array<{name:stri
  d.close();return id;
 }
 
-export async function consumeToolHandoff(id:string){
+async function getToolHandoff(id:string,consume:boolean){
  if(!/^[0-9a-f]{36}$/i.test(id))return null;
  const d=await openWorkspaceDb();
- const record=await new Promise<HandoffRecord|null>((resolve,reject)=>{const tx=d.transaction(HANDOFF_STORE,"readonly"),req=tx.objectStore(HANDOFF_STORE).get(id);req.onsuccess=()=>resolve((req.result as HandoffRecord)||null);req.onerror=()=>reject(req.error||new Error("HANDOFF_READ_FAILED"))});
- if(!record){d.close();return null}
- if(record.expiresAt<=Date.now()){await new Promise<void>((resolve,reject)=>{const tx=d.transaction(HANDOFF_STORE,"readwrite");tx.objectStore(HANDOFF_STORE).delete(id);tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error||new Error("HANDOFF_DELETE_FAILED"))}).catch(()=>{});d.close();return null}
- await new Promise<void>((resolve,reject)=>{const tx=d.transaction(HANDOFF_STORE,"readwrite");tx.objectStore(HANDOFF_STORE).delete(id);tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error||new Error("HANDOFF_DELETE_FAILED"))}).catch(()=>{});
- d.close();
- return{sourceSlug:record.sourceSlug,files:record.files.map(x=>new File([x.blob],x.meta.name,{type:x.meta.type,lastModified:x.meta.lastModified}))};
+ try{
+  const record=await new Promise<HandoffRecord|null>((resolve,reject)=>{
+   const tx=d.transaction(HANDOFF_STORE,consume?"readwrite":"readonly");
+   const store=tx.objectStore(HANDOFF_STORE);
+   const request=store.get(id);
+   let result:HandoffRecord|null=null;
+   request.onsuccess=()=>{
+    const stored=request.result as HandoffRecord|undefined;
+    if(!stored)return;
+    if(stored.expiresAt>Date.now())result=stored;
+    if(consume)store.delete(id);
+   };
+   tx.oncomplete=()=>resolve(result);
+   tx.onabort=()=>reject(tx.error||new Error("HANDOFF_READ_FAILED"));
+  });
+  return record?{sourceSlug:record.sourceSlug,files:record.files.map(x=>new File([x.blob],x.meta.name,{type:x.meta.type,lastModified:x.meta.lastModified}))}:null;
+ }finally{d.close();}
 }
+
+export const readToolHandoff=(id:string)=>getToolHandoff(id,false);
+export const consumeToolHandoff=(id:string)=>getToolHandoff(id,true);

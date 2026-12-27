@@ -14,7 +14,7 @@ import {plainText} from "@/lib/tools/plain-copy";
 import {smallerFileResult} from "@/lib/tools/shared/compression-result";
 import {rebuildCompressedPdf} from "@/lib/tools/shared/pdf-rebuild-compress";
 import {claimToolStart,TOOL_PASS_ENFORCED,ToolAccessError,toolAccessMessage} from "@/lib/tools/commerce/tool-start-client";
-import {consumeToolHandoff,createToolHandoff} from "@/lib/tools/workspace/handoff";
+import {consumeToolHandoff,createToolHandoff,readToolHandoff} from "@/lib/tools/workspace/handoff";
 import {ensureToolExportAccess} from "@/lib/tools/commerce/export-access-client";
 import {recordRecentToolResult} from "@/lib/tools/workspace/recent-tools";
 import styles from "./PdfWorkspace.module.css";
@@ -94,7 +94,10 @@ export default function PdfCompressWorkbench({slug="pdf-compress"}:{slug?:PdfSlu
  const [error,setError]=useState("");
  const [passRequired,setPassRequired]=useState(false);
  const [returnToInspector,setReturnToInspector]=useState(false);
+ const [handoffRetry,setHandoffRetry]=useState(false);
+ const [handoffAttempt,setHandoffAttempt]=useState(0);
  const controller=useRef<AbortController|null>(null);
+ const transferClaim=useRef<{token:string;requestId:string}|null>(null);
  const uploaded=useRef<File|null>(null);
  const processed=useRef<File|null>(null);
  const file=files[0];
@@ -106,6 +109,7 @@ export default function PdfCompressWorkbench({slug="pdf-compress"}:{slug?:PdfSlu
   setError("");
   setNotice("");
   setPassRequired(false);
+  setHandoffRetry(false);
  }
 
  function accept(next:File[]){
@@ -124,20 +128,33 @@ export default function PdfCompressWorkbench({slug="pdf-compress"}:{slug?:PdfSlu
   const token=url.searchParams.get("handoff");
   if(!token)return;
   let active=true;
-  void consumeToolHandoff(token).then(async data=>{
+  void readToolHandoff(token).then(async data=>{
    const incoming=data?.files[0];
-   if(!active||!incoming||incoming.size>maxSizeMB*1024*1024||uploaded.current)return;
-   await claimToolStart(slug);
    if(!active||uploaded.current)return;
-   accept([incoming]);
+   if(!incoming||incoming.size>maxSizeMB*1024*1024){
+    setError(language.current==="zh"?"传递的文件已失效，请从交付检测仪重新发送。":"The file transfer expired. Send the file again from File Inspector.");
+    return;
+   }
+   if(transferClaim.current?.token!==token)transferClaim.current={token,requestId:crypto.randomUUID()};
+   await claimToolStart(slug,1,transferClaim.current.requestId);
+   if(!active||uploaded.current)return;
+   const received=await consumeToolHandoff(token);
+   if(!active||uploaded.current)return;
+   if(!received?.files.length)throw Error("HANDOFF_READ_FAILED");
+   accept([received.files[0]]);
    setReturnToInspector(process.env.NODE_ENV!=="production"&&data.sourceSlug==="originals-inspector");
    url.searchParams.delete("handoff");
    history.replaceState(history.state,"",url.pathname+url.search+url.hash);
   }).catch(error=>{
-   if(active&&!uploaded.current)setError(toolAccessMessage(language.current,error instanceof ToolAccessError?error.code:"TOOL_ACCESS_UNAVAILABLE"));
+   if(active&&!uploaded.current){
+    const code=error instanceof ToolAccessError?error.code:"TOOL_ACCESS_UNAVAILABLE";
+    setError(toolAccessMessage(language.current,code));
+    setPassRequired(["DAILY_TOOL_FREE_USED","TOOL_PASS_REQUIRED"].includes(code));
+    setHandoffRetry(true);
+   }
   });
   return()=>{active=false};
- },[slug]);
+ },[slug,handoffAttempt]);
 
  async function run(){
   if(!file||controller.current)return;
@@ -206,6 +223,7 @@ export default function PdfCompressWorkbench({slug="pdf-compress"}:{slug?:PdfSlu
     {busy&&<p role="status">{c.busy}{stage&&` ${stage}`}</p>}
     {notice&&<p role="status">{notice}</p>}
     {error&&<p role="alert" className={styles.error}>{error}{passRequired&&<> · <Link href="/tools/pass">ToolPass</Link></>}</p>}
+    {handoffRetry&&<button type="button" className={styles.button} onClick={()=>{clearResult();setHandoffAttempt(value=>value+1);}}>{lang==="zh"?"重试接收文件":"Retry file transfer"}</button>}
     {result?<div className={styles.delivery} key={result.file.name+"-"+mode}>
      <p role="status">{result.retainedOriginal?retainedCopy[lang]:c.done}</p>
      <ResultFileActions blob={result.file.blob} name={result.file.name} saveLabel={saveLabel}/>
