@@ -7,6 +7,7 @@ import Nav from "./Nav";
 import Footer from "./Footer";
 import HomeProblemHub,{homePositioning} from "./HomeProblemHub";
 import {HomeTaskHeading,HomeTaskLinks} from "./HomeTaskFront";
+import OriginalsCards from "./tools/OriginalsCards";
 import HomeSeoAnswers,{HomeVendor,homeEditorialCopy} from "./HomeSeoAnswers";
 import {HomeGlobalGrowth,homeGrowthCopy} from "./HomeGlobalGrowth";
 import {usePreferredCurrency,type PreferredCurrency} from "./CurrencyPreferenceProvider";
@@ -99,7 +100,7 @@ export default function HomeV3({initialLocale,initialCurrency,listings}:{initial
        <div className="home-pass-prices">{ALL_TOOLS_PASS_CATALOG.slice(0,2).map((offer,index)=><span key={offer.sku}><b>{money(offer.price)}</b> / {growth.planDays[index]}</span>)}</div>
        <Link className="home-button home-primary" href={pass}>{zh?"查看工具包与全球价格对比":"View ToolPass and compare global prices"} →</Link>
       </aside>
-     }/>
+     } afterOffer={process.env.NODE_ENV!=="production"?<OriginalsCards lang={locale}/>:null}/>
     </section>
 
     <section className="home-section" aria-labelledby="lx-home-siai-categories-title" data-testid="home-siai-categories">

@@ -14,7 +14,8 @@ import {plainText} from "@/lib/tools/plain-copy";
 import {smallerFileResult} from "@/lib/tools/shared/compression-result";
 import {rebuildCompressedPdf} from "@/lib/tools/shared/pdf-rebuild-compress";
 import {claimToolStart,TOOL_PASS_ENFORCED,ToolAccessError,toolAccessMessage} from "@/lib/tools/commerce/tool-start-client";
-import {consumeToolHandoff} from "@/lib/tools/workspace/handoff";
+import {consumeToolHandoff,createToolHandoff} from "@/lib/tools/workspace/handoff";
+import {ensureToolExportAccess} from "@/lib/tools/commerce/export-access-client";
 import {recordRecentToolResult} from "@/lib/tools/workspace/recent-tools";
 import styles from "./PdfWorkspace.module.css";
 
@@ -92,6 +93,7 @@ export default function PdfCompressWorkbench({slug="pdf-compress"}:{slug?:PdfSlu
  const [result,setResult]=useState<{file:ToolResultFile;retainedOriginal:boolean}|null>(null);
  const [error,setError]=useState("");
  const [passRequired,setPassRequired]=useState(false);
+ const [returnToInspector,setReturnToInspector]=useState(false);
  const controller=useRef<AbortController|null>(null);
  const uploaded=useRef<File|null>(null);
  const processed=useRef<File|null>(null);
@@ -128,6 +130,7 @@ export default function PdfCompressWorkbench({slug="pdf-compress"}:{slug?:PdfSlu
    await claimToolStart(slug);
    if(!active||uploaded.current)return;
    accept([incoming]);
+   setReturnToInspector(process.env.NODE_ENV!=="production"&&data.sourceSlug==="originals-inspector");
    url.searchParams.delete("handoff");
    history.replaceState(history.state,"",url.pathname+url.search+url.hash);
   }).catch(error=>{
@@ -209,6 +212,15 @@ export default function PdfCompressWorkbench({slug="pdf-compress"}:{slug?:PdfSlu
     </div>:<button type="button" className={styles.button} disabled>{saveLabel}</button>}
    </div>
   </section>
-  {slug==="compress-pdf"&&result&&<div className={styles.continue}><ContinueProcessing sourceSlug={slug} files={[result.file]}/></div>}
+  {slug==="compress-pdf"&&result&&<div className={styles.continue}><ContinueProcessing sourceSlug={slug} files={[result.file]}/>
+   {returnToInspector&&<button className={styles.primary} type="button" onClick={async()=>{
+    try{
+     await ensureToolExportAccess(result.file.blob,result.file.name);
+     const handoff=await createToolHandoff(slug,[result.file]);
+     const limit=new URLSearchParams(location.search).get("maxMiB");
+     location.assign("/tools/originals/inspector?"+new URLSearchParams({handoff,maxMiB:limit||"10"}));
+    }catch{setError(lang==="zh"?"暂时无法将该结果交回复检。":"Could not send the result back for inspection.");}
+   }}>{lang==="zh"?"返回交付检测仪复检":"Return to File Inspector"}</button>}
+  </div>}
  </div>;
 }

@@ -1,0 +1,21 @@
+.directory{display:grid;gap:10px;margin-block:16px;color:var(--lx-ink)}
+.directory h2{font-size:clamp(1.05rem,2vw,1.45rem);font-weight:750;margin:0}
+.cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.card{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:88px;padding:10px;color:inherit;text-decoration:none;background:var(--lx-panel);border:1px solid var(--lx-line);border-radius:13px}
+.card:hover,.card:focus-visible{border-color:#6947e8;outline:2px solid color-mix(in srgb,#6947e8 20%,transparent);outline-offset:1px}
+.card strong{font-size:.95rem;line-height:1.4}
+.card p{font-size:.78rem;line-height:1.5;color:var(--lx-muted);margin:4px 0 0;overflow-wrap:anywhere}
+.arrow{color:var(--lx-muted)}
+.icon{display:inline-block;inline-size:48px;block-size:48px;border-radius:12px;background-color:#ede6ff;background-image:url("/images/originals-sprite.webp");background-size:300% 200%;flex:none}
+.icon[data-tone=cyan]{background-color:#e2f7ff}.icon[data-tone=teal]{background-color:#e8f7f4}
+.icon[data-tone=coral]{background-color:#ffe9e7}.icon[data-tone=orange]{background-color:#fff1d9}
+.icon[data-icon="1"]{background-position:50% 0}.icon[data-icon="2"]{background-position:100% 0}
+.icon[data-icon="3"]{background-position:0 100%}.icon[data-icon="4"]{background-position:50% 100%}
+.workspace{display:grid;gap:14px;min-width:0}
+.notice{background:#7751eb14;color:var(--lx-ink);border:1px solid #7751eb36;border-radius:12px;padding:10px 14px;font-size:.88rem}
+.columns{display:grid;grid-template-columns:minmax(180px,.85fr) minmax(250px,1.45fr) minmax(220px,1.05fr);gap:12px;align-items:start}
+.columns>*,.inspector>*{min-width:0}
+.inspector{display:grid;grid-template-columns:minmax(210px,1fr) minmax(320px,2.4fr);gap:12px;align-items:start}
+.readyGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:1200px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}.columns{grid-template-columns:1fr 1.45fr}.columns>:last-child{grid-column:1/-1}}
+@media(max-width:760px){.cards,.readyGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.columns,.inspector{grid-template-columns:minmax(0,1fr)}.card{grid-template-columns:36px minmax(0,1fr);gap:6px;padding:8px}.card p{font-size:.72rem}.arrow{display:none}.icon{inline-size:36px;block-size:36px}}

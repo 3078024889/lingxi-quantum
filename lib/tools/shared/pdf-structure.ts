@@ -1,7 +1,10 @@
 import {PDFArray,PDFDict,PDFDocument,PDFHexString,PDFName,PDFNumber,PDFString,type PDFObject} from 'pdf-lib';
 export type PdfOutline={title:string;destpageposfrom1:number|string;kids:PdfOutline[]};
 export async function readPdfStructure(bytes:Uint8Array){
- const doc=await PDFDocument.load(bytes,{updateMetadata:false}),context=doc.context;
+ return inspectPdfStructure(await PDFDocument.load(bytes,{updateMetadata:false}));
+}
+export function inspectPdfStructure(doc:PDFDocument){
+ const context=doc.context;
  const lookup=(value:PDFObject|undefined)=>context.lookup(value);
  const text=(value:PDFObject|undefined)=>{const object=lookup(value);return object instanceof PDFString||object instanceof PDFHexString||object instanceof PDFName?object.decodeText():''};
  let visited=0;const step=()=>{if(++visited>10000)throw Error('PDF_STRUCTURE_TOO_COMPLEX')};
