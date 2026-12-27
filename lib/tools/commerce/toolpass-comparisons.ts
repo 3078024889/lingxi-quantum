@@ -181,6 +181,38 @@ const verifiedPricing: Record<string, Pick<ToolComparison,"prices"|"free"|"enter
  "PDFgear": {official:"https://www.pdfgear.com/edit-pdf/",free:["网页和桌面编辑免费，网页编辑器单文件最多 100 MB","Free web and desktop editing; web editor accepts PDFs up to 100 MB"]},
  "HandBrake": {official:"https://github.com/HandBrake/HandBrake/wiki/Application-%26-Project-Information",free:["免费开源桌面转码","Free and open-source desktop transcoding"]},
  "LibreTranslate": {official:"https://docs.libretranslate.com/guides/faq/",free:["自托管软件免费；托管 API 密钥另计","Self-hosted software is free; hosted API access is separate"]},
+ "Rev": {prices:[
+  {plan:"Essentials",currency:"USD",minor:2999,cycle:"monthly",market:"US",terms:["每席位；人工校对另计","Per seat; human verification costs extra"]},
+  {plan:"Essentials",currency:"USD",minor:30590,cycle:"annual",market:"US",terms:["每席位年付总价","Annual total per seat"]},
+ ],free:["免费方案每月含 45 分钟 AI 转录","Free plan includes 45 AI transcription minutes per month"]},
+ "Notta": {official:"https://www.notta.ai/en/compare/notta-vs-otter-ai",prices:[
+  {plan:"Pro",currency:"USD",minor:1499,cycle:"monthly",market:"US",terms:["单用户，每月 1,800 分钟","One user; 1,800 minutes per month"]},
+ ],free:["免费方案每月 120 分钟","Free plan includes 120 minutes per month"],enterpriseQuote:true},
+ "DaVinci Resolve": {official:"https://www.blackmagicdesign.com/products/davinciresolve/studio",prices:[
+  {plan:"Studio",currency:"USD",minor:29500,cycle:"one-time",market:"US"},
+ ],free:["免费桌面版支持最高 4K UHD、60 帧，具体取决于媒体格式","Free desktop edition supports up to UHD 4K and 60 fps, subject to format"]},
+ "Adobe Express": {official:"https://www.adobe.com/express/pricing?country=US",prices:[
+  {plan:"Premium",currency:"USD",minor:999,cycle:"monthly",market:"US",terms:["每人每月 250 生成式积分","250 generative credits per user per month"]},
+ ],free:["提供免费方案，PDF 快捷操作每月 10 次","Free plan with 10 PDF Quick Actions per month"]},
+ "IDPhoto4You": {free:["免费裁切和排版；图片在服务端处理","Free photo cropping and layout; photos are processed on the server"]},
+ "Photopea": {free:["可免费在浏览器编辑；去广告 Premium 另计","Free browser editing; ad-free Premium is separate"]},
+ "FFmpeg": {official:"https://ffmpeg.org/about.html",free:["免费的开源命令行媒体处理工具","Free and open-source command-line media tools"]},
+ "Smallpdf": {free:["免费方案限制下载与移动端使用","Free plan limits downloads and mobile access"],enterpriseQuote:true},
+ "Adobe Photoshop": {prices:[
+  {plan:"Photoshop",currency:"USD",minor:2299,cycle:"monthly",market:"US",annualCommitment:true,terms:["个人版；年度合约按月支付","Individual; annual commitment, billed monthly"]},
+  {plan:"Photoshop",currency:"USD",minor:26388,cycle:"annual",market:"US",terms:["个人版；年付总价","Individual; annual total"]},
+ ]},
+ "Adobe Premiere": {official:"https://www.adobe.com/products/premiere/plans.html?country=US",prices:[
+  {plan:"Premiere Individual",currency:"USD",minor:2299,cycle:"monthly",market:"US",annualCommitment:true,terms:["个人单应用；年度合约按月支付","Individual single app; annual commitment, billed monthly"]},
+ ]},
+ "ImageKit": {prices:[
+  {plan:"Lite",currency:"USD",minor:900,cycle:"monthly",market:"Global",terms:["每月含 40 GB 流量；超额另计","40 GB monthly bandwidth; overages charged separately"]},
+  {plan:"Pro",currency:"USD",minor:8900,cycle:"monthly",market:"Global",terms:["每月含 225 GB 流量；超额另计","225 GB monthly bandwidth; overages charged separately"]},
+ ],free:["每月 20 GB 流量及 3 GB 存储","20 GB monthly bandwidth and 3 GB storage"],enterpriseQuote:true},
+ "AnyConv": {free:["免费转换，单文件最多 100 MB","Free conversion, up to 100 MB per file"]},
+ "OnlineOCR": {free:["访客模式每个文件最多 15 MB","Guest mode supports files up to 15 MB"]},
+ "QuillBot Translator": {free:["免费版单次最多 5,000 字符","Free tier supports up to 5,000 characters per request"]},
+ "Flixier": {free:["免费方案每月可导出 10 分钟视频","Free plan includes 10 minutes of video export per month"]},
  "Adobe Acrobat": {prices:[
   {plan:"Acrobat Pro",currency:"EUR",minor:2439,cycle:"monthly",market:"EU",annualCommitment:true,
    terms:["含增值税；年度合约，按月支付","VAT included; annual commitment, billed monthly"]},
