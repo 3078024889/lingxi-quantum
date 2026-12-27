@@ -98,7 +98,7 @@ test("a late currency preference response cannot undo the user's ToolPass curren
   return route.fulfill({json:{recommendedCurrency:"USD"}});
  });
  try{
-  await page.goto("/tools/pass?lang=zh",{waitUntil:"domcontentloaded"});
+  await page.goto("/tools/pass",{waitUntil:"domcontentloaded"});
   const select=page.locator("#pass-plans").getByRole("combobox");
   await select.selectOption("USD");
   await select.selectOption("CNY");
