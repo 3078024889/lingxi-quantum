@@ -14,7 +14,7 @@ must(rp.includes("ContinueProcessing"),"RESULT_CONTINUATION_UI_MISSING");
 must(cp.includes("createToolHandoff"),"HANDOFF_CREATOR_MISSING");
 must(hv.includes("openWorkspaceDb")&&db.includes("indexedDB.open"),"INDEXEDDB_STORAGE_MISSING");
 must(hv.includes("TTL_MS=30*60*1000"),"HANDOFF_TTL_MISSING");
-must(hv.includes("consumeToolHandoff")&&hv.includes("tx.objectStore(HANDOFF_STORE).delete(id)"),"HANDOFF_ONE_SHOT_MISSING");
+must(hv.includes("consumeToolHandoff")&&hv.includes('consume?"readwrite":"readonly"')&&hv.includes("if(consume)store.delete(id)"),"HANDOFF_ONE_SHOT_MISSING");
 must(cont.includes('slug:"compress-pdf"'),"PDF_CONTINUATION_MISSING");
 must(cont.includes('slug:"image-to-pdf"'),"IMAGE_CONTINUATION_MISSING");
 must(cont.includes('slug:"xlsx-to-csv"'),"XLSX_CONTINUATION_MISSING");

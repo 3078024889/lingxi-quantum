@@ -116,6 +116,30 @@ test("inspector flags a mislabeled picture and inspects the next file normally",
  await expect(page.getByText("文件格式签名 · 通过 image",{exact:true})).toBeVisible();
 });
 
+test("inspector repairs a mislabeled real image without changing its bytes",async({page})=>{
+ test.setTimeout(120000);
+ const bytes=await readFile(image!);
+ const info=await sharp(bytes).metadata();
+ expect(info.format).toBe('png');
+ await load(page,"inspector",image!);
+ const picker=page.getByLabel("选择文件",{exact:true});
+ await picker.setInputFiles({name:"delivery.jpg",mimeType:"image/jpeg",buffer:bytes});
+ const inspect=page.getByRole("button",{name:"开始检测"});
+ await inspect.click();
+ await expect(page.getByText("文件格式签名 · 待核对 PNG",{exact:true})).toBeVisible({timeout:45000});
+ const pending=page.waitForEvent("download");
+ await page.getByRole("button",{name:"用正确扩展名下载 · delivery.png"}).click();
+ const fixed=await pending;
+ expect(fixed.suggestedFilename()).toBe('delivery.png');
+ const path=(await fixed.path())!;
+ const repaired=await readFile(path);
+ expect(repaired).toEqual(bytes);
+ expect((await sharp(repaired).metadata()).format).toBe('png');
+ await picker.setInputFiles({name:fixed.suggestedFilename(),mimeType:"image/png",buffer:repaired});
+ await inspect.click();
+ await expect(page.getByText("文件格式签名 · 通过 image",{exact:true})).toBeVisible({timeout:45000});
+});
+
 test("inspector sends a real PDF to compression and keeps the same delivery rule on return",async({page})=>{
  test.setTimeout(150000);
  const inspectorClaims:string[]=[];

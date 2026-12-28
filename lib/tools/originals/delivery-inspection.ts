@@ -1,12 +1,12 @@
 import { PDFDict, PDFDocument, PDFName, PDFArray, PDFRef } from "pdf-lib";
 import { inspectPdfMetadata } from "../shared/pdf-metadata";
 import { inspectPdfStructure } from "../shared/pdf-structure";
-import { fingerprintFile, identifyFile, verifyFileBatch, type FileKind } from "./file-policy";
+import { cleanLocalName, fingerprintFile, identifyFile, verifyFileBatch, type FileKind } from "./file-policy";
 import {inspectImageHeader} from "./image-file-info";
 
-export const DELIVERY_RULES_VERSION = "1.1";
+export const DELIVERY_RULES_VERSION = "1.2";
 export type DeliveryCheck = { id: string; result: "pass" | "review" | "fail" | "unchecked"; value?: string | number };
-export type DeliveryFileReport = {name:string; bytes:number; sha256:string; kind:string; checks:DeliveryCheck[]};
+export type DeliveryFileReport = {name:string; bytes:number; sha256:string; kind:string; checks:DeliveryCheck[]; suggestedFile?:{name:string;mime:string}};
 
 function declaredKind(file:File):FileKind|undefined{
   const extension=file.name.split(".").pop()?.toLowerCase();
@@ -23,10 +23,12 @@ export async function inspectDelivery(files: File[], byteLimit: number): Promise
   for (const file of files) {
     const [kind, sha256] = await Promise.all([identifyFile(file),fingerprintFile(file)]);
     const declared=declaredKind(file);
+    const signature:DeliveryCheck={id:"signature",result:kind==="unknown"||declared&&kind!==declared?"review":"pass",value:kind};
     const checks:DeliveryCheck[] = [
       {id:"file-size",result:file.size<=byteLimit?"pass":"fail",value:byteLimit},
-      {id:"signature",result:kind==="unknown"||declared&&kind!==declared?"review":"pass",value:kind},
+      signature,
     ];
+    let suggestedFile:DeliveryFileReport["suggestedFile"];
     if (kind==="pdf") {
       try {
         const pdf=await PDFDocument.load(await file.arrayBuffer(),{updateMetadata:false});
@@ -63,14 +65,30 @@ export async function inspectDelivery(files: File[], byteLimit: number): Promise
       }
     } else if(kind==="image") {
       const image=await inspectImageHeader(file);
-      if(image)checks.push({id:"image-size",result:"pass",value:image.width+" × "+image.height},
-        {id:"image-exif",result:image.exif==="unchecked"?"unchecked":image.exif==="present"?"review":"pass"},
-        {id:"image-gps",result:image.gps==="unchecked"?"unchecked":image.gps==="present"?"review":"pass"});
-      else checks.push({id:"image-size",result:"review",value:"unreadable-image-header"});
+      if(image){
+        const dot=file.name.lastIndexOf(".");
+        const suffix=dot>0?file.name.slice(dot+1).toLowerCase():"";
+        const extension=suffix==="jpeg"?"jpg":suffix;
+        if(extension!==image.format){
+          signature.result="review";
+          signature.value=image.format.toUpperCase();
+          const stem=cleanLocalName(dot>0?file.name.slice(0,dot):file.name);
+          suggestedFile={
+            name:Array.from(stem).slice(0,99-image.format.length).join("")+"."+image.format,
+            mime:`image/${image.format==="jpg"?"jpeg":image.format}`,
+          };
+        }
+        checks.push({id:"image-size",result:"pass",value:image.width+" × "+image.height},
+          {id:"image-exif",result:image.exif==="unchecked"?"unchecked":image.exif==="present"?"review":"pass"},
+          {id:"image-gps",result:image.gps==="unchecked"?"unchecked":image.gps==="present"?"review":"pass"});
+      }else{
+        signature.result="review";
+        checks.push({id:"image-size",result:"review",value:"unreadable-image-header"});
+      }
     } else {
       checks.push({id:"format-structure",result:"unchecked"});
     }
-    reports.push({name:file.name,bytes:file.size,sha256,kind,checks});
+    reports.push({name:file.name,bytes:file.size,sha256,kind,checks,...(suggestedFile?{suggestedFile}:{})});
   }
   return reports;
 }

@@ -315,11 +315,14 @@ export default function OriginalsWorkbench({tool,initialLimitMiB,initialLang}:{t
        <code className="block break-all text-xs">{report.sha256}</code>
      </div>)}
    </section><section className={box+" space-y-3"}><h2 className="font-semibold">{t("检测结果")}</h2>
-     {delivery.files.map((report,index)=><article key={index} className="space-y-2 border-t pt-3">
+     {delivery.files.map((report,index)=>{
+       const file=files[index],suggestion=report.suggestedFile;
+       return <article key={index} className="space-y-2 border-t pt-3">
        <h3 className="break-all font-semibold">{report.name}</h3>
        <ul>{report.checks.map(check=><li key={check.id}>{t(checks[check.id])} · {t(statuses[check.result])} {check.value??""}</li>)}</ul>
+       {suggestion&&file&&<button className={button} onClick={()=>saveLocal(new Blob([file],{type:suggestion.mime}),suggestion.name)}>{t("用正确扩展名下载")} · {suggestion.name}</button>}
        {report.kind==="pdf"&&report.checks.some(x=>x.id==="file-size"&&x.result==="fail")&&<button className={button} onClick={()=>void handoff("compress-pdf",index)}>{t("用 PDF 压缩处理")}</button>}
-     </article>)}
+     </article>})}
      <button className={button} onClick={()=>jsonFile({ruleVersion:DELIVERY_RULES_VERSION,...delivery},"delivery-report.json")}>{t("导出检测报告")}</button>
      <p className="text-sm text-[var(--lx-muted)]">{t("内容流检查只识别结构上的线索，不等同于检测所有视觉空白或重复页面。此报告用于复核交付要求。")}</p>
    </section></div>}

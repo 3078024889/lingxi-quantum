@@ -84,6 +84,7 @@ const copy={
  "检测结果":L("Inspection results","検査結果","검사 결과","Résultats du contrôle","Prüfergebnisse","Resultados de inspección","Resultados da inspeção","نتائج الفحص"),
  "文件大小":L("File size","ファイルサイズ","파일 크기","Taille du fichier","Dateigröße","Tamaño del archivo","Tamanho do arquivo","حجم الملف"),
  "文件格式签名":L("File format signature","形式シグネチャ","파일 형식 시그니처","Signature du format","Dateiformat-Signatur","Firma de formato","Assinatura de formato","توقيع صيغة الملف"),
+ "用正确扩展名下载":L("Download with the correct extension","正しい拡張子でダウンロード","올바른 확장자로 다운로드","Télécharger avec la bonne extension","Mit korrekter Dateiendung herunterladen","Descargar con la extensión correcta","Baixar com a extensão correta","تنزيل بالامتداد الصحيح"),
  "PDF 结构":L("PDF structure","PDF 構造","PDF 구조","Structure du PDF","PDF-Struktur","Estructura del PDF","Estrutura do PDF","بنية PDF"),
  "PDF 页数":L("PDF page count","PDF ページ数","PDF 페이지 수","Nombre de pages PDF","PDF-Seitenanzahl","Cantidad de páginas PDF","Número de páginas PDF","عدد صفحات PDF"),
  "文档元数据":L("Document metadata","文書メタデータ","문서 메타데이터","Métadonnées du document","Dokumentmetadaten","Metadatos del documento","Metadados do documento","بيانات المستند الوصفية"),

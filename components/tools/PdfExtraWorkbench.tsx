@@ -2,7 +2,7 @@
 import ToolUiText from "@/components/tools/ToolUiText";
 import EditableNumberInput from "@/components/ui/EditableNumberInput";
 
-import {useEffect,useRef,useState} from "react";
+import {useEffect,useRef,useState,type MouseEvent} from "react";
 import Link from "next/link";
 import {preparePdfLabel} from "@/lib/tools/shared/pdf-label";
 import {PDFDocument,StandardFonts,rgb,degrees} from "pdf-lib";
@@ -11,6 +11,8 @@ import ResultPanel from "@/components/tools/ResultPanel";
 import type {ToolResultFile} from "@/lib/tools/types";
 import {openPdf} from "@/lib/tools/pdf-render-client";
 import {useLingxiLang} from "@/lib/lingxi-i18n";
+import {createToolHandoff} from "@/lib/tools/workspace/handoff";
+import {continuationText} from "@/lib/tools/platform/continuation-i18n";
 type Mode="watermark"|"page-numbers"|"crop"|"flatten"|"compare"|"text"|"markdown";
 async function extract(file:File){
  const pdf=await openPdf(file),pages:string[]=[];
@@ -41,8 +43,25 @@ export default function PdfExtraWorkbench({mode}:{mode:Mode}){
  const [comparisonProgress,setComparisonProgress]=useState<{page:number;total:number}|null>(null);
  const [comparisonStopped,setComparisonStopped]=useState(false);
  const currentRun=useRef<AbortController|null>(null);
+ const ocrHandoff=useRef(false);
+ const [handoffFailed,setHandoffFailed]=useState(false);
  useEffect(()=>()=>currentRun.current?.abort(),[]);
  const multi=mode==="compare";
+ async function continueToOcr(event:MouseEvent<HTMLAnchorElement>){
+  const file=files[0];
+  if(!file||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();
+  if(ocrHandoff.current)return;
+  ocrHandoff.current=true;
+  setHandoffFailed(false);
+  try{
+   const handoff=await createToolHandoff(`pdf-to-${mode}`,[{name:file.name,blob:file,mime:"application/pdf",size:file.size}]);
+   location.assign(`/tools/pdf-ocr?${new URLSearchParams({handoff,lang})}`);
+  }catch{
+   setHandoffFailed(true);
+   ocrHandoff.current=false;
+  }
+ }
  async function run(){
   if(currentRun.current)return;
   const controller=new AbortController();currentRun.current=controller;
@@ -87,7 +106,7 @@ export default function PdfExtraWorkbench({mode}:{mode:Mode}){
   else setError(e instanceof Error?e.message:String(e));
  }finally{currentRun.current=null;setComparisonProgress(null);setBusy(false);}}
  const title={watermark:"PDF 加水印","page-numbers":"PDF 加页码",crop:"PDF 裁边",flatten:"PDF 扁平化",compare:"PDF 比较",text:"PDF 转 TXT",markdown:"PDF 转 Markdown"}[mode];
- return <div className="space-y-4"><FileDropzone accept="application/pdf,.pdf" multiple={multi} append={multi} maxFiles={multi?2:1} maxSizeMB={200} files={files} onChange={f=>{setFiles(multi?f.slice(0,2):f.slice(0,1));setResults([]);setError("");setComparisonSummary("");setPagesWithoutText([])}} disabled={busy} kind="pdf"/>
+ return <div className="space-y-4"><FileDropzone accept="application/pdf,.pdf" multiple={multi} append={multi} maxFiles={multi?2:1} maxSizeMB={200} files={files} onChange={f=>{setFiles(multi?f.slice(0,2):f.slice(0,1));setResults([]);setError("");setComparisonSummary("");setPagesWithoutText([]);setHandoffFailed(false)}} disabled={busy} kind="pdf"/>
  {mode==="watermark"&&<div className="grid gap-3 sm:grid-cols-3"><label className="text-sm"><ToolUiText text="水印文字" /><input value={text} onChange={e=>setText(e.target.value)} className="mt-1 w-full rounded-xl border p-2"/></label><label className="text-sm"><ToolUiText text="字号" /><EditableNumberInput type="number" min={8} max={120} value={size} onChange={e=>setSize(Number(e.target.value))} className="mt-1 w-full rounded-xl border p-2"/></label><label className="text-sm"><ToolUiText text="透明度" /> {Math.round(opacity*100)}%<input type="range" min=".05" max=".8" step=".01" value={opacity} onChange={e=>setOpacity(Number(e.target.value))} className="mt-3 w-full"/></label></div>}
  {mode==="page-numbers"&&<label className="block text-sm"><ToolUiText text="距页面底部 pt" /><EditableNumberInput type="number" min={8} max={200} value={margin} onChange={e=>setMargin(Number(e.target.value))} className="ml-3 rounded-lg border p-2"/></label>}
  {mode==="crop"&&<label className="block text-sm"><ToolUiText text="四边裁掉 pt" /><EditableNumberInput type="number" min={0} max={300} value={crop} onChange={e=>setCrop(Number(e.target.value))} className="ml-3 rounded-lg border p-2"/></label>}
@@ -99,6 +118,7 @@ export default function PdfExtraWorkbench({mode}:{mode:Mode}){
  {comparisonStopped&&<p role="status">{zh?"已停止比较，可用原文件重新开始。":"Comparison stopped. You can start again with the same files."}</p>}
  {multi&&busy&&<button type="button" className="rounded-xl border px-4 py-2.5" onClick={()=>currentRun.current?.abort()}><ToolUiText text="取消"/></button>}
  <button disabled={busy||files.length<(multi?2:1)} onClick={run} className="rounded-xl bg-[var(--lx-ink)] px-5 py-2.5 text-sm text-[var(--lx-bg)] disabled:opacity-40"><ToolUiText text={busy?"处理中…":title} /></button>{results.length>0&&<ResultPanel files={results} messageZh={`${title}完成。`} messageEn="Done."/>}
- {pagesWithoutText.length>0&&<p role="status" className="text-sm text-[var(--lx-muted)]"><ToolUiText text="没有可选文字的页码"/> · {pagesWithoutText.join(', ')} · <Link href="/tools/pdf-ocr" className="underline">PDF OCR</Link></p>}
- {error==='PDF_NO_SELECTABLE_TEXT'?<p role="alert" className="text-sm text-[var(--lx-danger)]"><ToolUiText text="此文件没有可选文字。请先识别扫描文字。"/> <Link href="/tools/pdf-ocr" className="underline">PDF OCR</Link></p>:error&&<p role="alert" className="text-sm text-[var(--lx-danger)]"><ToolUiText text={error==='CROP_MARGIN_EXCEEDS_PAGE'?'裁边距必须小于每页宽度和高度的一半。':error}/></p>}</div>
+ {pagesWithoutText.length>0&&<p role="status" className="text-sm text-[var(--lx-muted)]"><ToolUiText text="没有可选文字的页码"/> · {pagesWithoutText.join(', ')} · <Link href="/tools/pdf-ocr" onClick={continueToOcr} className="underline">PDF OCR</Link></p>}
+ {error==='PDF_NO_SELECTABLE_TEXT'?<p role="alert" className="text-sm text-[var(--lx-danger)]"><ToolUiText text="此文件没有可选文字。请先识别扫描文字。"/> <Link href="/tools/pdf-ocr" onClick={continueToOcr} className="underline">PDF OCR</Link></p>:error&&<p role="alert" className="text-sm text-[var(--lx-danger)]"><ToolUiText text={error==='CROP_MARGIN_EXCEEDS_PAGE'?'裁边距必须小于每页宽度和高度的一半。':error}/></p>}
+ {handoffFailed&&<p role="alert" className="text-sm text-[var(--lx-danger)]">{continuationText(lang,"error")} <Link href="/tools/pdf-ocr" className="underline"><ToolUiText text="选择文件"/> · PDF OCR</Link></p>}</div>
 }

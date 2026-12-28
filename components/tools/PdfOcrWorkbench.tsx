@@ -5,9 +5,9 @@ import FileDropzone from"@/components/tools/FileDropzone";
 import PaidActionButton from"@/components/tools/PaidActionButton";
 import ResultPanel from"@/components/tools/ResultPanel";
 import{openPdf,renderPdfPage,canvasToBlob}from"@/lib/tools/pdf-render-client";
-import{consumeToolHandoff}from"@/lib/tools/workspace/handoff";
+import{useIncomingToolFiles}from"@/lib/tools/workspace/use-incoming-tool-files";
 import{positionedTextPagesToXlsx,type PositionedTextToken}from"@/lib/tools/shared/pdf-to-xlsx";
-import{useLingxiLang}from"@/lib/lingxi-i18n";
+import{useLingxiLang,type LingxiLang}from"@/lib/lingxi-i18n";
 import{toolRuntimeText}from"@/lib/tool-runtime-i18n";
 import type{ToolResultFile}from"@/lib/tools/types";
 import {createOcrWorker} from '@/lib/tools/shared/ocr-runtime';
@@ -18,6 +18,14 @@ type OcrWord={text?:string;bbox?:{x0?:number;y0?:number;x1?:number;y1?:number}};
 type OcrBlock={paragraphs?:Array<{lines?:Array<{words?:OcrWord[]}>}>};
 type OcrResult={data:{text:string;blocks?:OcrBlock[]|null}};
 type W={recognize:(input:Blob,options?:Record<string,unknown>,output?:Record<string,boolean>)=>Promise<OcrResult>;terminate:()=>Promise<void>};
+
+const ocrLanguages={
+ zh:["chi_sim+eng","简体中文 + English"],en:["eng","English"],
+ ja:["jpn+eng","日本語 + English"],ko:["kor+eng","한국어 + English"],
+ fr:["fra+eng","Français + English"],de:["deu+eng","Deutsch + English"],
+ es:["spa+eng","Español + English"],pt:["por+eng","Português + English"],
+ ar:["ara+eng","العربية + English"],
+} as const satisfies Record<LingxiLang,readonly [string,string]>;
 
 function blockTokens(blocks:OcrBlock[]|null|undefined):PositionedTextToken[]{
  const out:PositionedTextToken[]=[];
@@ -32,25 +40,18 @@ function blockTokens(blocks:OcrBlock[]|null|undefined):PositionedTextToken[]{
 export default function PdfOcrWorkbench(){
  const{lang:uiLang}=useLingxiLang(),t=(zh:string,en:string)=>toolRuntimeText(uiLang,zh,en);
  const fullOcrFree=isFreeLocalAcceptanceTool("pdf-ocr");
- const[files,setFiles]=useState<File[]>([]),[pages,setPages]=useState(0),[ocrLang,setOcrLang]=useState("chi_sim+eng");
+ const[files,setFiles]=useState<File[]>([]),[pages,setPages]=useState(0),[chosenLanguage,setChosenLanguage]=useState<string|null>(null);
+ const ocrLang=chosenLanguage??ocrLanguages[uiLang][0];
  const[text,setText]=useState(""),[busy,setBusy]=useState(false),[stage,setStage]=useState(""),[error,setError]=useState("");
  const[tableFile,setTableFile]=useState<ToolResultFile|null>(null),[tableNote,setTableNote]=useState(""),[handoffSource,setHandoffSource]=useState("");
  const stop=useRef(false),file=files[0]||null;
  const controller=useRef<AbortController|null>(null);
- const pendingHandoff=useRef<{id:string;payload:ReturnType<typeof consumeToolHandoff>}|null>(null);
  useEffect(()=>()=>controller.current?.abort(),[]);
 
- useEffect(()=>{
-  let alive=true;const id=new URL(window.location.href).searchParams.get("handoff");if(!id)return;
-  if(pendingHandoff.current?.id!==id)pendingHandoff.current={id,payload:consumeToolHandoff(id)};
-  void pendingHandoff.current.payload.then(payload=>{
-   if(!alive||!payload?.files?.length)return;
-   setFiles(payload.files.slice(0,1));setHandoffSource(payload.sourceSlug);
-   const clean=new URL(window.location.href);clean.searchParams.delete("handoff");
-   history.replaceState(history.state,"",clean.pathname+clean.search+clean.hash);
-  }).catch(()=>{});
-  return()=>{alive=false};
- },[]);
+ useIncomingToolFiles((incoming,handoff)=>{
+  setFiles(incoming.slice(0,1));
+  setHandoffSource(handoff.sourceSlug);
+ });
 
  useEffect(()=>{
   let alive=true;if(!file){setPages(0);return}
@@ -112,7 +113,12 @@ export default function PdfOcrWorkbench(){
   <FileDropzone accept="application/pdf,.pdf" files={files} onChange={rows=>{setFiles(rows);setText("");setError("");setTableFile(null);setTableNote("");setHandoffSource("")}} disabled={busy} kind="pdf" maxSizeMB={200}/>
   {handoffSource==="pdf-to-xlsx"&&<p className="rounded-xl border border-[var(--lx-line)] bg-[var(--lx-soft)] px-4 py-3 text-sm text-[var(--lx-muted)]">{t("这是从 PDF 转 Excel 自动继续过来的扫描件。OCR 后会尝试直接生成 Excel，不需要重新上传。","This scanned PDF was continued from PDF to Excel. After OCR, an Excel file will be created when a stable table structure is found.")}</p>}
   <p className="text-sm text-[var(--lx-muted)]">{fullOcrFree?t("可免费识别整份 PDF，文件只在当前设备处理。","Recognize the full PDF for free on this device."):t("第 1 页免费识别；完整文档从第 2 页起按现有 OCR 规则计费。","Page 1 can be recognized free. Full-document processing follows the existing OCR pricing from page 2 onward.")}{pages?` · ${pages} ${t("页","pages")}`:""}</p>
-  <select value={ocrLang} onChange={e=>setOcrLang(e.target.value)} className="rounded-xl border px-3 py-2"><option value="chi_sim+eng"><ToolUiText text="简体中文 + English" /></option><option value="chi_tra+eng"><ToolUiText text="繁體中文 + English" /></option><option value="eng">English</option><option value="jpn+eng"><ToolUiText text="日本語 + English" /></option><option value="kor+eng">한국어 + English</option></select>
+  <label className="flex flex-wrap items-center gap-2 text-sm"><ToolUiText text="识别语言"/>
+   <select value={ocrLang} onChange={e=>setChosenLanguage(e.target.value)} disabled={busy} className="rounded-xl border px-3 py-2">
+    {Object.values(ocrLanguages).map(([value,label])=><option key={value} value={value}>{label}</option>)}
+    <option value="chi_tra+eng">繁體中文 + English</option>
+   </select>
+  </label>
   <div className="flex flex-wrap gap-3">
    {file&&!busy&&<button onClick={()=>void run(1)} className="rounded-xl border px-5 py-2.5 text-sm">{t("免费识别第 1 页","Recognize page 1 free")}</button>}
    {file&&pages>0&&!busy&&(fullOcrFree||pages===1)&&<button onClick={()=>void run()} className="rounded-xl bg-[var(--lx-ink)] px-5 py-2.5 text-sm text-[var(--lx-bg)]">{t("完整 OCR · 免费","Full OCR · Free")}</button>}
