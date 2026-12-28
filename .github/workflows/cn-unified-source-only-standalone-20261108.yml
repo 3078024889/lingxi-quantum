@@ -256,6 +256,7 @@ jobs:
           pnpm exec playwright test -c playwright.final.config.ts --project=desktop-chromium --project=mobile-chromium --workers=2 tests/final-closure/originals-nine-languages.spec.ts
           pnpm exec playwright test -c playwright.final.config.ts --project=desktop-chromium --project=mobile-chromium --workers=2 tests/final-closure/subtitle-translation-v95.spec.ts tests/final-closure/temp-mail-switch.spec.ts
           pnpm exec playwright test -c playwright.final.config.ts --project=desktop-chromium --project=mobile-chromium --workers=2 tests/final-closure/pdf-translation-download.spec.ts -g 'retains one untranslatable section'
+          pnpm exec playwright test -c playwright.final.config.ts --project=desktop-chromium --project=mobile-chromium --workers=2 tests/final-closure/r33-draw-signature.spec.ts -g 'late edited page'
       - name: Build the WeChat miniapp with the same OG master
         shell: bash
         run: |
