@@ -5,6 +5,7 @@ import "./SiteFooter.css";
 import LxText from "@/components/LxText";
 import {useState} from"react";
 import{useLingxiLang,LANG_NAMES,type LingxiLang}from"@/lib/lingxi-i18n";
+import {siaiTopicHref} from "@/lib/siai-discovery-query.mjs";
 import {SIAI_DISCOVERY} from "@/lib/siai-search-discovery";
 import {FOOTER_UNIFIED,FOOTER_TOOL_ICONS,FOOTER_TOOL_LINKS} from "@/lib/footer-unified-copy";
 
@@ -129,7 +130,7 @@ export function SiteDiscoveryPanels(){
     </section>
     <nav className="lx-footer-search-list" aria-label={overview.searchTitle}>
      <h3>{overview.searchTitle}</h3>
-     <ol>{discovery.topics.map((topic,i)=><li key={topic.q}><Link href={"/siai#siai-search-ranking-"+i}><span className="lx-footer-search-number">{String(i+1).padStart(2,"0")}</span>{lang==="zh"?FOOTER_QUESTION_ZH[i]:topic.q}</Link></li>)}</ol>
+     <ol>{discovery.topics.map((topic,i)=><li key={topic.q}><Link href={siaiTopicHref(lang,i)}><span className="lx-footer-search-number">{String(i+1).padStart(2,"0")}</span>{lang==="zh"?FOOTER_QUESTION_ZH[i]:topic.q}</Link></li>)}</ol>
     </nav>
    </div>
    <nav className="lx-footer-v3-toolstrip" aria-label={overview.toolsTitle}>
@@ -182,8 +183,7 @@ export default function Footer(){
    </section>
    <nav aria-label={c.rankings}>
     <b className="lx-footer-v4-heading"><span aria-hidden="true">◎</span>{c.rankings}</b>
-    <Link href="/siai">{c.rankSub}</Link>
-    {discovery.topics.slice(0,5).map((topic,i)=><Link key={topic.q} href={"/siai#siai-search-ranking-"+i}>{topic.q}</Link>)}
+    {discovery.topics.map((topic,i)=><Link key={topic.q} href={siaiTopicHref(lang,i)}>{i===5?c.rankSub:topic.q}</Link>)}
     <Link href="/siai?intent=cost#siai-cost-estimator"><LxText zh="AI 价格与免费额度比较" en="Compare AI prices and free allowances" ja="AIの料金と無料枠を比較" ko="AI 가격과 무료 한도 비교" fr="Comparer les tarifs et quotas gratuits" de="KI-Preise und Gratis-Kontingente vergleichen" es="Comparar precios y cuotas gratuitas" pt="Comparar preços e limites grátis" ar="قارن أسعار الذكاء الاصطناعي والحصص المجانية"/></Link>
     <Link href={"/siai/claim?lang="+lang}>{lang==="zh"?"厂商认领 · 提交 SI/AI 平台":lang==="ja"?"SI/AI製品登録":lang==="ko"?"SI/AI 제품 등록":lang==="fr"?"Proposer un outil SI/IA":lang==="de"?"SI/KI-Produkt einreichen":lang==="es"?"Enviar producto SI/IA":lang==="pt"?"Enviar produto SI/IA":lang==="ar"?"تقديم منتج SI/AI":"Claim or submit SI/AI product"}</Link>
    </nav>

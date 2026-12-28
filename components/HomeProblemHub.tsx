@@ -4,6 +4,8 @@ import {useRouter} from "next/navigation";
 import Link from "next/link";
 import {type LingxiLang} from "@/lib/lingxi-i18n";
 import {isLikelyToolQuery} from "@/lib/tools/search-intents-v44r2.mjs";
+import {SIAI_DISCOVERY} from "@/lib/siai-search-discovery";
+import {discoveryTopicIndex,siaiTopicHref} from "@/lib/siai-discovery-query.mjs";
 type HeroCopy={title:string;lead:string;subline:string;primary:string;secondary:string;placeholder:string;begin:string;proof:string[]};
 const HERO_COPY:Record<LingxiLang,HeroCopy>={
  zh:{title:"全球智能服务与实用工具平台",lead:"全球 SIAI 排行榜比较模型能力、真实价格、免费额度、地区可用性与商用授权；SASI 智能软件市场提供成品软件、MT5 EA、交易指标与源码授权；100+ 在线工具覆盖 PDF、图片、视频、音频、表格及日常文件处理。",subline:"全球 SIAI 排行榜 · 100+ 在线实用工具 · SASI 智能软件市场",primary:"立即探索",secondary:"开通工具包",placeholder:"输入问题或任务，快速找到对应工具…",begin:"查找答案",proof:["真实数据","持续更新","全球可用","安全高效"]},
@@ -32,6 +34,9 @@ export default function HomeProblemHub({lang}:{lang:LingxiLang}){
  const hit=useMemo(()=>{const normalized=query.toLowerCase().replace(/\s+/g,"");return intents.map(item=>({...item,score:item.words.filter(word=>normalized.includes(word)).length})).sort((a,b)=>b.score-a.score)[0]},[query,intents]);
  function submit(event:FormEvent<HTMLFormElement>){
   event.preventDefault();const value=String(new FormData(event.currentTarget).get("q")??"").trim();if(!value)return;
+  const topicIndex=discoveryTopicIndex(value,SIAI_DISCOVERY[lang].topics);
+  const discoveryIndex=topicIndex<0?discoveryTopicIndex(value,SIAI_DISCOVERY.zh.topics):topicIndex;
+  if(discoveryIndex>=0){router.push(siaiTopicHref(lang,discoveryIndex));return;}
   if(/(?:pdf.*(?:压缩|太大|too large)|compress.*pdf)/i.test(value)){router.push("/tools/pdf-compress?lang="+lang);return}
   if(/(?:哥白尼|copernicus)/i.test(value)){router.push("/sasi?lang="+lang+"&q="+encodeURIComponent("Copernicus")+"#products");return}
   if(/(?:视频|video)/i.test(value)&&/(?:多少钱|费用|成本|报价|\b(?:cost|price|pricing)\b|how much)/i.test(value)){router.push((lang==="zh"?"":"/"+lang)+"/siai/cost-calculator");return}
