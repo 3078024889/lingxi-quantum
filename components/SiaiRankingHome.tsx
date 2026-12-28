@@ -28,6 +28,8 @@ import {filterMarketRows,marketFacetCounts,toggleMarketComparison,MAX_COMPARISON
 type PreviewField="free"|"price"|"models"|"region"|"commercial"|"payment";
 export type SiaiHomeRow={
  capital?:SiaiCapitalFact;capitalRank?:number|null;
+ searchRank?:number|null;searchVolume?:number|null;
+ searchVolumeSource?:{provider:string;scope:string;source:string;start:string;end:string}|null;
  id:string;name:string;company:string;legal:string|null;legalScope:"service_operator"|"group_parent"|null;
  creator:{en:string;zh:string;role:'founder'|'project_creator'|'lead_author';source:string}|null;
  kind:"company"|"open_source_project"|"software_library";listing:"listed_parent"|"listed_company"|"unconfirmed"|"not_applicable";
@@ -175,7 +177,7 @@ export default function SiaiRankingHome({rows}:{rows:SiaiHomeRow[]}){
   try{await navigator.clipboard.writeText(url);setShareStatus('copied');}
   catch{setShareStatus('fallback');}
  }
- const localizedRows=useMemo(()=>rows.map((p,index)=>({...p,directoryPosition:index+1,localizedSummary:localizedProductSummary(p.id,lang)||"",
+ const localizedRows=useMemo(()=>rows.map(p=>({...p,localizedSummary:localizedProductSummary(p.id,lang)||"",
   localizedCategory:categoryName(p.category)})),[rows,lang]);
  const facetCounts=useMemo(()=>marketFacetCounts(localizedRows,{query,category,task,payment,evidence,sort},lang),
   [localizedRows,query,category,task,payment,evidence,sort,lang]);
@@ -230,7 +232,8 @@ export default function SiaiRankingHome({rows}:{rows:SiaiHomeRow[]}){
  const moveDrag=(e:ReactPointerEvent<HTMLDivElement>)=>{if(!dragRef.current)return;setPanelHeight(Math.min(1400,Math.max(280,dragRef.current.startHeight+e.clientY-dragRef.current.startY)));};
  const stopDrag=(e:ReactPointerEvent<HTMLDivElement>)=>{dragRef.current=null;if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);};
  const listingFor=(p:SiaiHomeRow)=>p.kind!=="company"?t.na:p.ipoFiling?t.ipoFiled:p.listing==="listed_parent"?t.listedParent:p.listing==="listed_company"?LISTED_COMPANY[lang]:t.notConfirmed;
- const positionTitle=lang==="zh"?"序号":"No.";
+ const searchSource=rows.find(row=>row.searchVolumeSource)?.searchVolumeSource;
+ const positionTitle=lang==="zh"?"搜索排名":"Search rank";
  const publisherSourceLabel=lang==="zh"?"资料来源":"Source";
  const capitalLabel=(fact:SiaiCapitalFact)=>fact.metric==="registeredCapital"
   ? (lang==="zh"?"注册资本":"Registered capital")
@@ -332,8 +335,9 @@ export default function SiaiRankingHome({rows}:{rows:SiaiHomeRow[]}){
  return <main ref={mainRef} style={fullscreen?({"--siai-wide-offset":wideOffset+"px"} as CSSProperties):undefined} className={fullscreen?"siai-home siai-home-fullscreen":"siai-home"} lang={lang==="zh"?"zh-CN":lang} dir={lang==="ar"?"rtl":"ltr"} id="siai-market">
   <header className="siai-home-head"><p className="siai-kicker">LINGXIFIELD · GLOBAL SI AI</p><h1>{t.title}</h1><p>{t.subtitle}</p><nav className="flex flex-wrap gap-3 text-sm"><a href={localePath(lang,"/siai/compare")}>{directoryCopy(lang).compare}</a><a href={localePath(lang,"/siai/cost-calculator")}>{label("成本计算器","Cost calculator")}</a><a href={localePath(lang,"/siai/access")}>{directoryCopy(lang).access}</a></nav>
    <p className="siai-ranking-method">{lang==="zh"
-    ?"默认按公司市值或已核实注册资本排序。同一上市主体旗下产品共用资本名次。选工具时可按用途和付款方式筛选，再对比产品能力。"
-    :"Default order uses company market cap or verified registered capital. Products from the same listed entity share a capital rank. To choose a tool, filter by task and payment method, then compare capabilities."}
+    ?searchSource?"按同一 30 天内的搜索次数排序。相同搜索量并列，缺少数据的产品按名称展示。":"搜索量数据待接入。当前按名称展示目录，搜索名次留空。"
+    :searchSource?"Ranked by search count in the same 30-day window. Equal counts share a rank. Products without data are listed by name.":"Search volume data is pending. The directory is currently alphabetical, with search ranks left blank."}
+    {searchSource&&<> · {searchSource.start} – {searchSource.end} · {searchSource.scope} · <Source href={searchSource.source} label={searchSource.provider}/></>}
     {" "}<a href={SIAI_RANK_EXCHANGE_SOURCE} target="_blank" rel="noopener noreferrer">{lang==="zh"?"汇率基准":"FX reference"}</a>
    </p></header>
   <div className="siai-home-controls siai-controls-compact">
@@ -419,7 +423,7 @@ export default function SiaiRankingHome({rows}:{rows:SiaiHomeRow[]}){
     {columnHeader()}
     <tbody>
      {visibleRows.map(p=><tr key={p.id} className="siai-home-tr">
-        <td><span className="siai-directory-position">{p.directoryPosition}</span></td>
+        <td><span className="siai-directory-position">{p.searchRank??"—"}</span>{p.searchVolume!=null&&<small className="block">{p.searchVolume.toLocaleString(lang)}</small>}</td>
         <td className="siai-home-identity">
          <div className="siai-brand-line"><BrandMark id={p.id} name={p.name}/><div className="siai-brand-title"><strong><a href={(lang==="zh"?"":"/"+lang)+"/siai/product/"+encodeURIComponent(p.id)}>{p.name}</a></strong><span className="siai-badge-si">SI</span></div></div>
          <dl className="siai-compact-facts">

@@ -3,6 +3,7 @@ import {getSiaiSourcePreviewRows} from "./candidate-public";
 import {DIRECTORY_PUBLISHERS} from "./directory-publishers";
 import {DIRECTORY_FOUNDING} from "./directory-founding";
 import {rankSiaiDirectoryRows} from "./capital-ranking";
+import {rankBySearchVolume,readSearchVolumeSnapshot} from "@/lib/siai-search-volume.mjs";
 import {getSiaiTop100Additions} from "./top-100-additions";
 import {MARKET_API_PRODUCTS} from "../../lingxifield-ai-market/lib/market-api-service-catalog";
 import {findPlatform} from "../../lingxifield-ai-market/lib/platform-repository";
@@ -57,14 +58,19 @@ export function getSiaiDirectoryRows():{curated:SiaiHomeRow[];rows:SiaiHomeRow[]
  const curatedIds=new Set(curated.map(r=>r.id));
  // When a reviewed preview is promoted, retain the approved row and drop its old preview duplicate.
  const preview=getSiaiSourcePreviewRows().filter(r=>!curatedIds.has(r.id));
- const rows=[...curated,...preview,...getSiaiTop100Additions()].slice(0,100);
+ const candidates=new Map<string,SiaiHomeRow>();
+ for(const row of [...curated,...preview,...getSiaiTop100Additions()]){
+  if(!candidates.has(row.id))candidates.set(row.id,row);
+ }
  // The public shortlist has 100 seats; the approved service catalogue is independent.
  // Research-only previews must never silently become approved catalogue entries.
  if(!curated.length||curated.length!==MARKET_API_PRODUCTS.length||
     curatedIds.size!==curated.length||
-    rows.length!==100||
-    new Set(rows.map(r=>r.id)).size!==rows.length)
+    candidates.size<100)
   throw Error("SIAI_DIRECTORY_MISSING_OR_DUPLICATE_ROWS");
- const enriched=rows.map(row=>({...row,...DIRECTORY_PUBLISHERS[row.id],...DIRECTORY_FOUNDING[row.id]}));
- return {curated,rows:rankSiaiDirectoryRows(enriched)};
+ const enriched=[...candidates.values()].map(row=>({...row,...DIRECTORY_PUBLISHERS[row.id],...DIRECTORY_FOUNDING[row.id]}));
+ const snapshot=readSearchVolumeSnapshot(process.env.SIAI_SEARCH_VOLUME_SNAPSHOT);
+ const rows=rankBySearchVolume(rankSiaiDirectoryRows(enriched),snapshot).slice(0,100)
+  .map(row=>({...row,searchVolumeSource:row.searchRank===null?null:snapshot?.info??null}));
+ return {curated,rows};
 }

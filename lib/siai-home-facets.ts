@@ -1,7 +1,7 @@
 /**
  * Global SIAI homepage selectors.
  * Pure, deterministic and readable without production DB/checkout dependencies.
- * The server supplies the default financial ranking order.
+ * The server supplies the default catalogue order using available search counts.
  */
 export type TaskFacet='all'|'video'|'video_edit'|'image'|'code'|'research'|'audio'|'agent'|'local';
 export type PaymentFacet='any'|'card'|'alipay'|'wechat'|'paypal'|'appstore';
