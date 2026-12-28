@@ -1,0 +1,305 @@
+{
+  "schema": "sia_global_company_leads_v1",
+  "date": "2026-12-28",
+  "source": "huggingface_hub_api",
+  "scope": "unverified_organization_leads_not_legal_companies",
+  "maxCandidates": 20,
+  "candidates": [
+    {
+      "namespace": "nextsideai",
+      "displayName": "nextsideai",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-28",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/nextsideai",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/nextsideai/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/nextsideai/JjamTong-10B-final"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "microtensor-io",
+      "displayName": "microtensor-io",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-28",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/microtensor-io",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/microtensor-io/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/microtensor-io/MT-Parse-1"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "PaytrizzResearch",
+      "displayName": "PaytrizzResearch",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-28",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/PaytrizzResearch",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/PaytrizzResearch/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/PaytrizzResearch/Arl-1"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "hyu-nlp-eva-team-19",
+      "displayName": "hyu-nlp-eva-team-19",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-28",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/hyu-nlp-eva-team-19",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/hyu-nlp-eva-team-19/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/hyu-nlp-eva-team-19/20261220_gamma-selective_lr2e-6-warmup10_healthbench4500-nonneg_qwen3-4b_s42_0to400-models-39"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "experimentalmachines",
+      "displayName": "experimentalmachines",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-28",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/experimentalmachines",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/experimentalmachines/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/experimentalmachines/LFM2.5-2.6B-heretic-q8kv-ExecuTorch"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "poyoapi",
+      "displayName": "poyoapi",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-28",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/poyoapi",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/poyoapi/overview",
+      "exampleModelUrls": [],
+      "exampleSpaceUrls": [
+        "https://huggingface.co/spaces/poyoapi/ai-video-cost-estimator"
+      ],
+      "sourceFeeds": [
+        "latest_spaces"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    }
+  ],
+  "reviewGroups": [
+    {
+      "name": "group_a",
+      "candidates": [
+        "nextsideai",
+        "microtensor-io",
+        "PaytrizzResearch",
+        "hyu-nlp-eva-team-19",
+        "experimentalmachines",
+        "poyoapi"
+      ]
+    },
+    {
+      "name": "group_b",
+      "candidates": []
+    }
+  ],
+  "stats": {
+    "discovered": 6,
+    "probed": 90,
+    "profileMisses": 84,
+    "lookupErrors": 0,
+    "excludedKnown": 342
+  },
+  "errors": [],
+  "productionPublishAllowed": false
+}
