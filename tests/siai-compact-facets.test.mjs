@@ -53,7 +53,8 @@ test('the Top 100 keeps table pinning and both synchronized scrollers',()=>{
  const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
  const component=read('components/SiaiRankingHome.tsx'),css=read('app/siai-home.css');
  const catalog=read('app/siai/catalog-data.ts');
- assert.match(catalog,/rows\.length!==100/);
+ assert.match(catalog,/candidates\.size<100/);
+ assert.match(catalog,/rankBySearchVolume\([^\n]+\)\.slice\(0,100\)/);
  assert.match(component,/marketFacetCounts\(/);
  assert.match(component,/className="siai-home-four-filters siai-filter-compact"/);
  assert.doesNotMatch(component,/<strong>\{ui\.category\}<\/strong>/);
