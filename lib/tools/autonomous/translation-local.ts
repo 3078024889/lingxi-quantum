@@ -3,24 +3,31 @@ export type LocalTranslationOptions={signal?:AbortSignal;onProgress?:(message:st
 type Engine={translate(text:string):Promise<string>;destroy?():void};
 const hasLanguageContent=(text:string)=>/\p{L}/u.test(text);
 /** Reuse identical paragraphs within one document only; never persist document text. */
-export async function translateDocumentSegmentsLocal(engine:Engine,segments:ReadonlyArray<{id:string;text:string}>,glossary:{source:string;target:string}[],options:{signal:AbortSignal;onProgress?:(completed:number,total:number)=>void;preserveParagraphContext?:boolean}){
- const translated=new Map<string,string>(),repeated=new Map<string,string>();
+export async function translateDocumentSegmentsLocal(engine:Engine,segments:ReadonlyArray<{id:string;text:string}>,glossary:{source:string;target:string}[],options:{signal:AbortSignal;onProgress?:(completed:number,total:number)=>void;preserveParagraphContext?:boolean;retainForReview?:(source:string)=>string}){
+ const translated=new Map<string,string>(),repeated=new Map<string,string>(),unreadable=new Set<string>();
+ let firstIncomplete=0;
  for(const segment of segments){
   options.signal.throwIfAborted();
   let text=repeated.get(segment.text);
-  if(text===undefined){
+  if(text===undefined&&!unreadable.has(segment.text)){
    try{text=await translateWithGlossary(engine,segment.text,glossary,options);}
    catch(error){
-    if(error instanceof Error&&error.message==='LOCAL_TRANSLATION_INCOMPLETE')throw Error(`LOCAL_TRANSLATION_INCOMPLETE:${translated.size+1}`,{cause:error});
-    throw error;
+    options.signal.throwIfAborted();
+    if(!(error instanceof Error)||error.message!=='LOCAL_TRANSLATION_INCOMPLETE')throw error;
    }
    options.signal.throwIfAborted();
-   if(!text.trim()||text.includes('\uFFFD'))throw Error(`LOCAL_TRANSLATION_INCOMPLETE:${translated.size+1}`);
-   repeated.set(segment.text,text);
+   if(text?.trim()&&!text.includes('\uFFFD'))repeated.set(segment.text,text);
+   else {unreadable.add(segment.text);text=undefined;}
+  }
+  if(text===undefined){
+   firstIncomplete||=translated.size+1;
+   if(!options.retainForReview)throw Error(`LOCAL_TRANSLATION_INCOMPLETE:${firstIncomplete}`);
+   text=options.retainForReview(segment.text);
   }
   translated.set(segment.id,text);
   options.onProgress?.(translated.size,segments.length);
  }
+ if(firstIncomplete&&repeated.size===0)throw Error(`LOCAL_TRANSLATION_INCOMPLETE:${firstIncomplete}`);
  return translated;
 }
 /** Release the UI even when a browser/model promise ignores cancellation. */
@@ -154,6 +161,17 @@ function hasRepeatedPhrase(text:string){
  return Array.from(text.matchAll(/(.{1,16}?)\1{5,}/gu)).some(match=>hasLanguageContent(match[1]));
 }
 
+function splitForTranslationRecovery(text:string){
+ const sentences=splitTranslationText(text,120);
+ if(sentences.length>1&&sentences.filter(hasLanguageContent).length>1)return sentences;
+ const clauses=text.split(/(?<=[,，;；:：—–])(?=\s*\p{L})/u);
+ if(clauses.filter(hasLanguageContent).length>1)return clauses;
+ const words=Array.from(text.matchAll(/\S+/gu));
+ if(words.length<4)return [text];
+ const midpoint=words[Math.floor(words.length/2)].index!;
+ return [text.slice(0,midpoint),text.slice(midpoint)];
+}
+
 async function translateWithContext(text:string,target:string,options:LocalTranslationOptions,infer:(part:string)=>Promise<string>){
  const chunks=options.preserveParagraphContext?paragraphTranslationChunks(text):splitTranslationText(text);
  const output:string[]=[];
@@ -174,17 +192,14 @@ async function translateWithContext(text:string,target:string,options:LocalTrans
   const repeats=readable&&options.preserveParagraphContext&&hasRepeatedPhrase(result)&&!hasRepeatedPhrase(source);
   return readable&&!repeats?prefix+result+suffix:null;
  }
- for(const chunk of chunks){
-  const translated=await read(chunk);
-  if(translated!==null){output.push(translated);continue;}
-  const pieces=options.preserveParagraphContext?splitTranslationText(chunk,120):[];
+ async function append(part:string,retries:number){
+  const translated=await read(part);
+  if(translated!==null){output.push(translated);return;}
+  const pieces=retries>0?splitForTranslationRecovery(part):[part];
   if(pieces.length<2)throw Error('LOCAL_TRANSLATION_INCOMPLETE');
-  for(const part of pieces){
-   const recovered=await read(part);
-   if(recovered===null)throw Error('LOCAL_TRANSLATION_INCOMPLETE');
-   output.push(recovered);
-  }
+  for(const piece of pieces)await append(piece,retries-1);
  }
+ for(const chunk of chunks)await append(chunk,options.preserveParagraphContext?3:0);
  return output.join(target==='zh'?'':' ');
 }
 
@@ -240,20 +255,25 @@ async function onnxTranslate(text:string,source:string,target:string,options:Loc
     const value=result?.[0]?.translation_text;
     return typeof value==='string'&&value.trim()&&!value.includes('\uFFFD')?value:'';
    };
+   const usable=(translation:string)=>translation&&(!options.preserveParagraphContext||!hasRepeatedPhrase(translation)||hasRepeatedPhrase(piece));
    const answer=await infer(piece,4)||await infer(piece,1);
-   if(answer){
-    if(!options.preserveParagraphContext||!hasRepeatedPhrase(answer)||hasRepeatedPhrase(piece))return answer;
+   if(usable(answer))return answer;
+   if(options.preserveParagraphContext){
     const restrained=await infer(piece,4,true);
-    if(restrained&&!hasRepeatedPhrase(restrained))return restrained;
+    if(usable(restrained))return restrained;
     const greedy=await infer(piece,1,true);
-    if(greedy&&!hasRepeatedPhrase(greedy))return greedy;
-    // Bare table cells and headings can loop while the punctuated form ends
-    // cleanly. Remove only the punctuation added for that retry.
-    if(source==='en'&&piece.trim().length<=60&&/^[\p{L}\p{N}][\p{L}\p{N} \t–\-’']*$/u.test(piece.trim())){
-     const punctuated=await infer(piece.trim()+'.',4,true);
-     return punctuated.trim().replace(/[.。]$/u,'');
+    if(usable(greedy))return greedy;
+    // Standalone headings and clauses may decode more reliably as sentences.
+    // Restore the original trailing punctuation when this retry succeeds.
+    const tail=piece.trim().match(/[,;:]$/u)?.[0]||'';
+    if(source==='en'&&piece.trim().length<=120&&!/[.?!]$/u.test(piece.trim())){
+     const sentence=piece.trim().slice(0,tail?-1:undefined)+'.';
+     const punctuated=await infer(sentence,4,true);
+     if(usable(punctuated)){
+      const marks:Record<string,string>={',':'，',';':'；',':':'：'};
+      return punctuated.trim().replace(/[.。]$/u,'')+(target==='zh'?(marks[tail]||''):tail);
+     }
     }
-    return greedy;
    }
    const normalized=piece.normalize('NFKC').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[\u00AD\u200B\uFEFF]/g,'');
    return normalized===piece?'':infer(normalized,4);
@@ -303,7 +323,10 @@ export async function createLocalTranslator(source:string,target:string,sample:s
  return {
   async translate(text){
    try{return await awaitLocalOperation(onnxTranslate(text,from,target,{...options,signal:controller.signal}),controller.signal,300_000)}
-   catch(error){controller.abort();throw error}
+   catch(error){
+    if(!(error instanceof Error)||error.message!=='LOCAL_TRANSLATION_INCOMPLETE')controller.abort();
+    throw error;
+   }
   },
   destroy(){options.signal?.removeEventListener('abort',abort);controller.abort()},
  };

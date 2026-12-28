@@ -9,6 +9,44 @@ import {expect,test} from "./export-test";
 const modelDirectory=process.env.LINGXIFIELD_TRANSLATION_MODEL_DIRECTORY;
 const sourceLines=["The red apple is on the table.","Please close the door before leaving."];
 
+test("a reflowed PDF retains one untranslatable section and exports the following page for review",async({page})=>{
+ test.setTimeout(120000);
+ await page.addInitScript(()=>Object.defineProperty(globalThis,"Translator",{configurable:true,value:{
+  availability:async()=>"available",
+  create:async()=>({translate:async(text:string)=>{
+   if(text.includes("Unclear"))throw Error("LOCAL_TRANSLATION_INCOMPLETE");
+   return text.includes("apple")?"红苹果在桌子上。":"请关门。";
+  }}),
+ }}));
+ const doc=await PDFDocument.create();
+ const font=await doc.embedFont(StandardFonts.Helvetica);
+ for(const text of [sourceLines[0],"Unclear heading",sourceLines[1]]){
+  doc.addPage([595,842]).drawText(text,{x:60,y:710,size:20,font});
+ }
+ await page.goto("/tools/document-translate?lang=en",{waitUntil:"domcontentloaded"});
+ const work=page.locator("[data-tool-workbench]");
+ const picker=work.locator('input[type="file"]').first();
+ await expect(picker).toBeEnabled({timeout:30000});
+ await picker.setInputFiles({name:"review.pdf",mimeType:"application/pdf",buffer:Buffer.from(await doc.save())});
+ await work.getByRole("combobox",{name:"Source",exact:true}).selectOption("en");
+ await work.getByRole("combobox",{name:"Target",exact:true}).selectOption("zh");
+ await work.getByRole("button",{name:"Translate",exact:true}).click();
+ await expect(work.getByRole("status")).toContainText("1 text sections could not be translated reliably",{timeout:45000});
+ const save=page.waitForEvent("download");
+ await work.getByRole("button",{name:"Save file",exact:true}).click();
+ const exported=await save;
+ expect(exported.suggestedFilename()).toBe("zh-review-review.pdf");
+ const result=await getDocument({data:new Uint8Array(await readFile((await exported.path())!))}).promise;
+ try{
+  expect(result.numPages).toBe(3);
+  const pageText=async(n:number)=>(await (await result.getPage(n)).getTextContent()).items.map(item=>"str" in item?item.str:"").join(" ");
+  expect(await pageText(1)).toContain("苹果");
+  expect(await pageText(2)).toMatch(/Unclear\s+heading/);
+  expect(await pageText(2)).toContain("待核对");
+  expect(await pageText(3)).toContain("关门");
+ }finally{await result.destroy();}
+});
+
 for(const layout of ["flow","layout","bilingual"] as const){
  test(`PDF translation ${layout} saves a readable PDF with every source page represented`,async({page})=>{
   test.setTimeout(180000);

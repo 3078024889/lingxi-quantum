@@ -54,6 +54,39 @@ test('a blank paragraph translation retries shorter complete phrases without dro
  assert.equal(calls.length,3);
 });
 
+test('a short sentence with unreadable output retries its clauses and retains the remaining paragraph',async()=>{
+ const calls=[];
+ const {translateTextLocal}=load('lib/tools/autonomous/translation-local.ts',{
+  Translator:{availability:async()=> 'available',create:async()=>({translate:async text=>{
+   calls.push(text);
+   if(text.includes('light')&&text.includes('water'))return '重复重复重复';
+   if(text.includes('light'))return '光线变化，';
+   if(text.includes('water'))return '水面随之流动。';
+   return '下面还有一段。';
+  }})},
+ });
+ const text='The light changes, and the water moves. A later paragraph.';
+ assert.equal(await translateTextLocal(text,'en','zh',{preserveParagraphContext:true}),'光线变化，水面随之流动。下面还有一段。');
+ assert(calls.some(part=>part.trim()==='The light changes,'));
+ assert(calls.some(part=>part.trim()==='and the water moves.'));
+});
+
+test('a PDF review export retains each untranslatable source section and continues the document',async()=>{
+ const {translateDocumentSegmentsLocal}=load('lib/tools/autonomous/translation-local.ts');
+ const segments=['First paragraph','Unclear heading','Unclear heading','Last paragraph'].map((text,id)=>({id:String(id),text}));
+ const seen=[];
+ const engine={translate:async text=>{
+  seen.push(text);
+  if(text==='Unclear heading')throw Error('LOCAL_TRANSLATION_INCOMPLETE');
+  return text==='First paragraph'?'开头':'末尾';
+ }};
+ const options={signal:new AbortController().signal,retainForReview:source=>'[原文待核对]\n'+source};
+ const translated=await translateDocumentSegmentsLocal(engine,segments,[],options);
+ assert.deepEqual(Array.from(translated.values()),['开头','[原文待核对]\nUnclear heading','[原文待核对]\nUnclear heading','末尾']);
+ assert.deepEqual(seen,['First paragraph','Unclear heading','Last paragraph']);
+ await assert.rejects(translateDocumentSegmentsLocal(engine,segments.slice(1,3),[],options),/LOCAL_TRANSLATION_INCOMPLETE:1/);
+});
+
 test('PDF list symbols and short glossary identifiers survive local translation',async()=>{
  const calls=[];
  const {translateTextLocal}=load('lib/tools/autonomous/translation-local.ts',{
@@ -83,7 +116,7 @@ test('cancellation releases a stalled download without waiting for the browser p
  const {createLocalTranslator}=load('lib/tools/autonomous/translation-local.ts',{
   Translator:{availability:async()=> 'downloadable',create:async options=>{nativeSignal=options.signal;return new Promise(()=>{})}},
  });
- const pending=createLocalTranslator('zh','en','测试',{signal:controller.signal});
+ const pending=createLocalTranslator('ja','en','テスト',{signal:controller.signal});
  await new Promise(resolve=>setTimeout(resolve,0));
  controller.abort();
  await assert.rejects(pending,{name:'AbortError'});
@@ -102,17 +135,17 @@ test('a stalled operation times out and completed native clauses remain separate
  assert.equal(calls.length,3);
  for(const call of calls)assert(result.includes('['+call+']'));
 });
-test('language download is supported, translation stays on device, cancellation is honored',async()=>{
+test('a language pair without a bundled fallback supports native downloads and cancellation',async()=>{
  let destroyed=false;const requests=[];
  const {createLocalTranslator,translateTextLocal}=load('lib/tools/autonomous/translation-local.ts',{
   Translator:{availability:async()=> 'downloadable',create:async options=>{
-   requests.push(options);return{translate:async text=>'译文：'+text,destroy(){destroyed=true}};
+   requests.push(options);return{translate:async text=>'訳文：'+text,destroy(){destroyed=true}};
   }},
  });
- assert.equal(await translateTextLocal('Example','en','zh'),'译文：Example');
+ assert.equal(await translateTextLocal('Example','en','ja'),'訳文：Example');
  assert.equal(destroyed,true);assert.equal(requests[0].sourceLanguage,'en');
  const controller=new AbortController();controller.abort();
- await assert.rejects(createLocalTranslator('zh','en','测试',{signal:controller.signal}),{name:'AbortError'});
+ await assert.rejects(createLocalTranslator('ja','en','テスト',{signal:controller.signal}),{name:'AbortError'});
 });
 test('automatic script detection does not guess English for ambiguous Latin languages',async()=>{
  const {createLocalTranslator}=load('lib/tools/autonomous/translation-local.ts');
