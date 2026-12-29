@@ -31,17 +31,15 @@ async function rejectConversion(response:Response):Promise<never>{
  if(response.status===415)throw new Error("DOCUMENT_TYPE_UNSUPPORTED");
  throw new Error("DOCUMENT_CONVERSION_UNAVAILABLE");
 }
-async function ticketFor(file:File,receipt?:ConversionReceipt):Promise<Ticket>{
- const r=await fetch("/api/tools/document/ticket",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name:file.name,size:file.size,type:file.type||"application/octet-stream",...receipt}),cache:"no-store"});
+async function ticketFor(file:File,receipt:ConversionReceipt|undefined,signal:AbortSignal):Promise<Ticket>{
+ const r=await fetch("/api/tools/document/ticket",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name:file.name,size:file.size,type:file.type||"application/octet-stream",...receipt}),cache:"no-store",signal});
  if(!r.ok)await rejectConversion(r);
  return await r.json() as Ticket;
 }
-async function viaDirectGateway(file:File,t:Ticket){
+async function viaDirectGateway(file:File,t:Ticket,signal:AbortSignal){
  if(t.version!=="v1"||!t.url||!t.exp||!t.nonce||!t.token)throw new Error("DOCUMENT_CONVERSION_UNAVAILABLE");
- const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),90_000);
- try{
-  const r=await fetch(t.url,{
-   method:"POST",credentials:"omit",referrerPolicy:"no-referrer",signal:controller.signal,
+ const r=await fetch(t.url,{
+   method:"POST",credentials:"omit",referrerPolicy:"no-referrer",signal,
    headers:{
     "content-type":file.type||"application/octet-stream",
     "x-lingxifield-ticket-version":"v1",
@@ -52,29 +50,32 @@ async function viaDirectGateway(file:File,t:Ticket){
     "x-lingxifield-token":t.token
    },
    body:file
-  });
-  if(!r.ok)throw new Error(r.status===413?"DOCUMENT_SIZE_UNSUPPORTED":r.status===415?"DOCUMENT_TYPE_UNSUPPORTED":r.status===408||r.status===504?"DOCUMENT_CONVERSION_TIMEOUT":"DOCUMENT_CONVERSION_FAILED");
-  return await r.blob();
- }finally{clearTimeout(timer)}
+ });
+ if(!r.ok)throw new Error(r.status===413?"DOCUMENT_SIZE_UNSUPPORTED":r.status===415?"DOCUMENT_TYPE_UNSUPPORTED":r.status===408||r.status===504?"DOCUMENT_CONVERSION_TIMEOUT":"DOCUMENT_CONVERSION_FAILED");
+ return await r.blob();
 }
-async function viaSameOrigin(file:File,receipt?:ConversionReceipt){
+async function viaSameOrigin(file:File,receipt:ConversionReceipt|undefined,signal:AbortSignal){
  const fd=new FormData();fd.set("file",file,file.name);
  if(receipt)for(const [key,value] of Object.entries(receipt))fd.set(key,value);
- const r=await fetch("/api/tools/document/normalize",{method:"POST",body:fd});
+ const r=await fetch("/api/tools/document/normalize",{method:"POST",body:fd,signal});
  if(!r.ok)await rejectConversion(r);
  return await r.blob();
 }
 export async function normalizeDocumentFile(file:File,receipt?:ConversionReceipt){
  if(!isOfficeDocument(file))return file;
+ const controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),90_000);
  let blob:Blob;
  try{
-  const ticket=await ticketFor(file,receipt);
+  const ticket=await ticketFor(file,receipt,controller.signal);
   if(file.size>ticket.maxBytes)throw new Error("DOCUMENT_DIRECT_GATEWAY_REQUIRED");
-  blob=ticket.mode==="direct"?await viaDirectGateway(file,ticket):await viaSameOrigin(file,receipt);
+  blob=ticket.mode==="direct"?await viaDirectGateway(file,ticket,controller.signal):await viaSameOrigin(file,receipt,controller.signal);
  }catch(error){
   if(error instanceof DOMException&&error.name==="AbortError")throw new Error("DOCUMENT_CONVERSION_TIMEOUT");
   if(error instanceof TypeError)throw new Error("DOCUMENT_CONVERSION_UNAVAILABLE");
   throw error;
+ }finally{
+  clearTimeout(timer);
  }
  const head=new Uint8Array(await blob.slice(0,5).arrayBuffer());
  if(head.length<5||head[0]!==0x25||head[1]!==0x50||head[2]!==0x44||head[3]!==0x46||head[4]!==0x2d)throw new Error("DOCUMENT_CONVERSION_INVALID");
