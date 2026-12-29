@@ -17,7 +17,7 @@ export default function CostCalculator({references,locale:lang,directory,initial
  const {currency:preferredCurrency}=usePreferredCurrency();
  const zh=lang==="zh";
  const [mode,setMode]=useState<Mode>(initialMode);
- const [currency,setCurrency]=useState("USD");
+ const [currencies,setCurrencies]=useState<Record<Mode,string>>({video:"USD",tokens:"USD",images:"USD"});
  const [inputs,setInputs]=useState<Record<string,string>>({});
  const [copied,setCopied]=useState("");
  const [controlsReady,setControlsReady]=useState(false);
@@ -27,6 +27,25 @@ export default function CostCalculator({references,locale:lang,directory,initial
  const [cacheRate,setCacheRate]=useState("");
  const [extra,setExtra]=useState("");
  const rate=API_RATES.find(item=>item.id===rateId);
+ const officialRate=mode==="tokens"?rate:undefined;
+ const currency=officialRate?.currency??currencies[mode];
+ function selectApiRate(id:string){
+  const item=API_RATES.find(entry=>entry.id===id);
+  setRateId(id);
+  setInputs(previous=>({...previous,tokensrate:item?String(item.inPerMillion):"",tokensoutRate:item?String(item.outPerMillion):""}));
+  setCacheRate("");
+  setExtra("");
+  setCopied("");
+ }
+ function changeCurrency(value:string){
+  setCurrencies(previous=>({...previous,[mode]:value}));
+  if(mode==="tokens"){
+   selectApiRate("");
+  }else{
+   setInputs(previous=>({...previous,[mode+"rate"]:""}));
+   setCopied("");
+  }
+ }
  const keys=fields[mode];
  const publishedSources=mode==="tokens"?[]:references[mode==="images"?"image":"video"];
  const values=keys.map(key=>Number(inputs[mode+key]));
@@ -52,13 +71,10 @@ export default function CostCalculator({references,locale:lang,directory,initial
   <div className="grid gap-4 md:grid-cols-2">
    <fieldset disabled={!controlsReady} className={panel} data-siai-cost-fields>
     <h2 className="text-xl font-semibold">{source}</h2>
-    <label className="flex items-center justify-between gap-3">{copy.currency}<select className="rounded-lg border border-[var(--lx-line)] bg-[var(--lx-panel)] p-2" value={currency} onChange={event=>{setCurrency(event.target.value);setCopied("")}}><option>USD</option><option>CNY</option></select></label>
-    {mode==="tokens"&&<label className="siai-v3-field">{zh?"官方模型价格记录":"Documented model rates"}<select value={rateId} onChange={event=>{
-     const item=API_RATES.find(entry=>entry.id===event.target.value);setRateId(event.target.value);
-     if(item){setCurrency(item.currency);setInputs(previous=>({...previous,tokensrate:String(item.inPerMillion),tokensoutRate:String(item.outPerMillion)}));}
-    }}><option value="">{zh?"手填已核对单价":"Enter a checked rate manually"}</option>{API_RATES.map(item=><option key={item.id} value={item.id}>{item.model} · {item.currency}</option>)}</select></label>}
+    <label className="flex items-center justify-between gap-3">{copy.currency}<select className="rounded-lg border border-[var(--lx-line)] bg-[var(--lx-panel)] p-2" value={currency} disabled={Boolean(officialRate)} onChange={event=>changeCurrency(event.target.value)}><option>USD</option><option>CNY</option></select></label>
+    {mode==="tokens"&&<label className="siai-v3-field">{zh?"官方模型价格记录":"Documented model rates"}<select value={rateId} onChange={event=>selectApiRate(event.target.value)}><option value="">{zh?"手填已核对单价":"Enter a checked rate manually"}</option>{API_RATES.map(item=><option key={item.id} value={item.id}>{item.model} · {item.currency}</option>)}</select></label>}
     {rate&&mode==="tokens"&&<p className="siai-v3-muted">{rate.notes} · <a href={rate.source} target="_blank" rel="noreferrer">{rate.checkedAt} ↗</a></p>}
-    {keys.map((key,index)=><label key={key} className="grid gap-1">{mode==="tokens"&&key==="input"?(zh?"输入 Token 总量（含缓存命中）":"Total input tokens, including cache hits"):copy.fields[mode][index]}<input type="number" inputMode="decimal" min="0" step={["quantity","attempts","input","output"].includes(key)?1:"any"} value={inputs[mode+key]??""} onChange={event=>{const value=event.target.value;setInputs(previous=>({...previous,[mode+key]:value}));setCopied("")}} className="min-h-11 rounded-lg border border-[var(--lx-line)] bg-[var(--lx-panel)] px-3"/></label>)}
+    {keys.map((key,index)=><label key={key} className="grid gap-1">{mode==="tokens"&&key==="input"?(zh?"输入 Token 总量（含缓存命中）":"Total input tokens, including cache hits"):copy.fields[mode][index]}<input type="number" inputMode="decimal" min="0" step={["quantity","attempts","input","output"].includes(key)?1:"any"} value={inputs[mode+key]??""} readOnly={Boolean(officialRate)&&(key==="rate"||key==="outRate")} onChange={event=>{const value=event.target.value;setInputs(previous=>({...previous,[mode+key]:value}));setCopied("")}} className="min-h-11 rounded-lg border border-[var(--lx-line)] bg-[var(--lx-panel)] px-3"/></label>)}
     {mode==="tokens"&&<>
      <label className="siai-v3-field">{zh?"缓存命中 Token":"Cache-hit tokens"}<input type="number" min="0" step="1" value={cached} onChange={e=>setCached(e.target.value)}/></label>
      <label className="siai-v3-field">{zh?"缓存读取单价 / 百万 Token":"Cache read rate / million tokens"}<input type="number" min="0" step="any" value={cacheRate} onChange={e=>setCacheRate(e.target.value)}/></label>
