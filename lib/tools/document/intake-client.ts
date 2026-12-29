@@ -27,6 +27,7 @@ async function rejectConversion(response:Response):Promise<never>{
  if(response.status===401||code==="LOGIN_REQUIRED")throw new ToolAccessError("LOGIN_REQUIRED");
  if(response.status===413)throw new Error("DOCUMENT_SIZE_UNSUPPORTED");
  if(response.status===408||response.status===504)throw new Error("DOCUMENT_CONVERSION_TIMEOUT");
+ if(response.status===409&&code==="TOOL_STAGE_ALREADY_STARTED")throw new Error("DOCUMENT_CONVERSION_ALREADY_STARTED");
  if(code.startsWith("DOCUMENT_"))throw new Error(code);
  if(response.status===415)throw new Error("DOCUMENT_TYPE_UNSUPPORTED");
  throw new Error("DOCUMENT_CONVERSION_UNAVAILABLE");
@@ -106,10 +107,22 @@ const unreadableDocument:Record<LingxiLang,string>={
  pt:"Não foi possível ler o documento. Abra-o no aplicativo original e verifique se está danificado ou protegido por senha.",
  ar:"تعذرت قراءة المستند. افتحه في تطبيقه الأصلي للتحقق من سلامته أو من طلب كلمة مرور للفتح.",
 };
+const startedConversion:Record<LingxiLang,string>={
+ zh:"系统已收到这次转换请求，但结果未能返回。你可以在本机另存为 PDF 后继续处理。",
+ en:"The conversion request was received, but its result could not be delivered. Save the original as a PDF on your device to continue.",
+ ja:"変換リクエストは受け付けられましたが、結果を受信できませんでした。元の文書を端末で PDF として保存してから続けてください。",
+ ko:"변환 요청이 접수되었지만 결과를 받지 못했습니다. 기기에서 원본을 PDF로 저장한 뒤 계속하세요.",
+ fr:"La demande de conversion a été reçue, mais le résultat n’a pas pu être transmis. Enregistrez le document original en PDF sur votre appareil pour continuer.",
+ de:"Die Konvertierungsanfrage wurde empfangen, aber das Ergebnis konnte nicht übermittelt werden. Speichere das Original auf deinem Gerät als PDF, um fortzufahren.",
+ es:"Se recibió la solicitud de conversión, pero no se pudo entregar el resultado. Guarda el documento original como PDF en tu dispositivo para continuar.",
+ pt:"O pedido de conversão foi recebido, mas o resultado não pôde ser entregue. Salve o documento original como PDF no seu dispositivo para continuar.",
+ ar:"تم استلام طلب التحويل، لكن تعذر تسليم النتيجة. احفظ المستند الأصلي بصيغة PDF على جهازك للمتابعة.",
+};
 export function documentIntakeError(lang:LingxiLang,error:unknown){
  const code=error instanceof Error?error.message:String(error);
  if(code.includes("SIZE_UNSUPPORTED")||code==="DOCUMENT_DIRECT_GATEWAY_REQUIRED")return documentIntakeText(lang,"size");
  if(code==="DOCUMENT_INPUT_INVALID")return unreadableDocument[lang]||unreadableDocument.en;
+ if(code==="DOCUMENT_CONVERSION_ALREADY_STARTED")return startedConversion[lang]||startedConversion.en;
  if(code.includes("UNSUPPORTED"))return documentIntakeText(lang,"unsupported");
  return documentIntakeText(lang,"unavailable");
 }

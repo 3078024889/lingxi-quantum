@@ -97,3 +97,24 @@ test(`a Word conversion stalled at ${stalledStage} can retry with the same allow
  expect(receipts[1]).toBe(receipts[0]);
 });
 }
+
+test("an already-started Office conversion explains PDF recovery and stops offering retries",async({page})=>{
+ await page.route("**/api/tools/document/ticket",route=>route.fulfill({json:{mode:"same-origin",maxBytes:100000}}));
+ let attempts=0;
+ await page.route("**/api/tools/document/normalize",route=>{
+  attempts++;
+  return route.fulfill(attempts===1
+   ?{status:504,json:{error:"DOCUMENT_CONVERSION_TIMEOUT"}}
+   :{status:409,json:{error:"TOOL_STAGE_ALREADY_STARTED"}});
+ });
+ page.on("dialog",dialog=>void dialog.accept());
+ await page.goto("/tools/e-sign-pdf?lang=en",{waitUntil:"domcontentloaded"});
+ const picker=page.locator('input[type="file"]').first();
+ await expect(picker).toBeEnabled({timeout:30000});
+ await picker.setInputFiles({name:"conversion.doc",mimeType:"application/msword",buffer:Buffer.from("Office request fixture")});
+ const retry=page.getByRole("button",{name:"Retry conversion for the same file"});
+ await retry.click();
+ await expect(page.getByText("The conversion request was received, but its result could not be delivered.",{exact:false})).toBeVisible();
+ await expect(retry).toHaveCount(0);
+ expect(attempts).toBe(2);
+});

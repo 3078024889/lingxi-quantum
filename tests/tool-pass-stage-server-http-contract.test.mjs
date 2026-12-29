@@ -4,7 +4,7 @@ import {readFileSync} from "node:fs";
 const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
 const stageCases=[
  ["document/normalize","await convertDocumentToPdf("],
- ["document/ticket","const gateway=safeGateway("],
+ ["document/ticket","const ticket=issueDocumentGatewayTicket("],
  ["media-import","await fetchMediaOrResolveShare("],
  ["website-diagnose","dns.resolve4("],
  ["food/analysis","await resolveFoodMeal("]
@@ -127,8 +127,10 @@ test("direct Office gateway tickets stay disabled during paid cutover until nonc
  const ticket=read("app/api/tools/document/ticket/route.ts");
  const gateway=read("infra/document-converter/gateway/server.mjs");
  assert(gateway.includes("const usedNonces=new Map()"),"gateway nonce persistence assumption changed; re-audit");
- assert(ticket.includes("!toolPassCutoverRequested()&&gateway&&secret.length>=32"),
+ assert.match(ticket,/if\(!toolPassCutoverRequested\(\)&&gateway\)\{\s*const ticket=issueDocumentGatewayTicket\(/,
   "non-durable gateway direct ticket is reachable by unified-paid customers");
+ const gatewayConfig=read("lib/tools/document/gateway-ticket.ts");
+ assert.match(gatewayConfig,/if\s*\(secret\.length\s*<\s*32\)\s*return null/);
  assert(ticket.includes('await authorizeToolPassStage('),"ticket issuance still must require an authenticated stage");
  const normal=read("app/api/tools/document/normalize/route.ts");
  assert(normal.indexOf("authorizeToolPassStage(")<normal.indexOf("await convertDocumentToPdf("));

@@ -25,6 +25,14 @@ for host in lingxifield.cn lingxifield.com; do
   probe "$host" /api/health 200
   probe "$host" /api/tools/pass 200
   probe "$host" /api/pay/providers 200
+  # Both runtime files are required. The browser loads the small JS bootstrap
+  # before it can request the WASM engine from the static asset store.
+  probe "$host" /media/ffmpeg-0.12.10/ffmpeg-core.js 200
+  runtime_status="$(curl -4 -sS --connect-timeout 8 --max-time 22 --retry 1 \
+    -H 'Range: bytes=0-1023' -o /dev/null -w '%{http_code}' \
+    "https://$host/media/ffmpeg-0.12.10/ffmpeg-core.wasm" 2>/dev/null)" || runtime_status=000
+  echo "DUAL_MEDIA_RUNTIME $host HTTP_$runtime_status EXPECT=206"
+  if [[ "$runtime_status" != 206 ]]; then failures=$((failures+1)); fi
   probe "$host" /api/sasi/account 401,403
   probe "$host" /api/tools/jobs 401,403
 done
