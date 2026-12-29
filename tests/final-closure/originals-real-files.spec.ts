@@ -1,12 +1,17 @@
 import {expect,test} from "playwright/test";
 import {readFile} from "node:fs/promises";
 import {getDocument} from "pdfjs-dist/legacy/build/pdf.mjs";
+import {PDFDocument} from "pdf-lib";
 import sharp from "sharp";
 import JSZip from "jszip";
 
 const pdf=process.env.LINGXIFIELD_ORIGINALS_PDF;
 const matchingPdf=process.env.LINGXIFIELD_ORIGINALS_PDF_COPY;
 const image=process.env.LINGXIFIELD_ORIGINALS_IMAGE;
+
+async function sourcePageCount(path:string){
+ return (await PDFDocument.load(await readFile(path))).getPageCount();
+}
 
 test.beforeEach(async({context,baseURL})=>{
  test.skip(!pdf||!matchingPdf||!image,"Provide the authorized on-device file fixtures.");
@@ -29,7 +34,7 @@ test("delivery inspector reads the actual E drive PDF and exports its complete c
  test.setTimeout(100000);
  await load(page,"inspector",pdf!);
  await page.getByRole("button",{name:"开始检测"}).click();
- await expect(page.getByText("PDF 页数 · 通过 8")).toBeVisible({timeout:45000});
+ await expect(page.getByText(`PDF 页数 · 通过 ${await sourcePageCount(pdf!)}`,{exact:true})).toBeVisible({timeout:45000});
  const pending=page.waitForEvent("download");
  await page.getByRole("button",{name:"导出检测报告"}).click();
  const output=await pending;
@@ -54,7 +59,7 @@ test("time machine verifies the retrieved E drive snapshot against the original 
  const output=await pending;
  expect(await readFile((await output.path())!)).toEqual(await readFile(pdf!));
 });
-test("fusion merges two real E drive PDFs and exports a reopened 16-page file",async({page})=>{
+test("fusion merges two real E drive PDFs and preserves both source page counts",async({page})=>{
  test.setTimeout(100000);
  await load(page,"fusion",[pdf!,matchingPdf!]);
  await page.getByRole("button",{name:"PDF 合并与整理"}).click();
@@ -65,8 +70,9 @@ test("fusion merges two real E drive PDFs and exports a reopened 16-page file",a
  await download.click();
  const output=await pending;
  const result=await getDocument({data:new Uint8Array(await readFile((await output.path())!))}).promise;
- expect(result.numPages).toBe(16);
- await result.destroy();
+ try{
+  expect(result.numPages).toBe(await sourcePageCount(pdf!)+await sourcePageCount(matchingPdf!));
+ }finally{await result.destroy()}
 });
 test("platform fit renders three sizes from the E drive image and opens the ZIP",async({page})=>{
  test.setTimeout(100000);
@@ -166,7 +172,7 @@ test("inspector sends a real PDF to compression and keeps the same delivery rule
  await expect(page).toHaveURL(/\/tools\/originals\/inspector/,{timeout:45000});
  await expect(page.getByLabel("体积上限（MiB）")).toHaveValue("0.1",{timeout:45000});
  await page.getByRole("button",{name:"开始检测"}).click({timeout:45000});
- await expect(page.getByText("PDF 页数 · 通过 8")).toBeVisible({timeout:45000});
+ await expect(page.getByText(`PDF 页数 · 通过 ${await sourcePageCount(pdf!)}`,{exact:true})).toBeVisible({timeout:45000});
  if(process.env.LINGXIFIELD_ORIGINALS_METERED==="1"){
    expect(inspectorClaims).toHaveLength(2);
    expect(inspectorClaims[1]).toBe(inspectorClaims[0]);
