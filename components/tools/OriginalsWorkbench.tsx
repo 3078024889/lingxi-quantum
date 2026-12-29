@@ -6,7 +6,7 @@ import {claimToolStart,ToolAccessError,toolAccessMessage} from "@/lib/tools/comm
 import {runOriginalsJob} from "@/lib/tools/originals/local-job";
 import {cleanLocalName,fingerprintFile,verifyFileBatch} from "@/lib/tools/originals/file-policy";
 import {validateRecipe,type Recipe,type RecipeStep} from "@/lib/tools/originals/recipe-contract";
-import {DELIVERY_RULES_VERSION,type DeliveryFileReport} from "@/lib/tools/originals/delivery-inspection";
+import {DELIVERY_RULES_VERSION,type DeliveryFileReport} from "@/lib/tools/originals/delivery-contract";
 import type {scanAssets} from "@/lib/tools/originals/asset-scan";
 import {eraseOriginalsHistory,listOriginalsHistory,listSnapshots,recordOriginalsJob,removeSnapshot,writeSnapshot,type LocalRecord,type Snapshot} from "@/lib/tools/originals/local-storage";
 import {createToolHandoff} from "@/lib/tools/workspace/handoff";

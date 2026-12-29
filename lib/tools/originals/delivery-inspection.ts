@@ -3,10 +3,7 @@ import { inspectPdfMetadata } from "../shared/pdf-metadata";
 import { inspectPdfStructure } from "../shared/pdf-structure";
 import { cleanLocalName, fingerprintFile, identifyFile, verifyFileBatch, type FileKind } from "./file-policy";
 import {inspectImageHeader} from "./image-file-info";
-
-export const DELIVERY_RULES_VERSION = "1.2";
-export type DeliveryCheck = { id: string; result: "pass" | "review" | "fail" | "unchecked"; value?: string | number };
-export type DeliveryFileReport = {name:string; bytes:number; sha256:string; kind:string; checks:DeliveryCheck[]; suggestedFile?:{name:string;mime:string}};
+import type { DeliveryCheck, DeliveryFileReport } from "./delivery-contract";
 
 function declaredKind(file:File):FileKind|undefined{
   const extension=file.name.split(".").pop()?.toLowerCase();
