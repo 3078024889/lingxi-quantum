@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import {useMemo,useState} from 'react';
 import type {Language,Currency} from '../lib/v2';
 import {VIDEO_RATES,API_RATES,KLING_PLANS,estimateKnownVideoRate,type Resolution} from '../lib/market-rate-catalog';
@@ -160,7 +161,7 @@ export default function MarketCostEstimator({language,currency,directory=[]}:{la
      </tr>})}</tbody></table></div>
    </details>
   </>}
-  {directory.length>0&&<a className="underline" href="/siai/cost-calculator">{localLabel("使用自定义单价测算","Calculate with your own unit prices")} →</a>}
+  {directory.length>0&&<Link className="underline" href="/siai/cost-calculator">{localLabel("使用自定义单价测算","Calculate with your own unit prices")} →</Link>}
   <p className="lxCostDisclaimer">{t[25]} {currency==='CNY'?'CNY':'USD'}</p>
  </section>;
 }

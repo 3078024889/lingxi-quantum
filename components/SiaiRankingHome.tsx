@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import {useMemo,useRef,useEffect,useState,type PointerEvent as ReactPointerEvent,type CSSProperties} from "react";
 import {SiaiSearchDiscovery} from "@/components/SiaiSearchDiscovery";
 import SpendDiagnosticEntry from "@/components/siai/SpendDiagnosticEntry";
@@ -346,7 +347,7 @@ export default function SiaiRankingHome({rows,context}:{rows:SiaiHomeRow[];conte
    </section>;
  return <main ref={mainRef} style={fullscreen?({"--siai-wide-offset":wideOffset+"px"} as CSSProperties):undefined} className={fullscreen?"siai-home siai-home-fullscreen":"siai-home"} lang={lang==="zh"?"zh-CN":lang} dir={lang==="ar"?"rtl":"ltr"} id="siai-market">
   <header className="siai-home-head"><p className="siai-kicker">LINGXIFIELD · GLOBAL SI AI</p><h1>{t.title}</h1><p>{t.subtitle}</p><nav className="flex flex-wrap gap-3 text-sm"><a href={localePath(lang,"/siai/compare")}>{directoryCopy(lang).compare}</a><a href={localePath(lang,"/siai/cost-calculator")}>{label("成本计算器","Cost calculator")}</a><a href={localePath(lang,"/siai/access")}>{directoryCopy(lang).access}</a></nav>
-   <p className="siai-ranking-method">{context?<>{label("本站有效搜索会话","Valid search sessions on this site")} · {context.site} · {context.asOf?<time dateTime={context.asOf}>{context.asOf.slice(0,16).replace("T"," ")} UTC</time>:label("数据待采集，资料按名称显示","Collection pending. Profiles appear by name.")} · <a href="/siai/methodology">{label("统计口径","Methodology")}</a></>:lang==="zh"
+   <p className="siai-ranking-method">{context?<>{label("本站有效搜索会话","Valid search sessions on this site")} · {context.site} · {context.asOf?<time dateTime={context.asOf}>{context.asOf.slice(0,16).replace("T"," ")} UTC</time>:label("数据待采集，资料按名称显示","Collection pending. Profiles appear by name.")} · <Link href="/siai/methodology">{label("统计口径","Methodology")}</Link></>:lang==="zh"
     ?searchSource?"按同一 30 天内的搜索次数排序。相同搜索量并列，缺少数据的产品按名称展示。":"搜索量数据待接入。当前按名称展示目录，搜索名次留空。"
     :searchSource?"Ranked by search count in the same 30-day window. Equal counts share a rank. Products without data are listed by name.":"Search volume data is pending. The directory is currently alphabetical, with search ranks left blank."}
     {searchSource&&<> · {searchSource.start} – {searchSource.end} · {searchSource.scope} · <Source href={searchSource.source} label={searchSource.provider}/></>}
