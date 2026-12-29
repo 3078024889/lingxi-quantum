@@ -1,0 +1,493 @@
+{
+  "schema": "sia_global_company_leads_v1",
+  "date": "2026-12-29",
+  "source": "huggingface_hub_api",
+  "scope": "unverified_organization_leads_not_legal_companies",
+  "maxCandidates": 20,
+  "candidates": [
+    {
+      "namespace": "MABA-Studios-AI",
+      "displayName": "MABA-Studios-AI",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-29",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/MABA-Studios-AI",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/MABA-Studios-AI/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/MABA-Studios-AI/Affan-AI-Engine-4"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "nokkela-ai",
+      "displayName": "nokkela-ai",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-29",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/nokkela-ai",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/nokkela-ai/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/nokkela-ai/chronos-3-base",
+        "https://huggingface.co/nokkela-ai/Timestral-209M",
+        "https://huggingface.co/nokkela-ai/chronos-2"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "HELIROS",
+      "displayName": "HELIROS",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-29",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/HELIROS",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/HELIROS/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/HELIROS/SCVLA_hostpack"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "szybkie-ai",
+      "displayName": "szybkie-ai",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-29",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/szybkie-ai",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/szybkie-ai/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/szybkie-ai/SKROOT-LM-4B-WebGPU-phone"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "DiffSynth-Studio",
+      "displayName": "DiffSynth-Studio",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-29",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/DiffSynth-Studio",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/DiffSynth-Studio/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/DiffSynth-Studio/Nexus-GenV2",
+        "https://huggingface.co/DiffSynth-Studio/Qwen-Image-Blockwise-ControlNet-Inpaint"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "SyncRoboticai",
+      "displayName": "SyncRoboticai",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-29",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/SyncRoboticai",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/SyncRoboticai/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/SyncRoboticai/SyncQP-B16-v2"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "auditdpo",
+      "displayName": "auditdpo",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-29",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/auditdpo",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/auditdpo/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/auditdpo/qwen3-1.7b-confirmed-flipped-dpo"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "liodon-ai",
+      "displayName": "liodon-ai",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-29",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/liodon-ai",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/liodon-ai/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/liodon-ai/Llama-3.1-8B-twinpath-14b8b-merge-tp_main-GGUF"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "AveroLabs",
+      "displayName": "AveroLabs",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-29",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/AveroLabs",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/AveroLabs/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/AveroLabs/Verl-Text",
+        "https://huggingface.co/AveroLabs/Verl-Image"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "ego-ai",
+      "displayName": "ego-ai",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-29",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/ego-ai",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/ego-ai/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/ego-ai/Gemma-4-31B-Persona-Voice-GGUF"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "popular_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    }
+  ],
+  "reviewGroups": [
+    {
+      "name": "group_a",
+      "candidates": [
+        "MABA-Studios-AI",
+        "nokkela-ai",
+        "HELIROS",
+        "szybkie-ai",
+        "DiffSynth-Studio",
+        "SyncRoboticai",
+        "auditdpo",
+        "liodon-ai",
+        "AveroLabs",
+        "ego-ai"
+      ]
+    },
+    {
+      "name": "group_b",
+      "candidates": []
+    }
+  ],
+  "stats": {
+    "discovered": 10,
+    "probed": 90,
+    "profileMisses": 80,
+    "lookupErrors": 0,
+    "excludedKnown": 348
+  },
+  "errors": [],
+  "productionPublishAllowed": false
+}
