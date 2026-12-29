@@ -7,22 +7,12 @@ import {boundedRequestJson} from '@/lib/security/bounded-request-json';
 import {enforceAbuseGuard} from '@/lib/security/abuse-guard';
 import {TASK_FACETS} from '@/lib/siai-home-facets';
 import {getSiaiCatalog,getPublishedSiaiRows} from '@/app/siai/catalog-data';
+import {cleanSubmissionText as clean,httpsEvidence as officialUrl,officialHost as domain,hasAccountSession as hasSession,isSiaiReviewer as moderator,submissionId as uuid} from '@/lib/siai/account-review';
 
 export const dynamic = 'force-dynamic';
 const json = (body: unknown, status=200) => NextResponse.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
-const clean = (v:unknown) => typeof v==='string' ? v.trim().replace(/[\u0000-\u001f]/g,' ') : '';
-const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const regions = ['CN','US','EU','Other'];
 const safeOrigin = (req:NextRequest) => analyticsRequestSite(req.headers,req.nextUrl.hostname);
-const moderator = (email?:string) => Boolean(email&&process.env.TOOL_ADMIN_EMAILS?.split(',').some(value=>value.trim().toLowerCase()===email.toLowerCase()));
-const hasSession = (req:NextRequest) => req.cookies.getAll().some(({name,value})=>value&&/^sb-.+-auth-token(?:\.\d+)?$/.test(name));
-const domain = (host:string) => host.toLowerCase().replace(/^www\./,'');
-function officialUrl(value:string):URL|null {
- try {
-  const parsed = new URL(value);
-  return parsed.protocol === 'https:' && !parsed.username && !parsed.password && !parsed.port ? parsed : null;
- } catch { return null; }
-}
 
 export async function GET(req:NextRequest) {
  if(!hasSession(req))return json({error:'LOGIN_REQUIRED'},401);
@@ -61,10 +51,15 @@ export async function POST(req:NextRequest) {
     return url?[domain(url.hostname)]:[];
    }));
    const workDomain=user.email?.split('@').at(-1)?.toLowerCase()??'';
-   if(!user.email_confirmed_at||!officialHosts.has(workDomain)||!officialHosts.has(domain(proof.hostname)))return json({error:'VENDOR_DOMAIN_REQUIRED'},403);
+   if(!user.email_confirmed_at||!officialHosts.has(domain(proof.hostname)))return json({error:'VENDOR_DOMAIN_REQUIRED'},403);
    const guard=await enforceAbuseGuard(req,{scope:'siai-demand-response',userId:user.id,accountLimit:12,ipLimit:48});
    if(!guard.ok)return json({error:guard.error},guard.status);
    const db=createAdminClient();
+   if(!officialHosts.has(workDomain)){
+    const claim=await db.from('siai_vendor_claim_receipts').select('id').eq('applicant',user.id).eq('product',product).eq('state','approved').maybeSingle();
+    if(claim.error)return json({error:'DEMANDS_UNAVAILABLE'},503);
+    if(!claim.data)return json({error:'VENDOR_DOMAIN_REQUIRED'},403);
+   }
    const demand=await db.from('siai_directory_demands').select('id').eq('id',demandId).eq('state','published').maybeSingle();
    if(demand.error)return json({error:'DEMANDS_UNAVAILABLE'},503);
    if(!demand.data)return json({error:'DEMAND_NOT_OPEN'},409);

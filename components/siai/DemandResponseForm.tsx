@@ -13,7 +13,7 @@ export function DemandResponseForm({id,products,locale}:{id:string;products:{id:
   try{
    const res=await fetch('/api/siai/demand',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'propose',id,product,response,source})});
    if(res.status===401){setLogin(true);return;}
-   if(res.status===403){setStatus(zh?'请使用已确认的厂商官方域名邮箱，并附同一厂商的官方来源。':'Use a confirmed official work email and include a source from the same vendor.');return;}
+   if(res.status===403){setStatus(zh?'请使用已确认的厂商邮箱，或先完成产品认领，并附厂商官方来源。':'Use a confirmed work email or an approved product claim, and include an official source.');return;}
    if(res.status===409){setStatus(zh?'需求已结束，或你已经提交过该产品的方案。':'This request is closed or you already proposed this product.');return;}
    if(!res.ok)throw new Error('submit');
    setSent(true);setStatus(zh?'方案已提交，审核后公开。':'Proposal received and awaiting review.');
