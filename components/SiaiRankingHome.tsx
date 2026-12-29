@@ -371,7 +371,6 @@ export default function SiaiRankingHome({rows,context}:{rows:SiaiHomeRow[];conte
     <button type="button" className="siai-expand-view" onClick={shareSelection}>{SIAI_SHARE_COPY[lang].share}</button>
     <button type="button" className="siai-expand-view" aria-pressed={fullscreen} onClick={toggleWide}>{fullscreen?VIEW_COPY[lang].exit:VIEW_COPY[lang].expand}</button></div>
   </div>
-  <SpendDiagnosticEntry/>
   {shareStatus&&<div className="mb-3 min-w-0 text-sm"><p role="status">{SIAI_SHARE_COPY[lang][shareStatus]}</p>{shareStatus==='fallback'&&<input className="mt-2 w-full min-w-0 rounded border p-2" readOnly value={shareLink} aria-label={SIAI_SHARE_COPY[lang].link} onFocus={e=>e.currentTarget.select()}/>}</div>}
   <div className="siai-home-four-filters siai-filter-compact">
    <nav className="siai-filter-line siai-ability-line" aria-label={ui.task}>
@@ -483,6 +482,7 @@ export default function SiaiRankingHome({rows,context}:{rows:SiaiHomeRow[];conte
    </div>
   </nav>
  </section>
+  <SpendDiagnosticEntry/>
   <details id="siai-cost-estimator" className="siai-home-cost-accordion"><summary>{label("视频／短剧和 API 费用计算器（点击展开）","Video, short-film and API cost estimator")}</summary><div className="siai-home-cost-inner"><MarketCostEstimator language={lang} currency={currency} directory={rows}/></div></details>
   <SiaiSearchDiscovery variant="ranking"/>
    {selectedRow&&<div className="siai-detail-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setExpanded(null);}}><div className="siai-detail-modal" role="dialog" aria-modal="true" aria-label={selectedRow.name+" · "+t.details} tabIndex={-1} ref={dialogRef}>{detailPanel(selectedRow)}</div></div>}

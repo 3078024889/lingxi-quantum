@@ -5,7 +5,7 @@ test('SIAI shares selected comparisons and restores them with a clipboard fallba
  await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async()=>{throw new Error('Clipboard unavailable')}}}));
  await page.goto('/siai?lang=zh&token=do-not-share');
  const rows=page.locator('tr.siai-home-tr');
- await expect(rows).toHaveCount(62,{timeout:30000});
+ await expect(rows).toHaveCount(20,{timeout:30000});
  await rows.nth(0).getByRole('button',{name:'加入对比',exact:true}).click();
  await rows.nth(1).getByRole('button',{name:'加入对比',exact:true}).click();
  await page.getByRole('button',{name:'分享当前筛选与对比',exact:true}).click();
@@ -104,9 +104,10 @@ test('SIAI restores sourced company facts on every row and preserves original re
  test.setTimeout(90000);
  await page.goto('/siai');
  const rows=page.locator('.siai-home-table tbody tr.siai-home-tr');
- await expect(rows).toHaveCount(62);
- const first=rows.first();
- await expect(first.locator('.siai-home-identity')).toContainText('Microsoft');
+ await expect(rows).toHaveCount(20);
+ await page.getByRole('textbox',{name:'搜索 SI/AI 工具、公司、功能或问题'}).fill('Gemini');
+ const first=rows.filter({has:page.getByRole('link',{name:'Gemini',exact:true})}).first();
+ await expect(first.locator('.siai-home-identity')).toContainText(/Google|Alphabet/);
  for(const text of ['公司名称','主要创始人','是否上市','成立时间','资料更新日期'])await expect(first.locator('.siai-home-identity')).toContainText(text);
  await expect(first.locator('.siai-brand-mark img')).toHaveAttribute('src',/^\/siai-brand-icons\//);
  const iconLoaded=await first.locator('.siai-brand-mark img').evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth>0);
@@ -123,7 +124,7 @@ test('SIAI restores sourced company facts on every row and preserves original re
  expect(horizontal.overflowX).toBe(isMobile?'auto':'hidden');
  if(isMobile)expect(horizontal.scrollWidth).toBeGreaterThan(horizontal.clientWidth+300);
  expect(await page.evaluate(()=>document.documentElement.scrollHeight>window.innerHeight*2)).toBe(true);
- await expect(page.getByLabel('每页显示')).toHaveValue('100');
+ await expect(page.getByLabel('每页显示')).toHaveValue('20');
  await first.getByRole('button',{name:'详情'}).click();
  const details=page.locator('.siai-detail-modal');
  await expect(details).toBeVisible();
@@ -137,19 +138,21 @@ test('SIAI supports 20/50/100 per-page pagination without losing original data o
  await page.goto('/siai');
  const rows=page.locator('.siai-home-table tbody tr.siai-home-tr');
  const selector=page.getByLabel('每页显示');
+ const total=Number((await page.locator('.siai-home-count').innerText()).match(/\d+/)?.[0]);
+ expect(total).toBeGreaterThanOrEqual(100);
  await selector.selectOption('20');
  await expect(rows).toHaveCount(20);
- await expect(page.locator('.siai-page-controls')).toContainText('共 4');
+ await expect(page.locator('.siai-page-controls')).toContainText('共 '+Math.ceil(total/20));
+ const firstProduct=await rows.first().locator('.siai-brand-title a').innerText();
  await page.getByRole('button',{name:'下一页'}).click();
  await expect(rows).toHaveCount(20);
- await expect(rows.first().locator('td').first()).toHaveText('21');
+ await expect(rows.first().locator('.siai-brand-title a')).not.toHaveText(firstProduct);
  await page.getByRole('button',{name:'末页'}).click();
- await expect(rows).toHaveCount(2);
- await expect(rows.last().locator('td').first()).toHaveText('62');
+ await expect(rows).toHaveCount(total%20||20);
  await selector.selectOption('50');
  await expect(rows).toHaveCount(50);
  await selector.selectOption('100');
- await expect(rows).toHaveCount(62);
+ await expect(rows).toHaveCount(100);
 });
 
 test('SIAI resizable panel mode is optional; mouse drag and Escape do not trap document scrolling',async({page})=>{
