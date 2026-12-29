@@ -7,11 +7,11 @@ const icons:Record<OriginalsTool,number>={fusion:0,"time-machine":1,archaeology:
 export function OriginalsIcon({tool}:{tool:OriginalsTool}){
   return <span className={styles.icon} data-icon={icons[tool]} data-tone={ORIGINALS_TOOLS[tool].color} aria-hidden="true"/>;
 }
-export default function OriginalsCards({lang="zh"}:{lang?:string}){
+export default function OriginalsCards({lang="zh",tools=Object.keys(ORIGINALS_TOOLS) as OriginalsTool[]}:{lang?:string;tools?:readonly OriginalsTool[]}){
   return <section className={styles.directory} id="lingxifield-originals" aria-labelledby="originals-title">
-    <h2 id="originals-title">{lang==="zh"?"灵犀场原创 · LINGXIFIELD ORIGINALS":originalsCopy(lang,"灵犀场原创")}</h2>
+    <h2 id="originals-title" tabIndex={-1}>{lang==="zh"?"灵犀场原创 · LINGXIFIELD ORIGINALS":originalsCopy(lang,"灵犀场原创")}</h2>
     <div className={styles.cards}>
-      {(Object.keys(ORIGINALS_TOOLS) as OriginalsTool[]).map(tool=>{
+      {tools.map(tool=>{
         const entry=ORIGINALS_TOOLS[tool];
         return <Link key={tool} href={"/tools/originals/"+tool+(lang==="zh"?"":"?lang="+lang)} className={styles.card}>
           <OriginalsIcon tool={tool}/>

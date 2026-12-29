@@ -4,7 +4,7 @@ import Link from "next/link";
 import {useEffect,useMemo,useRef,useState} from "react";
 import {coreToolSurface,coreToolIcon} from "@/lib/tools/core-workspaces";
 import OriginalsCards from "./OriginalsCards";
-import {ORIGINALS_VISIBLE} from "@/lib/tools/originals/catalog";
+import {ORIGINALS_TOOLS,ORIGINALS_VISIBLE,type OriginalsTool} from "@/lib/tools/originals/catalog";
 import {originalsCopy} from "@/lib/tools/originals/copy";
 import {publicToolSurface,type PublicToolSurfaceItem} from "@/lib/tools/public-surface";
 import {isLingxiLang,useLingxiLang,type LingxiLang} from "@/lib/lingxi-i18n";
@@ -50,6 +50,14 @@ const catalog = publicToolSurface();
 const featured = coreToolSurface(catalog);
 const featuredHrefs = new Set(featured.map(tool=>tool.href));
 const localized = GLOBAL_TOOL_CATALOG.filter(tool=>tool.slug!=="image-to-pdf-pro");
+const originals = Object.keys(ORIGINALS_TOOLS) as OriginalsTool[];
+const originalTasks:Record<OriginalsTool,string>={
+ fusion:"工作流 合成器 配方 workflow recipe",
+ "time-machine":"文件恢复 历史版本 快照 file recovery version snapshot",
+ archaeology:"文件去重 重复文件 相似图片 find duplicates deduplication",
+ inspector:"文件验收 交付检测 文件格式 检查文件 delivery check file validation",
+ "universal-fit":"社媒尺寸 素材适配 批量尺寸 图片尺寸 social media sizes aspect ratio",
+};
 
 export default function ToolsHubV11({initialSearch={}}:{initialSearch?:Search}){
  const {lang,t}=useLingxiLang(isLingxiLang(initialSearch.lang)?initialSearch.lang:undefined);
@@ -89,6 +97,17 @@ export default function ToolsHubV11({initialSearch={}}:{initialSearch?:Search}){
   (item:PublicToolSurfaceItem)=>toolDisplayCategories(item.slug),
   (item:PublicToolSurfaceItem)=>[lang==="zh"?item.titleZh:toolTitle(lang,item.slug,item.titleEn),toolCardLine(lang,item.slug,item.kind,item.descZh,item.descEn),toolCategoryLabel(lang,item.category)].join(" ")
  ) as PublicToolSurfaceItem[],[expanded,q,category,lang,freeOnly]);
+ const originalMatches=useMemo(()=>{
+  if(!ORIGINALS_VISIBLE||category!=="all"||freeOnly)return [];
+  const words=q.normalize("NFKC").trim().toLowerCase().split(/\s+/).filter(Boolean);
+  return originals.filter(tool=>{
+   const entry=ORIGINALS_TOOLS[tool];
+   const searchText=[tool,entry.zh,entry.en,entry.lead,entry.leadEn,
+    originalsCopy(lang,entry.zh),originalsCopy(lang,entry.lead),originalTasks[tool],
+    originalsCopy(lang,"灵犀场原创"),"灵犀场原创 lingxifield originals"].join(" ").normalize("NFKC").toLowerCase();
+   return words.every(word=>searchText.includes(word));
+  });
+ },[q,category,lang,freeOnly]);
  const resultTitle=q.trim()?labels("results"):category!=="all"?toolCategoryLabel(lang,category):expanded?labels("all"):labels("common");
  const toolHref=(item:PublicToolSurfaceItem)=>lang==="zh"?item.href:item.href+"?lang="+lang;
  const guideHref=(kind:ToolDisplayCategory)=>directory+"?category="+kind+"#tool-results";
@@ -112,7 +131,8 @@ export default function ToolsHubV11({initialSearch={}}:{initialSearch?:Search}){
    <section className={styles.searchPanel} aria-label={labels("search")}>
     <form className="lx11-tool-searchbox lx26-tools-search" action={directory} onSubmit={event=>{
      event.preventDefault();
-     resultRef.current?.focus();
+     if(!list.length&&originalMatches.length)document.getElementById("originals-title")?.focus();
+     else resultRef.current?.focus();
     }}>
      <input ref={searchRef} name="q" value={q} maxLength={160} onChange={event=>setQ(event.target.value)} placeholder={toolHubCopy(lang,"search")} aria-label={toolHubCopy(lang,"search")}/>
      {category!=="all"&&<input type="hidden" name="category" value={category}/>}
@@ -121,7 +141,13 @@ export default function ToolsHubV11({initialSearch={}}:{initialSearch?:Search}){
      <button className={styles.primary} type="submit">{labels("search")}</button>
     </form>
     <div className={styles.chips} role="group" aria-label={labels("help")}>
-     {ORIGINALS_VISIBLE&&<Link href="#lingxifield-originals">{originalsCopy(lang,"灵犀场原创")}</Link>}
+     {ORIGINALS_VISIBLE&&<Link href={directory+"#lingxifield-originals"} onClick={event=>{
+      if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+      if(!q.trim()&&category==="all"&&!freeOnly)return;
+      event.preventDefault();
+      reset();
+      requestAnimationFrame(()=>document.getElementById("originals-title")?.focus());
+     }}>{originalsCopy(lang,"灵犀场原创")}</Link>}
      {TOOL_DISPLAY_CATEGORIES.map(id=><button type="button" key={id} disabled={!ready} onClick={()=>setCategory(id)} aria-pressed={category===id}>{toolCategoryLabel(lang,id)}</button>)}
     </div>
     <div className={styles.filters}>
@@ -132,12 +158,12 @@ export default function ToolsHubV11({initialSearch={}}:{initialSearch?:Search}){
     </div>
    </section>
 
-   {ORIGINALS_VISIBLE&&!q.trim()&&category==="all"&&!freeOnly&&<OriginalsCards lang={lang}/>}
+   {originalMatches.length>0&&<OriginalsCards lang={lang} tools={originalMatches}/>}
    <RecentTools/>
 
    <section id="tool-results" className={styles.results} aria-labelledby="tools-directory-heading">
     <div className={styles.sectionHead}>
-     <div><h2 id="tools-directory-heading" ref={resultRef} tabIndex={-1}>{resultTitle}</h2><p aria-live="polite">{expanded?new Intl.NumberFormat(SEO_LOCALES[lang].hreflang).format(list.length)+" · ":""}{labels("continue")}</p></div>
+     <div><h2 id="tools-directory-heading" ref={resultRef} tabIndex={-1}>{resultTitle}</h2><p aria-live="polite">{expanded?new Intl.NumberFormat(SEO_LOCALES[lang].hreflang).format(list.length+(q.trim()?originalMatches.length:0))+" · ":""}{labels("continue")}</p></div>
      {expanded?
       <button className={styles.button} type="button" disabled={!ready} onClick={reset}>{labels("reset")}</button>:
       <Link className={styles.button} href={directory+"?view=all#tool-results"} onClick={event=>{
@@ -159,7 +185,7 @@ export default function ToolsHubV11({initialSearch={}}:{initialSearch?:Search}){
        <span className={styles.arrow} aria-hidden="true">→</span>
       </Link>;
      })}
-    </div>:<div className={styles.empty}><strong>{t("noTool")}</strong><p>{t("noToolLead")}</p>
+    </div>:originalMatches.length>0?null:<div className={styles.empty}><strong>{t("noTool")}</strong><p>{t("noToolLead")}</p>
      <div className={styles.suggestions}>
       {guides.map(guide=><Link key={guide.category} href={guideHref(guide.category)}>{guide.label[lang]}</Link>)}
      </div>

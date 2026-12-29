@@ -15,6 +15,27 @@ const cases=[
  ["ar","اختيار الملفات","فحص الملفات","تصدير تقرير الفحص"],
 ] as const;
 
+for(const [lang,query,tool] of [
+ ["zh","文件去重","archaeology"],
+ ["en","delivery check","inspector"],
+] as const){
+ test(`Originals ${lang} task search and directory anchor open the correct workspace`,async({page})=>{
+  test.setTimeout(90000);
+  await page.goto(`/tools?lang=${lang}&q=${encodeURIComponent(query)}`,{waitUntil:"domcontentloaded"});
+  const originals=page.locator("#lingxifield-originals");
+  const selected=originals.locator(`a[href^="/tools/originals/${tool}"]`);
+  await expect(originals.getByRole("link")).toHaveCount(1);
+  await expect(selected).toBeVisible();
+  await page.goto(`/tools?lang=${lang}&q=NoSuchCollectionXYZ`,{waitUntil:"domcontentloaded"});
+  await expect(originals).toHaveCount(0);
+  await page.locator('a[href$="#lingxifield-originals"]').first().click();
+  await expect(originals.getByRole("link")).toHaveCount(5);
+  await selected.click();
+  await expect(page).toHaveURL(new RegExp(`/tools/originals/${tool}(?:\\?|$)`));
+  await expect(page.locator('input[type="file"]').first()).toBeEnabled({timeout:45000});
+ });
+}
+
 for(const [lang,pickerLabel,runLabel,exportLabel] of cases){
  test(`Originals ${lang} directory and real PDF inspection`,async({page})=>{
   test.setTimeout(110000);
