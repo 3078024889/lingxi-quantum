@@ -272,6 +272,7 @@ jobs:
           set -Eeuo pipefail
           node scripts/seo/audit-global.cjs
           node --test tests/local-document-translation.test.mjs
+          node --test tests/originals-publication-metering.test.mjs
           pnpm exec playwright test -c playwright.final.config.ts --project=desktop-chromium --project=mobile-chromium --workers=2 tests/final-closure/originals-nine-languages.spec.ts
           pnpm exec playwright test -c playwright.final.config.ts --project=desktop-chromium --project=mobile-chromium --workers=2 tests/final-closure/subtitle-translation-v95.spec.ts tests/final-closure/temp-mail-switch.spec.ts
           pnpm exec playwright test -c playwright.final.config.ts --project=desktop-chromium --project=mobile-chromium --workers=2 tests/final-closure/pdf-translation-download.spec.ts -g 'retains one untranslatable section'

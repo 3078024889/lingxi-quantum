@@ -21,6 +21,10 @@ for host in lingxifield.cn lingxifield.com; do
   probe "$host" /sasi 200
   probe "$host" /sasi/marketplace 200
   probe "$host" /tools/pass 200
+  for tool in fusion time-machine archaeology inspector universal-fit; do
+    probe "$host" "/tools/originals/$tool" 200
+  done
+  probe "$host" /tools/originals/__qa_unknown__ 404
   probe "$host" /announcements 200
   probe "$host" /api/health 200
   probe "$host" /api/tools/pass 200

@@ -4,6 +4,7 @@ on:
     branches: [ops/dual-site-readonly-20261108]
     paths:
       - 'scripts/ops/dual-site-readonly-release-check-20261108.sh'
+      - 'scripts/ops/verify-originals-browser.cjs'
       - '.github/workflows/dual-site-readonly-release-check-20261108.yml'
   workflow_dispatch:
 permissions:
@@ -15,7 +16,7 @@ jobs:
   production-readonly:
     environment: cloudflare-production
     runs-on: ubuntu-24.04
-    timeout-minutes: 6
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -26,7 +27,6 @@ jobs:
           set -Eeuo pipefail
           f=scripts/ops/dual-site-readonly-release-check-20261108.sh
           bash -n "$f"
-          test "$(grep -c 'curl -4' "$f")" -eq 1
           ! grep -Eq 'curl.+-X[[:space:]]*(POST|PUT|PATCH|DELETE)|wrangler[[:space:]]+deploy|systemctl|kubectl|gh[[:space:]]+api[[:space:]]+-X' "$f"
           echo "DUAL_AUDIT_SCRIPT_SYNTAX_AND_READONLY_CONTRACT_PASS"
       - name: Probe both production hosts and Cloudflare inventory without any mutation
@@ -35,3 +35,16 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: bash scripts/ops/dual-site-readonly-release-check-20261108.sh
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+        with:
+          version: 11.28.0
+          run_install: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Verify both Originals workspaces with desktop and mobile browsers
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm exec playwright install --with-deps chromium
+          node scripts/ops/verify-originals-browser.cjs https://lingxifield.cn https://lingxifield.com

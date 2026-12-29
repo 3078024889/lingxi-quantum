@@ -1,6 +1,7 @@
 "use client";
 import {isFreeLocalAcceptanceTool,isFreeTranslationAcceptanceTool} from "./free-acceptance";
 import {quotaToolSlug} from "../core-workspaces";
+import {isOriginalsUsageSlug} from "../originals/catalog";
 type ToolAccessResult={ok:boolean;error?:string;accessKind?:"daily_free"|"pass";alreadyClaimed?:boolean;requestId?:string};
 export const TOOL_PASS_ENFORCED=process.env.NEXT_PUBLIC_TOOL_PASS_ENFORCED==="true";
 // Memory-only last confirmed receipt. NEVER persist entitlement across users or
@@ -27,8 +28,9 @@ export async function checkToolBatchAllowance(toolSlug:string,units:number){
  }
 }
 export async function claimToolStart(toolSlug:string,units=1,requestId=crypto.randomUUID()):Promise<ToolAccessResult>{
- if(!TOOL_PASS_ENFORCED||isFreeTranslationAcceptanceTool(toolSlug)||isFreeLocalAcceptanceTool(toolSlug))return {ok:true,requestId};
- const body=JSON.stringify({toolSlug:quotaToolSlug(toolSlug),units,requestId});
+ const slug=quotaToolSlug(toolSlug);
+ if(!isOriginalsUsageSlug(slug)&&(!TOOL_PASS_ENFORCED||isFreeTranslationAcceptanceTool(toolSlug)||isFreeLocalAcceptanceTool(toolSlug)))return {ok:true,requestId};
+ const body=JSON.stringify({toolSlug:slug,units,requestId});
  async function send(){
   const controller=new AbortController();
   const timer=setTimeout(()=>controller.abort(),12000);

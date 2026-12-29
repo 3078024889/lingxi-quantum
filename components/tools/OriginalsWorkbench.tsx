@@ -212,7 +212,7 @@ export default function OriginalsWorkbench({tool,initialLimitMiB,initialLang}:{t
  }
  const folderProps={webkitdirectory:""};
  return <ToolWorkspaceFrame title={<span className="inline-flex items-center gap-3"><OriginalsIcon tool={tool}/>{t(entry.zh)}</span>} intro={t(entry.lead)}>
-  <div className={styles.workspace} dir={lang==="ar"?"rtl":undefined}>
+  <div className={styles.workspace} data-originals-tool={tool} dir={lang==="ar"?"rtl":undefined}>
    <p className={styles.notice}>{t("本地处理 · 原始文件留在你的设备。每次最多 40 个文件，单个不超过 48 MiB。")}</p>
    <section className={box+" flex flex-wrap items-center gap-3"}>
      <label>{t("选择文件")} <input aria-label={t("选择文件")} type="file" multiple={tool!=="time-machine"} disabled={!hydrated||busy} onChange={e=>select(Array.from(e.currentTarget.files||[]))}/></label>

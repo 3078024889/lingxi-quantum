@@ -6,8 +6,7 @@ export const ORIGINALS_TOOLS = {
   "universal-fit": { zh:"全球平台规格适配器",en:"SASI Universal Fit",lead:"批量生成方形、横屏和竖屏素材，按尺寸打包。",leadEn:"Generate sizes for different destinations.",color:"orange" },
 } as const;
 export type OriginalsTool=keyof typeof ORIGINALS_TOOLS;
-export const ORIGINALS_PUBLISHED=process.env.NEXT_PUBLIC_LX_ORIGINALS_RELEASE==="true"
- &&process.env.NEXT_PUBLIC_TOOL_PASS_ENFORCED==="true";
+export const ORIGINALS_PUBLISHED=process.env.NEXT_PUBLIC_LX_ORIGINALS_RELEASE==="true";
 export const ORIGINALS_VISIBLE=process.env.NODE_ENV!=="production"||ORIGINALS_PUBLISHED;
 
 export function isOriginalsTool(value:string):value is OriginalsTool{
