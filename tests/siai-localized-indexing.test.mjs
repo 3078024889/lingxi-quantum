@@ -14,7 +14,7 @@ test("SIAI has nine canonical indexable page paths with hreflang, inLanguage and
  assert.match(localized,/siaiLanguageAlternates\(\)/);
  assert.match(localized,/inLanguage:c\.hreflang/);
  assert.match(localized,/SIAI_DISCOVERY\[locale\]/);
- assert.match(localized,/getSiaiDirectoryRows\(\)/);
+ assert.match(localized,/rankingView\(/);
  assert.match(sitemapBuild,/localePath\(locale,"\/siai"\)/);
  assert.match(sitemap,/buildSiteSitemap\(/);
  assert.match(root,/siaiLanguageAlternates\(\)/);

@@ -104,6 +104,13 @@ export default function HomeV3({initialLocale,initialCurrency,listings}:{initial
      } afterOffer={ORIGINALS_VISIBLE?<OriginalsCards lang={locale}/>:null}/>
     </section>
 
+    <section className="home-section" aria-labelledby="home-daily-siai">
+     <div className="home-section-head"><h2 id="home-daily-siai">{zh?"今日 AI 发现":"Daily AI discovery"}</h2></div>
+     <nav className="home-grid home-three" aria-labelledby="home-daily-siai">
+      {[[ "/siai/rising","每日热搜与趋势","Search trends"],["/siai/tasks","按任务选 AI","Find AI by task"],["/siai/value","比较价格与免费额度","Compare plans and free tiers"]].map(([href,z,e])=>
+       <Link className="home-card font-semibold" key={href} href={href+(zh?"":"?lang=en")}>{zh?z:e} →</Link>)}
+     </nav>
+    </section>
     <section className="home-section" aria-labelledby="lx-home-siai-categories-title" data-testid="home-siai-categories">
      <div className="home-section-head"><div><h2 id="lx-home-siai-categories-title">{zh?"全球百强 AI 排行榜":growth.marketSiaiTitle}</h2><p>{discovery.homeIntro}</p></div><Link href={ranking}>{zh?"进入完整排行榜":discovery.trio[0]} →</Link></div>
      <nav className="home-links" aria-label={discovery.trio[0]}>

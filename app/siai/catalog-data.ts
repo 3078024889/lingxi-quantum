@@ -53,7 +53,7 @@ export function getPublishedSiaiRows():SiaiHomeRow[]{
 }
 
 /** Read-only SIAI directory data shared by 9 indexable language routes. */
-export function getSiaiDirectoryRows():{curated:SiaiHomeRow[];rows:SiaiHomeRow[]} {
+export function getSiaiCatalog():{curated:SiaiHomeRow[];rows:SiaiHomeRow[]} {
  const curated=getPublishedSiaiRows();
  const curatedIds=new Set(curated.map(r=>r.id));
  // When a reviewed preview is promoted, retain the approved row and drop its old preview duplicate.
@@ -69,6 +69,11 @@ export function getSiaiDirectoryRows():{curated:SiaiHomeRow[];rows:SiaiHomeRow[]
     candidates.size<100)
   throw Error("SIAI_DIRECTORY_MISSING_OR_DUPLICATE_ROWS");
  const enriched=[...candidates.values()].map(row=>({...row,...DIRECTORY_PUBLISHERS[row.id],...DIRECTORY_FOUNDING[row.id]}));
+ return {curated,rows:enriched};
+}
+
+export function getSiaiDirectoryRows():{curated:SiaiHomeRow[];rows:SiaiHomeRow[]} {
+ const {curated,rows:enriched}=getSiaiCatalog();
  const snapshot=readSearchVolumeSnapshot(process.env.SIAI_SEARCH_VOLUME_SNAPSHOT);
  const rows=rankBySearchVolume(rankSiaiDirectoryRows(enriched),snapshot).slice(0,100)
   .map(row=>({...row,searchVolumeSource:row.searchRank===null?null:snapshot?.info??null}));

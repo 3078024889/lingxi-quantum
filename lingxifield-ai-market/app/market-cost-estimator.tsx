@@ -35,6 +35,7 @@ export default function MarketCostEstimator({language,currency,directory=[]}:{la
  const [provider,setProvider]=useState('runway'),[model,setModel]=useState('Gen-4.5 Web'),[region,setRegion]=useState('Web'),[resolution,setResolution]=useState<Resolution>('720p');
  const [klingPlanId,setKlingPlanId]=useState('standard');
  const [seconds,setSeconds]=useState('5'),[clips,setClips]=useState('6'),[inputVideo,setInputVideo]=useState('0');
+ const [retries,setRetries]=useState('0');
  const [inputImages,setInputImages]=useState('0');
  const [unitUsage,setUnitUsage]=useState<Record<string,string>>({});
  const [apiProvider,setApiProvider]=useState('deepseek'),[apiId,setApiId]=useState(API_RATES[0]?.id||''),[inTokens,setInTokens]=useState('1000000'),[outTokens,setOutTokens]=useState('250000');
@@ -47,7 +48,10 @@ export default function MarketCostEstimator({language,currency,directory=[]}:{la
  const coveredCredits=provider==='kling'?klingPlan.monthlyCredits:rate?.includedCredits??null;
  const sec=positiveInt(seconds),count=positiveInt(clips),inSeconds=rate?.chargesInputVideo&&inputVideo.trim()?Number(inputVideo):rate?.chargesInputVideo?null:0;
  const inImages=rate?.extraImage?positiveInt(inputImages):0;
- const calculated=rate&&sec!==null&&count!==null&&inSeconds!==null&&inImages!==null?estimateKnownVideoRate(rate,sec,count,inSeconds,inImages):null;
+ const retryCount=positiveInt(retries);
+ const attempts=count!==null&&retryCount!==null&&retryCount<=20?count*(1+retryCount):null;
+ const calculated=rate&&sec!==null&&attempts!==null&&inSeconds!==null&&inImages!==null?estimateKnownVideoRate(rate,sec,attempts,inSeconds,inImages):null;
+ const baseline=rate&&sec!==null&&count!==null&&inSeconds!==null&&inImages!==null?estimateKnownVideoRate(rate,sec,count,inSeconds,inImages):null;
  const promoExpired=Boolean(rate?.promoEnds)&&Date.now()>new Date(rate!.promoEnds+'T23:59:59+08:00').getTime();
  const apiOffer=apiServiceOffer(apiProvider),apiTokenRates=apiOffer.tokenRates;
  const apiEntry=byId.get(apiProvider);
@@ -80,10 +84,13 @@ export default function MarketCostEstimator({language,currency,directory=[]}:{la
     {provider==='kling'?selectField(language==='zh'?'会员套餐':'Membership plan',klingPlanId,setKlingPlanId,KLING_PLANS.map(p=>({value:p.id,label:p.name+' · '+p.monthlyCredits+' '+t[18]+' / month'}))):null}
     {rate&&numberField(t[7],seconds,setSeconds)}
     {rate&&numberField(t[8],clips,setClips)}
+    {rate&&numberField(localLabel("每条额外重试次数（0–20）","Extra retries per clip (0–20)"),retries,setRetries)}
     {rate?.chargesInputVideo?numberField(t[9],inputVideo,setInputVideo,"any"):null}
     {rate?.extraImage&&numberField(localLabel("每次输入图片数","Input images per generation"),inputImages,setInputImages)}
    </div>
    {rate?<div className="lxCostResult">
+    {calculated&&baseline&&Boolean(retryCount)&&<small>{localLabel("重试增加的消耗","Additional retry cost")} · {calculated.credits!=null&&baseline.credits!=null?fmt(calculated.credits-baseline.credits)+" "+t[18]:calculated.amount!=null&&baseline.amount!=null?rate.currency+" "+fmt(calculated.amount-baseline.amount):"—"}</small>}
+    {calculated?.credits!=null&&rate.planMonthly!=null&&coveredCredits&&<small>{localLabel("理论积分摊销","Theoretical credit allocation")} · {rate.currency} {fmt(calculated.credits*rate.planMonthly/coveredCredits)} · {localLabel("现金支出按实际套餐、剩余额度与充值规则确定","Cash outlay depends on the plan, available credits and top-up terms")}</small>}
     <strong>{rate.billing==='plan-equivalent'?(language==='zh'?'套餐折合成本':'Plan-equivalent cost'):rate.billing==='token-only'?(language==='zh'?'API 按视频 Token 计费':'API billed per video token'):t[29]}: {promoExpired?(language==='zh'?'活动已过期，请核对新价':'Promotion expired; check updated price'):calculated?.kind==='money'?rate.currency+' '+fmt(calculated.amount!):calculated?.kind==='equivalent'?rate.currency+' '+fmt(calculated.amount!):calculated?.kind==='credits'?fmt(calculated.credits!)+' '+t[18]:rate.billing==='token-only'?rate.currency+' '+rate.apiPerMillionNoVideo+' / 1M video tokens':t[12]}</strong>
     {calculated?.kind==='credits'?<small>{t[19]}: {coveredCredits??t[26]} {t[18]} · {t[20]}: {coveredCredits?fmt(calculated.credits!/coveredCredits*100)+'%':t[26]}{coveredCredits&&calculated.credits!>coveredCredits?' · '+t[21]:''}</small>:null}
     {rate.planMonthly!==null&&provider!=='kling'?<small>{t[16]}: {rate.currency} {fmt(rate.planMonthly)} / {language==='zh'?'月':'month'} {rate.subscription?.startsWith('annual')?(language==='zh'?'（需按年购买，非按月扣款）':' (billed annually)'):''}</small>:null}

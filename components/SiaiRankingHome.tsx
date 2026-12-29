@@ -7,6 +7,8 @@ import {SIAI_ICON_BY_ID} from "@/lib/siai-brand-icon-ids";
 import MarketCostEstimator from "../lingxifield-ai-market/app/market-cost-estimator";
 import {localePath} from "@/lib/seo/global-seo";
 import {directoryCopy} from "@/lib/siai-directory-copy";
+import {RankingNavigation} from "@/components/siai/RankingNavigation";
+import {trackSiaiInterest} from "@/lib/siai/track-interest";
 import {useLingxiLang,type LingxiLang} from "@/lib/lingxi-i18n";
 import {usePreferredCurrency} from "@/components/CurrencyPreferenceProvider";
 import {localizedCategory} from "../lingxifield-ai-market/lib/market-home-i18n";
@@ -29,6 +31,7 @@ type PreviewField="free"|"price"|"models"|"region"|"commercial"|"payment";
 export type SiaiHomeRow={
  capital?:SiaiCapitalFact;capitalRank?:number|null;
  searchRank?:number|null;searchVolume?:number|null;
+ searchChange?:number|null;
  searchVolumeSource?:{provider:string;scope:string;source:string;start:string;end:string}|null;
  id:string;name:string;company:string;legal:string|null;legalScope:"service_operator"|"group_parent"|null;
  creator:{en:string;zh:string;role:'founder'|'project_creator'|'lead_author';source:string}|null;
@@ -113,7 +116,7 @@ function BrandMark({id,name}:{id:string;name:string}){
  return <span className="siai-brand-mark">{src?<img loading="lazy" decoding="async" src={src} alt={name+" brand logo"} onError={()=>setFailed(true)}/>:<span aria-hidden="true">{name.slice(0,2).toUpperCase()}</span>}</span>;
 }
 
-export default function SiaiRankingHome({rows}:{rows:SiaiHomeRow[]}){
+export default function SiaiRankingHome({rows,context}:{rows:SiaiHomeRow[];context?:{hours:number;site:string;asOf:string|null}}){
  const {lang}=useLingxiLang(),t=labels[lang],ui=SIAI_FACET_WORDS[lang];
  const {currency}=usePreferredCurrency();
  const topRef=useRef<HTMLDivElement>(null),gridRef=useRef<HTMLDivElement>(null),dialogRef=useRef<HTMLDivElement>(null);
@@ -144,7 +147,7 @@ export default function SiaiRankingHome({rows}:{rows:SiaiHomeRow[]}){
  const [fullscreen,setFullscreen]=useState(false);
  const [wideOffset,setWideOffset]=useState(0);
  const mainRef=useRef<HTMLElement>(null);
- const [page,setPage]=useState(1),[pageSize,setPageSize]=useState<20|50|100>(100);
+ const [page,setPage]=useState(1),[pageSize,setPageSize]=useState<20|50|100>(20);
  const [pageDraft,setPageDraft]=useState("1");
  const [bounded,setBounded]=useState(false),[panelHeight,setPanelHeight]=useState(620);
  const dragRef=useRef<{startY:number;startHeight:number}|null>(null);
@@ -172,6 +175,7 @@ export default function SiaiRankingHome({rows}:{rows:SiaiHomeRow[]}){
   const outgoing=new URL(siaiSharePath({query,category,task,payment,evidence,sort,compareIds},lang),location.origin);
   outgoing.searchParams.set("utm_source","siai_share");
   outgoing.searchParams.set("utm_campaign","siai_compare");
+  if(context)outgoing.searchParams.set("hours",String(context.hours));
   const url=outgoing.href;
   setShareLink(url);
   try{await navigator.clipboard.writeText(url);setShareStatus('copied');}
@@ -308,7 +312,15 @@ export default function SiaiRankingHome({rows}:{rows:SiaiHomeRow[]}){
   setFullscreen(v=>!v);
  };
  useEffect(()=>{if(!expanded)return;dialogRef.current?.focus();const esc=(e:KeyboardEvent)=>{if(e.key==="Escape")setExpanded(null)};window.addEventListener("keydown",esc);return()=>window.removeEventListener("keydown",esc);},[expanded]);
- const toggleCompare=(id:string)=>setCompareIds(current=>toggleMarketComparison(current,id,rows.map(p=>p.id)));
+ const toggleCompare=(id:string)=>{
+  if(!compareIds.includes(id)&&compareIds.length<MAX_COMPARISONS)trackSiaiInterest("compare",id);
+  setCompareIds(current=>toggleMarketComparison(current,id,rows.map(p=>p.id)));
+ };
+ function submitSearch(value:string){
+  const normalized=value.normalize("NFKC").trim().toLowerCase();
+  const exact=normalized?rows.filter(row=>[row.name,row.id].some(item=>item.normalize("NFKC").toLowerCase()===normalized)):[];
+  if(exact.length===1)trackSiaiInterest("search",exact[0].id);
+ }
  const hasFact=(value:string|null|undefined)=>Boolean(value?.trim()&&value.trim()!=="—"&&!/(?:官网资料|内容|资料).{0,8}补充中/.test(value)&&value?.trim()!=="尚无可靠资料");
  const previewValue=(value:string)=>!hasFact(value)?"":lang==="zh"?value:PREVIEW_RAW_LABEL[lang]+value;
  const previewField=(p:SiaiHomeRow,scope:PreviewField)=>(lang==="en"?p.previewEnglish?.[scope]:undefined)??previewValue(p[scope]);
@@ -334,22 +346,24 @@ export default function SiaiRankingHome({rows}:{rows:SiaiHomeRow[]}){
    </section>;
  return <main ref={mainRef} style={fullscreen?({"--siai-wide-offset":wideOffset+"px"} as CSSProperties):undefined} className={fullscreen?"siai-home siai-home-fullscreen":"siai-home"} lang={lang==="zh"?"zh-CN":lang} dir={lang==="ar"?"rtl":"ltr"} id="siai-market">
   <header className="siai-home-head"><p className="siai-kicker">LINGXIFIELD · GLOBAL SI AI</p><h1>{t.title}</h1><p>{t.subtitle}</p><nav className="flex flex-wrap gap-3 text-sm"><a href={localePath(lang,"/siai/compare")}>{directoryCopy(lang).compare}</a><a href={localePath(lang,"/siai/cost-calculator")}>{label("成本计算器","Cost calculator")}</a><a href={localePath(lang,"/siai/access")}>{directoryCopy(lang).access}</a></nav>
-   <p className="siai-ranking-method">{lang==="zh"
+   <p className="siai-ranking-method">{context?<>{label("本站有效搜索会话","Valid search sessions on this site")} · {context.site} · {context.asOf?<time dateTime={context.asOf}>{context.asOf.slice(0,16).replace("T"," ")} UTC</time>:label("数据待采集，资料按名称显示","Collection pending. Profiles appear by name.")} · <a href="/siai/methodology">{label("统计口径","Methodology")}</a></>:lang==="zh"
     ?searchSource?"按同一 30 天内的搜索次数排序。相同搜索量并列，缺少数据的产品按名称展示。":"搜索量数据待接入。当前按名称展示目录，搜索名次留空。"
     :searchSource?"Ranked by search count in the same 30-day window. Equal counts share a rank. Products without data are listed by name.":"Search volume data is pending. The directory is currently alphabetical, with search ranks left blank."}
     {searchSource&&<> · {searchSource.start} – {searchSource.end} · {searchSource.scope} · <Source href={searchSource.source} label={searchSource.provider}/></>}
     {" "}<a href={SIAI_RANK_EXCHANGE_SOURCE} target="_blank" rel="noopener noreferrer">{lang==="zh"?"汇率基准":"FX reference"}</a>
    </p></header>
+  <RankingNavigation locale={lang}/>
+  {context&&<nav className="flex gap-2" aria-label={label("时间窗口","Time window")}>{[[24,"24H"],[168,"7D"],[720,"30D"]].map(([hours,name])=><a key={hours} className={"siai-v3-button "+(hours===context.hours?"siai-v3-primary":"")} href={"?hours="+hours} aria-current={hours===context.hours?"page":undefined}>{name}</a>)}</nav>}
   <div className="siai-home-controls siai-controls-compact">
    <div className="siai-discovery-line">
-    <label className="siai-home-search"><span aria-hidden="true">⌕</span><input disabled={!filtersReady} value={query} onChange={e=>setQuery(e.target.value)} placeholder={t.search} aria-label={t.search}/></label>
+    <form className="siai-home-search" onSubmit={event=>{event.preventDefault();submitSearch(query);}}><span aria-hidden="true">⌕</span><input disabled={!filtersReady} maxLength={96} value={query} onChange={e=>setQuery(e.target.value)} placeholder={t.search} aria-label={t.search}/><button className="siai-v3-button siai-v3-primary" disabled={!filtersReady}>{label("搜索","Search")}</button></form>
     {(lang==="zh"||lang==="en")&&<nav className="siai-hot-searches" aria-label={lang==="zh"?"热门搜索":"Popular searches"}>
      <strong>{lang==="zh"?"热门搜索":"Popular"}</strong>
      {[
       ["ChatGPT","ChatGPT"],["Codex","Codex"],["Muse","Muse"],
       ...(lang==="zh"?[["微信支付的 AI 工具","微信支付"],["能做图片和视频","能同时做图片和视频的平台"],["免费生成视频","免费生成视频"]]:
       [["WeChat Pay tools","WeChat Pay"],["Images and video","generate both images and videos"],["Free video tools","free video generators"]])
-     ].map(([title,value])=><button key={title} type="button" disabled={!filtersReady} onClick={()=>{setQuery(value);setTask("all");setCategory("*");setPayment("any");setEvidence("all");setSort(DEFAULT_MARKET_ORDER);}}>{title}</button>)}
+     ].map(([title,value])=><button key={title} type="button" disabled={!filtersReady} onClick={()=>{setQuery(value);submitSearch(value);setTask("all");setCategory("*");setPayment("any");setEvidence("all");setSort(DEFAULT_MARKET_ORDER);}}>{title}</button>)}
     </nav>}
    </div>
    <div className="siai-home-quicklinks"><span className="siai-home-count">{label("找到","Results:")} {shown.length} {label("项","")}</span><a className="siai-home-claim" href={claimUrl()}>{label("厂商认领 · 提交 SI/AI 平台","Claim or submit SI/AI platform")} ↗</a>
@@ -375,12 +389,13 @@ export default function SiaiRankingHome({rows}:{rows:SiaiHomeRow[]}){
     </div>
    </div>
   </div>
-   {compareIds.length>0&&<aside className="siai-compare-toolbar" aria-label={ui.selected}>
+   {compareIds.length>0&&<aside className="siai-compare-toolbar siai-v3-compare-rail" aria-label={ui.selected}>
    <strong>{ui.selected} ({compareIds.length}/{MAX_COMPARISONS})</strong>
    <div>{compared.map(p=><button key={p.id} type="button" onClick={()=>toggleCompare(p.id)} aria-label={ui.remove+" "+p.name}>{p.name} ×</button>)}</div>
    <button type="button" disabled={compareIds.length<2} onClick={()=>setComparisonOpen(v=>!v)}>
     {comparisonOpen?ui.closeCompare:ui.compareNow}</button>
    <button type="button" onClick={()=>{setCompareIds([]);setComparisonOpen(false);}}>{ui.clear}</button>
+   {compareIds.length>=2&&<a className="siai-v3-button" href={localePath(lang,"/siai/compare")+"?"+new URLSearchParams({compare:compareIds.join(",")})}>{label("打开完整对比","Open full comparison")}</a>}
    {compareIds.length<2&&<small>{ui.compareHint}</small>}
   </aside>}
   {comparisonOpen&&compared.length>=2&&<section className="siai-compare-section" id="siai-comparison" aria-label={ui.comparison}>
@@ -423,7 +438,7 @@ export default function SiaiRankingHome({rows}:{rows:SiaiHomeRow[]}){
     {columnHeader()}
     <tbody>
      {visibleRows.map(p=><tr key={p.id} className="siai-home-tr">
-        <td><span className="siai-directory-position">{p.searchRank??"—"}</span>{p.searchVolume!=null&&<small className="block">{p.searchVolume.toLocaleString(lang)}</small>}</td>
+       <td><span className="siai-directory-position">{p.searchRank??"—"}</span>{p.searchVolume!=null&&<small className="block">{p.searchVolume.toLocaleString(lang)}</small>}{p.searchChange!=null&&<small className="block">{p.searchChange>0?"+":""}{p.searchChange}</small>}</td>
         <td className="siai-home-identity">
          <div className="siai-brand-line"><BrandMark id={p.id} name={p.name}/><div className="siai-brand-title"><strong><a href={(lang==="zh"?"":"/"+lang)+"/siai/product/"+encodeURIComponent(p.id)}>{p.name}</a></strong><span className="siai-badge-si">SI</span></div></div>
          <dl className="siai-compact-facts">
@@ -438,12 +453,12 @@ export default function SiaiRankingHome({rows}:{rows:SiaiHomeRow[]}){
          </dl></td>
         <td><strong className="siai-cell-preview" title={displayStrength(p)}>{factOrUnknown(displayStrength(p))}</strong></td>
         <td><span className="siai-cell-preview" title={displayFact(p,"free")}>{factOrUnknown(displayFact(p,"free"))}</span><Source href={p.freeSource} label={t.source}/></td>
-        <td><span className="siai-cell-preview" title={displayFact(p,"price")}>{factOrUnknown(displayFact(p,"price"))}</span><Source href={p.priceSource} label={t.source}/></td>
+        <td><span className="siai-cell-preview siai-v3-price-preview" title={displayFact(p,"price")}>{factOrUnknown(displayFact(p,"price"))}</span><Source href={p.priceSource} label={t.source}/></td>
         <td><span className="siai-cell-preview" title={displayRegion(p)}>{factOrUnknown(displayRegion(p))}</span><Source href={p.regionSource} label={t.source}/></td>
         <td><span className="siai-cell-preview" title={displayPayment(p)}>{factOrUnknown(displayPayment(p))}</span><Source href={p.paymentSource} label={t.source}/></td>
         <td><span className="siai-cell-preview" title={displayFact(p,"models")}>{factOrUnknown(displayFact(p,"models"))}</span><Source href={p.modelsSource} label={t.source}/></td>
         <td><span className="siai-cell-preview" title={displayCommercial(p)}>{factOrUnknown(displayCommercial(p))}</span><Source href={p.commercialSource} label={t.source}/></td>
-        <td><div className="siai-home-actions"><a className="siai-open" href={p.website} target="_blank" rel="noopener noreferrer">{t.official} ↗</a><button type="button" onClick={()=>setExpanded(expanded===p.id?null:p.id)} aria-expanded={expanded===p.id} aria-controls={"siai-detail-"+p.id}>{expanded===p.id?t.close:t.details}</button>
+        <td><div className="siai-home-actions"><a className="siai-open" href={p.website} target="_blank" rel="noopener noreferrer" onClick={()=>trackSiaiInterest("official",p.id)}>{t.official} ↗</a><button type="button" onClick={()=>{if(expanded!==p.id)trackSiaiInterest("detail",p.id);setExpanded(expanded===p.id?null:p.id);}} aria-expanded={expanded===p.id} aria-controls={"siai-detail-"+p.id}>{expanded===p.id?t.close:t.details}</button>
         <button type="button" className={compareIds.includes(p.id)?"siai-compare-selected":""} onClick={()=>toggleCompare(p.id)}
          disabled={!compareIds.includes(p.id)&&compareIds.length>=MAX_COMPARISONS}
          aria-pressed={compareIds.includes(p.id)}>{compareIds.includes(p.id)?ui.remove:ui.compare}</button></div></td>

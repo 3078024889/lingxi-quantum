@@ -4,7 +4,7 @@ import Nav from "@/components/Nav";
 import SiaiPartnerLink from "@/components/SiaiPartnerLink";
 import Footer from "@/components/Footer";
 import SiaiRankingHome from "@/components/SiaiRankingHome";
-import {getSiaiDirectoryRows} from "../../siai/catalog-data";
+import {rankingView} from "@/lib/siai/ranking-view";
 import {SIAI_DISCOVERY} from "@/lib/siai-search-discovery";
 import {PRIMARY_SITE} from "@/lib/seo/site-domains";
 import {SHARE_IMAGE_URL,SHARE_IMAGES} from "@/lib/share-image";
@@ -31,11 +31,11 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
   robots:{index:siaiLandingShouldIndex(),follow:true}
  };
 }
-export default async function LocalizedSiaiDirectory({params}:Props){
+export default async function LocalizedSiaiDirectory({params,searchParams}:Props & {searchParams:Promise<{hours?:string}>}){
  const {locale}=await params;
  if(!isSeoLocale(locale)||locale==="zh")notFound();
  const c=SEO_LOCALES[locale],copy=SIAI_DISCOVERY[locale],canonical=PRIMARY_SITE+localePath(locale,"/siai");
- const {curated,rows}=getSiaiDirectoryRows();
+ const {curated,rows,context}=await rankingView((await searchParams).hours);
  const jsonld={"@context":"https://schema.org","@type":"CollectionPage",
   name:copy.rankTitle,inLanguage:c.hreflang,url:canonical,
   description:copy.rankIntro,alternateName:copy.topics.map(t=>t.q),
@@ -45,5 +45,5 @@ export default async function LocalizedSiaiDirectory({params}:Props){
  const faqld={"@context":"https://schema.org","@type":"FAQPage",
   "@id":canonical+"#faq",inLanguage:c.hreflang,
   mainEntity:copy.topics.map(t=>({"@type":"Question",name:t.q,acceptedAnswer:{"@type":"Answer",text:t.rank}}))};
- return <><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(jsonld).replace(/</g,"\\u003c")}}/><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(faqld).replace(/</g,"\\u003c")}}/><Nav/><SiaiPartnerLink/><div lang={c.hreflang} dir={c.dir}><div className="lx-growth-siai-page"><SiaiRankingHome rows={rows}/></div></div><Footer/></>;
+ return <><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(jsonld).replace(/</g,"\\u003c")}}/><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(faqld).replace(/</g,"\\u003c")}}/><Nav/><SiaiPartnerLink/><div lang={c.hreflang} dir={c.dir}><div className="lx-growth-siai-page"><SiaiRankingHome rows={rows} context={context}/></div></div><Footer/></>;
 }

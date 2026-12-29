@@ -49,7 +49,8 @@ export async function middleware(request:NextRequest){
  if(pathname.length>1&&pathname.endsWith("/")){
   const clean=request.nextUrl.clone();clean.pathname=pathname.slice(0,-1);return NextResponse.redirect(clean,308);
  }
- const needsMirrorCanonical=requestHostname==="lingxifield.cn"&&!["/","/siai","/robots.txt","/sitemap.xml"].includes(pathname);
+ const hasRegionalSiaiCanonical=/^\/siai\/(?:product\/[^/]+|vendors\/[^/]+|tasks|value|methodology|rising|choices|discover|demand|subscribe)$/.test(pathname);
+ const needsMirrorCanonical=requestHostname==="lingxifield.cn"&&!hasRegionalSiaiCanonical&&!["/","/siai","/robots.txt","/sitemap.xml"].includes(pathname);
  if(pathname.startsWith("/api/"))return NextResponse.next({request});
 
  let response=NextResponse.next({request});

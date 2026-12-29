@@ -34,7 +34,7 @@ const nextConfig = {
   async headers() {
     return [
       {
-        source: "/:path*",
+        source: "/:path((?!api/public/siai-embed$).*)",
         headers: securityHeaders,
       },
       {

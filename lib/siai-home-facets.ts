@@ -132,7 +132,7 @@ export function filterMarketRows<T extends FacetRow>(rows:readonly T[],criteria:
   return (criteria.sort==='oldest'?ya!-yb!:yb!-ya!)||collator.compare(a.name,b.name);
  });
 }
-export const MAX_COMPARISONS=3;
+export const MAX_COMPARISONS=4;
 export function toggleMarketComparison(ids:readonly string[],id:string,knownIds:readonly string[]):string[]{
  if(!knownIds.includes(id))return [...ids];
  if(ids.includes(id))return ids.filter(x=>x!==id);

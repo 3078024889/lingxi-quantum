@@ -36,7 +36,7 @@ test("30 unique staged IDs remain explicitly unapproved in source, no price/regi
 });
 test("preview is joined to main SIAI UI, never published as a verified SEO product page",()=>{
  assert.match(catalog,/getSiaiSourcePreviewRows/);
- assert.match(page,/getSiaiDirectoryRows/);
+ assert.match(page,/rankingView\(/);
  assert.match(src,/recordStatus:"source_preview"/);
  assert(src.includes("year:history?.year||null"));
  assert(src.includes("yearSource:history?.yearSource||null"));

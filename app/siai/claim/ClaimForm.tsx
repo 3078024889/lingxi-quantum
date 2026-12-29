@@ -29,7 +29,7 @@ export default function ClaimForm(){
    setSuccess(true);setMessage(t.success);
   }catch{setMessage(t.failure)}finally{setBusy(false)}
  }
- return <div lang={locale} dir={locale==='ar'?'rtl':'ltr'} className="mx-auto max-w-3xl space-y-6 text-[var(--lx-ink)]">
+ return <div lang={locale} dir={locale==='ar'?'rtl':'ltr'} className="mx-auto max-w-[1440px] space-y-6 text-[var(--lx-ink)]">
   <Link href="/siai" className="text-sm font-semibold text-blue-700 underline underline-offset-4">{t.back}</Link>
   <div className="rounded-2xl border border-[var(--lx-line)] bg-[var(--lx-panel)] p-6 sm:p-8">
    <p className="text-sm font-semibold text-blue-700">{t.badge}</p><h1 className="mt-3 text-2xl font-bold sm:text-3xl">{t.title}</h1><p className="mt-3 text-sm leading-7">{t.intro}</p>
@@ -41,10 +41,14 @@ export default function ClaimForm(){
     <label className="flex flex-col gap-2 text-sm font-semibold">{t.email} *<input name="workEmail" type="email" required maxLength={254} className={field} value={workEmail} onChange={e=>setWorkEmail(e.target.value)}/></label>
     <label className="flex flex-col gap-2 text-sm font-semibold">{t.evidence} *<input name="evidenceUrl" type="url" required maxLength={1000} placeholder="https://" className={field} value={evidenceUrl} onChange={e=>setEvidenceUrl(e.target.value)}/></label>
     <label className="flex flex-col gap-2 text-sm font-semibold sm:col-span-2">{t.description}<textarea rows={4} maxLength={1200} placeholder={t.descriptionHint} className={field} value={description} onChange={e=>setDescription(e.target.value)}/></label>
-    <p className="text-xs leading-6 sm:col-span-2">{t.privacy}</p>
+    <label className="text-sm leading-6 sm:col-span-2"><input type="checkbox" required/> {t.privacy}</label>
     <div className="flex flex-wrap items-center gap-4 sm:col-span-2"><button type="submit" disabled={busy||success} className="rounded-lg bg-blue-700 px-6 py-3 font-semibold text-white disabled:opacity-50">{busy?t.submitting:success?t.submitted:t.submit}</button><Link href="/account" className="text-sm text-blue-700 underline underline-offset-4">{t.accountAction}</Link></div>
     {message&&<p role="status" className="text-sm leading-7 sm:col-span-2">{message}{!success&&<> <a href="mailto:business@lingxifield.com" className="underline">business@lingxifield.com</a></>}</p>}
    </form>
   </div>
+  <section className="siai-v3-panel flex flex-wrap items-center justify-between gap-3">
+   <div><h2 className="font-bold">{locale==='zh'?'独立商业合作':'Commercial partnerships'}</h2><p>{locale==='zh'?'基础资料可免费提交，合作申请独立审核。':'Basic listings are free. Partnership requests are reviewed separately.'}</p></div>
+   <a className="siai-v3-button" href="mailto:business@lingxifield.com">{locale==='zh'?'咨询商业合作':'Partnership enquiries'}</a>
+  </section>
  </div>;
 }

@@ -3,7 +3,7 @@ import Nav from "@/components/Nav";
 import SiaiPartnerLink from "@/components/SiaiPartnerLink";
 import Footer from "@/components/Footer";
 import SiaiRankingHome from "@/components/SiaiRankingHome";
-import {getSiaiDirectoryRows} from "./catalog-data";
+import {rankingView} from "@/lib/siai/ranking-view";
 import {headers} from "next/headers";
 import {seoSiteForRequest,siaiLanguageAlternates} from "@/lib/seo/siai-domain-policy";
 import {SIAI_DISCOVERY} from "@/lib/siai-search-discovery";
@@ -32,11 +32,11 @@ export async function generateMetadata():Promise<Metadata>{
  };
 }
 
-export default async function Home(){
+export default async function Home({searchParams}:{searchParams:Promise<{hours?:string}>}){
  const h=await headers();
  const site=seoSiteForRequest(h.get("host"),h.get("x-forwarded-host"),h.get("x-lingxi-public-host"));
  const canonical=site+"/siai";
- const {curated,rows}=getSiaiDirectoryRows();
+ const {curated,rows,context}=await rankingView((await searchParams).hours);
  const faqld={"@context":"https://schema.org","@type":"FAQPage","@id":canonical+"#faq",
   mainEntity:SIAI_DISCOVERY.zh.topics.map(t=>({"@type":"Question",name:t.q,acceptedAnswer:{"@type":"Answer",text:t.rank}}))};
  const jsonld={"@context":"https://schema.org","@type":"CollectionPage",name:"全球SIAI百强排行榜",
@@ -46,5 +46,5 @@ export default async function Home(){
   mainEntity:{"@type":"ItemList",numberOfItems:curated.length,itemListElement:curated.map((r,i)=>({
    "@type":"ListItem",position:i+1,name:r.name,url:r.website
   }))}};
- return <><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(jsonld).replace(/</g,"\\u003c")}}/><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(faqld).replace(/</g,"\\u003c")}}/><Nav/><SiaiPartnerLink/><div className="lx-growth-siai-page"><SiaiRankingHome rows={rows}/></div><Footer/></>;
+ return <><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(jsonld).replace(/</g,"\\u003c")}}/><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(faqld).replace(/</g,"\\u003c")}}/><Nav/><SiaiPartnerLink/><div className="lx-growth-siai-page"><SiaiRankingHome rows={rows} context={context}/></div><Footer/></>;
 }
