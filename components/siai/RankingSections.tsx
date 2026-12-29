@@ -10,6 +10,7 @@ import {SIAI_FACET_WORDS} from '@/lib/siai-home-facet-labels';
 import type {SiaiHomeRow} from '@/components/SiaiRankingHome';
 import type {SeoLocale} from '@/lib/seo/global-seo';
 import {DemandForm} from './DemandForm';
+import {DemandResponseForm} from './DemandResponseForm';
 import {getPublicDemands} from '@/lib/siai/demand';
 import {SubscribeTools} from './SubscribeTools';
 import {PlanEstimate} from './PlanEstimate';
@@ -213,6 +214,7 @@ export async function RankingSection({section, params}: {section:Section; params
  const {rows,curated}=getSiaiCatalog();
  const label=directorySectionNames[section][zh?0:1];
  const tabs=['rising','tasks','value','choices','discover'].includes(section);
+ const demands=section==='demand'?await getPublicDemands():[];
  return <DirectoryFrame locale={locale} title={label}>
   {tabs&&<RankingNavigation locale={locale} active={section}/>}
   {section==='rising'||section==='choices'?<Activity section={section} params={params} locale={locale} rows={rows}/>:
@@ -223,9 +225,13 @@ export async function RankingSection({section, params}: {section:Section; params
     <p className="siai-v3-note">{zh?'请描述任务、预算和地区。审核通过的需求才会公开。':'Describe your task, budget and region. Only reviewed requests are made public.'}</p>
     <DemandForm locale={locale}/>
     <h2 className="text-xl font-bold">{zh?'已审核需求与解决方案':'Reviewed needs and solutions'}</h2>
-    {(await getPublicDemands()).map(demand=><article className="siai-v3-panel space-y-2" key={demand.id}>
+    {!demands.length&&<p className="siai-v3-panel">{zh?'暂无已公开的需求。提交后可在「我的提交」查看进度。':'No reviewed requests yet. You can follow your submissions under My requests.'}</p>}
+    {demands.map(demand=><article className="siai-v3-panel space-y-2" key={demand.id}>
      <h3 className="font-bold">{demand.summary}</h3><p>{taskWords[locale].taskLabels[demand.task]} · {demand.region} · {demand.budget||'—'}</p>
      <p>{demand.response||(zh?'等待回应':'Awaiting a response')}</p>{demand.source&&<a target="_blank" rel="noreferrer" href={demand.source}>{zh?'方案来源':'Solution source'} ↗</a>}
+     {demand.state==='resolved'&&<p className="siai-v3-note">{zh?'已标记解决':'Marked resolved'}</p>}
+     {demand.state==='published'&&<DemandResponseForm id={demand.id} locale={locale}
+      products={curated.filter(row=>row.kind==='company').map(({id,name})=>({id,name}))}/>}
     </article>)}
     <Link className="siai-v3-button" href="/siai/claim">{zh?'厂商提交资料':'Vendor submissions'}</Link>
    </>:section==='subscribe'?<SubscribeTools locale={locale}/>:<>
