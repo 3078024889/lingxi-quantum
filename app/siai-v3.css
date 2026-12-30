@@ -107,6 +107,11 @@
  .siai-v4-card .lx-mini-icon {transform:scale(.78);transform-origin:top left;margin-bottom:-5px}
  .siai-v4-filters {padding-block:5px}
  .siai-v4-rank tbody tr {height:58px}
+ .siai-v4-name .siai-brand-line>div:last-child {min-width:0}
+ .siai-v4-name strong {display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25}
+ .siai-v4-rank .siai-v4-name small {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .siai-v4-rank td.siai-v4-actions {padding-inline:5px}
+ .siai-v4-actions :is(a,button) {padding:4px;white-space:nowrap}
 }
 
 .siai-v4-comparison thead,.siai-v4-comparison tbody tr:nth-child(odd) {background:color-mix(in srgb,var(--lx-panel) 95%,var(--lx-link,#175fa9))}

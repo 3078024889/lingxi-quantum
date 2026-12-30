@@ -266,7 +266,7 @@ export default function SiaiRankingHome({rows,context}:{rows:SiaiHomeRow[];conte
     return <tr key={p.id}>
      <td data-label={label("名次","Rank")}>{p.searchRank??"—"}</td>
      <td data-label={label("有效搜索","Searches")}>{p.searchVolume?.toLocaleString(lang)??"—"}<small>{label("变化","Change")} {p.searchChange==null?"—":(p.searchChange>0?"+":"")+p.searchChange}</small></td>
-     <td className="siai-v4-name"><div className="siai-brand-line"><BrandMark id={p.id} name={p.name}/><div><Link onClick={()=>trackSiaiInterest("detail",p.id)} href={detail}><strong>{p.name}</strong></Link><small>{p.company}{p.checkedAt&&<> · <time aria-label={label("资料更新日期","Reviewed date")} dateTime={p.checkedAt}>{p.checkedAt}</time></>}</small></div></div></td>
+     <td className="siai-v4-name"><div className="siai-brand-line"><BrandMark id={p.id} name={p.name}/><div><Link onClick={()=>trackSiaiInterest("detail",p.id)} href={detail}><strong>{p.name}</strong></Link><small>{p.company}</small></div></div></td>
      <td data-label={t.strength}><span className="siai-v4-summary">{shortFact(displayStrength(p))}</span></td>
      <td data-label={t.free} className="siai-v4-free"><span className="siai-v4-summary">{shortFact(displayFact(p,"free"))}</span></td>
      <td data-label={t.price} className="siai-v4-price"><Link className="siai-v4-summary" href={detail+"#pricing"}>{amount}</Link>{plan&&<small>{plan[0]}{plan[5]?" · "+plan[5]:""}</small>}</td>
