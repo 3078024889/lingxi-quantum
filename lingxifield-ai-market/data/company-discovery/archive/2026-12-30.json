@@ -1,0 +1,446 @@
+{
+  "schema": "sia_global_company_leads_v1",
+  "date": "2026-12-30",
+  "source": "huggingface_hub_api",
+  "scope": "unverified_organization_leads_not_legal_companies",
+  "maxCandidates": 20,
+  "candidates": [
+    {
+      "namespace": "xolang",
+      "displayName": "xolang",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-30",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/xolang",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/xolang/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/xolang/xo-atlas-95b-a3b-mxfp4"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "FTF-DataBase",
+      "displayName": "FTF-DataBase",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-30",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/FTF-DataBase",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/FTF-DataBase/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/FTF-DataBase/Judge_2026_1230"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "Jekoor",
+      "displayName": "Jekoor",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-30",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/Jekoor",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/Jekoor/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/Jekoor/jekoor-80m-checkpoints",
+        "https://huggingface.co/Jekoor/jekoor-80m-base-2b"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "Uzhi-AI",
+      "displayName": "Uzhi-AI",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-30",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/Uzhi-AI",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/Uzhi-AI/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/Uzhi-AI/Uzhi-OCR-Luma-3.2.3"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "aquaduck",
+      "displayName": "aquaduck",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-30",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/aquaduck",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/aquaduck/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/aquaduck/Qwen3-14B-MLX",
+        "https://huggingface.co/aquaduck/Ornith-1.5-9B-MLX"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "MAIN-Lab",
+      "displayName": "MAIN-Lab",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-30",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/MAIN-Lab",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/MAIN-Lab/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/MAIN-Lab/whisper-tiny-morse"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "fewbox",
+      "displayName": "fewbox",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-30",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/fewbox",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/fewbox/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/fewbox/ZONOS3-Mini-GGUF"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "resoa",
+      "displayName": "resoa",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-30",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/resoa",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/resoa/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/resoa/garment-attributes-v3"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "Haverbex",
+      "displayName": "Haverbex",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-30",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/Haverbex",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/Haverbex/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/Haverbex/DR-Tulu2-4B-P150",
+        "https://huggingface.co/Haverbex/Triolet-1.7B-P150"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    }
+  ],
+  "reviewGroups": [
+    {
+      "name": "group_a",
+      "candidates": [
+        "xolang",
+        "FTF-DataBase",
+        "Jekoor",
+        "Uzhi-AI",
+        "aquaduck",
+        "MAIN-Lab",
+        "fewbox",
+        "resoa",
+        "Haverbex"
+      ]
+    },
+    {
+      "name": "group_b",
+      "candidates": []
+    }
+  ],
+  "stats": {
+    "discovered": 9,
+    "probed": 90,
+    "profileMisses": 81,
+    "lookupErrors": 0,
+    "excludedKnown": 358
+  },
+  "errors": [],
+  "productionPublishAllowed": false
+}
