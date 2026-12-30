@@ -1,102 +1,214 @@
 "use client";
 
-import type {VerifiedSiaiOptions} from "@/lib/siai/verified-spend-options";
-import MarketCostEstimator from "../../lingxifield-ai-market/app/market-cost-estimator";
+import Link from "next/link";
+import {useEffect,useRef,useState,type FormEvent, type ReactNode} from "react";
 import {usePreferredCurrency} from "@/components/CurrencyPreferenceProvider";
-import {useEffect,useState} from "react";
+import type {VerifiedSiaiOptions} from "@/lib/siai/verified-spend-options";
 import {costCalculatorCopy} from "@/lib/siai/cost-calculator-copy";
-import type {SeoLocale} from "@/lib/seo/global-seo";
-import {API_RATES} from "@/lingxifield-ai-market/lib/market-rate-catalog";
+import {localePath,type SeoLocale} from "@/lib/seo/global-seo";
+import {API_RATES,VIDEO_RATES,estimateKnownVideoRate} from "@/lingxifield-ai-market/lib/market-rate-catalog";
+import MarketCostEstimator from "../../lingxifield-ai-market/app/market-cost-estimator";
 
 type Mode="video"|"tokens"|"images";
 const modes:Mode[]=["video","tokens","images"];
-const fields={video:["rate","seconds","quantity","attempts"],tokens:["rate","outRate","input","output"],images:["rate","quantity","attempts"]} as const;
+const videoDefault=VIDEO_RATES.find(rate=>rate.id==="runway-gen-4-5-web-720p")??VIDEO_RATES[0];
+const videos=VIDEO_RATES.filter(rate=>
+ !rate.chargesInputVideo&&!rate.extraImage&&!rate.promoEnds&&
+ (rate.billing==="per-second"||(rate.billing==="credits"&&rate.planMonthly!==null&&rate.includedCredits!==null)));
+const numeric=(value:string)=>value.trim()===""?NaN:Number(value);
 
-export default function CostCalculator({references,locale:lang,directory,initialMode="video"}:{references:VerifiedSiaiOptions;locale:SeoLocale;directory:React.ComponentProps<typeof MarketCostEstimator>["directory"];initialMode?:Mode}){
- const copy=costCalculatorCopy(lang);
+export default function CostCalculator({references,locale,directory,initialMode="video"}:{
+ references:VerifiedSiaiOptions;locale:SeoLocale;directory:React.ComponentProps<typeof MarketCostEstimator>["directory"];initialMode?:Mode
+}){
+ const copy=costCalculatorCopy(locale);
  const {currency:preferredCurrency}=usePreferredCurrency();
- const zh=lang==="zh";
+ const zh=locale==="zh";
+ const text=(hans:string,en:string)=>zh?hans:en;
  const [mode,setMode]=useState<Mode>(initialMode);
- const [currencies,setCurrencies]=useState<Record<Mode,string>>({video:"USD",tokens:"USD",images:"USD"});
- const [inputs,setInputs]=useState<Record<string,string>>({});
- const [copied,setCopied]=useState("");
- const [controlsReady,setControlsReady]=useState(false);
- useEffect(()=>setControlsReady(true),[]);
- const [rateId,setRateId]=useState("");
- const [cached,setCached]=useState("");
- const [cacheRate,setCacheRate]=useState("");
- const [extra,setExtra]=useState("");
- const rate=API_RATES.find(item=>item.id===rateId);
- const officialRate=mode==="tokens"?rate:undefined;
- const currency=officialRate?.currency??currencies[mode];
- function selectApiRate(id:string){
-  const item=API_RATES.find(entry=>entry.id===id);
-  setRateId(id);
-  setInputs(previous=>({...previous,tokensrate:item?String(item.inPerMillion):"",tokensoutRate:item?String(item.outPerMillion):""}));
-  setCacheRate("");
-  setExtra("");
-  setCopied("");
+ const [ready,setReady]=useState(false);
+ const advanced=useRef<HTMLDetailsElement>(null);
+ const revealRates=()=>{if(advanced.current)advanced.current.open=true;};
+ useEffect(()=>setReady(true),[]);
+ const [videoId,setVideoId]=useState(videoDefault.id);
+ const [seconds,setSeconds]=useState("5"),[clips,setClips]=useState("10"),[attempts,setAttempts]=useState("1");
+ const video=videos.find(rate=>rate.id===videoId);
+ const [apiId,setApiId]=useState("");
+ const api=API_RATES.find(rate=>rate.id===apiId);
+ const [apiCurrency,setApiCurrency]=useState("USD");
+ const [input,setInput]=useState("1"),[output,setOutput]=useState("0.2"),[cached,setCached]=useState("0");
+ const [inputRate,setInputRate]=useState(""),[outputRate,setOutputRate]=useState(""),[cacheRate,setCacheRate]=useState(""),[extra,setExtra]=useState("");
+ const [imageRate,setImageRate]=useState(""),[imageCount,setImageCount]=useState("1"),[imageAttempts,setImageAttempts]=useState("1");
+ const [manualVideoRate,setManualVideoRate]=useState("");
+ const [result,setResult]=useState<{total:number;parts:[string,string][];description:string;currency:string}|null>(null);
+ const [status,setStatus]=useState("");
+ const [submitted,setSubmitted]=useState(false);
+ const base=localePath(locale,"/siai/cost-calculator");
+ const path=(key:Mode)=>base+(key==="tokens"?"?mode=api":key==="images"?"?mode=images":"");
+ function switchMode(key:Mode){
+  setMode(key);setSubmitted(false);setResult(null);setStatus("");
+  window.history.replaceState(window.history.state,"",path(key)+(window.location.pathname==="/siai/cost-calculator"&&locale==="en"?(key==="video"?"?":"&")+"lang=en":""));
  }
- function changeCurrency(value:string){
-  setCurrencies(previous=>({...previous,[mode]:value}));
+ function selectRate(id:string){
+  const rate=API_RATES.find(item=>item.id===id);
+  setApiId(id);
+  setInputRate(rate?String(rate.inPerMillion):"");
+  setOutputRate(rate?String(rate.outPerMillion):"");
+  setCacheRate("");setStatus("");setSubmitted(false);
+ }
+ const chosenCurrency=mode==="tokens"?api?.currency??apiCurrency:mode==="video"?video?.currency??apiCurrency:apiCurrency;
+ const money=(amount:number,currency=chosenCurrency)=>new Intl.NumberFormat(locale,{
+  style:"currency",currency,currencyDisplay:currency==="USD"?"narrowSymbol":"code",maximumFractionDigits:6
+ }).format(amount).replace(/^\$/, "US$");
+ const hit=numeric(cached);
+ const inputTokens=Math.round(numeric(input)*1e6);
+ const outputTokens=Math.round(numeric(output)*1e6);
+ const cachedTokens=Math.round(hit*1e6);
+ const cacheCost=cachedTokens===0?0:hit*numeric(cacheRate);
+ const apiValid=[inputTokens,outputTokens,cachedTokens].every(count=>Number.isSafeInteger(count)&&count>=0)&&
+  cachedTokens<=inputTokens&&[numeric(inputRate),numeric(outputRate),cacheCost,Number(extra)].every(value=>Number.isFinite(value)&&value>=0);
+ const inCost=(inputTokens-cachedTokens)/1e6*numeric(inputRate);
+ const outCost=outputTokens/1e6*numeric(outputRate);
+ const videoEstimate=video&&Number.isSafeInteger(numeric(attempts))&&numeric(attempts)>0
+  ?estimateKnownVideoRate(video,numeric(seconds),numeric(clips)*numeric(attempts)):null;
+ const quantity=numeric(clips),attemptCount=numeric(attempts);
+ const videoTotal=video?videoEstimate?.amount??(
+  videoEstimate?.credits!=null&&video.planMonthly!=null&&video.includedCredits
+   ?videoEstimate.credits*video.planMonthly/video.includedCredits:NaN
+ ):numeric(manualVideoRate)*numeric(seconds)*quantity*attemptCount;
+ const manualVideoValid=[numeric(manualVideoRate),numeric(seconds),quantity,attemptCount].every(value=>Number.isFinite(value)&&value>=0)&&
+  numeric(seconds)>0&&Number.isSafeInteger(quantity)&&quantity>0&&Number.isSafeInteger(attemptCount)&&attemptCount>0;
+ const imageValid=Number.isFinite(numeric(imageRate))&&numeric(imageRate)>=0&&
+  [imageCount,imageAttempts].every(value=>Number.isSafeInteger(numeric(value))&&numeric(value)>0);
+ const videoDescription=video?.billing==="credits"?text("按套餐积分摊销","Allocated share of plan credits"):text("按生成时长计费","Billed by generation duration");
+ const annual=video?.subscription==="annual-billed";
+ const videoRows:[string,string][]= [
+  [text("单条预计成本","Estimated cost per clip"),money(videoTotal/quantity)],
+  [text("预计消耗积分","Estimated credits used"),videoEstimate?.credits==null?"—":videoEstimate.credits+" / "+video?.includedCredits],
+  [text("预计剩余积分","Estimated credits remaining"),videoEstimate?.credits!=null&&video?.includedCredits!=null
+   ?String(Math.max(0,video.includedCredits-videoEstimate.credits)):"—"],
+  [text("实际支付方式","Billing terms"),annual?text("年度合约，价格为月均参考","Annual billing, monthly equivalent"):video?.billing==="credits"?text("以套餐结账金额为准","See plan checkout price"):text("按实际用量结算","Paid by usage")],
+ ];
+ const estimateForMode=()=>{
   if(mode==="tokens"){
-   selectApiRate("");
-  }else{
-   setInputs(previous=>({...previous,[mode+"rate"]:""}));
-   setCopied("");
+   const total=inCost+outCost+cacheCost+Number(extra);
+   return apiValid&&Number.isFinite(total)?{
+    total,parts:[
+     [text("输入费用","Input"),money(inCost)],[text("输出费用","Output"),money(outCost)],
+     [text("缓存费用","Cache"),money(cacheCost)],[text("其他工具调用费用","Additional charges"),extra?money(Number(extra)):"—"],
+     [text("总费用及记账币种","Total and billing currency"),chosenCurrency+" · "+money(total)]
+    ] as [string,string][],
+    description:text("按百万 Token 费率计算，缓存命中从输入总量扣除。","Rates are per million tokens. Cache hits are deducted from total input."),
+    currency:chosenCurrency,
+   }:null;
   }
+  if(mode==="video")return Number.isFinite(videoTotal)&&(video?Boolean(videoEstimate):manualVideoValid)?{
+   total:videoTotal,parts:videoRows,
+   description:videoDescription+" · "+quantity+" × "+numeric(seconds)+"s × "+attemptCount+
+    (video?.creditsPerSecond!=null?" × "+video.creditsPerSecond+" "+text("积分/秒","credits/sec"):""),currency:chosenCurrency
+  }:null;
+  const total=numeric(imageRate)*numeric(imageCount)*numeric(imageAttempts);
+  return imageValid&&Number.isFinite(total)?{total,parts:[],description:[imageRate,imageCount,imageAttempts].join(" × "),currency:chosenCurrency}:null;
+ };
+ function calculate(event:FormEvent<HTMLFormElement>){
+  event.preventDefault();
+  const next=estimateForMode();
+  setResult(next);setSubmitted(true);
+  setStatus(next?"":text("请检查用量、时长与计费单价。缓存命中量不能超过输入总量。","Check usage and rates. The cached amount cannot exceed total input."));
  }
- const keys=fields[mode];
- const publishedSources=mode==="tokens"?[]:references[mode==="images"?"image":"video"];
- const values=keys.map(key=>Number(inputs[mode+key]));
- const valid=keys.every((key,i)=>{
-  const value=values[i];
-  if(!inputs[mode+key]?.trim())return false;
-  return Number.isFinite(value)&&value>=0&&(!["quantity","attempts","input","output"].includes(key)||Number.isSafeInteger(value))&&(!["quantity","attempts","seconds"].includes(key)||value>0);
- });
- const cacheTokens=Number(cached||0), pricedCache=cacheTokens===0||cacheRate!==""&&Number.isFinite(Number(cacheRate))&&Number(cacheRate)>=0;
- const cacheValid=Number.isSafeInteger(cacheTokens)&&cacheTokens>=0&&cacheTokens<=values[2];
- const inputCost=(values[0]*(values[2]-cacheTokens))/1e6;
- const outputCost=values[1]*values[3]/1e6;
- const cacheCost=cacheTokens*Number(cacheRate)/1e6;
- const total=mode==="tokens"?inputCost+outputCost+cacheCost+Number(extra||0):values.reduce((a,b)=>a*b,1);
- const formula=mode==="tokens"?(zh?"非缓存输入 + 输出 + 缓存读取 + 附加费用":"Uncached input + output + cache reads + additional charges"):values.join(" × ");
- const ready=valid&&Number.isFinite(total)&&(mode!=="tokens"||cacheValid&&pricedCache&&Number(extra||0)>=0);
- const format=(value:number)=>new Intl.NumberFormat(lang,{style:"currency",currency,maximumFractionDigits:6}).format(value);
- const source=copy.source;
- const panel="space-y-4 rounded-2xl border border-[var(--lx-line)] bg-[var(--lx-panel)] p-5";
- return <div className="space-y-6">
-  <h1 className="text-3xl font-bold md:text-5xl">{mode==="tokens"?(zh?"API Token 成本计算器":"API token cost calculator"):mode==="video"?(zh?"视频／短剧成本计算器":"Video cost calculator"):copy.title}</h1>
-  <div className="flex flex-wrap justify-center gap-2">{modes.map(key=><button className="min-h-11 rounded-xl border border-[var(--lx-line)] px-4 aria-pressed:bg-indigo-600 aria-pressed:text-white" type="button" key={key} aria-pressed={key===mode} onClick={()=>{setMode(key);setCopied("")}}>{copy.modes[key]}</button>)}</div>
-  <div className="grid gap-4 md:grid-cols-2">
-   <fieldset disabled={!controlsReady} className={panel} data-siai-cost-fields>
-    <h2 className="text-xl font-semibold">{source}</h2>
-    <label className="flex items-center justify-between gap-3">{copy.currency}<select className="rounded-lg border border-[var(--lx-line)] bg-[var(--lx-panel)] p-2" value={currency} disabled={Boolean(officialRate)} onChange={event=>changeCurrency(event.target.value)}><option>USD</option><option>CNY</option></select></label>
-    {mode==="tokens"&&<label className="siai-v3-field">{zh?"官方模型价格记录":"Documented model rates"}<select value={rateId} onChange={event=>selectApiRate(event.target.value)}><option value="">{zh?"手填已核对单价":"Enter a checked rate manually"}</option>{API_RATES.map(item=><option key={item.id} value={item.id}>{item.model} · {item.currency}</option>)}</select></label>}
-    {rate&&mode==="tokens"&&<p className="siai-v3-muted">{rate.notes} · <a href={rate.source} target="_blank" rel="noreferrer">{rate.checkedAt} ↗</a></p>}
-    {keys.map((key,index)=><label key={key} className="grid gap-1">{mode==="tokens"&&key==="input"?(zh?"输入 Token 总量（含缓存命中）":"Total input tokens, including cache hits"):copy.fields[mode][index]}<input type="number" inputMode="decimal" min="0" step={["quantity","attempts","input","output"].includes(key)?1:"any"} value={inputs[mode+key]??""} readOnly={Boolean(officialRate)&&(key==="rate"||key==="outRate")} onChange={event=>{const value=event.target.value;setInputs(previous=>({...previous,[mode+key]:value}));setCopied("")}} className="min-h-11 rounded-lg border border-[var(--lx-line)] bg-[var(--lx-panel)] px-3"/></label>)}
-    {mode==="tokens"&&<>
-     <label className="siai-v3-field">{zh?"缓存命中 Token":"Cache-hit tokens"}<input type="number" min="0" step="1" value={cached} onChange={e=>setCached(e.target.value)}/></label>
-     <label className="siai-v3-field">{zh?"缓存读取单价 / 百万 Token":"Cache read rate / million tokens"}<input type="number" min="0" step="any" value={cacheRate} onChange={e=>setCacheRate(e.target.value)}/></label>
-     <label className="siai-v3-field">{zh?"额外工具调用和缓存写入费用（已知合计）":"Known tool-call and cache-write charges"}<input type="number" min="0" step="any" value={extra} onChange={e=>setExtra(e.target.value)}/></label>
-    </>}
-   </fieldset>
-   <section className={panel}>
-    <h2 className="text-xl font-semibold">{copy.total}</h2>
-    <output className="block text-4xl font-bold">{ready?format(total):"—"}</output>
-    {ready&&<p>{formula} {currency}</p>}
-    {mode==="tokens"&&valid&&cacheValid&&<p>{zh?"输入":"Input"} {format(inputCost)} · {zh?"输出":"Output"} {format(outputCost)} · {zh?"缓存":"Cache"} {pricedCache?format(cacheCost):(zh?"待核实":"Unknown")}</p>}
-    {mode==="tokens"&&<p className="siai-v3-muted">{zh?"按所选上下文档的输入输出费率估算。额外费用留空时只计算已知项目。":"Use the input and output rates for the applicable context tier. An empty additional-charge field yields a known-cost subtotal."}</p>}
-    {ready&&mode==="video"&&<p>{values[1]*values[2]*values[3]} s · {format(total/values[2])} {zh?"每条成片":"per clip"}</p>}
-    <button type="button" disabled={!ready} className="min-h-11 rounded-xl bg-indigo-600 px-4 text-white disabled:opacity-50" onClick={async()=>{try{await navigator.clipboard.writeText(copy.modes[mode]+" | "+currency+" | "+formula+" = "+format(total)+" | "+source);setCopied(zh?"已复制":"Copied");}catch{setCopied(zh?"复制失败，请手动复制公式":"Copy failed. Select the formula to copy it.");}}}>{copy.copy}</button>
-    <p role="status">{copied}</p>
+ const shown=submitted?result:mode==="video"?estimateForMode():null;
+ const placeholderRows=mode==="tokens"?[
+  text("输入费用","Input"),text("输出费用","Output"),text("缓存费用","Cache"),
+  text("其他工具调用费用","Additional charges"),text("总费用及记账币种","Total and billing currency")
+ ]:mode==="video"?videoRows.map(([label])=>label):[];
+ const numberField=(title:string,value:string,onChange:(value:string)=>void,{step="any",readOnly=false}:{step?:number|"any";readOnly?:boolean}={})=>
+  <label className="siai-v3-field">{title}<input type="number" min="0" step={step} value={value} readOnly={readOnly} inputMode="decimal"
+   onChange={event=>{onChange(event.target.value);setSubmitted(false);setStatus("");}}/></label>;
+ const title=mode==="video"?text("视频 / 短剧成本计算器","Video / short film cost calculator"):mode==="tokens"?text("API Token 成本计算器","API token cost calculator"):copy.title;
+ const description=mode==="video"?text("按平台方案、模型、分辨率、时长和生成次数估算项目成本。","Estimate production costs by plan, model, resolution, duration and attempts."):
+  mode==="tokens"?text("按模型的输入、输出和缓存费率估算费用。","Estimate charges using documented input, output and cache rates."):copy.description;
+ const card=(heading:string,body:string,action:ReactNode)=><article className="siai-v3-panel siai-cost-card"><h3>{heading}</h3><p>{body}</p>{action}</article>;
+ const sourceLink=(href:string,label:string)=><a href={href} target="_blank" rel="noreferrer">{label} ↗</a>;
+ const freePath=localePath(locale,"/siai/value");
+ return <div className="siai-cost-page">
+  <header>
+   <nav aria-label={text("面包屑","Breadcrumb")}><Link href={localePath(locale,"/siai")}>{text("全球SIAI百强排行榜","Global SIAI rankings")}</Link> › {title}</nav>
+   <h1>{title}</h1><p>{description}</p>
+  </header>
+  <div className="siai-cost-tabs" role="group" aria-label={text("计算器类型","Calculator type")}>
+   {modes.map(key=><button key={key} type="button" aria-pressed={key===mode} className="siai-v3-button" onClick={()=>switchMode(key)}>{key==="video"?text("视频 / 短剧成本","Video / short film"):key==="tokens"?text("API Token 成本","API token costs"):copy.modes.images}</button>)}
+  </div>
+  <div className="siai-cost-grid">
+   <form className="siai-v3-panel siai-cost-inputs" onSubmit={calculate}>
+    <h2>{mode==="video"?text("任务与套餐","Task and plan"):mode==="tokens"?text("模型与用量","Model and usage"):copy.source}</h2>
+    <fieldset disabled={!ready} data-siai-cost-fields>
+     {mode==="video"?<>
+      <label className="siai-v3-field">{text("平台 / 方案","Provider / plan")}<select value={videoId} onChange={event=>{setVideoId(event.target.value);setSubmitted(false);setStatus("");}}>
+       {videos.map(rate=><option key={rate.id} value={rate.id}>{rate.provider} · {rate.model} · {rate.resolution} · {rate.region}{rate.planMonthly!=null?" · "+money(rate.planMonthly,rate.currency)+text("/月参考","/mo equivalent"):""}</option>)}
+       <option value="">{text("自定义每秒单价","Custom per-second rate")}</option></select></label>
+      {video?<label className="siai-v3-field">{text("模型 / 分辨率","Model / resolution")}<input readOnly value={video.model+" · "+video.resolution}/></label>:<>
+       <label className="siai-v3-field">{copy.currency}<select value={apiCurrency} onChange={event=>{setApiCurrency(event.target.value);setSubmitted(false);}}><option>USD</option><option>CNY</option></select></label>
+       {numberField(copy.fields.video[0],manualVideoRate,setManualVideoRate)}</>}
+      {numberField(text("单条时长（秒）","Seconds per clip"),seconds,setSeconds)}
+      {numberField(text("计划生成条数","Clips to generate"),clips,setClips,{step:1})}
+      {numberField(text("每条生成次数（含首次）","Attempts per clip"),attempts,setAttempts,{step:1})}
+      {video&&<label className="siai-v3-field">{text("套餐积分 / 每秒消耗","Plan credits / usage per second")}<input readOnly value={video.creditsPerSecond!=null
+       ?video.includedCredits+" "+text("积分","credits")+" / "+video.creditsPerSecond+" "+text("积分/秒","credits per second")
+       :money(video.perSecond??0)+text("/秒","/sec")}/></label>}
+     </>:mode==="tokens"?<>
+      <label className="siai-v3-field">{text("厂商 / 模型","Provider / model")}<select value={apiId} onChange={event=>selectRate(event.target.value)}>
+       <option value="">{text("选择已核验的 API 模型，或填写单价","Select a verified API model or enter rates")}</option>
+       {API_RATES.map(rate=><option key={rate.id} value={rate.id}>{rate.provider} · {rate.model} · {rate.currency}</option>)}</select></label>
+      {numberField(text("输入 Token（百万，含缓存命中）","Input tokens (millions, including cache hits)"),input,setInput)}
+      {numberField(text("输出 Token（百万）","Output tokens (millions)"),output,setOutput)}
+      {numberField(text("缓存命中 Token（百万）","Cached tokens (millions)"),cached,setCached)}
+      {numberField(text("输入价格 / 百万 Token","Input price / million tokens"),inputRate,setInputRate,{readOnly:Boolean(api)})}
+      {numberField(text("输出价格 / 百万 Token","Output price / million tokens"),outputRate,setOutputRate,{readOnly:Boolean(api)})}
+      <details className="siai-cost-options" open={hit>0||undefined}>
+       <summary>{text("缓存单价与附加费用","Cache rate and additional charges")}</summary>
+       {!api&&<label className="siai-v3-field">{copy.currency}<select value={apiCurrency} onChange={event=>{setApiCurrency(event.target.value);setSubmitted(false);}}><option>USD</option><option>CNY</option></select></label>}
+       {numberField(text("缓存读取价格 / 百万 Token","Cache read rate / million tokens"),cacheRate,setCacheRate)}
+       {numberField(text("附加费用（已知合计）","Known additional charges"),extra,setExtra)}
+      </details>
+     </>:<>
+      <label className="siai-v3-field">{copy.currency}<select value={apiCurrency} onChange={event=>{setApiCurrency(event.target.value);setSubmitted(false);}}><option>USD</option><option>CNY</option></select></label>
+      {numberField(copy.fields.images[0],imageRate,setImageRate)}
+      {numberField(copy.fields.images[1],imageCount,setImageCount,{step:1})}
+      {numberField(copy.fields.images[2],imageAttempts,setImageAttempts,{step:1})}
+     </>}
+    </fieldset>
+    <button className="siai-v3-button siai-v3-primary" disabled={!ready}>{mode==="tokens"?text("计算 API 成本","Calculate API cost"):text("计算任务成本","Calculate cost")}</button>
+    {status&&<p role="status">{status}</p>}
+   </form>
+   <section className="siai-v3-panel siai-cost-result" aria-live="polite">
+    <h2>{mode==="video"?text("本次成本估算","Production cost estimate"):text("预计费用","Estimated charges")}</h2>
+    <output>{shown?money(shown.total,shown.currency):"—"}</output>
+    <p>{shown?.description??(mode==="tokens"?text("请选择有核验价格的模型，或输入已知费率。","Select a model with verified pricing or enter known rates."):"")}</p>
+    <dl>{(shown?.parts??placeholderRows.map(label=>[label,"—"])).map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+    {videoEstimate?.credits!=null&&video?.includedCredits&&videoEstimate.credits>video.includedCredits&&mode==="video"&&<p>{text("预计超出套餐积分，补购及升级费用另计。","Estimated usage exceeds plan credits. Top-ups or upgrades may cost extra.")}</p>}
+    <p className="siai-cost-disclaimer">{mode==="tokens"?text("额外费用留空时只计算已知项目。","The estimate includes known costs when additional charges are left blank."):
+     video?.billing==="credits"?text("积分摊销金额仅用于估算，结算以厂商套餐为准。","Credit allocation is an estimate. Providers bill for the plan."):
+     text("税费及其他服务费用另计。","Taxes and other services are charged separately.")}</p>
+    {shown&&<button type="button" className="siai-v3-button" onClick={async()=>{try{await navigator.clipboard.writeText(title+" · "+money(shown.total,shown.currency)+" · "+shown.description);setStatus(text("已复制","Copied"));}catch{setStatus(text("请手动复制测算结果","Select the estimate to copy it"));}}}>{copy.copy}</button>}
    </section>
   </div>
-  <div id="official-rates" className="siai-home-cost-inner"><MarketCostEstimator language={lang} currency={preferredCurrency} directory={directory}/></div>
-  {publishedSources.length>0&&<section className={panel}>
-   <h2 className="text-xl font-semibold">{zh?"厂商官方定价":"Official pricing sources"}</h2>
-   <p>{zh?"查看适用模型和计费单位，再把同一币种的单价填入测算。":"Check the model, billing unit and currency before entering a rate."}</p>
-   <ul className="flex flex-wrap gap-3">{publishedSources.map(item=><li key={item.id}><a className="underline" href={item.priceEvidenceUrl} target="_blank" rel="noreferrer">{item.name} ↗</a>{item.checkedAt&&<time className="ms-1 text-sm">{item.checkedAt}</time>}</li>)}</ul>
-  </section>}
+  <section className="siai-cost-sources">
+   <h2>{mode==="tokens"?text("模型 API 价格资料","Model API pricing"):mode==="video"?text("同类平台费用对比","Video platform pricing comparison"):text("图片生成价格资料","Image generation pricing")}</h2>
+   <div className="siai-cost-source-grid">
+    {mode==="tokens"?<>
+     {card(text("模型价格来源","Model price source"),api?api.model+" · "+api.checkedAt:text("官方资料列出输入、输出和缓存的计费单位。","Official rates list the billing units for input, output and cache."),api?sourceLink(api.source,text("官方资料","Official source")):<a href="#official-rates" onClick={revealRates}>{text("查看已核验费率","Browse verified rates")} →</a>)}
+     {card(text("模型成本对比","Compare model costs"),text("同一任务用量按各模型费率分别估算。","Compare different models for the same workload."),<Link href={localePath(locale,"/siai/compare")}>{text("打开产品对比","Compare products")} →</Link>)}
+     {card(text("价格与授权","Pricing and licensing"),text("查看各平台方案与商业使用条款。","Review plans and commercial use terms."),<Link href={freePath}>{text("查阅完整资料","Browse pricing records")} →</Link>)}
+    </>:<>
+     {video&&mode==="video"?card(video.provider,video.notes,sourceLink(video.source,text("查看原资料","View source"))):
+      references[mode==="images"?"image":"video"][0]&&card(text("厂商官方价格","Official pricing"),text("核对模型、计费单位与适用范围。","Check the model, billing unit and scope."),sourceLink(references[mode==="images"?"image":"video"][0].priceEvidenceUrl,text("查看原资料","View source")))}
+     {card(text("其他平台","Other providers"),text("查看平台单价、积分、分辨率和生成时长。","Review rates, credits, resolutions and durations."),<a href="#official-rates" onClick={revealRates}>{text("查看平台资料","View platform pricing")} →</a>)}
+     {card(text("免费试用","Free trials"),text("核对试用次数、周期和生成限制。","Check trial attempts, renewal and usage limits."),<Link href={freePath}>{text("查看免费方案","View free plans")} →</Link>)}
+    </>}
+   </div>
+  </section>
+  <details ref={advanced} id="official-rates" className="siai-v3-panel siai-cost-advanced">
+   <summary>{text("高级计费选项与官方费率目录","Advanced billing and official rate directory")}</summary>
+   <MarketCostEstimator key={mode} language={locale} currency={preferredCurrency} directory={directory} initialMode={mode==="tokens"?"api":"video"}/>
+  </details>
  </div>;
 }

@@ -5,6 +5,7 @@ const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
 
 test("publisher identity, listing, years and source links survive UI redesign",()=>{
  const catalog=read("app/siai/catalog-data.ts"),home=read("components/SiaiRankingHome.tsx");
+ const profile=read("components/siai/ProductProfile.tsx");
  const preview=read("app/siai/candidate-public.ts");
  for(const token of [
   "company:publisher.name","legal:publisher.legalEntity","creator:publisher.creator",
@@ -13,10 +14,12 @@ test("publisher identity, listing, years and source links survive UI redesign",(
   "checkedAt:fact?marketProductReviewedAt(id):null"
  ])assert(catalog.includes(token),"Catalog missing "+token);
  for(const token of [
-  "p.creator.role","p.creator.source","listingFor(p)","p.listingSource",
-  "p.yearSource","p.checkedAt","p.companySource","visibleRows.map",
-  "setPanelHeight","siai-home-table-flow","siai-home-table-bounded"
- ])assert(home.includes(token),"UI missing "+token);
+  "row.creator?.role","row.creator?.source","row.ipoFiling","row.listingSource",
+  "row.yearSource","row.checkedAt","row.companySource","row.legalScope","row.legalSource"
+ ])assert(profile.includes(token),"Product profile missing "+token);
+ assert.match(home,/visibleRows\.map/);
+ const table=home.slice(home.indexOf('className="siai-v4-rank"'));
+ assert.doesNotMatch(table.slice(0,table.indexOf("</table>")),/p\.(?:creator|legalSource|listingSource|yearSource)/);
  assert.match(catalog,/curated\.length!==MARKET_API_PRODUCTS\.length/);
  assert.match(catalog,/curatedIds\.size!==curated\.length/);
  assert.match(catalog,/getSiaiSourcePreviewRows\(\)\.filter\(r=>!curatedIds\.has\(r\.id\)\)/);

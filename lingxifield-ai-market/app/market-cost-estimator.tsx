@@ -23,9 +23,9 @@ const usageLabel:Record<Language,string>={zh:"计费用量",en:"Billable usage",
 const fmt=(n:number)=>Number(n.toFixed(6)).toLocaleString('en-US',{maximumFractionDigits:6});
 const positiveInt=(s:string)=>/^\d+$/.test(s)&&Number.isSafeInteger(Number(s))?Number(s):null;
 type DirectoryEntry=FacetRow&{priceSource:string|null;website:string;checkedAt:string|null};
-export default function MarketCostEstimator({language,currency,directory=[]}:{language:Language;currency:Currency;directory?:readonly DirectoryEntry[]}){
+export default function MarketCostEstimator({language,currency,directory=[],initialMode='video'}:{language:Language;currency:Currency;directory?:readonly DirectoryEntry[];initialMode?:'video'|'api'}){
  const t=COPY[language]||COPY.zh;
- const [mode,setMode]=useState<'video'|'api'>('video');
+ const [mode,setMode]=useState<'video'|'api'>(initialMode);
  const byId=useMemo(()=>new Map(directory.map(row=>[row.id,row])),[directory]);
  const providers=useMemo(()=>{
   const options=new Map(VIDEO_RATES.map(rate=>[rate.platform,rate.platform==="runway"?"Runway":rate.provider]));

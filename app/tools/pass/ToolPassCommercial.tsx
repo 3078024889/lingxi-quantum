@@ -7,7 +7,7 @@ import {type LingxiLang} from "@/lib/lingxi-i18n";
 import {toolCategoryLabel} from "@/lib/tools/hub-copy-v1470";
 import {publicToolSurface} from "@/lib/tools/public-surface";
 import {ALL_TOOLS_PASS_CATALOG} from "@/lib/tools/commerce/all-tools-pass";
-import {comparisonCategories, toolComparisons, type ComparisonPrice, type ToolComparison} from "@/lib/tools/commerce/toolpass-comparisons";
+import {comparisonCategories, toolComparisons, type ComparisonCategory, type ComparisonPrice, type ToolComparison} from "@/lib/tools/commerce/toolpass-comparisons";
 import {trackToolEvent} from "@/lib/tools/analytics-client";
 import styles from "./ToolPassPremium.module.css";
 
@@ -23,6 +23,24 @@ const labels = {
  web:["浏览器","Browser"], desktop:["桌面","Desktop"], mobile:["移动端","Mobile"],
  local:["本地","On-device"], cloud:["云端","Cloud"],
 } as const;
+
+const categoryIcons: Record<ComparisonCategory, LingxiIconName> = {
+ pdf:"pdf",translation:"translate",image:"image",photo:"idcard",video:"video",
+ audio:"audio",ocr:"ocr",file:"switch",privacy:"privacy",food:"food",
+};
+
+const brandAssets:Record<string,string> = {
+ "Adobe Acrobat":"adobe.ico",DeepL:"deepl.ico",Canva:"canva.ico",iLovePDF:"ilovepdf.ico",
+ Convertio:"convertio.ico",PhotoAiD:"photoaid.ico",Kapwing:"kapwing.ico",
+ "Google Cloud Vision":"google-cloud.ico",Privnote:"privnote.ico",MyFitnessPal:"myfitnesspal.png",
+ Descript:"descript.png","WatermarkRemover.io":"watermarkremover.png",
+};
+
+function VendorMark({name}:{name:string}){
+ const asset=brandAssets[name];
+ return asset?<img className={styles.vendorLogo} src={"/tool-comparison-brands/"+asset} alt="" width={24} height={24} loading="lazy"/>:
+  <span className={styles.vendorInitials} aria-hidden="true">{name.split(/[^\p{L}\p{N}]+/u).slice(0,2).map(word=>word[0]).join("").toUpperCase()}</span>;
+}
 
 const popular = [
  ["e-sign-pdf","pdf"],["document-translate","translate"],["batch-image","image"],["id-photo-ai","idcard"],["video-watermark-remover","video"],["ocr","ocr"],
@@ -90,7 +108,7 @@ export function ToolPassCommercial({lang,currency,locale}:{lang:LingxiLang;curre
  const search = query.trim().toLowerCase();
  const publicCurrency = priceCurrency === "all" ? "USD" : priceCurrency;
  const monthlyCost = (row:ToolComparison) => {
-  const prices=row.prices?.filter(price=>price.currency===publicCurrency&&(price.cycle==="monthly"||price.cycle==="annual"))||[];
+  const prices=row.prices?.filter(price=>price.currency===publicCurrency&&(market==="all"||price.market===market)&&(price.cycle==="monthly"||price.cycle==="annual"))||[];
   return Math.min(...prices.map(price=>price.minor/(price.cycle==="annual"?12:1)));
  };
  const displayOrder=["Adobe Acrobat","DeepL","Canva","WatermarkRemover.io","PhotoAiD","Kapwing","Descript","Google Cloud Vision","Convertio","Privnote","MyFitnessPal","iLovePDF"];
@@ -167,7 +185,7 @@ export function ToolPassCommercial({lang,currency,locale}:{lang:LingxiLang;curre
    <h2 id="pass-comparison">{zh?"全球实用工具价格与功能对比":"Global tool pricing and features"}</h2>
    <p>{zh?"按实际任务比较。价格按原币种和付款周期展示，地区、税费及功能范围请核对官网。":"Compare by task. Prices retain their original currency and billing terms. Check regional availability, taxes and scope on each official site."}</p>
    <aside className={styles.compareOffer} aria-label={zh?"ToolPass 套餐总览":"ToolPass plans at a glance"}>
-    <strong>灵犀场 ToolPass</strong>
+    <strong className={styles.comparisonIdentity}><LingxiMiniIcon name="tools" size="nav"/>灵犀场 ToolPass</strong>
     <ul>{ALL_TOOLS_PASS_CATALOG.map(offer=><li key={offer.sku}><a href={"#"+offer.sku}><b>{money(offer.price*100,currency,locale)}</b> / {offer.days}{zh?"天":" days"}</a></li>)}</ul>
     <span>{zh?"一次开通 · 100+ 实用工具":"One purchase · 100+ tools"}<small>{zh?"有效期内，正常人工不限次数使用权益内工具":"Unlimited normal manual use of included tools during the pass"}</small></span>
     <a className={styles.primaryAction} href="#pass-plans">{zh?"查看全部套餐":"See all plans"}</a>
@@ -178,6 +196,10 @@ export function ToolPassCommercial({lang,currency,locale}:{lang:LingxiLang;curre
       <button key={key} type="button" aria-pressed={category===key} onClick={()=>{setCategory(key);setExpanded(false);}}>{label}</button>)}
     </div>
     <input type="search" aria-label={zh?"搜索品牌或功能":"Search brands or features"} placeholder={zh?"搜索品牌或功能":"Search brands or features"} value={query} onChange={e=>{setQuery(e.target.value);setExpanded(false);}}/>
+     <label>{zh?"计费方式":"Billing"}<select value={billing} onChange={e=>setBilling(e.target.value)}>
+      <option value="all">{zh?"全部":"All"}</option><option value="paid">{zh?"有付费方案":"Has a paid option"}</option>
+      {(["free","monthly","annual","credits","one-time","metered","upgrade","api"] as const).map(key=><option key={key} value={key}>{pick(labels[key])}</option>)}
+     </select></label>
     <label>{zh?"原币种":"Original currency"}<select value={priceCurrency} onChange={e=>setPriceCurrency(e.target.value)}>
      <option value="all">{zh?"全部币种":"All currencies"}</option><option value="USD">USD</option><option value="EUR">EUR</option>
     </select></label>
@@ -190,10 +212,6 @@ export function ToolPassCommercial({lang,currency,locale}:{lang:LingxiLang;curre
    <details className={styles.advancedFilters}>
     <summary>{zh?"更多筛选":"More filters"}</summary>
     <div className={styles.filters}>
-     <label>{zh?"计费方式":"Billing"}<select value={billing} onChange={e=>setBilling(e.target.value)}>
-      <option value="all">{zh?"全部":"All"}</option><option value="paid">{zh?"有付费方案":"Has a paid option"}</option>
-      {(["free","monthly","annual","credits","one-time","metered","upgrade","api"] as const).map(key=><option key={key} value={key}>{pick(labels[key])}</option>)}
-     </select></label>
      <label>{zh?"使用平台":"Platform"}<select value={platform} onChange={e=>setPlatform(e.target.value)}>
       <option value="all">{zh?"全部":"All"}</option>{(["web","desktop","mobile","api"] as const).map(key=><option key={key} value={key}>{pick(labels[key])}</option>)}
      </select></label>
@@ -221,12 +239,15 @@ export function ToolPassCommercial({lang,currency,locale}:{lang:LingxiLang;curre
      <thead><tr>{(zh?["类别","品牌与套餐","主要任务","官方价格","额度与计费条件","灵犀场对应工具"]:["Category","Brand and plans","Main tasks","Official price","Allowance and billing","Related tools"]).map(label=><th key={label} scope="col">{label}</th>)}</tr></thead>
      <tbody>{results.slice(0,expanded?results.length:12).map(row=>{
       const availablePrices=row.prices?.filter(price=>(priceCurrency==="all"||price.currency===priceCurrency)&&(market==="all"||price.market===market))||[];
+      const availableTools=row.tools.filter(slug=>Boolean(toolHref(slug,lang)));
+      const [primaryTool,...otherTools]=availableTools;
+      const toolLink=(slug:string)=><Link key={slug} href={toolHref(slug,lang)!} className={styles.outlineAction} onClick={()=>trackToolEvent("pass_tool_clicked",slug,{entry:"compare"})}>{toolName(slug,lang)} →</Link>;
       return <tr key={row.name}>
-       <td>{pick(comparisonCategories[row.category])}</td>
-       <th scope="row"><span>{row.name}</span><small><a href={row.official} target="_blank" rel="noopener noreferrer">{zh?"官方资料":"Official source"}</a>{row.verifiedOn&&<> · <time dateTime={row.verifiedOn}>{row.verifiedOn}</time></>}</small></th>
+       <td><span className={styles.comparisonIdentity}><LingxiMiniIcon name={categoryIcons[row.category]} size="tiny"/><strong>{pick(comparisonCategories[row.category])}</strong></span></td>
+       <th scope="row"><span className={styles.comparisonIdentity}><VendorMark name={row.name}/><span>{row.name}</span></span><small><a href={row.official} target="_blank" rel="noopener noreferrer">{zh?"官方资料":"Official source"}</a>{row.verifiedOn&&<> · <time dateTime={row.verifiedOn}>{row.verifiedOn}</time></>}</small></th>
        <td>{pick(row.tasks)}</td>
        <td>
-        {availablePrices.map(price=><span className={styles.priceLine} key={planKey(price)}><small>{price.plan} · {price.market}</small>
+        {availablePrices.map(price=><span className={styles.priceLine} key={planKey(price)}><small>{price.plan} · {price.market}{price.source&&<> · <a href={price.source} target="_blank" rel="noopener noreferrer">{zh?"官方定价":"Official price"}</a>{price.checkedAt&&<> · <time dateTime={price.checkedAt}>{price.checkedAt}</time></>}</>}</small>
          <strong>{price.currency} {money(price.minor,price.currency,locale)}</strong> / {price.cycle==="credits"&&price.credits ? price.credits+" "+(zh?"积分":"credits") : pick(labels[price.cycle])}
         </span>)}
         {row.free&&<strong className={styles.freePrice}>{zh?"0 元 · 免费方案":"0 · Free option"}</strong>}
@@ -237,7 +258,9 @@ export function ToolPassCommercial({lang,currency,locale}:{lang:LingxiLang;curre
         {row.free&&<small>{pick(row.free)}</small>}
         {!row.verifiedOn&&<small>{row.billing.map(key=>pick(labels[key])).join(" · ")}</small>}
        </td>
-       <td className={styles.relatedTools}>{row.tools.map(slug=>{const href=toolHref(slug,lang);return href&&<Link key={slug} href={href} onClick={()=>trackToolEvent("pass_tool_clicked",slug,{entry:"compare"})}>{toolName(slug,lang)} →</Link>})}</td>
+       <td className={styles.relatedTools}>{primaryTool&&toolLink(primaryTool)}{otherTools.length>0&&<details>
+        <summary>{zh?"更多对应工具":"More related tools"}</summary>{otherTools.map(toolLink)}
+       </details>}</td>
       </tr>;
      })}</tbody>
     </table>
@@ -246,7 +269,7 @@ export function ToolPassCommercial({lang,currency,locale}:{lang:LingxiLang;curre
    {results.length>12&&<button type="button" className={styles.outlineAction} aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>{expanded?(zh?"收起":"Show fewer"):(zh?"查看全部匹配项目":"Show all matches")}</button>}
   </section>
   <section className={styles.commercialSection} id="cost-calculator" aria-labelledby="pass-calculator">
-   <h2 id="pass-calculator">{zh?"全球工具使用成本计算器":"Tool cost calculator"}</h2>
+   <h2 id="pass-calculator">{zh?"一个工具包，还是分别购买？":"One tool pass or separate plans?"}</h2>
    <p>{zh?"选择真实套餐和购买周期，账期与年度合约按实际购买条件计入。":"Select real plans and a period. Billing periods and annual commitments count in full."}</p>
    <div className={styles.calculatorGrid}>
     <div>
@@ -258,7 +281,7 @@ export function ToolPassCommercial({lang,currency,locale}:{lang:LingxiLang;curre
        <input type="search" aria-label={zh?"查找可估价产品":"Find products to estimate"} placeholder={zh?"查找更多可估价产品":"Search more products to estimate"} value={costQuery} onChange={event=>setCostQuery(event.target.value)}/>
       </label>
       {productSearch&&!matchingCosts.length&&<p className={styles.productSearch}>{zh?"没有找到可计算的产品。":"No products match this estimate search."}</p>}
-      {productChoices.map(row=><label key={row.name}><input type="checkbox" checked={selected.includes(row.name)} onChange={()=>selectRow(row)}/><span>{row.name}<small>{pick(row.tasks)}</small>{allowFree&&row.free&&<small>{pick(row.free)}</small>}</span></label>)}
+      {productChoices.map(row=><label key={row.name}><input type="checkbox" checked={selected.includes(row.name)} onChange={()=>selectRow(row)}/><VendorMark name={row.name}/><span>{row.name}<small>{pick(row.tasks)}</small>{allowFree&&row.free&&<small>{pick(row.free)}</small>}</span></label>)}
      </fieldset>
      <label className={styles.checkLabel}><input type="checkbox" checked={allowFree} onChange={e=>setAllowFree(e.target.checked)}/>{zh?"可使用免费版的额度和功能":"Free tiers meet my limits and feature needs"}</label>
     </div>
@@ -266,6 +289,7 @@ export function ToolPassCommercial({lang,currency,locale}:{lang:LingxiLang;curre
      <strong>ToolPass · {days} {zh?"天":"days"}</strong>
      <p className={styles.quotePrice}>{currency} {money(pass.price*100,currency,locale)}</p>
      <p>{zh?"一次开通，覆盖权益内 100+ 实用工具。":"One purchase covers 100+ included tools."}</p>
+     <ul className={styles.coverageIcons}>{Object.entries(comparisonCategories).map(([category,names])=><li key={category}><LingxiMiniIcon name={categoryIcons[category as ComparisonCategory]} size="nav"/>{pick(names)}</li>)}</ul>
      {quotes.length>0&&<ul className={styles.selectedPlans}>{quotes.map(quote=><li key={quote.row.name}><b>{quote.row.name}</b>
       {quote.options.length>0&&<select aria-label={quote.row.name+" "+(zh?"套餐":"plan")} value={chosenPlans[quote.row.name]||""} onChange={e=>setChosenPlans({...chosenPlans,[quote.row.name]:e.target.value})}>
        <option value="">{zh?"按周期匹配套餐":"Match the selected period"}</option>

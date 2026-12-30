@@ -6,7 +6,7 @@ export const PRODUCT_FACTS: Readonly<Record<string,readonly [
 ]>>={
  "amazon-bedrock": [
   ["AWS 新账户可能获得 AWS 通用额度，Bedrock 抵扣资格取决于活动与账户计划。","New AWS accounts may qualify for AWS credits; Bedrock eligibility depends on the account plan and offer.","https://aws.amazon.com/free/"],
-  ["按模型和输入／输出 Token 用量计费，另有批量和预置吞吐选项。","On-demand pricing varies by model and input/output tokens; batch and provisioned options are available.","https://aws.amazon.com/bedrock/pricing/"],
+  ["Palmyra X5 API 示例：输入 US$3、输出 US$15／百万 Token。模型、区域及批量推理分别计费。", "Palmyra X5 API example: US$3 input and US$15 output per million tokens. Rates depend on model, region and inference mode.", "https://aws.amazon.com/bedrock/pricing/"],
   ["支持区域按模型、版本及推理方式分别列出。","Supported regions vary by model, version and inference mode.","https://docs.aws.amazon.com/bedrock/latest/userguide/models-region-compatibility.html"],
   ["通过 AWS 账单结算，AWS 提供符合条件发票的访客付款入口。","Billed through AWS Billing, which offers guest checkout for eligible invoices.","https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/guest-checkout.html"],
   ["官方区域矩阵按 Amazon Nova、Anthropic Claude 等模型列出支持情况。","The regional matrix lists models such as Amazon Nova and Anthropic Claude.","https://docs.aws.amazon.com/bedrock/latest/userguide/models-region-compatibility.html"],
@@ -14,7 +14,7 @@ export const PRODUCT_FACTS: Readonly<Record<string,readonly [
  ],
  "ibm-watsonx-ai": [
   ["IBM Cloud 提供 Lite 方案，用量受模型和套餐上限限制。","IBM Cloud offers a Lite plan, with model and plan limits.","https://www.ibm.com/products/watsonx-ai/pricing"],
-  ["按套餐、资源用量及模型推理计费，企业客户可咨询 IBM。","Costs depend on plan, resources and model inference usage; IBM offers enterprise quotes."],
+  ["Mistral Large 2512 API：输入 US$0.636、输出 US$1.908／百万 Token。IBM 按模型公布参考价，地区和税费另计。", "Mistral Large 2512 API: US$0.636 input and US$1.908 output per million tokens. IBM lists indicative model rates; locale and taxes may vary.", "https://www.ibm.com/products/watsonx-ai/pricing"],
   ["IBM Cloud 按区域提供，达拉斯、法兰克福等数据中心可用功能以官方区域表为准。","See the IBM Cloud regional matrix for Dallas, Frankfurt and other locations; features vary by region.","https://www.ibm.com/docs/en/watsonx/saas?topic=services-regional-availability-features"],
   ["即用即付 IBM Cloud 账户开通需要信用卡。组织管理员可以在账户的计费页升级套餐。","A pay-as-you-go IBM Cloud account requires a credit card; organization admins can upgrade from billing settings.","https://www.ibm.com/docs/en/watsonx/saas?topic=cloud-setting-up-account"],
   ["支持 IBM Granite 及其他模型，具体型号依部署区域和套餐。","Supported models include IBM Granite and others; exact availability depends on region and plan.","https://www.ibm.com/docs/en/watsonx/saas?topic=solutions-supported-foundation-models"],
@@ -22,7 +22,7 @@ export const PRODUCT_FACTS: Readonly<Record<string,readonly [
  ],
  "nvidia-nim": [
   ["NVIDIA Developer 提供开发和测试入口。正式生产部署适用单独授权。","NVIDIA Developer provides access for development and testing; production deployment has separate licensing.","https://docs.api.nvidia.com/nim/docs/product"],
-  ["企业生产版通过 NVIDIA AI Enterprise 授权，按部署方式或采购渠道计价。","Production licensing is sold through NVIDIA AI Enterprise, with pricing dependent on the deployment and purchase channel.","https://docs.nvidia.com/nim/large-language-models/latest/day-0/index.html"],
+  ["生产授权 NVIDIA AI Enterprise：US$4,500／GPU／年；部分云市场 US$1／GPU／小时，云实例另计。", "NVIDIA AI Enterprise production license: US$4,500/GPU/year; eligible cloud marketplaces offer US$1/GPU/hour plus instance charges.", "https://docs.nvidia.com/ai-enterprise/planning-resource/licensing-guide/pricing/"],
   ["可选 NVIDIA 托管推理，也可在自己的 GPU 或隔离环境部署支持的微服务。","Use NVIDIA-hosted inference or deploy eligible NIMs on your own GPUs or air-gapped infrastructure.","https://docs.nvidia.com/nemo/retriever/26.5.0/extraction/deployment-options/"],
   ["公开容器及企业生产方案按版本许可获取；NIM Certified 通过 NVIDIA AI Enterprise 授权。","Container and production entitlements vary by edition; NIM Certified is licensed through NVIDIA AI Enterprise.","https://docs.nvidia.com/nim/large-language-models/about-nim-llm/nim-offerings"],
   ["NIM 提供面向 LLM 和视觉语言模型的推理容器，可部署支持的 Llama 等模型。","NIM provides inference containers for supported LLMs and vision-language models, including Llama.","https://docs.nvidia.com/nim/large-language-models/latest/day-0/index.html"],
@@ -46,7 +46,7 @@ export const PRODUCT_FACTS: Readonly<Record<string,readonly [
  ],
  "sap-joule": [
   ["符合条件的 SAP 云订阅包含 Joule Base，无额外费用。","Joule Base is included at no extra charge with eligible SAP cloud subscriptions.","https://www.sap.com/products/artificial-intelligence/pricing.html"],
-  ["Joule Premium 按 AI Units 和适用套餐计费，可通过估算工具询价。","Joule Premium uses AI Units by package; SAP provides an estimator and quotes.","https://www.sap.com/products/artificial-intelligence/pricing.html"],
+  ["合资格 SAP 云订阅内 Joule 基础版额外费用为 US$0；Premium 按 AI Units 结算，企业查报价。", "Eligible SAP cloud subscriptions include Base AI at US$0 extra. Premium is billed in AI Units; enterprise pricing depends on the quote.", "https://www.sap.com/products/artificial-intelligence/pricing.html"],
   ["可用区域随 Joule 产品和 SAP 云服务而变，Joule Work 的地区和功能范围以版本文档为准。","Availability varies by Joule product and SAP cloud service; the Joule Work feature scope document lists its regions.","https://help.sap.com/doc/a5633aa2de7d40e595546ecc1efb13e0/CLOUD/en-US/Joule_Work_FSD.pdf"],
   ["可在 SAP Store 或通过 SAP 客户经理启用权益、采购 AI Units。","Obtain entitlements and AI Units through SAP Store or your SAP account executive.","https://www.sap.com/products/artificial-intelligence/pricing.html"],
   ["SAP AI Core 的 Generative AI Hub 提供模型目录及编排。Joule 产品中的具体选项按产品文档和租户配置确认。","SAP AI Core's Generative AI Hub provides a model catalog and orchestration. Confirm which options apply to your Joule product and tenant.","https://help.sap.com/docs/ai-launchpad/sap-ai-launchpad/generative-ai-hub?locale=en-US"],
@@ -54,7 +54,7 @@ export const PRODUCT_FACTS: Readonly<Record<string,readonly [
  ],
  "meta-ai": [
   ["Meta 将消费版 Meta AI 列为免费使用。功能因应用和地区而异。","Meta lists its consumer assistant as free to use; features vary by app and region.","https://ai.meta.com/meta-ai/assistant/"],
-  ["消费版助手免费。企业产品与开发者产品按各自条款。","The consumer assistant is free; business and developer products have their own terms.","https://ai.meta.com/meta-ai/assistant/"],
+  ["US$0：消费版助手免费；企业或开发者服务单独计费。", "US$0 for the consumer assistant; business and developer services have separate billing.", "https://ai.meta.com/meta-ai/assistant/"],
   ["Meta 已公开在欧洲推出 Meta AI 应用功能；视频等能力因市场和使用入口而异。","Meta has rolled out Meta AI app features in Europe. Features such as video vary by market and entry point.","https://about.fb.com/news/2025/11/bringing-vibes-to-europe-a-new-way-to-create-share-and-play-in-the-meta-ai-app/"],
   ["消费版助手无需付费。","The consumer assistant requires no payment.","https://ai.meta.com/meta-ai/assistant/"],
   ["官网列出 Muse Spark，支持文本、图片和语音理解。","Meta identifies Muse Spark as the model for text, image and voice understanding.","https://ai.meta.com/meta-ai/assistant/"],
@@ -70,7 +70,7 @@ export const PRODUCT_FACTS: Readonly<Record<string,readonly [
  ],
  "openai-codex": [
   ["部分 ChatGPT 方案含 Codex 用量，登录后可查看额度。","Codex usage is included in eligible ChatGPT plans. Sign in to see limits.","https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan"],
-  ["随符合条件的 ChatGPT 方案提供，用量取决于方案。","Included with eligible ChatGPT plans, with usage limits that vary by plan.","https://openai.com/codex/"],
+  ["适用 ChatGPT 方案含 Codex；Plus 为 US$20／月，使用额度随计划。", "Eligible ChatGPT plans include Codex. Plus is US$20/month, with plan-dependent usage limits.", "https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus"],
   ["提供桌面应用、编辑器扩展、命令行与云端。","Available through desktop, editor extension, CLI and cloud.","https://openai.com/codex/"],
   ["使用 ChatGPT 订阅。个人方案可在网页用信用卡或借记卡结账，应用内可经 Apple App Store 或 Google Play 订阅。","Uses a ChatGPT subscription. Personal plans accept credit or debit cards on the web, and can be billed through the Apple App Store or Google Play in the app.","https://help.openai.com/en/articles/10421635-multicurrency-billing"],
   ["可用编程模型以 Codex 的模型选择器为准。","See the Codex model picker for available coding models.","https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan"],
@@ -78,7 +78,7 @@ export const PRODUCT_FACTS: Readonly<Record<string,readonly [
  ],
  "apple-intelligence": [
   ["内置于符合条件的 Apple 设备，部分云端功能有每日用量限制。","Built into eligible Apple devices; some cloud-assisted features have daily usage limits.","https://support.apple.com/zh-cn/121115"],
-  ["Apple 智能随符合条件的设备提供。通过 Siri 调用第三方模型时，适用第三方套餐。","Apple Intelligence comes with eligible devices; third-party models accessed through Siri may have their own plans.","https://support.apple.com/en-us/121115"],
+  ["US$0：符合条件的 Apple 设备随系统更新免费提供；第三方模型及硬件另计。", "US$0 as a software update for eligible Apple devices. Hardware and third-party services have separate pricing.", "https://www.apple.com/newsroom/2024/10/apple-intelligence-is-available-today-on-iphone-ipad-and-mac/"],
   ["受设备、系统、语言和账户地区限制。Apple 中国支持页列明中国大陆启用条件。","Availability depends on device, OS, language and account region; Apple documents restrictions for mainland China.","https://support.apple.com/zh-cn/121115"],
   ["Apple Intelligence 随符合要求的设备和系统提供。通过 Siri 接入的 ChatGPT 可选关联订阅，按第三方账户结算。","Apple Intelligence is included on eligible hardware and software. Siri's optional ChatGPT account link may use a separate subscription.","https://support.apple.com/en-us/121115"],
   ["Apple Foundation Models 驱动端侧和云端功能，部分请求可选择交由 ChatGPT 处理。","Apple Foundation Models power on-device and cloud features, with optional ChatGPT access for some requests.","https://support.apple.com/en-us/121115"],
@@ -86,7 +86,7 @@ export const PRODUCT_FACTS: Readonly<Record<string,readonly [
  ],
  "huggingface-inference-endpoints": [
   ["专属 Endpoints 需先设有效付款方式。另一个产品 Inference Providers 的免费额度不能用于专属端点。","Dedicated Endpoints require a valid payment method. Inference Providers credits apply to a separate product.","https://huggingface.co/docs/inference-endpoints/main/guides/access"],
-  ["按实例硬件和副本运行时间计费，按月结算。企业方案可询价。","Hourly hardware and replica usage are billed monthly; enterprise quotes are available.","https://huggingface.co/docs/inference-endpoints/main/guides/access"],
+  ["AWS Intel Sapphire Rapids x1：US$0.033／实例小时（1 vCPU、2 GB）；按实例规格和副本运行时间结算。", "AWS Intel Sapphire Rapids x1 costs US$0.033 per instance-hour (1 vCPU, 2 GB). Billing depends on instance size and replica uptime.", "https://huggingface.co/docs/inference-endpoints/pricing"],
   ["可用区域随云厂商、硬件及配额而异，部署时选择。","Deployment regions depend on provider, hardware and quota.","https://huggingface.co/docs/huggingface_hub/main/guides/inference_endpoints"],
   ["支持信用卡结算、企业合同开票及适用的云市场账单。","Billing options include card, enterprise invoicing and eligible cloud marketplaces.","https://huggingface.co/docs/hub/billing"],
   ["支持部署兼容的 Transformers、Diffusers 等 Hub 模型，可用自定义容器。","Deploy compatible Transformers or Diffusers models from the Hub, or use a custom container.","https://huggingface.co/docs/huggingface_hub/main/guides/inference_endpoints"],
@@ -94,7 +94,7 @@ export const PRODUCT_FACTS: Readonly<Record<string,readonly [
  ],
  "databricks-foundation-model-apis": [
   ["Databricks Free Edition 可在配额内试用支持的模型服务端点，官方明确限定非商业用途。","Databricks Free Edition includes supported model serving endpoints subject to quotas and is limited to non-commercial use.","https://docs.databricks.com/gcp/en/getting-started/free-edition-limitations"],
-  ["支持按 Token 即用即付与按容量预置吞吐量。","Pay-per-token and provisioned throughput are available.","https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/"],
+  ["即用即付 Kimi K3.1 Pro：输入 28.571、输出 142.857、缓存读取 2.857 DBU／百万 Token。DBU 单价按区域和账户。", "Kimi K3.1 Pro pay per token: 28.571 input, 142.857 output and 2.857 cached-read DBUs per million tokens. DBU prices depend on region and account.", "https://www.databricks.com/product/pricing/foundation-model-serving"],
   ["工作区云区域和模型共同决定可用范围。","Availability depends on workspace cloud region and model.","https://docs.databricks.com/aws/en/unity-gateway/model-region-availability"],
   ["按量调用进入工作区的 Databricks 账单；预置吞吐量作为另一计费方式。","Pay-per-token calls are billed through Databricks; provisioned throughput has a separate billing model.","https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/"],
   ["支持模型随工作区云与区域变化，官方列表按模型和支持模式区分。","The supported model catalog varies by cloud and region and identifies serving modes.","https://docs.databricks.com/aws/en/unity-gateway/model-region-availability"],
@@ -102,7 +102,7 @@ export const PRODUCT_FACTS: Readonly<Record<string,readonly [
  ],
  "snowflake-cortex-ai": [
   ["Snowflake 提供试用，Cortex 是否可用取决于试用账户及所在区域。","Snowflake offers a trial; Cortex availability depends on the trial account and region.","https://signup.snowflake.com/"],
-  ["按功能适用的计算额度与 Token、页数或其他用量指标计费。","Charges use Snowflake credits and the applicable usage metric, such as tokens or pages.","https://docs.snowflake.com/en/user-guide/snowflake-cortex/llm-functions"],
+  ["AI 敏感数据分类示例：每百万输入 0.15、输出 1.2 AI Credits（GPT-5 mini）；积分金额随合同和地区。", "AI Sensitive Data Classification with GPT-5 mini: 0.15 input and 1.2 output AI Credits per million tokens. Credit value varies by contract and region.", "https://www.snowflake.com/legal/creditconsumptiontable-2/#page=23"],
   ["官方按函数与模型列出区域，并说明跨区域推理。","Snowflake lists availability by function and model and documents cross-region inference.","https://docs.snowflake.com/en/user-guide/snowflake-cortex/llm-functions"],
   ["Snowflake 账户账单按购买方式结算，帮助中心可查付款记录。","Snowflake payment depends on how the account was purchased; billing history is available to account admins.","https://docs.snowflake.com/en/user-guide/billing-payment-history"],
   ["Cortex 文档按模型列地区、上下文和能力，包含 Claude、Llama 等系列。","Cortex lists model regions, context lengths and capabilities, including Claude and Llama models.","https://docs.snowflake.com/en/user-guide/snowflake-cortex/llm-functions"],
@@ -134,7 +134,7 @@ export const PRODUCT_FACTS: Readonly<Record<string,readonly [
  ],
  "tencent-hunyuan": [
   ["完成旧平台迁移的用户可申领 3 个月有效的体验额度，具体条件以官方迁移公告为准。","Users completing the old-platform migration can claim trial credits valid for three months, subject to migration terms.","https://cloud.tencent.com/announce/detail/2287"],
-  ["腾讯云已公告旧大模型平台向 TokenHub 迁移，新购及在线推理按 TokenHub 价目与计量。","Tencent Cloud announced the move to TokenHub; new purchases and online inference follow its pricing and usage rules.","https://cloud.tencent.com/announce/detail/2287"],
+  ["TokenHub 个人版 CNY ¥1／20 积分。混元各模型输入、输出和缓存抵扣按型号；按量价另列。", "TokenHub personal plans sell 20 credits for CNY 1. Hunyuan usage depends on model, input, output and cache. Pay-as-you-go is separate.", "https://cloud.tencent.com/document/product/1823/133811"],
   ["中国站 TokenHub 与腾讯云国际站使用各自的服务文档及开通流程。","Mainland TokenHub and Tencent Cloud International have separate documentation and activation flows.","https://cloud.tencent.com/document/product/1823/131382"],
   ["腾讯云账户可在线充值，具体方式以账户类型与充值页为准。","Tencent Cloud supports online top-ups; methods depend on the account type and checkout.","https://cloud.tencent.com/document/product/555/7425"],
   ["混元文本、图像和多模态模型按 TokenHub 模型目录及开通状态提供。","Hunyuan text, image and multimodal models depend on the TokenHub catalog and activation status.","https://cloud.tencent.com/product/tokenhub"],
@@ -158,7 +158,7 @@ export const PRODUCT_FACTS: Readonly<Record<string,readonly [
  ],
  "minimax-api": [
   ["国际价表列出 MiniMax H3 的前 5 张图免费；文本和语音按各自价表计费。","The international price table includes the first five H3 images at no charge; text and speech have separate rates.","https://platform.minimax.io/subscribe/token-plan?tab=api-enterprise"],
-  ["提供按量调用和 Token Plan，文本、语音与视频使用各自的计费方式。","Usage-based billing and Token Plans are available; text, speech and video have separate rates.","https://platform.minimax.io/subscribe/token-plan?tab=api-enterprise"],
+  ["MiniMax-M3（输入不超过 512k）：每百万 Token 输入 US$0.30、输出 US$1.20、缓存读取 US$0.06。", "MiniMax-M3 (up to 512k input): US$0.30 input, US$1.20 output and US$0.06 cache reads per million tokens.", "https://platform.minimax.io/docs/pricing/overview"],
   ["该条目指 MiniMax 国际开放平台；其付费协议适用于通过国际平台采购的服务。","This entry covers the international MiniMax platform; its paid-services terms apply to purchases on that platform.","https://platform.minimax.io/protocol/paid-agreement"],
   ["API 支持账户充值按量扣费、购买资源包；Token Plan 可按订阅结算。","API customers can fund a prepaid balance or buy resource packages; Token Plans are available by subscription.","https://platform.minimax.io/protocol/paid-agreement"],
   ["官方套餐列出 MiniMax-M3、M2.7 和 speech-2.8-hd，图片等型号以 API 文档为准。","Official plans list MiniMax-M3, M2.7 and speech-2.8-hd; see the API docs for image and other models.","https://platform.minimax.io/subscribe/token-plan?tab=api-enterprise"],
@@ -174,7 +174,7 @@ export const PRODUCT_FACTS: Readonly<Record<string,readonly [
  ],
  "sambanova-cloud": [
   ["官网有 Free 层，但目前页面写明首次调用须加付款方式并购买 Credits。","The listed Free tier currently directs users to add a payment method and buy credits before first requests.","https://cloud.sambanova.ai/plans"],
-  ["有按 Token 用量付费和更大用量的订阅方案。","Usage-based token pricing and subscriptions for larger workloads are available.","https://cloud.sambanova.ai/plans"],
+  ["GLM-5.3：输入 US$2.80、输出 US$8.80、缓存输入 US$0.14／百万 Token。", "GLM-5.3 costs US$2.80 input, US$8.80 output and US$0.14 cached input per million tokens.", "https://cloud.sambanova.ai/plans/pricing"],
   ["提供 SambaCloud 托管 API；企业可另行选择专用部署或本地 SambaStack。","SambaCloud offers a hosted API; dedicated and on-premises SambaStack deployments are sold separately.","https://sambanova.ai/solutions/ai-natives-enterprises"],
   ["在云平台绑定付款方式后购买 Credits。","Credits can be purchased after a payment method is added.","https://cloud.sambanova.ai/plans"],
   ["官方文档列出开放模型，包括 DeepSeek-R1；API 可列出账户当前可用型号。","The catalog includes open models such as DeepSeek-R1; the API lists available models for the account.","https://sambanova.ai/blog/introducing-the-sambanova-sdk"],
@@ -190,7 +190,7 @@ export const PRODUCT_FACTS: Readonly<Record<string,readonly [
  ],
  "jina-embeddings": [
   ["官方商业授权文档列有 100 万 Token 的模型评估额度。","Jina's commercial license documentation lists one million tokens for model evaluation.","https://jina.ai/COMMERCIAL-LICENSE-TERMS.pdf"],
-  ["官方 API 文档提供 Token 余额及调用方式，按端点使用相应的 Token 额度。","The API documentation explains token balances and endpoint usage.","https://api.jina.ai/docs"],
+  ["Jina API 标准包 US$50／10 亿 Token，折合 US$0.05／百万 Token；嵌入端点计输入量。", "The standard Jina API pack costs US$50 per billion tokens (US$0.05 per million). Embeddings count input tokens.", "https://jina.ai/api-dashboard/pricing/"],
   ["Jina 自助结算币种按账单地区确定，可能为美元、欧元或当地币种。此规则适用于付款，直接 API 服务范围须另行向厂商确认。","Self-serve billing currency depends on billing location, including USD, EUR or other currencies. Confirm direct API availability separately with Jina.","https://jina.ai/reranker/"],
   ["自助计费通过 API Key & Billing 管理，可启用信用卡自动充值；企业采购可联系销售询问发票及采购单。","Self-serve billing and card auto top-ups are managed under API Key & Billing. Contact sales for invoicing and purchase orders.","https://jina.ai/reader/"],
   ["Reader、Embeddings 和 Reranker 分别处理网页读取、向量编码及结果重排序。","Reader, Embeddings and Reranker handle web extraction, embedding and reranking respectively.","https://jina.ai/"],
@@ -198,7 +198,7 @@ export const PRODUCT_FACTS: Readonly<Record<string,readonly [
  ],
  "voyage-ai": [
   ["多款嵌入模型的前 2 亿 Token 免费，其他模型阈值在官方表内单列。","Several embedding models include the first 200 million tokens free; other thresholds vary by model.","https://docs.voyageai.com/docs/pricing"],
-  ["按模型与实际 Token 用量收费，绑定到所用 API Key 所属账户。","Usage charges vary by model and tokens and are billed to the account linked to the API key.","https://docs.voyageai.com/docs/pricing"],
+  ["voyage-3.5-lite US$0.02／百万 Token；voyage-3.5 US$0.06／百万 Token。按 API Key 所属账户计费。", "voyage-3.5-lite is US$0.02 and voyage-3.5 is US$0.06 per million tokens. Usage is billed to the API key account.", "https://docs.voyageai.com/docs/pricing"],
   ["AWS Marketplace 提供 Voyage 模型部署渠道，可在对应商品页核对可选地区；直接 API 与 AWS 部署分别核对。","Voyage models are offered through AWS Marketplace; verify the selected AWS listing and the direct API separately.","https://docs.voyageai.com/docs/aws-marketplace-voyage"],
   ["API 账单支持预付额度，需先绑定付款方式，充值余额抵扣月度用量。","API billing supports prepaid credits. A payment method on file is required, and credits offset the monthly bill.","https://docs.voyageai.com/docs/faq"],
   ["包含 voyage-4、voyage-context-4、voyage-code-3、重排序和多模态型号。","The catalog includes voyage-4, voyage-context-4, voyage-code-3, rerankers and multimodal models.","https://docs.voyageai.com/docs/pricing"],
@@ -206,7 +206,7 @@ export const PRODUCT_FACTS: Readonly<Record<string,readonly [
  ],
  "pinecone": [
   ["Starter 方案免费，规模与流量等各有上限。","Starter is free with capacity and usage limits."],
-  ["公开列有免费与按用量或企业合同结算的计划。","Public pricing covers free, usage-based and enterprise plans."],
+  ["Builder US$20／月；Standard 最低 US$50／月，超额按用量计费。", "Builder is US$20/month; Standard has a US$50/month minimum, with additional usage billed by consumption.", "https://www.pinecone.io/pricing/"],
   ["索引在创建时选择云提供商和地区；既有索引不能直接切换所在地区。","Choose a cloud and region when creating an index; existing indexes cannot be moved in place.","https://docs.pinecone.io/reference/api/2025-10/control-plane/configure_index"],
   ["Standard 和 Enterprise 可从 AWS Marketplace 采购并合并到 AWS 账单。","Standard and Enterprise plans can be purchased through AWS Marketplace and consolidated into the AWS bill.","https://www.pinecone.io/blog/pinecone-aws-marketplace/"],
   ["Pinecone Inference 另提供嵌入与重排序，数据库可使用自己的向量。","Pinecone Inference offers embedding and reranking; the database also accepts externally generated vectors.","https://www.pinecone.io/blog/pinecone-inference/"],
@@ -214,7 +214,7 @@ export const PRODUCT_FACTS: Readonly<Record<string,readonly [
  ],
  "weaviate": [
   ["托管数据库及 Query Agent 有免费层。数据库免费档无需信用卡、无固定到期时间。","The managed database and Query Agent have free tiers. The free database tier needs no card and has no fixed expiry.","https://weaviate.io/blog/weaviate-free-tier"],
-  ["Cloud 按集群规格和用量计费，也有企业方案。","Cloud pricing depends on cluster specs and usage; enterprise plans are available."],
+  ["托管 Flex 从 US$45／月起，按量计费；另有 US$0 免费数据库。", "Managed Flex starts at US$45/month with usage billing; a free US$0 database is also available.", "https://weaviate.io/pricing"],
   ["Weaviate Shared Cloud 可部署在 AWS 或 Google Cloud 的指定地区，创建数据库时可查看实际可选地区。","Weaviate Shared Cloud runs in selected AWS or Google Cloud regions listed when you create a database.","https://docs.weaviate.io/cloud/manage-clusters/create"],
   ["Weaviate Cloud 提供账户账单，以及适用的 AWS Marketplace 采购入口。","Weaviate Cloud offers account billing and an eligible AWS Marketplace purchase route.","https://docs.weaviate.io/deploy/installation-guides/aws-marketplace"],
   ["向量数据库支持连接外部嵌入模型，也可导入自行生成的向量。","The vector database can connect to external embedding models or store vectors you generate.","https://docs.weaviate.io/cloud"],
@@ -222,7 +222,7 @@ export const PRODUCT_FACTS: Readonly<Record<string,readonly [
  ],
  "qdrant": [
   ["Qdrant Cloud 提供免费集群用于起步，规格和可选区域有限。","Qdrant Cloud offers a limited free cluster.","https://qdrant.tech/documentation/cloud/getting-started/"],
-  ["托管云按集群资源计费，支持升级；自托管另行配置。","Managed Cloud is resource-priced and can be upgraded; self-hosting is a separate deployment option."],
+  ["Qdrant Cloud 免费集群 US$0，含 1 GB RAM；托管付费集群按资源配置计费。", "Qdrant Cloud has a US$0 cluster with 1 GB RAM. Paid managed clusters are priced by resources.", "https://try.qdrant.tech/no-pricing-minimums"],
   ["云集群可选提供商与区域因套餐而异，在新建集群页核对。","Cloud provider and region options vary by plan; check when creating a cluster.","https://qdrant.tech/documentation/cloud/create-cluster/"],
   ["Qdrant Cloud 账单和付款方式由组织账号管理；自托管版另按其软件许可使用。","Manage Qdrant Cloud payments and invoices from the organization account; self-hosted software has separate licensing.","https://qdrant.tech/documentation/cloud/pricing-payments/"],
   ["核心产品是向量库，向量可由业务选用的模型生成再存储。","The core product is a vector database that can store vectors generated by your choice of model.","https://qdrant.tech/documentation/cloud/getting-started/"],
@@ -230,7 +230,7 @@ export const PRODUCT_FACTS: Readonly<Record<string,readonly [
  ],
  "zilliz-cloud": [
   ["Cloud 有免费层，企业试用另列启动额度和资格。","Cloud offers a free tier, with separate terms for enterprise trial credits."],
-  ["按集群类型、资源和用量结算，免费、按量和专用选项不同。","Plans include free, usage-based and dedicated options with distinct resource charges."],
+  ["Serverless 写入 US$4／百万写入 vCU；读取、存储和附加项分别计费。", "Serverless writes are US$4 per million write vCUs. Reads, storage and add-ons are billed separately.", "https://docs.zilliz.com/docs/serverless-cluster-cost"],
   ["官方列出供应商、地区及集群规格的支持矩阵。","The official region matrix details provider and cluster availability.","https://docs.zilliz.com/docs/cloud-providers-and-regions"],
   ["支持信用卡或适用的云市场账单。","Credit card or supported cloud marketplace billing is available.","https://zilliz.com/pricing"],
   ["托管 Milvus 向量数据库，可接入不同嵌入模型生成的向量。","Managed Milvus can index vectors generated by different embedding models.","https://zilliz.com/"],
@@ -246,7 +246,7 @@ export const PRODUCT_FACTS: Readonly<Record<string,readonly [
  ],
  "kagi-assistant": [
   ["Kagi 试用可能包含有限 Assistant 交互，资格和数量见计划页。","Kagi trials may include limited Assistant interactions; see the current plan details.","https://help.kagi.com/kagi/plans/plan-types.html"],
-  ["Assistant 权益随会员档位而定，支持的型号和用量各不相同。","Assistant access, models and limits depend on the subscription tier.","https://help.kagi.com/kagi/plans/plan-types.html"],
+  ["Kagi Ultimate US$25／月（未税），含高级模型。Professional 和 Ultimate 的助手用量不同。", "Kagi Ultimate is US$25/month before tax with premium models. Assistant usage varies by plan.", "https://help.kagi.com/kagi/plans/plan-types.html"],
   ["官方助手适用于 Kagi 会员，入口包含网页及浏览器工具。账号能否订阅需核对所在市场的结算条件。","Kagi makes the Assistant available to members through its website and browser shortcuts. Check local subscription eligibility at checkout.","https://help.kagi.com/kagi/ai/assistant.html"],
   ["官方支付页按银行卡及其他渠道列出购买方式，各账户可用选项以结账页为准。","Kagi lists cards and other methods; available options depend on the account checkout.","https://help.kagi.com/kagi/plans/payment-methods.html"],
   ["可用模型随套餐和 Assistant 配置而定。帮助中心列出切换方式。","Models vary by plan and Assistant configuration; the help center explains how to switch.","https://help.kagi.com/kagi/ai/assistant.html"],
@@ -262,7 +262,7 @@ export const PRODUCT_FACTS: Readonly<Record<string,readonly [
  ],
  "you-com": [
   ["开发者通过 MCP 可免账号测试 Web Search API，每日 100 次；个人助手免费计划的权益另看订阅表。","The developer Web Search API allows 100 free daily queries through MCP without an account. Assistant plan limits are separate.","https://you.com/pricing"],
-  ["个人及团队的订阅发布在官方计划页，企业版另行报价。","Personal and team plans are listed publicly; enterprise offerings are quoted separately."],
+  ["Web Search API Standard US$5／千次调用；搜索、抽取和推理各自计费。", "Web Search API Standard is US$5 per 1,000 calls. Search, extraction and inference have separate rates.", "https://you.com/pricing/web-search-apis"],
   ["团队与企业协议列有美国禁运地区和出口管制限制；个人产品按其适用条款。","The business agreement restricts U.S.-embargoed destinations and regulated exports; separate terms apply to consumer products.","https://home.you.com/hubfs/Legal/You.com%20MSA%20Online%20%28August%202024%29.pdf#page=10"],
   ["开发者 API 按调用量结算，支持自动充值。团队订单依合同约定，可按协议采用卡付款或扣款方式。","Developer APIs offer usage billing and auto top-ups. Business purchases follow the order, with card or direct-debit options referenced in the agreement.","https://home.you.com/hubfs/Legal/You.com%20MSA%20Online%20%28August%202024%29.pdf#page=5"],
   ["Pro 及以上可调用官方目录列出的多家模型，包括 Mistral；组织隐私设置会影响可用清单。","Pro and higher plans offer the models in the official catalog, including Mistral; organization privacy settings may limit selection.","https://support.you.com/kb/s/article/Available-LLMs"],
@@ -270,7 +270,7 @@ export const PRODUCT_FACTS: Readonly<Record<string,readonly [
  ],
  "grammarly": [
   ["Free 支持基础校对和语气查看，计划表列有 100 次 AI 提示。","Free includes basic corrections, tone feedback and 100 AI prompts.","https://www.grammarly.com/plans"],
-  ["Grammarly 页面区分 Free、Pro 和 Enterprise，按订阅周期及席位计价。","The plans page distinguishes Free, Pro and Enterprise; billing depends on period and seats.","https://www.grammarly.com/plans"],
+  ["Pro US$30／席位／月，或 US$144／席位／年。", "Pro is US$30/member/month or US$144/member/year.", "https://support.grammarly.com/hc/en-us/articles/115000090011-How-much-does-Grammarly-Pro-cost"],
   ["核心写作功能覆盖网站、桌面、浏览器和手机端。生成式功能还取决于组织管理员、账户及客户端设置。","Core writing features span web, desktop, extensions and mobile; generative AI can depend on administrator, account and client settings.","https://support.grammarly.com/hc/en-us/articles/15509056440461-I-can-t-use-Grammarly-s-generative-AI-features"],
   ["官网支持信用卡或借记卡及 PayPal；发卡行需批准交易。","The website accepts eligible credit/debit cards and PayPal, subject to issuer approval.","https://support.grammarly.com/hc/en-us/articles/115000090072-Accepted-payment-methods"],
   ["Grammarly 公开其写作反馈和生成式 AI 的使用原则。具体底层模型版本仍待核实。","Grammarly publishes its approach to writing feedback and generative AI; exact underlying model versions remain unverified.","https://www.grammarly.com/ai/responsible-ai"],
@@ -278,7 +278,7 @@ export const PRODUCT_FACTS: Readonly<Record<string,readonly [
  ],
  "jasper": [
   ["官方提供限期试用，是否需要付款资料及试用结束时间以注册页为准。","A limited trial is available; signup confirms payment details and trial duration.","https://help.jasper.ai/hc/en-us/articles/18618674196891-Free-Trial"],
-  ["Pro 订阅公开标价，Business 按团队需求报价。","Pro is publicly priced; Business is quoted to team requirements."],
+  ["Jasper Pro 月付 US$69；年付折合 US$59／月。Business 询价。", "Jasper Pro is US$69 monthly or US$59/month billed annually. Business is quoted.", "https://www.jasper.ai/pricing"],
   ["Jasper 条款要求遵守当地法律和美国出口管制，禁止提供给依法受限的地区。条款另列欧盟及英国用户的数据权利。","Jasper's terms apply local law and U.S. export controls and prohibit access from legally restricted jurisdictions. Separate data rights apply to EU and UK users.","https://www.jasper.ai/legal/terms"],
   ["付费服务条款列有信用卡及借记卡，订阅和用量费用按对应套餐结算。","Paid terms list credit and debit cards; subscription and usage charges follow the applicable plan.","https://www.jasper.ai/legal/terms"],
   ["Jasper AI Engine 调用多种模型并按任务编排，官方开发者文档说明模型路由机制。","Jasper AI Engine orchestrates multiple models by task; its developer documentation describes the routing approach.","https://developers.jasper.ai/docs/the-jasper-ai-engine"],
@@ -294,7 +294,7 @@ export const PRODUCT_FACTS: Readonly<Record<string,readonly [
  ],
  "photoroom": [
   ["Free Space 可用基础功能，生成和导出有限。","Free Spaces offer basic features with limited generation and exports.","https://help.photoroom.com/en/articles/6976012-what-are-photoroom-s-plans"],
-  ["公开 Free、Pro、Max、Ultra 和企业方案，AI 与导出量随计划变化。","Free, Pro, Max, Ultra and enterprise are available, with plan-specific AI and export quotas."],
+  ["官方列出订阅年付折合 US$7.50／月起。各套餐的 AI 积分和导出额度不同。", "The publisher lists plans from US$7.50/month billed annually. AI credits and export allowances vary by plan.", "https://www.photoroom.com/growing-brands"],
   ["可通过浏览器使用 Web App，也可从当地 iOS 或 Android 商店核对应用可用性和套餐。","Use the Web App in a browser, or check availability and local plans in the iOS or Android store.","https://help.photoroom.com/en/articles/8123226-download-the-photoroom-app"],
   ["网页支持信用卡、借记卡和部分账号／币种的 PayPal；API 计划须信用卡。","Web plans accept cards and eligible PayPal accounts/currencies; API plans require a credit card.","https://help.photoroom.com/en/articles/4163340-what-payment-methods-can-i-use"],
   ["AI Backgrounds 提供可切换的背景生成模型，官方帮助列出按方案可用的模型选项。","AI Backgrounds offers selectable generation models; the help center lists plan-dependent options.","https://help.photoroom.com/en/articles/11685301-ai-models-for-ai-backgrounds"],
@@ -302,7 +302,7 @@ export const PRODUCT_FACTS: Readonly<Record<string,readonly [
  ],
  "deepl": [
   ["网页翻译可免费使用，文档和 Pro 高级能力另有额度。","Free web translation is available with separate limits for documents and advanced features.","https://www.deepl.com/translator"],
-  ["Translator Pro、Write Pro 和 API 按各自方案结算。","Translator Pro, Write Pro and the API have separate plans."],
+  ["DeepL API Free 为 US$0，每月 50 万字符；API Pro 按月基础费加成功翻译字符量计费。", "DeepL API Free is US$0 for up to 500,000 characters per month. API Pro bills a base subscription plus successful translation characters.", "https://support.deepl.com/hc/en-us/articles/360020685720-Usage-count-and-billing-in-DeepL-API"],
   ["付费订阅只在帮助中心列出的国家和地区提供。","Paid plans are offered in the countries and regions listed by DeepL.","https://support.deepl.com/hc/en-us/articles/360020016339-Countries-and-regions-where-DeepL-paid-plans-are-available"],
   ["按套餐支持卡付款和部分转账选项。官方说明不支持 PayPal。","Cards and some bank-transfer options vary by plan. DeepL does not accept PayPal.","https://support.deepl.com/hc/en-us/articles/360020600420-Payment-methods"],
   ["DeepL Translator 提供针对翻译的自研语言模型，支持范围随语言和套餐变化。","DeepL Translator offers its own language models for translation; options vary by language and plan.","https://support.deepl.com/hc/en-us/articles/14241705319580-About-DeepL-s-language-model"],
@@ -310,7 +310,7 @@ export const PRODUCT_FACTS: Readonly<Record<string,readonly [
  ],
  "veed": [
   ["有免费编辑档，可用的导出质量、水印和 AI 功能限额见价目。","A free editing tier is available; see plan limits for quality, watermarks and AI."],
-  ["按创作者、专业及企业计划计价，席位和 AI 额度不同。","Creator, professional and enterprise plans have distinct seat and AI allowances."],
+  ["VEED 官方指南列为 Lite 年付折合 US$9／月，Pro 年付折合 US$24／月；核对实际结账价格。", "VEED’s official guide lists Lite from US$9/month and Pro from US$24/month when billed annually. Check the actual checkout price.", "https://www.veed.io/learn/how-to-use-hailuo"],
   ["免费档的生成积分随地区而变；官方说明部分南亚、东南亚市场无法使用 Studio 数字人。","Free generative credits depend on region. VEED lists restrictions on Studio avatars in several South and Southeast Asian markets.","https://support.veed.io/en/articles/12303063-how-to-use-veeds-gen-ai-studio"],
   ["可从网站开通订阅，帮助中心说明结账和账单管理流程。","Subscribe through VEED; its help center documents checkout and billing management.","https://support.veed.io/en/articles/11433566-how-to-subscribe-and-manage-your-subscription"],
   ["AI Playground 的视频模型目录包括 Veo 3.1、Kling 和 Seedance。","The AI Playground video catalog lists Veo 3.1, Kling and Seedance.","https://www.veed.io/ai-models/video"],
@@ -318,7 +318,7 @@ export const PRODUCT_FACTS: Readonly<Record<string,readonly [
  ],
  "captions": [
   ["官网列有 Free 档，模板和自动字幕等功能受限。","The pricing page lists a Free tier with feature limits."],
-  ["付费档按订阅和 AI 用量分级；具体权益看对应平台套餐。","Subscription tiers differ by feature and AI usage; check entitlements on the relevant platform."],
+  ["美国 iOS Max US$29.99／月；免费试用可获得起步积分，导出需要订阅。", "US iOS Max costs US$29.99/month. Starter trial credits are available; exports require a subscription.", "https://captions.ai/pricing"],
   ["官方提供 iOS、Android 和桌面入口；功能与价格按设备和应用商店地区核对。","Official downloads are available for iOS, Android and desktop. Features and prices vary by platform and store.","https://captions.ai/download"],
   ["移动订阅可在 App Store 或 Google Play 的管理入口处理；官方价表单列 iOS 套餐。","Mobile subscriptions can be managed through the App Store or Google Play; the public pricing table describes iOS plans.","https://captions.ai/pricing"],
   ["数字人视频采用 Captions 的 Mirage Avatar X。","Captions uses its Mirage Avatar X model for AI avatar videos.","https://captions.ai/features/generate-ai-avatars"],

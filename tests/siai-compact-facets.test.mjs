@@ -49,17 +49,15 @@ test('facet counts describe rows not brand marketing strings, and do not sum to 
  assert.equal(narrowed.payment.wechat,1);
  assert.equal(narrowed.payment.card,0);
 });
-test('the Top 100 keeps table pinning and both synchronized scrollers',()=>{
+test('the Top 100 provides a single compact results page with natural page scrolling',()=>{
  const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
- const component=read('components/SiaiRankingHome.tsx'),css=read('app/siai-home.css');
+ const component=read('components/SiaiRankingHome.tsx'),css=read('app/siai-v3.css');
  const catalog=read('app/siai/catalog-data.ts');
  assert.match(catalog,/candidates\.size<100/);
  assert.match(catalog,/rankBySearchVolume\([^\n]+\)\.slice\(0,100\)/);
- assert.match(component,/marketFacetCounts\(/);
- assert.match(component,/className="siai-home-four-filters siai-filter-compact"/);
- assert.doesNotMatch(component,/<strong>\{ui\.category\}<\/strong>/);
- assert.match(component,/siai-home-top-scroll/);
- assert.match(component,/siai-home-bottom-track/);
- assert.match(component,/siai-floating-header/);
- assert.match(css,/SIAI 2026-11-05: first-screen compact discovery/);
+ assert.match(component,/siai-v4-rank/);
+ assert.match(component,/visibleRows=shown\.slice\(0,100\)/);
+ assert.doesNotMatch(component,/siai-page-controls|setPageSize/);
+ assert.doesNotMatch(component,/siai-home-top-scroll|siai-home-bottom-track|siai-home-table-bounded/);
+ assert.match(css,/grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
 });

@@ -1,61 +1,43 @@
 import {test,expect} from './export-test';
 
-test('SIAI distinguishes OpenAI products and filters video editing separately',async({page})=>{
- test.setTimeout(90000);
- await page.goto('/siai?lang=zh',{waitUntil:'domcontentloaded'});
- const table=page.locator('.siai-home-table-scroll table.siai-home-table');
- const shortcuts=page.getByRole('navigation',{name:'热门搜索',exact:true});
- const first=table.locator('tbody tr').first();
- await shortcuts.getByRole('button',{name:'ChatGPT',exact:true}).click();
- await expect(first).toContainText('ChatGPT');
- await expect(first).toContainText('OpenAI');
- await expect(first).toContainText('GPT 系列模型');
- await shortcuts.getByRole('button',{name:'Codex',exact:true}).click();
- await expect(first).toContainText('Codex');
- await expect(first).toContainText('OpenAI');
- await expect(first).toContainText('运行测试');
- await shortcuts.getByRole('button',{name:'Muse',exact:true}).click();
- await expect(first).toContainText('Muse from Meta');
- await page.locator('.siai-home-search input').fill('');
- await page.getByRole('button',{name:/^短视频剪辑 \/ 字幕/}).click();
- await expect(table).toContainText('Captions');
- await expect(table).not.toContainText('Codex');
- await shortcuts.getByRole('button',{name:'Codex',exact:true}).click();
- await expect(first).toContainText('Codex');
- await page.getByRole('button',{name:/^编程建站/}).click();
- await expect(first).toContainText('Codex');
- await shortcuts.getByRole('button',{name:'微信支付的 AI 工具',exact:true}).click();
- await expect(table).not.toContainText('Muse from Meta');
+test('the ranking shows 100 products on one page and retains search when returning from details',async({page})=>{
+ await page.goto('/siai?lang=zh');
+ const table=page.locator('.siai-v4-rank');
+ await expect(table.locator('tbody tr')).toHaveCount(100);
+ await expect(page.locator('.siai-page-controls')).toHaveCount(0);
+ const search=page.locator('.siai-v4-search').first();
+ await expect(search.getByRole('button')).toBeEnabled();
+ await search.getByRole('textbox').fill('Codex');
+ await search.getByRole('button').click();
+ const codex=table.getByRole('link',{name:'Codex',exact:true});
+ await expect(codex).toBeVisible();
+ await codex.click();
+ await expect(page.getByRole('heading',{level:1,name:'Codex'})).toBeVisible();
+ await page.getByRole('link',{name:'返回榜单',exact:true}).click();
+ await expect(page).toHaveURL(/\/siai\?.*q=Codex/);
+ await expect(table.getByRole('link',{name:'Codex',exact:true})).toBeVisible();
 });
-test('global SIAI double horizontal rail and inline details',async({page})=>{
- await page.goto('/siai');
- const bar=page.locator('.siai-home-top-scroll'),grid=page.locator('.siai-home-table-scroll');
- await expect(bar).toBeVisible();await expect(grid).toBeVisible();
- await expect.poll(()=>bar.evaluate(el=>el.scrollWidth>el.clientWidth)).toBeTruthy();
- await bar.evaluate(el=>{el.scrollLeft=300;el.dispatchEvent(new Event('scroll'));});
- await expect.poll(()=>grid.evaluate(el=>el.scrollLeft)).toBeGreaterThan(200);
- await grid.evaluate(el=>{el.scrollTop=360;});
- // The page-sticky floating header is a non-interactive mirror and stays hidden until
- // the document reaches the ranking. Always assert against the real grid's header.
- await expect(grid.locator('table.siai-home-table thead th').first()).toBeVisible();
- await expect(page.locator('.siai-home-claim')).toHaveAttribute('href',/\/siai\/claim\?lang=(zh|en|ja|ko|fr|de|es|pt|ar)/);
- const calc=page.locator('.siai-home-cost-accordion');
- await expect(calc).toBeVisible();await calc.locator('summary').click();await expect(calc.locator('.lxCostEstimate')).toBeVisible();
- await page.locator('.siai-home-actions button[aria-expanded]').first().click();
- await expect(page.getByRole('dialog')).toBeVisible();
- await expect(page.getByRole('dialog').locator('a[href^="https://"]')).not.toHaveCount(0);
- await page.keyboard.press('Escape');
- await expect(page.getByRole('dialog')).toHaveCount(0);
+
+test('OpenAI groups the canonical Codex profile and exposes the evidence categories',async({page})=>{
+ await page.goto('/siai/vendors/openai');
+ await expect(page.getByRole('heading',{name:'法律注册与创始人',exact:true})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'资本与公司背景',exact:true})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'产品与使用条款',exact:true})).toBeVisible();
+ await expect(page.locator('main a[href="/siai/product/openai-codex"]')).toBeVisible();
 });
-test('global SIAI scroll rail and vendor entry work at mobile width',async({page})=>{
- await page.setViewportSize({width:390,height:844});
- await page.goto('/siai');
- await expect(page.locator('.siai-home-top-scroll')).toBeVisible();
- await expect(page.locator('.siai-home-claim')).toBeVisible();
- const grid=page.locator('.siai-home-table-scroll');
- await expect.poll(()=>grid.evaluate(el=>el.scrollWidth>el.clientWidth)).toBeTruthy();
- await grid.evaluate(el=>{el.scrollLeft=180;el.dispatchEvent(new Event('scroll'));});
- await expect.poll(()=>page.locator('.siai-home-top-scroll').evaluate(el=>el.scrollLeft)).toBeGreaterThan(80);
+
+test('access queries keep uncertain region and payment combinations pending',async({page})=>{
+ await page.goto('/siai/access?region=CN&payment=wechat&q=Gemini');
+ await expect(page.getByRole('heading',{name:'使用条件说明',exact:true})).toBeVisible();
+ await expect(page.getByRole('row').filter({hasText:'Gemini'})).toContainText('待核实');
+});
+
+test('comparison has a share action and supports removing a product',async({page})=>{
+ await page.goto('/siai/compare?compare=gemini,github-copilot');
+ await expect(page.getByRole('button',{name:'分享对比'})).toBeVisible();
+ await page.getByRole('link',{name:'Gemini ×',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'已选 1 个产品',exact:true})).toBeVisible();
+ await expect(page.locator('.siai-v4-comparison')).not.toContainText('Gemini');
 });
 
 test('main-site vendor submission is reachable and rejects invalid requests',async({page})=>{

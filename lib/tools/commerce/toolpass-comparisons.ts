@@ -21,6 +21,8 @@ export type ComparisonPrice = {
  credits?: number;
  terms?: Label;
  annualCommitment?: boolean;
+ source?: string;
+ checkedAt?: string;
 };
 
 export type ToolComparison = {
@@ -214,6 +216,9 @@ const verifiedPricing: Record<string, Pick<ToolComparison,"prices"|"free"|"enter
  "QuillBot Translator": {free:["免费版单次最多 5,000 字符","Free tier supports up to 5,000 characters per request"]},
  "Flixier": {free:["免费方案每月可导出 10 分钟视频","Free plan includes 10 minutes of video export per month"]},
  "Adobe Acrobat": {prices:[
+  {plan:"Acrobat Pro",currency:"USD",minor:1999,cycle:"monthly",market:"US",annualCommitment:true,
+   terms:["美国个人版；年度合约，按月支付","US individual plan; annual commitment, billed monthly"],
+   source:"https://www.adobe.com/products/acrobatstandard.html",checkedAt:"2026-12-30"},
   {plan:"Acrobat Pro",currency:"EUR",minor:2439,cycle:"monthly",market:"EU",annualCommitment:true,
    terms:["含增值税；年度合约，按月支付","VAT included; annual commitment, billed monthly"]},
  ]},

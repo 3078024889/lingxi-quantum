@@ -285,3 +285,24 @@
  .compareOffer > :last-child {margin-inline-start:0}
  .compareOffer {align-items:flex-start}
 }
+
+.comparisonIdentity {display:flex;align-items:center;gap:8px}
+.comparisonIdentity > :first-child {flex-shrink:0}
+.vendorInitials {
+ display:grid;place-items:center;width:26px;min-height:26px;border:1px solid var(--lx-line);
+ border-radius:6px;color:var(--pass-accent);background:var(--lx-panel);font-weight:750;
+}
+.comparisonTable tbody > tr:nth-child(even) {background:color-mix(in srgb,var(--lx-panel) 97%,var(--lx-ink))}
+.comparisonTable th[scope="row"] > small {margin-block-start:3px}
+.relatedTools .outlineAction {display:block;max-width:max-content;text-align:center;padding:4px 9px;margin:3px 0;white-space:normal}
+.coverageIcons {display:flex;flex-wrap:wrap;gap:10px 14px;padding:0;margin:14px 0;list-style:none}
+.coverageIcons li {display:flex;align-items:center;gap:5px;font-size:.85rem}
+
+.vendorLogo {display:block;object-fit:contain;width:24px;height:24px;flex:none;border-radius:4px}
+.comparisonTable :is(th,td) {padding:6px 10px}
+.comparisonTable td:first-child .comparisonIdentity {white-space:nowrap}
+.comparisonTable th[scope="row"] small {margin-inline-start:32px}
+.comparisonTable .priceLine {margin-block:2px}
+.comparisonTable .priceLine strong {color:var(--pass-accent)}
+.productChoices label:has(.vendorLogo),.productChoices label:has(.vendorInitials) {display:flex;align-items:center;gap:7px}
+.relatedTools details summary {font-size:.75rem;color:var(--pass-accent);cursor:pointer}

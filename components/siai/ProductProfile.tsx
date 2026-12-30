@@ -2,11 +2,14 @@ import Link from "next/link";
 import {notFound} from "next/navigation";
 import {getSiaiCatalog} from "@/app/siai/catalog-data";
 import {rankSiaiDirectoryRows} from "@/app/siai/capital-ranking";
-import {numericPlans,priceLabel,vendorKey} from "@/lib/siai/directory-v3";
+import {documentedPlanSource,numericPlans,planPriceLabel,vendorKey} from "@/lib/siai/directory-v3";
 import {apiServiceOffer} from "@/lingxifield-ai-market/lib/market-api-service-catalog";
 import {interestSite} from "@/lib/siai/interest";
-import {DirectoryFrame,SourceFact,facts,profileValue} from "@/components/siai/DirectoryReference";
-import {SIAI_ICON_BY_ID} from "@/lib/siai-brand-icon-ids";
+import {SourceFact,facts,profileValue} from "@/components/siai/DirectoryReference";
+import {ProductMark} from "./ProductMark";
+import Nav from "@/components/Nav";
+import Footer from "@/components/Footer";
+import {capabilityProfile} from "../../lingxifield-ai-market/lib/capability-profiles";
 
 import {languageAlternates,localePath,type SeoLocale} from "@/lib/seo/global-seo";
 import {absolutePrimary,CHINA_SITE} from "@/lib/seo/site-domains";
@@ -27,60 +30,100 @@ export async function profileMetadata(id:string,locale:SeoLocale){
   robots:{index:siaiLandingShouldIndex()&&row.recordStatus!=="source_preview",follow:true},alternates:{canonical,languages},openGraph:{title:row.name,url:canonical}};
 }
 
-export function ProductProfile({id,locale}:{id:string;locale:SeoLocale}){
+export function ProductProfile({id,locale,fromRank}:{id:string;locale:SeoLocale;fromRank?:string|string[]}){
  const catalog=rankSiaiDirectoryRows(getSiaiCatalog().rows);
  const row=catalog.find(item=>item.id===id);
  if(!row)notFound();
  const words=text[locale];
+ const rankingPath=localePath(locale,"/siai");
+ const rankParams=typeof fromRank==="string"?new URLSearchParams(fromRank.slice(0,4096)):null;
+ const restoredFilters=new URLSearchParams();
+ const allowedFilters=["q","category","task","payment","evidence","budget","market","commercial","compare","hours"];
+ for(const field of allowedFilters){
+  const value=rankParams?.get(field);
+  if(value)restoredFilters.set(field,value.slice(0,240));
+ }
+ const backToRanking=rankingPath+(restoredFilters.size?"?"+restoredFilters:"");
  const zh=locale==="zh", plans=numericPlans(row), api=apiServiceOffer(id);
- const icon=SIAI_ICON_BY_ID[id];
- const related=catalog.filter(item=>item.id!==id&&item.category===row.category&&item.recordStatus!=="source_preview").slice(0,3);
+ const planSource=documentedPlanSource(row);
+ const capabilities=capabilityProfile(id);
+ const related=catalog.filter(item=>item.id!==id&&vendorKey(item)===vendorKey(row));
+ const hasOtherApiRates=api.unitRates.length>0||api.videoRates.length>0;
  const compare=(ids:string[])=>localePath(locale,"/siai/compare")+"?"+new URLSearchParams({compare:ids.join(",")});
- const sources=facts.flatMap(([,key,source],i)=>{
-  const href=source?row[source]:null;
-  return href?.startsWith("https://")?[{key,href,label:words[i+1]}]:[];
- });
- const panel="rounded-2xl border border-[var(--lx-line)] bg-[var(--lx-panel)] p-5";
- return <DirectoryFrame title={row.name} locale={locale} icon={icon&&<img className="size-14 rounded-xl bg-white p-2 md:size-20" src={"/siai-brand-icons/"+icon+".svg"} alt=""/>}>
-  <section className="flex flex-wrap items-center gap-4">
-   <Link className="underline text-lg" href={"/siai/vendors/"+vendorKey(row)+(zh?"":"?lang=en")}>{row.company}</Link>
-   {row.recordStatus==="source_preview"&&<span>{words[14]}</span>}
-   <Link className="rounded-xl border border-[var(--lx-line)] px-4 py-2 font-semibold" href={compare([id])}>{words[11]}</Link>
-   <a className="underline" href={row.website} target="_blank" rel="noreferrer">{words[12]} ↗</a>
+ const label=(chinese:string,english:string)=>zh?chinese:english;
+ const supplier=[
+  [row.kind==="company"?label("公司名称","Vendor"):label("项目负责人","Project steward"),row.company,row.companySource],
+  [row.legalScope==="group_parent"?label("集团法定注册名称","Legal name of parent company"):label("法定注册名称","Legal name"),row.legal,row.legalSource],
+  [row.creator?.role==="project_creator"?label("项目原作者","Project creator"):row.creator?.role==="lead_author"?label("主要作者","Lead authors"):label("主要创始人","Founders"),row.creator?.[zh?"zh":"en"],row.creator?.source],
+  [label("上市信息","Listing status"),row.ipoFiling?label("已提交上市申请","IPO filing recorded"):row.listing==="listed_company"?label("公司已上市","Publicly listed"):row.listing==="listed_parent"?label("所属集团已上市","Parent publicly listed"):undefined,row.listingSource],
+  [label("成立时间","Founded"),row.year?.toString(),row.yearSource],
+  [row.capital?.metric==="registeredCapital"?label("注册资本","Registered capital"):label("市值","Market capitalization"),row.capital?new Intl.NumberFormat(locale,{style:"currency",currency:row.capital.currency}).format(row.capital.amount)+" · "+row.capital.date+" · "+row.capital.entity+(row.capital.ticker?" ("+row.capital.ticker+")":""):undefined,row.capital?.source],
+  [label("资本资料排名","Capital directory rank"),row.capitalRank?.toString(),row.capital?.source],
+  [label("资料更新日期","Review date"),row.checkedAt,row.website]
+ ] as const;
+ const sources=[
+  [label("产品官网","Official website"),row.website],
+  [label("品牌官方资料","Brand source"),row.brandSource],
+  [label("所属集团关系","Parent company relationship"),row.capital?.relationshipSource],
+  ...facts.map(([, ,source],i)=>[words[i+1],source?row[source]:null] as const),
+  ...supplier.map(([title,,source])=>[title,source] as const),
+  [label("已核验套餐价格","Verified plan pricing"),planSource.href],
+ ].filter((item):item is readonly [string,string]=>Boolean(item[1]?.startsWith("https://")));
+ const anchors=[
+  ["overview",label("产品概览","Overview")],["pricing",label("免费额度与价格","Pricing and quotas")],
+  ["region",label("地区与付款","Region and payment")],["models",label("代表模型","Models")],
+  ["commercial",label("商用授权","Commercial terms")],["vendor",label("完整厂商资料","Vendor profile")],
+  ["official-evidence",label("官方证据","Official sources")],
+ ] as const;
+ const heading=(value:string)=><h2 className="mb-3">{value}</h2>;
+ return <><Nav/><main className="lx-page-inset siai-v4-profile space-y-4 py-5" lang={zh?"zh-CN":locale} dir={locale==="ar"?"rtl":"ltr"}>
+  <nav aria-label={label("面包屑","Breadcrumb")}><Link href={localePath(locale,"/siai")}>{label("全球SIAI百强排行榜","Global SIAI rankings")}</Link> › {row.name}</nav>
+  <header className="siai-v3-panel siai-v4-hero-title">
+   <div className="siai-v3-identity"><ProductMark id={row.id} size={68}/><div><h1>{row.name}</h1><p><Link href={"/siai/vendors/"+vendorKey(row)+(zh?"":"?lang=en")}>{row.company}</Link> · {row.category}</p><small>{words[9]} · {row.checkedAt?<time dateTime={row.checkedAt}>{row.checkedAt}</time>:words[10]}</small></div></div>
+   <div className="flex flex-wrap gap-2"><a className="siai-v3-button siai-v3-primary" href={row.website} target="_blank" rel="noreferrer">{words[12]} ↗</a>
+    <Link className="siai-v3-button" href={compare([id])}>{words[11]}</Link>
+    <Link className="siai-v3-button" href={backToRanking}>{label("返回榜单","Back to rankings")}</Link></div>
+  </header>
+  <nav className="siai-v3-panel flex flex-wrap gap-2" aria-label={label("资料目录","Profile sections")}>{anchors.map(([key,title])=><a key={key} className="siai-v3-button flex-1" href={"#"+key}>{title}</a>)}</nav>
+  <section id="overview">{heading(label("核心能力与使用场景","Capabilities and use cases"))}
+   <div className="grid gap-3 lg:grid-cols-3">
+    {zh&&capabilities?.capabilities.map(item=><article className="siai-v3-panel" key={item.name}><h3>{item.name}</h3><p><SourceFact locale={locale} value={item.outcome} source={item.source}/></p></article>)}
+    <article className="siai-v3-panel lg:col-span-3"><h3>{label("功能与适用范围","Features and scope")}</h3><p>{profileValue(row,locale,"strength")}</p>{row.about&&row.about!==row.strength&&<p className="mt-2">{row.about}</p>}
+     {row.features.length>0&&<ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1">{row.features.map((feature,index)=><li key={index}>{feature}</li>)}</ul>}
+    </article>
+   </div>
   </section>
-  <nav className="flex flex-wrap gap-2" aria-label={zh?"资料目录":"Profile sections"}>
-   <a className="siai-v3-button" href="#pricing">{zh?"真实价格与额度":"Pricing and quotas"}</a>
-   <a className="siai-v3-button" href="#models">{zh?"模型与条件":"Models and conditions"}</a>
-   <a className="siai-v3-button" href="#official-evidence">{words[8]}</a>
-   <Link className="siai-v3-button" href={"/siai/claim?"+new URLSearchParams({product:row.id,name:row.name,lang:locale})}>{zh?"提交资料纠错":"Suggest a correction"}</Link>
-  </nav>
-  <section id="pricing" className="siai-v3-panel space-y-3">
-   <h2 className="text-xl font-bold">{zh?"订阅价格与免费额度":"Subscription pricing and free quotas"}</h2>
-   <p className="siai-v3-price">{profileValue(row,locale,"price")}</p>
-   <SourceFact locale={locale} value={profileValue(row,locale,"free")} source={row.freeSource}/>
-   {plans.length>0&&<ul>{plans.map(([name,cycle,currency,cents])=><li key={name+cycle}>{name} · <strong>{priceLabel(currency,cents,locale)}</strong> / {cycle==="monthly"?(zh?"月":"month"):(zh?"年":"year")}</li>)}</ul>}
-   <div><SourceFact value={row.checkedAt??""} source={row.priceSource} locale={locale}/></div>
-   <details><summary>{zh?"历史价格":"Price history"}</summary><p>{zh?"暂无可展示的历史价格快照。":"No verified historical price snapshots are available."}</p></details>
+  <section id="pricing">{heading(label("免费额度、真实价格与套餐","Free quotas and documented pricing"))}
+   <div className="siai-v3-table-wrap"><table className="siai-v3-table"><thead><tr>{[label("方案","Plan"),label("积分 / 条件","Quota / terms"),label("真实价格","Price"),label("官方来源","Official source")].map(value=><th key={value} scope="col">{value}</th>)}</tr></thead>
+    <tbody><tr><th scope="row">{label("免费与试用条件","Free and trial terms")}</th><td>{profileValue(row,locale,"free")||words[10]}</td><td>—</td><td><SourceFact value="" source={row.freeSource} locale={locale}/></td></tr>
+    {plans.map(plan=><tr key={plan[0]+plan[1]}><th scope="row">{plan[0]}</th><td>{plan[6]?plan[6]+" "+label("积分/月","credits/mo"):label("套餐条件见官网","See official plan terms")}</td><td className="siai-v3-price">{planPriceLabel(plan,locale)} · {plan[5]}</td><td><SourceFact value={planSource.checkedAt??""} source={planSource.href} locale={locale}/></td></tr>)}
+    <tr><th scope="row">{label("完整计费说明","Full billing details")}</th><td colSpan={2}>{profileValue(row,locale,"price")||words[10]}</td><td><SourceFact value={row.checkedAt??""} source={row.priceSource} locale={locale}/></td></tr></tbody></table></div>
+   <details className="mt-2"><summary>{label("历史价格","Price history")}</summary><p>{label("暂无可展示的历史价格快照。","No verified historical price snapshots are available.")}</p></details>
   </section>
-  {api.tokenRates.length>0&&<section className="siai-v3-panel space-y-3"><h2 className="text-xl font-bold">{zh?"模型 API 价格记录":"Model API pricing records"}</h2>
-   <div className="siai-v3-table-wrap"><table className="siai-v3-table"><thead><tr><th>{zh?"模型":"Model"}</th><th>{zh?"输入 / 百万 Token":"Input / 1M tokens"}</th><th>{zh?"输出 / 百万 Token":"Output / 1M tokens"}</th><th>{words[8]}</th></tr></thead>
+  {api.tokenRates.length>0&&<section>{heading(label("模型 API 价格记录","Model API pricing records"))}
+   <div className="siai-v3-table-wrap"><table className="siai-v3-table"><thead><tr><th>{label("模型","Model")}</th><th>{label("输入 / 百万 Token","Input / 1M tokens")}</th><th>{label("输出 / 百万 Token","Output / 1M tokens")}</th><th>{words[8]}</th></tr></thead>
     <tbody>{api.tokenRates.map(rate=><tr key={rate.id}><td>{rate.model}</td><td>{rate.currency} {rate.inPerMillion}</td><td>{rate.currency} {rate.outPerMillion}</td><td><SourceFact value={rate.checkedAt} source={rate.source} locale={locale}/></td></tr>)}</tbody></table></div></section>}
-  <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)]">
-   <dl id="models" className="grid gap-4 sm:grid-cols-2">{facts.map(([,key],i)=><div key={key} className={panel+(key==="strength"?" sm:col-span-2":"")}>
-    <dt className="mb-2 font-bold">{words[i+1]}</dt><dd className="whitespace-pre-line break-words">{profileValue(row,locale,key)||words[10]}</dd>
-   </div>)}</dl>
-   <aside className="space-y-4">
-    <section id="official-evidence" className={panel}><h2 className="text-xl font-bold">{words[8]}</h2>
-     <p className="my-2 text-sm">{words[9]} · {row.checkedAt?<time dateTime={row.checkedAt}>{row.checkedAt}</time>:words[10]}</p>
-     {sources.length?<ul className="grid gap-2">{sources.map(source=><li key={source.key}><a className="underline" href={source.href} target="_blank" rel="noreferrer">{source.label} ↗</a></li>)}</ul>:<p>{words[10]}</p>}
-    </section>
-    {related.length>0&&<section className={panel}><h2 className="text-xl font-bold">{words[13]}</h2>
-     <ul className="mt-3 grid gap-2">{related.map(item=><li key={item.id} className="flex flex-wrap items-center justify-between gap-2">
-      <Link className="underline" href={profilePath(item.id,locale)}>{item.name}</Link>
-      <Link className="text-sm underline" href={compare([id,item.id])}>{words[11]}</Link>
-     </li>)}</ul>
-    </section>}
-   </aside>
-  </div>
- </DirectoryFrame>;
+  {hasOtherApiRates&&<section>{heading(label("API 按量计费","Metered API pricing"))}
+   <div className="siai-v3-table-wrap"><table className="siai-v3-table"><thead><tr><th>{label("模型与服务","Model or service")}</th><th>{label("单价与计费单位","Price and billing unit")}</th><th>{words[8]}</th></tr></thead><tbody>
+    {api.unitRates.map(rate=><tr key={rate.id}><th scope="row">{rate.name}</th><td>{rate.currency} {rate.price} / {rate.unit}</td><td><SourceFact locale={locale} value={rate.checkedAt} source={rate.source}/></td></tr>)}
+    {api.videoRates.map(rate=><tr key={rate.id}><th scope="row">{rate.model} · {rate.resolution}</th><td>{rate.perSecond!==null?<>{rate.currency} {rate.perSecond} / {label("秒","second")}</>:<ul>
+     {rate.apiPerMillionNoVideo!==undefined&&<li>{rate.currency} {rate.apiPerMillionNoVideo} / {label("百万 Token（无视频输入）","1M tokens without video input")}</li>}
+     {rate.apiPerMillionWithVideo!==undefined&&<li>{rate.currency} {rate.apiPerMillionWithVideo} / {label("百万 Token（含视频输入）","1M tokens with video input")}</li>}
+     {rate.apiPerMillionNoVideo===undefined&&rate.apiPerMillionWithVideo===undefined&&<li>{label("单价见官方计费说明","See official billing terms")}</li>}
+    </ul>}</td><td><SourceFact locale={locale} value={rate.checkedAt} source={rate.source}/></td></tr>)}
+   </tbody></table></div>
+  </section>}
+  <section>{heading(label("地区、支付、代表模型与商用授权","Region, payment, models and commercial use"))}
+   <div className="siai-v4-pair">{facts.slice(3).map(([,key,source],index)=><article className="siai-v3-panel" id={key} key={key}>
+    <h3>{words[index+4]}</h3><p className="mt-2"><SourceFact locale={locale} value={profileValue(row,locale,key)} source={source?row[source]:null}/></p>
+   </article>)}</div></section>
+  <section id="vendor">{heading(label("完整厂商档案","Complete vendor profile"))}
+   <dl className="siai-v3-panel grid gap-x-6 gap-y-3 md:grid-cols-2">{supplier.map(([term,value,source])=><div key={term} className="grid grid-cols-[minmax(85px,1fr)_3fr] gap-2 border-b py-2"><dt>{term}</dt><dd><SourceFact locale={locale} value={value??""} source={source}/></dd></div>)}</dl>
+   {related.length>0&&<div className="mt-3 flex flex-wrap gap-3"><strong>{label("同厂商产品","Products from this vendor")}</strong>{related.map(item=><Link key={item.id} href={profilePath(item.id,locale)}>{item.name}</Link>)}</div>}
+  </section>
+  <section id="official-evidence">{heading(label("官方证据与资料更新","Official evidence and reviews"))}<div className="siai-v3-panel">
+   <ul className="grid gap-3 md:grid-cols-2">{sources.map(([title,href],index)=><li key={title+index}><a href={href} target="_blank" rel="noreferrer">{title} ↗</a></li>)}</ul>
+   <Link className="siai-v3-button mt-3" href={"/siai/claim?"+new URLSearchParams({product:row.id,name:row.name,lang:locale})}>{label("提交资料纠错","Suggest a correction")}</Link>
+  </div></section>
+ </main><Footer/></>;
 }

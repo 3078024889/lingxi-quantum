@@ -6,7 +6,7 @@ import {SIAI_FACET_WORDS} from '@/lib/siai-home-facet-labels';
 import type {SeoLocale} from '@/lib/seo/global-seo';
 
 type Receipt={id:string;summary?:string;state:string;response?:string|null};
-export function DemandForm({locale}:{locale:SeoLocale}) {
+export function DemandForm({locale,summary=""}:{locale:SeoLocale;summary?:string}) {
  const zh=locale==='zh', [items,setItems]=useState<Receipt[]>([]), [message,setMessage]=useState(''), [busy,setBusy]=useState(false), [login,setLogin]=useState(false);
  const states:Record<string,string>={pending:zh?'待审核':'Pending review',published:zh?'待回应':'Awaiting response',
   answered:zh?'已回应':'Answered',resolved:zh?'已解决':'Resolved',rejected:zh?'未通过审核':'Not approved'};
@@ -45,7 +45,7 @@ export function DemandForm({locale}:{locale:SeoLocale}) {
  return <>
   <form className="siai-v3-panel grid gap-4 sm:grid-cols-2" onSubmit={submit}>
    <label className="siai-v3-field sm:col-span-2">{zh?'希望完成的任务':'Your task'}
-    <textarea name="summary" minLength={12} maxLength={500} rows={3} required placeholder={zh?'描述任务与必要条件，请勿填写联系方式。':'Describe the task and requirements. Omit contact information.'}/></label>
+    <textarea name="summary" defaultValue={summary} minLength={12} maxLength={500} rows={3} required placeholder={zh?'描述任务与必要条件，请勿填写联系方式。':'Describe the task and requirements. Omit contact information.'}/></label>
    <label className="siai-v3-field">{zh?'任务类型':'Task type'}<select name="task">{TASK_FACETS.filter(v=>v!=='all').map(v=><option key={v} value={v}>{SIAI_FACET_WORDS[locale].taskLabels[v]}</option>)}</select></label>
    <label className="siai-v3-field">{zh?'预算与币种':'Budget and currency'}<input name="budget" maxLength={60} placeholder="CNY 100 / month"/></label>
    <label className="siai-v3-field">{zh?'地区':'Region'}<select name="region"><option value="CN">{zh?'中国大陆':'Mainland China'}</option><option value="US">{zh?'美国':'United States'}</option><option value="EU">{zh?'欧盟':'European Union'}</option><option value="Other">{zh?'其他':'Other'}</option></select></label>

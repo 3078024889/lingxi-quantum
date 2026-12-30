@@ -21,24 +21,65 @@ export const directorySectionNames = {
   methodology: ['排名规则与分享', 'Ranking methodology and sharing'],
 } as const;
 
-const documentedPlans = {
-  chatgpt: [['ChatGPT Plus', 'monthly', 'USD', 2000, 'account']],
-  claude: [['Claude Pro', 'monthly', 'USD', 2000, 'account'], ['Claude Pro', 'annual', 'USD', 20000, 'account']],
-  gemini: [['Google AI Pro', 'monthly', 'USD', 1999, 'account']],
-} as const;
-type Plan = readonly [string, 'monthly' | 'annual', 'USD', number, 'account'];
+export type DocumentedPlan = readonly [name:string, cycle:'monthly'|'annual', currency:'USD', cents:number, unit:'account'|'seat'|'license', market:'US', quota?:string];
 
-export function numericPlans(row: SiaiHomeRow) {
-  if (!row.priceSource || !row.checkedAt || row.recordStatus === 'source_preview') return [];
-  return ((documentedPlans as Partial<Record<string, readonly Plan[]>>)[row.id] ?? [])
-    .filter(([, cycle, , cents]) => row.price.includes('$' + cents / 100 + (cycle === 'monthly' ? '/月' : '/年')));
+const documentedPlans: Record<string, readonly DocumentedPlan[]> = {
+  chatgpt: [['ChatGPT Plus', 'monthly', 'USD', 2000, 'account', 'US']],
+  claude: [['Claude Pro', 'monthly', 'USD', 2000, 'account', 'US'], ['Claude Pro', 'annual', 'USD', 20000, 'account', 'US']],
+  gemini: [['Google AI Pro', 'monthly', 'USD', 1999, 'account', 'US']],
+  'github-copilot': [
+    ['Copilot Pro', 'monthly', 'USD', 1000, 'seat', 'US'],
+    ['Copilot Pro+', 'monthly', 'USD', 3900, 'seat', 'US'],
+  ],
+};
+
+const fireflyPriceSource = 'https://www.adobe.com/products/firefly/plans.html?loc=en_US';
+const fireflyPlans: readonly DocumentedPlan[] = [
+  ['Firefly Standard','monthly','USD',999,'account','US','2,000'],
+  ['Firefly Pro','monthly','USD',1999,'account','US','4,000'],
+  ['Firefly Pro Plus','monthly','USD',4999,'account','US','10,000'],
+  ['Firefly Premium','monthly','USD',19999,'license','US','50,000'],
+];
+
+const microsoftPriceSource = 'https://www.microsoft.com/en-us/copilot/pricing/individuals';
+const microsoftPlans: readonly DocumentedPlan[] = [
+  ['Microsoft 365 Personal','monthly','USD',999,'account','US'],
+  ['Microsoft 365 Family','monthly','USD',1299,'account','US'],
+  ['Microsoft 365 Premium','monthly','USD',1999,'account','US'],
+  ['Microsoft 365 Pro','monthly','USD',9999,'account','US'],
+];
+
+export function numericPlans(row: SiaiHomeRow): readonly DocumentedPlan[] {
+  if (row.id === 'adobe-firefly') return fireflyPlans;
+  if (row.id === 'microsoft-copilot') return microsoftPlans;
+  if (row.recordStatus === 'source_preview') return [];
+  if (!row.priceSource || !row.checkedAt) return [];
+  return (documentedPlans[row.id] ?? []).filter(([, cycle, , cents]) => {
+    const amount = '$' + cents / 100;
+    const marker = cycle === 'monthly' ? '/月' : '/年';
+    return row.price.includes(amount + marker) || row.price.includes(amount + '/人' + marker);
+  });
+}
+
+export function documentedPlanSource(row: SiaiHomeRow) {
+  if (row.id === 'adobe-firefly') return {href:fireflyPriceSource,checkedAt:'2026-12-30'};
+  if (row.id === 'microsoft-copilot') return {href:microsoftPriceSource,checkedAt:'2026-12-30'};
+  return {href:row.priceSource,checkedAt:row.checkedAt};
+}
+
+export function planPriceLabel(plan: DocumentedPlan, locale: SeoLocale) {
+  const [, cycle, currency, cents, unit] = plan;
+  const amount = new Intl.NumberFormat(locale, {style:'currency',currency,currencyDisplay:'symbol',maximumFractionDigits:2,minimumFractionDigits:cents % 100 ? 2 : 0}).format(cents / 100);
+  const period = locale === 'zh' ? (cycle === 'monthly' ? '月' : '年') : (cycle === 'monthly' ? 'mo' : 'yr');
+  const perUnit = unit === 'account' ? '' : locale === 'zh' ? (unit === 'seat' ? '/人' : '/许可') : '/'+unit;
+  return amount + perUnit + '/' + period;
 }
 
 export const priceLabel = (currency: string, cents: number, locale: SeoLocale) =>
   new Intl.NumberFormat(locale, {style:'currency',currency,currencyDisplay:'code'}).format(cents / 100);
 
 export function vendorKey(row: Pick<SiaiHomeRow, 'id' | 'company'>) {
-  if (['chatgpt','codex','openai-python','whisper'].includes(row.id) || row.company.toLowerCase() === 'openai') return 'openai';
+  if (['chatgpt','codex','openai-codex','openai-python','whisper'].includes(row.id) || row.company.toLowerCase() === 'openai') return 'openai';
   if (row.id === 'gemini') return 'google-alphabet';
   if (row.id === 'github-copilot') return 'github';
   if (row.id === 'microsoft-copilot') return 'microsoft';

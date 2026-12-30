@@ -39,3 +39,10 @@ export function siaiProductPath(lang:SiaiDetailLocale,id:string){
 export function validSiaiDetailLang(value:string):value is SiaiDetailLocale{
  return SIAI_DETAIL_LOCALES.some(v=>v===value);
 }
+
+const RANKING_VIEW_PARAMETERS = new Set([
+ "q","task","category","payment","evidence","sort","compare","budget","market","commercial","hours","view","intent",
+]);
+export function siaiHasTransientFilters(query:Record<string,string|string[]|undefined>){
+ return Object.keys(query).some(key=>RANKING_VIEW_PARAMETERS.has(key));
+}

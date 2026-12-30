@@ -18,7 +18,7 @@ test("all 9 language entries complete and show no empty user-facing labels",()=>
 test("public diagnostic exists in Chinese + eight existing locale routes",()=>{
  assert.match(read("app/siai/spend-diagnostic/page.tsx"),/SpendDiagnostic/);
  assert.match(read("app\/\[locale\]\/siai\/spend-diagnostic\/page.tsx"),/generateStaticParams/);
- assert.match(read("components/SiaiRankingHome.tsx"),/<SpendDiagnosticEntry\/>/);
+ assert.match(read("components/SiaiRankingHome.tsx"),/localePath\(lang,"\/siai\/spend-diagnostic"\)/);
 });
 test("localized link uses light client routing and domain policy allowlists host",()=>{
  assert.ok(read("components/siai/SpendDiagnosticEntry.tsx").includes('"/"+lang+"/siai/spend-diagnostic"'));

@@ -52,7 +52,8 @@ test("search terms visible in page title, center, footer and JSON-LD; exact cano
   assert.match(page,/const SITE=seoSiteForBuild\(process\.env\.NEXT_PUBLIC_SITE_URL\)/);
   assert.match(page,/alternates:\{canonical:SITE\+"\/siai",languages:/);
  }
- assert.doesNotMatch(page,/index:false/);
+ assert.match(page,/robots:\{index:siaiLandingShouldIndex\(\),follow:true\}/);
+ assert.match(page,/filtered\?\{robots:\{index:false,follow:true\}/);
 });
 test("eight sourced corporate-history entries remain honest about parent/launch differences",()=>{
  const company=read("app/siai/candidate-company-evidence.ts");
@@ -86,8 +87,8 @@ test("nine-language FAQ body follows the language selection and spaced keywords 
  assert.match(home,/discovery\.searchParams\.set\("q",value\)/);
  assert.match(home,/destination\.searchParams\.set\('q',value\)/);
  assert.match(home,/data-testid="home-task-search"/);
- assert.match(rank,/params\.get\("q"\)/);
- assert.match(rank,/setQuery\(incomingQuery\.trim\(\)\)/);
+ assert.match(read("lib/siai-share-state.ts"),/p\.get\('q'\)/);
+ assert.match(rank,/setQuery\(state\.query\)/);
 });
 
 test("localized topic phrases link directly to answers while product names remain search queries",()=>{

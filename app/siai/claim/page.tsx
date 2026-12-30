@@ -10,8 +10,8 @@ export const metadata:Metadata={title:'厂商资料提交与认领申请 | 全�
 export default async function SiaiClaimPage({searchParams}:{searchParams:Promise<{lang?:string}>}){
  const products=getSiaiCatalog().rows.filter(row=>row.kind==='company').map(({id,name})=>({id,name}));
  const english=(await searchParams).lang==='en';
- return <><Nav/><main className="lx11-page min-h-[70vh] bg-[var(--lx-bg)] px-4 py-12">
-  <Suspense fallback={<div className="mx-auto max-w-3xl">LINGXIFIELD SIAI…</div>}><ClaimForm/></Suspense>
-  <div className="mx-auto mt-6 max-w-[1440px]"><ClaimReceipts products={products} english={english}/></div>
+ return <><Nav/><main className="lx-page-inset siai-directory-shell">
+  <Suspense fallback={<div className="mx-auto max-w-3xl">LINGXIFIELD SIAI…</div>}><ClaimForm products={products}/></Suspense>
+  <div className="siai-v3-panel"><ClaimReceipts products={products} english={english}/></div>
  </main><Footer/></>;
 }
