@@ -66,3 +66,51 @@ test('mini native share URL does not carry account IDs or private invoice query 
  assert.equal(native.publicWebPath('/tools/pdf-editor?invoice=123'),'/tools/pdf-editor');
  assert.equal(publicMiniSharePath('https://lingxifield.cn/siai?token=secret&session=private'),'/siai');
 });
+
+function runtimeMiniWeb(){
+ let page;
+ const pending=new Map();
+ let nextId=0;
+ vm.runInNewContext(read('miniapp/pages/web/index.js'),{
+  Page(config){page={...config,setData(changes){Object.assign(this.data,changes)}};},
+  require:()=>({enableShareMenu(){}}),
+  wx:{getStorageSync:()=> 'CNY'},
+  setTimeout(callback,delay){pending.set(++nextId,{callback,delay});return nextId;},
+  clearTimeout(id){pending.delete(id);},
+ },{timeout:1000});
+ return {page,pending};
+}
+
+test('mini web view provides a native recovery screen after a silent load timeout',()=>{
+ const {page,pending}=runtimeMiniWeb();
+ page.onLoad({path:encodeURIComponent('/siai')});
+ assert.equal(new URL(page.data.src).pathname,'/siai');
+ const [{callback,delay}]=pending.values();
+ assert.equal(delay,18000);
+ callback();
+ assert.equal(page.data.src,'');
+ assert.equal(page.data.loading,false);
+ assert.equal(page.data.failed,true);
+ page.handleLoad();
+ assert.equal(page.data.failed,true);
+ page.retry();
+ assert.equal(new URL(page.data.src).pathname,'/siai');
+ assert.equal(page.data.loading,true);
+ page.handleLoad();
+ assert.equal(page.data.loading,false);
+ assert.equal(page.data.failed,false);
+ assert.equal(pending.size,0);
+ const markup=read('miniapp/pages/web/index.wxml');
+ assert.match(markup,/bindtap="retry"/);
+ assert.match(markup,/bindtap="copyCurrentLink"/);
+});
+
+test('mini web view clears deadlines on unload, including the USD wallet',()=>{
+ const {page,pending}=runtimeMiniWeb();
+ page.onLoad({usdWallet:'1'});
+ assert.equal(new URL(page.data.src).searchParams.get('currency'),'USD');
+ assert.equal(pending.size,1);
+ page.onUnload();
+ assert.equal(pending.size,0);
+ assert.equal(page.data.usdWallet,true);
+});

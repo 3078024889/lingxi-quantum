@@ -13,8 +13,9 @@
 
 <view wx:if="{{!usdWallet && failed && !src}}" class="lx-web-state">
   <view class="lx-web-state-title">暂时没有打开</view>
-  <view class="lx-web-state-note">检查网络后可以重新尝试。</view>
+  <view class="lx-web-state-note">页面加载失败或超时。可重试，或复制官网链接到浏览器打开。</view>
   <button class="lx-web-retry" bindtap="retry">重新打开</button>
+  <button class="lx-web-retry" bindtap="copyCurrentLink">复制官网链接</button>
 </view>
 
 <web-view

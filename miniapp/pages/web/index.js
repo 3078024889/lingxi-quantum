@@ -2,6 +2,7 @@
 const WEB_BASE = 'https://lingxifield.cn'
 const USD_WALLET_PATH = '/ai-wallet?currency=USD#wallet-topup'
 const USD_BROWSER_URL = 'https://lingxifield.com' + USD_WALLET_PATH
+const WEB_LOAD_TIMEOUT_MS = 18000
 const { enableShareMenu, copyWebLink, publicWebPath, appMessage, timeline } = require('../../utils/share')
 const EXACT_ALLOWED=new Set(['/','/siai','/sasi','/sasi/seller','/sasi/delivery','/tools','/discoveries','/partners','/about','/account','/account/orders','/account/notifications','/account/software','/account/settings','/account/support','/account/withdrawals','/products','/ai-wallet','/sasi/pricing','/privacy','/terms','/refunds'])
 const PREFIX_ALLOWED=['/tools/','/api/wechat/mini/account-link/'],MAX_PATH_LENGTH=2048,CURRENCY_KEY='lx_currency'
@@ -37,15 +38,28 @@ function shareablePath(options,fallback){
 }
 Page({
  data:{src:'',path:'/',loading:true,failed:false,usdWallet:false,usdBrowserUrl:USD_BROWSER_URL},
- onLoad(options){
+ onLoad(options={}){
   enableShareMenu({includeTimeline:true});
   if(options.usdWallet==='1'){
-   this.setData({src:withMiniContext(USD_WALLET_PATH),path:USD_WALLET_PATH,loading:true,usdWallet:true})
+   this.setData({usdWallet:true})
+   this.loadWebsite(USD_WALLET_PATH)
    return
   }
-  const decoded=safeDecode(options.path||'/'),path=normalizeMiniPath(decoded);if(!path){this.setData({loading:false,failed:true});wx.showModal({title:'暂时无法打开',content:'这个入口暂时没有连接到当前小程序。',showCancel:false});return}this.setData({src:withMiniContext(path),path,loading:true,failed:false})},
+  const path=normalizeMiniPath(safeDecode(options.path||'/'))
+  if(!path){this.setData({loading:false,failed:true});return}
+  this.loadWebsite(path)
+ },
+ loadWebsite(path){
+  this.clearLoadTimer()
+  this.setData({src:withMiniContext(path),path,loading:true,failed:false})
+  this.webLoadTimer=setTimeout(()=>this.handleError(), WEB_LOAD_TIMEOUT_MS)
+ },
+ clearLoadTimer(){
+  clearTimeout(this.webLoadTimer)
+  this.webLoadTimer=null
+ },
  openUsdWebsite(){
-  this.setData({src:withMiniContext(USD_WALLET_PATH),loading:true,failed:false})
+  this.loadWebsite(USD_WALLET_PATH)
  },
  copyUsdWebsite(){
   wx.setClipboardData({
@@ -55,9 +69,18 @@ Page({
   })
  },
  onShow(){enableShareMenu({includeTimeline:true})},
- handleLoad(){this.setData({loading:false,failed:false})},
- handleError(){this.setData({src:'',loading:false,failed:true});if(this.data.usdWallet)return;wx.showModal({title:'页面没有打开',content:'请确认网络正常后重试。',showCancel:false})},
- retry(){const path=normalizeMiniPath(this.data.path);if(!path)return;const next=withMiniContext(path);this.setData({src:'',loading:true,failed:false});setTimeout(()=>this.setData({src:next}),50)},
+ onUnload(){this.clearLoadTimer()},
+ handleLoad(){
+  if(!this.data.src)return
+  this.clearLoadTimer()
+  this.setData({loading:false,failed:false})
+ },
+ handleError(){
+  if(!this.data.src)return
+  this.clearLoadTimer()
+  this.setData({src:'',loading:false,failed:true})
+ },
+ retry(){this.loadWebsite(this.data.path)},
  copyCurrentLink(){copyWebLink(this.data.path,'当前页面链接已复制')},
  openNativeShare(){const sharePath=publicWebPath(this.data.path);const title=shareTitleFor(sharePath);wx.navigateTo({url:'/pages/share/index?path='+encodeURIComponent(sharePath)+'&title='+encodeURIComponent(title),fail(){wx.showToast({title:'暂时无法打开分享页，请重试',icon:'none'})}})},
  onShareAppMessage(options){const sharePath=shareablePath(options,this.data.path);return appMessage(shareTitleFor(sharePath),'/pages/web/index?path='+encodeURIComponent(sharePath))},
