@@ -1,0 +1,357 @@
+{
+  "schema": "sia_global_company_leads_v1",
+  "date": "2026-12-31",
+  "source": "huggingface_hub_api",
+  "scope": "unverified_organization_leads_not_legal_companies",
+  "maxCandidates": 20,
+  "candidates": [
+    {
+      "namespace": "braindecode",
+      "displayName": "braindecode",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-31",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/braindecode",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/braindecode/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/braindecode/msed-replicated-bci2a",
+        "https://huggingface.co/braindecode/mhanet-replicated-bci2a",
+        "https://huggingface.co/braindecode/lobramamba-replicated-shin2017-ma",
+        "https://huggingface.co/braindecode/lseqsleepnet-replicated-sleepedf"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "aeraint",
+      "displayName": "aeraint",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-31",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/aeraint",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/aeraint/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/aeraint/kairo-from-aera"
+      ],
+      "exampleSpaceUrls": [
+        "https://huggingface.co/spaces/aeraint/kairo-from-aera"
+      ],
+      "sourceFeeds": [
+        "latest_models",
+        "latest_spaces"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "Zubr-AI",
+      "displayName": "Zubr-AI",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-31",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/Zubr-AI",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/Zubr-AI/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/Zubr-AI/zubr-tts-2-multilingual-1b"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "Library-Monika",
+      "displayName": "Library-Monika",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-31",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/Library-Monika",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/Library-Monika/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/Library-Monika/SPACE-MONIKA"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "nokeepai",
+      "displayName": "nokeepai",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-31",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/nokeepai",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/nokeepai/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/nokeepai/Qwen4-35B-A3B-Unbound-GGUF"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "popular_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "DeepFakeShield-Labs",
+      "displayName": "DeepFakeShield-Labs",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-31",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/DeepFakeShield-Labs",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/DeepFakeShield-Labs/overview",
+      "exampleModelUrls": [],
+      "exampleSpaceUrls": [
+        "https://huggingface.co/spaces/DeepFakeShield-Labs/ai-image-detector"
+      ],
+      "sourceFeeds": [
+        "latest_spaces"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "suprsonic",
+      "displayName": "suprsonic",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2026-12-31",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/suprsonic",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/suprsonic/overview",
+      "exampleModelUrls": [],
+      "exampleSpaceUrls": [
+        "https://huggingface.co/spaces/suprsonic/one-key-agent-api-quickstart"
+      ],
+      "sourceFeeds": [
+        "latest_spaces"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    }
+  ],
+  "reviewGroups": [
+    {
+      "name": "group_a",
+      "candidates": [
+        "braindecode",
+        "aeraint",
+        "Zubr-AI",
+        "Library-Monika",
+        "nokeepai",
+        "DeepFakeShield-Labs",
+        "suprsonic"
+      ]
+    },
+    {
+      "name": "group_b",
+      "candidates": []
+    }
+  ],
+  "stats": {
+    "discovered": 7,
+    "probed": 84,
+    "profileMisses": 77,
+    "lookupErrors": 0,
+    "excludedKnown": 367
+  },
+  "errors": [],
+  "productionPublishAllowed": false
+}
