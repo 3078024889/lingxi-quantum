@@ -111,7 +111,7 @@ export default function OriginalsWorkbench({tool,initialLimitMiB,initialLang}:{t
  async function execute(){
    if(active.current||!files.length)return;
    const controller=new AbortController();
-   active.current=controller;setBusy(true);setError("");setAccessError("");setProgress("");setResults([]);setDelivery(null);
+   active.current=controller;setBusy(true);setError("");setAccessError("");setProgress("");
    const started=Date.now();
    let outputBytes=0, failure:null|string=null;
    const update=(a:number,b:number)=>setProgress(a+" / "+b);
@@ -122,6 +122,7 @@ export default function OriginalsWorkbench({tool,initialLimitMiB,initialLang}:{t
      await claimToolStart(originalsUsageSlug(tool),1,usageRequest.current);
      claimed=true;
      controller.signal.throwIfAborted();
+     setResults([]);setDelivery(null);
      if(tool==="inspector"){
        const byteLimit=Math.round(limit*mb);
        const result=await runOriginalsJob<DeliveryFileReport[]>({operation:"delivery",files,byteLimit},controller.signal,update);

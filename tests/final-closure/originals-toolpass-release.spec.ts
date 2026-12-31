@@ -30,6 +30,8 @@ test("Originals keeps the selected PDF through login and gates a second complete
  expect(report.files[0].bytes).toBe((await readFile(file!)).length);
  await start.click();
  await expect(page.getByRole("link",{name:"查看全场实用工具包"})).toBeVisible();
+ await expect(page.getByRole("alert").filter({hasText:"免费体验已用完"})).toBeVisible();
+ await expect(page.getByRole("button",{name:"导出检测报告"})).toBeEnabled();
  expect(requestIds[0]).toBe(requestIds[1]);
  expect(requestIds[2]).not.toBe(requestIds[1]);
 });

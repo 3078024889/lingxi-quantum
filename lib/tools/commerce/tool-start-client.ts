@@ -63,8 +63,8 @@ export async function claimToolStart(toolSlug:string,units=1,requestId=crypto.ra
  return {...data,requestId};
 }
 export const TOOL_ACCESS_MESSAGES:Record<string,Record<string,string>>={
- zh:{LOGIN_REQUIRED:"请先登录后使用免费次数或购买工具通用包。",DAILY_TOOL_FREE_USED:"今天这项工具的免费体验已用完。开通全场工具包，实用工具随心用，新工具也包含。",TOOL_PASS_REQUIRED:"批量处理更省事。开通全场工具包，100+ 实用工具一次畅用。",TOOL_ACCESS_UNAVAILABLE:"暂时无法确认使用权限，请稍后再试。"},
- en:{LOGIN_REQUIRED:"Sign in to use your daily free turn or buy a tools pass.",DAILY_TOOL_FREE_USED:"Today's free use is complete. Unlock 100+ tools with one pass, including new additions.",TOOL_PASS_REQUIRED:"One pass covers batch processing, 100+ practical tools and future additions.",TOOL_ACCESS_UNAVAILABLE:"Access could not be verified. Please try again."},
+ zh:{LOGIN_REQUIRED:"请先登录后使用免费次数或购买工具通用包。",DAILY_TOOL_FREE_USED:"今天这项工具的免费体验已用完。免费额度于北京时间次日零点重置，也可查看 ToolPass。",TOOL_PASS_REQUIRED:"批量处理更省事。开通全场工具包，100+ 实用工具一次畅用。",TOOL_ACCESS_UNAVAILABLE:"暂时无法确认使用权限，请稍后再试。"},
+ en:{LOGIN_REQUIRED:"Sign in to use your daily free turn or buy a tools pass.",DAILY_TOOL_FREE_USED:"You've used today's free allowance for this tool. It resets at midnight China Standard Time. You can also view ToolPass plans.",TOOL_PASS_REQUIRED:"One pass covers batch processing, 100+ practical tools and future additions.",TOOL_ACCESS_UNAVAILABLE:"Access could not be verified. Please try again."},
  ja:{LOGIN_REQUIRED:"ログインしてください。",DAILY_TOOL_FREE_USED:"本日の無料利用は終了しました。",TOOL_PASS_REQUIRED:"一日1ファイル無料です。複数ファイルには共通パスが必要です。",TOOL_ACCESS_UNAVAILABLE:"利用権限を確認できません。"},
  ko:{LOGIN_REQUIRED:"먼저 로그인하세요.",DAILY_TOOL_FREE_USED:"오늘의 무료 이용을 마쳤습니다.",TOOL_PASS_REQUIRED:"하루 한 파일은 무료입니다. 일괄 처리는 이용권이 필요합니다.",TOOL_ACCESS_UNAVAILABLE:"이용 권한을 확인할 수 없습니다."},
  fr:{LOGIN_REQUIRED:"Connectez-vous.",DAILY_TOOL_FREE_USED:"L'utilisation gratuite du jour est épuisée.",TOOL_PASS_REQUIRED:"Un fichier gratuit par jour. Un pass est nécessaire pour le traitement par lot.",TOOL_ACCESS_UNAVAILABLE:"Impossible de vérifier l'accès."},
