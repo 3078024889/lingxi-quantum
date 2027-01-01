@@ -16,6 +16,7 @@ export default function PublicAnnouncementTicker(){
   const rechargeHref="/ai-wallet?currency="+currency+"#wallet-topup";
   const rechargeTitle=zh?"ToolPass "+offer.days+" 天日均 "+daily+" · 立即充值":"ToolPass "+offer.days+" days · "+daily+"/day · Top up";
   const latest={id:LATEST_MINI_ANNOUNCEMENT.id,title:zh?LATEST_MINI_ANNOUNCEMENT.titleZh:LATEST_MINI_ANNOUNCEMENT.titleEn,href:LATEST_MINI_ANNOUNCEMENT.href};
+  const currentSince=Date.parse(LATEST_MINI_ANNOUNCEMENT.publishedAt);
   const [remote,setRemote]=useState<Array<{id:string;titleZh:string;titleEn:string;href:string;platform?:string}>|null>(null);
   useEffect(()=>{
     let alive=true;
@@ -24,14 +25,14 @@ export default function PublicAnnouncementTicker(){
       .then(value=>{
         if(!alive||!Array.isArray(value?.items))return;
         const clean=value.items.filter((item:unknown)=>Boolean(item&&typeof item==="object"&&typeof (item as {titleZh?:unknown}).titleZh==="string"));
-        setRemote(clean.filter((item:{id?:string;titleZh:string;titleEn?:string;platform?:string})=>
-         typeof item.id==="string"&&item.platform!=="miniapp"&&!/小程序|mini[ -]?program/i.test(item.titleZh+" "+(item.titleEn??""))
+        setRemote(clean.filter((item:{id?:string;titleZh:string;titleEn?:string;platform?:string;publishedAt?:string})=>
+         typeof item.id==="string"&&Date.parse(item.publishedAt??"")>=currentSince&&item.platform!=="miniapp"&&!/小程序|mini[ -]?program/i.test(item.titleZh+" "+(item.titleEn??""))
         ).slice(0,3));
       }).catch(()=>{});
     return()=>{alive=false};
-  },[]);
+  },[currentSince]);
   const notices=remote?.length?remote.map(item=>({id:item.id,title:zh?item.titleZh:item.titleEn||item.titleZh,href:"/announcements#"+encodeURIComponent(item.id)})):
-   publicNoticeItems(lang).filter(item=>!item.version.startsWith("mini")).slice(0,3).map(item=>({...item,href:"/announcements"}));
+   publicNoticeItems(lang).filter(item=>Date.parse(item.createdAt)>=currentSince&&!item.version.startsWith("mini")).slice(0,3).map(item=>({...item,href:"/announcements"}));
   const items=[latest,{id:"toolpass-recharge",title:rechargeTitle,href:rechargeHref},...notices];
   return <div className={styles.ticker} role="region" data-nosnippet="" aria-label={lang==="zh"?"灵犀场最新公告":"LINGXIFIELD latest notices"}>
     <span className={styles.label}>{lang==="zh"?"公告":"NEWS"}</span>
