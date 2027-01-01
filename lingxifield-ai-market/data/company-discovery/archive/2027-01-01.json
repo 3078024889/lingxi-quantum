@@ -1,0 +1,214 @@
+{
+  "schema": "sia_global_company_leads_v1",
+  "date": "2027-01-01",
+  "source": "huggingface_hub_api",
+  "scope": "unverified_organization_leads_not_legal_companies",
+  "maxCandidates": 20,
+  "candidates": [
+    {
+      "namespace": "SLM-Quant",
+      "displayName": "SLM-Quant",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2027-01-01",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/SLM-Quant",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/SLM-Quant/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/SLM-Quant/GPT-X3.1-150M-NF4"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "tensorwire",
+      "displayName": "tensorwire",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2027-01-01",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/tensorwire",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/tensorwire/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/tensorwire/Nemotron-3.5-Content-Safety-int8b64",
+        "https://huggingface.co/tensorwire/DeepSeek-V2-Lite-Chat-int5k32"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "softcatala",
+      "displayName": "softcatala",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2027-01-01",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/softcatala",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/softcatala/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/softcatala/tinyasr-ca"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "yieldspace",
+      "displayName": "yieldspace",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2027-01-01",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/yieldspace",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/yieldspace/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/yieldspace/laya-typed-decisions-kiri"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    }
+  ],
+  "reviewGroups": [
+    {
+      "name": "group_a",
+      "candidates": [
+        "SLM-Quant",
+        "tensorwire",
+        "softcatala",
+        "yieldspace"
+      ]
+    },
+    {
+      "name": "group_b",
+      "candidates": []
+    }
+  ],
+  "stats": {
+    "discovered": 4,
+    "probed": 90,
+    "profileMisses": 86,
+    "lookupErrors": 0,
+    "excludedKnown": 374
+  },
+  "errors": [],
+  "productionPublishAllowed": false
+}
