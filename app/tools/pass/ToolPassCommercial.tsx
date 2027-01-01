@@ -7,7 +7,7 @@ import {type LingxiLang} from "@/lib/lingxi-i18n";
 import {toolCategoryLabel} from "@/lib/tools/hub-copy-v1470";
 import {publicToolSurface} from "@/lib/tools/public-surface";
 import {ALL_TOOLS_PASS_CATALOG} from "@/lib/tools/commerce/all-tools-pass";
-import {comparisonCategories, toolComparisons, type ComparisonCategory, type ComparisonPrice, type ToolComparison} from "@/lib/tools/commerce/toolpass-comparisons";
+import {comparisonCategories, publishedToolComparisons as toolComparisons, type ComparisonCategory, type ComparisonPrice, type ToolComparison} from "@/lib/tools/commerce/toolpass-comparisons";
 import {trackToolEvent} from "@/lib/tools/analytics-client";
 import styles from "./ToolPassPremium.module.css";
 
@@ -34,12 +34,13 @@ const brandAssets:Record<string,string> = {
  Convertio:"convertio.ico",PhotoAiD:"photoaid.ico",Kapwing:"kapwing.ico",
  "Google Cloud Vision":"google-cloud.ico",Privnote:"privnote.ico",MyFitnessPal:"myfitnesspal.png",
  Descript:"descript.png","WatermarkRemover.io":"watermarkremover.png",
+ CapCut:"capcut.svg",VEED:"veed.svg",Kdenlive:"kdenlive.svg","Bitwarden Send":"bitwarden.svg",
 };
 
 function VendorMark({name}:{name:string}){
  const asset=brandAssets[name];
  return asset?<img className={styles.vendorLogo} src={"/tool-comparison-brands/"+asset} alt="" width={24} height={24} loading="lazy"/>:
-  <span className={styles.vendorInitials} aria-hidden="true">{name.split(/[^\p{L}\p{N}]+/u).slice(0,2).map(word=>word[0]).join("").toUpperCase()}</span>;
+  null;
 }
 
 const popular = [
@@ -113,8 +114,6 @@ export function ToolPassCommercial({lang,currency,locale}:{lang:LingxiLang;curre
  };
  const displayOrder=["Adobe Acrobat","DeepL","Canva","WatermarkRemover.io","PhotoAiD","Kapwing","Descript","Google Cloud Vision","Convertio","Privnote","MyFitnessPal","iLovePDF"];
  const position=(row:ToolComparison)=>{const index=displayOrder.indexOf(row.name);return index<0?displayOrder.length:index};
- const pricePending=(row:ToolComparison)=>!row.verifiedOn||
-  !row.prices?.length&&row.billing.some(key=>key!=="free"&&key!=="api");
  const results = toolComparisons.filter(row =>
   (category === "all" || row.category === category) &&
   (billing === "all" || row.billing.some(value=>value===billing) || (billing === "paid" && row.billing.some(value=>value!=="free"))) &&
@@ -124,7 +123,7 @@ export function ToolPassCommercial({lang,currency,locale}:{lang:LingxiLang;curre
   ((market==="all"&&priceCurrency==="all")||row.prices?.some(price=>
    (market==="all"||price.market===market)&&(priceCurrency==="all"||price.currency===priceCurrency))) &&
   (priceStatus==="all" || priceStatus==="verified"&&Boolean(row.verifiedOn) || priceStatus==="free"&&Boolean(row.free) ||
-   priceStatus==="quote"&&row.enterpriseQuote || priceStatus==="pending"&&pricePending(row)) &&
+   priceStatus==="quote"&&row.enterpriseQuote) &&
   (maxMonthly==="" || monthlyCost(row)<=Number(maxMonthly)*100) &&
   (!search || [row.name,row.vendor,...row.tasks,...(row.prices||[]).map(price=>price.plan),...row.tools.map(slug=>toolName(slug,lang))].some(value=>value.toLowerCase().includes(search)))
  ).sort((a,b)=>{
@@ -187,7 +186,7 @@ export function ToolPassCommercial({lang,currency,locale}:{lang:LingxiLang;curre
    <aside className={styles.compareOffer} aria-label={zh?"ToolPass 套餐总览":"ToolPass plans at a glance"}>
     <strong className={styles.comparisonIdentity}><LingxiMiniIcon name="tools" size="nav"/>灵犀场 ToolPass</strong>
     <ul>{ALL_TOOLS_PASS_CATALOG.map(offer=><li key={offer.sku}><a href={"#"+offer.sku}><b>{money(offer.price*100,currency,locale)}</b> / {offer.days}{zh?"天":" days"}</a></li>)}</ul>
-    <span>{zh?"一次开通 · 100+ 实用工具":"One purchase · 100+ tools"}<small>{zh?"有效期内，正常人工不限次数使用权益内工具":"Unlimited normal manual use of included tools during the pass"}</small></span>
+    <span>{zh?"一次开通 · 100+ 实用工具":"One purchase · 100+ tools"}<small>{zh?"一次付费，有效期内不限次使用 100+ 权益工具（正常人工操作）":"Pay once for unlimited manual use of 100+ included tools during the pass"}</small></span>
     <a className={styles.primaryAction} href="#pass-plans">{zh?"查看全部套餐":"See all plans"}</a>
    </aside>
    <div className={styles.filters}>
@@ -226,7 +225,6 @@ export function ToolPassCommercial({lang,currency,locale}:{lang:LingxiLang;curre
       <option value="verified">{zh?"已核验":"Verified"}</option>
       <option value="free">{zh?"已核验免费方案":"Verified free option"}</option>
       <option value="quote">{zh?"有企业询价方案":"Has enterprise quotes"}</option>
-      <option value="pending">{zh?"价格待核验":"Price pending verification"}</option>
      </select></label>
      <label>{zh?"月均价格上限":"Maximum monthly equivalent"} ({publicCurrency})
       <input type="number" min="0" step="any" value={maxMonthly} onChange={e=>setMaxMonthly(e.target.value)}/>
@@ -234,9 +232,10 @@ export function ToolPassCommercial({lang,currency,locale}:{lang:LingxiLang;curre
      <label className={styles.checkLabel}><input type="checkbox" checked={batch} onChange={e=>setBatch(e.target.checked)}/>{zh?"已确认支持批量":"Confirmed batch support"}</label>
     </div>
    </details>
+   <p><a className={styles.outlineAction} href="#pass-plans">{zh?"一个工具包 · 查看四档开通价":"One ToolPass · See plan prices"} →</a></p>
    <div className={styles.tableScroll} tabIndex={0} role="region" aria-labelledby="pass-comparison">
     <table className={styles.comparisonTable}>
-     <thead><tr>{(zh?["类别","品牌与套餐","主要任务","官方价格","额度与计费条件","灵犀场对应工具"]:["Category","Brand and plans","Main tasks","Official price","Allowance and billing","Related tools"]).map(label=><th key={label} scope="col">{label}</th>)}</tr></thead>
+     <thead><tr>{(zh?["类别","品牌与套餐","主要任务","官方价格","额度与计费条件","灵犀场对应工具"]:["Category","Brand and plans","Main tasks","Official price","Allowance and billing","Related tools"]).map(label=><th key={label} scope="col">{label}{label===(zh?"灵犀场对应工具":"Related tools")&&<small>{zh?"ToolPass 有效期内不限次":"Unlimited during your pass"}</small>}</th>)}</tr></thead>
      <tbody>{results.slice(0,expanded?results.length:12).map(row=>{
       const availablePrices=row.prices?.filter(price=>(priceCurrency==="all"||price.currency===priceCurrency)&&(market==="all"||price.market===market))||[];
       const availableTools=row.tools.filter(slug=>Boolean(toolHref(slug,lang)));
@@ -252,13 +251,12 @@ export function ToolPassCommercial({lang,currency,locale}:{lang:LingxiLang;curre
         </span>)}
         {row.free&&<strong className={styles.freePrice}>{zh?"0 元 · 免费方案":"0 · Free option"}</strong>}
         {row.enterpriseQuote&&<small>{zh?"企业方案需询价":"Enterprise quote available"}</small>}
-        {pricePending(row)&&<small>{row.free?(zh?"付费价格待核验":"Paid prices pending verification"):(zh?"价格待核验":"Price pending verification")}</small>}
        </td>
        <td>{availablePrices.map(price=>price.terms&&<small key={planKey(price)}>{price.plan} · {pick(price.terms)}</small>)}
         {row.free&&<small>{pick(row.free)}</small>}
         {!row.verifiedOn&&<small>{row.billing.map(key=>pick(labels[key])).join(" · ")}</small>}
        </td>
-       <td className={styles.relatedTools}>{primaryTool&&toolLink(primaryTool)}{otherTools.length>0&&<details>
+       <td className={styles.relatedTools}>{primaryTool&&toolLink(primaryTool)}{row.name==="MyFitnessPal"&&<small>{zh?"共同任务仅为餐食热量估算":"Overlap: meal calorie estimates only"}</small>}{otherTools.length>0&&<details>
         <summary>{zh?"更多对应工具":"More related tools"}</summary>{otherTools.map(toolLink)}
        </details>}</td>
       </tr>;
@@ -270,7 +268,7 @@ export function ToolPassCommercial({lang,currency,locale}:{lang:LingxiLang;curre
   </section>
   <section className={styles.commercialSection} id="cost-calculator" aria-labelledby="pass-calculator">
    <h2 id="pass-calculator">{zh?"一个工具包，还是分别购买？":"One tool pass or separate plans?"}</h2>
-   <p>{zh?"选择真实套餐和购买周期，账期与年度合约按实际购买条件计入。":"Select real plans and a period. Billing periods and annual commitments count in full."}</p>
+   <p>{zh?"ToolPass 一次付费，有效期内不限次使用 100+ 权益工具。分别购买的费用按所选套餐与账期计算。":"One payment unlocks unlimited manual use of 100+ included tools during the pass. Separate plans are calculated using their actual billing terms."}</p>
    <div className={styles.calculatorGrid}>
     <div>
      <label>{zh?"使用周期":"Usage period"} <select value={days} onChange={e=>setDays(Number(e.target.value))}>{ALL_TOOLS_PASS_CATALOG.map(offer=>

@@ -1,5 +1,11 @@
 /** Verified, local SVG asset mapping by exact catalog ID. Unmatched companies use neutral initials. */
 export const SIAI_ICON_BY_ID:Readonly<Record<string,string>>={
+  "ai21-studio": "ai21",
+  "amazon-bedrock": "bedrock-color",
+  "apple-intelligence": "apple",
+  "cerebras-inference": "cerebras-color",
+  "cohere-model-api": "cohere-color",
+  "openai-codex": "codex",
   "chatgpt": "openai",
   "claude": "claude-color",
   "gemini": "gemini-color",

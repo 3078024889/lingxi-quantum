@@ -26,9 +26,9 @@ export function profileValue(row:SiaiHomeRow,locale:SeoLocale,key:(typeof facts)
 }
 
 export function directoryPath(id:string,locale:SeoLocale="zh"){return localePath(locale,"/siai/product/"+encodeURIComponent(id))}
-export function SourceFact({value,source,locale="zh"}:{value:string;source?:string|null;locale?:SeoLocale}){
+export function SourceFact({value,source,locale="zh",showUnknown=true}:{value:string;source?:string|null;locale?:SeoLocale;showUnknown?:boolean}){
  const c=directoryCopy(locale);
- return <><span className="whitespace-pre-line">{value||c.unknown}</span>
+ return <>{(value||showUnknown)&&<span className="whitespace-pre-line">{value||c.unknown}</span>}
   {source?.startsWith("https://")&&<a className="ms-2 underline" href={source} target="_blank" rel="noreferrer">{c.source} ↗</a>}
  </>;
 }

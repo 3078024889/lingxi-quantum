@@ -142,7 +142,7 @@ const sourceRows: Omit<ToolComparison, "verifiedOn">[] = [
 ];
 
 const verifiedOn = "2026-12-27";
-const verifiedPricing: Record<string, Pick<ToolComparison,"prices"|"free"|"enterpriseQuote"> & {official?:string}> = {
+const verifiedPricing: Record<string, Pick<ToolComparison,"prices"|"free"|"enterpriseQuote"|"verifiedOn"> & {official?:string}> = {
  "PDF Expert": {prices:[
   {plan:"Essential",currency:"USD",minor:4999,cycle:"annual",market:"US",terms:["每月 50 次 PDF Copilot 提问","50 PDF Copilot questions per month"]},
   {plan:"Pro",currency:"USD",minor:7999,cycle:"annual",market:"US",terms:["每月 200 次 PDF Copilot 提问","200 PDF Copilot questions per month"]},
@@ -164,7 +164,10 @@ const verifiedPricing: Record<string, Pick<ToolComparison,"prices"|"free"|"enter
  ],free:["可免费试用，输出分辨率受限","Free use with limited output resolution"]},
  "Clideo": {free:["可免费使用部分功能，适用单独额度限制","Some features are free with separate usage limits"]},
  "VEED": {official:"https://www.veed.io/tools/video-editor",free:["免费项目支持基础裁剪、缩放和添加文字","Free projects include basic trimming, resizing and adding text"]},
- "Onetime Secret": {official:"https://docs.onetimesecret.com/en/pricing/",free:["一次性链接，有效期最长 14 天；含 1 个自定义域名","One-time links up to 14 days; includes one custom domain"]},
+ "Onetime Secret": {official:"https://onetimesecret.com/en/pricing",verifiedOn:"2026-12-31",
+  prices:[{plan:"Identity Plus",currency:"EUR",minor:3500,cycle:"monthly",market:"EU",terms:["自定义品牌及额外域名","Custom branding and additional domains"]},
+   {plan:"Team Plus",currency:"EUR",minor:12500,cycle:"monthly",market:"EU",terms:["单点登录及团队权限","SSO and team access controls"]}],
+  free:["一次性链接，有效期最长 14 天；含 1 个自定义域名","One-time links up to 14 days; includes one custom domain"]},
  "PDF-XChange Editor": {official:"https://www.pdf-xchange.com/product/pdf-xchange-editor/pricing",prices:[
   {plan:"Single User License",currency:"USD",minor:6200,cycle:"one-time",market:"US",terms:["包含 1 年维护","Includes one year of maintenance"]},
  ],free:["提供免费版，部分高级功能需许可","Free version available; some advanced features require a license"]},
@@ -304,8 +307,19 @@ const verifiedPricing: Record<string, Pick<ToolComparison,"prices"|"free"|"enter
  "Tesseract": {free:["免费的开源 OCR 引擎","Free and open-source OCR engine"]},
  "Pandoc": {free:["免费开源命令行转换器","Free and open-source command-line converter"]},
  "PrivateBin": {free:["自托管开源软件免费，主机费用另计","Free self-hosted open-source software; hosting is separate"]},
+ "Guerrilla Mail": {
+  official:"https://www.guerrillamail.com/about/m/",verifiedOn:"2026-12-31",
+  free:["公共临时收件箱无需注册","Public disposable inbox without registration"],
+ },
+ "Temp-Mail": {
+  official:"https://temp-mail.org/terms-of-service-app",verifiedOn:"2026-12-31",
+  free:["应用可免费收件，部分功能仅限 Premium","Free app inbox; some features require Premium"],
+ },
+ "Bitwarden Send": {official:"https://bitwarden.com/help/password-manager-plans/",verifiedOn:"2026-12-31",
+  prices:[{plan:"Premium",currency:"USD",minor:1980,cycle:"annual",market:"US",source:"https://bitwarden.com/pricing/",terms:["个人套餐，包含文件分享","Personal plan with file sharing"]}],
+  free:["免费账户可分享文本","Free accounts can share text"],
+ },
  "Maildrop": {free:["免费公共邮箱，无需注册","Free public inbox without sign-up"]},
- "Bitwarden Send": {official:"https://bitwarden.com/help/create-send/",free:["文本可免费分享；文件分享需符合付费账户条件","Text sharing is free; file sharing requires an eligible paid account"]},
  "Google Cloud Translation": {prices:[
   {plan:"Neural Machine Translation API",currency:"USD",minor:2000,cycle:"per-million-characters",market:"US",
    terms:["每月 50 万至 10 亿字符的阶梯","Tier for 500,000 to 1 billion characters per month"]},
@@ -333,5 +347,11 @@ export const toolComparisons: ToolComparison[] = comparisonRecords.map(row => {
  // Catalog links and older notes do not establish a current price.
  const {prices:previousPrices,free:previousFree,...record}=row;
  void previousPrices;void previousFree;
- return evidence?{...record,...evidence,verifiedOn}:record;
+ return evidence?{...record,verifiedOn,...evidence}:record;
 });
+
+/** Public comparisons require a documented price or a documented free offering. */
+export const publishedToolComparisons = toolComparisons.filter(row =>
+ (row.category !== "food" || row.name === "MyFitnessPal") &&
+ row.verifiedOn && (row.prices?.length || row.free)
+);

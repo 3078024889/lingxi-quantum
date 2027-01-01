@@ -90,11 +90,11 @@ const VIEW_COPY:Record<LingxiLang,{expand:string;exit:string}>={
 function Source({href,label,compact=false}:{href:string|null;label:string;compact?:boolean}){
  return href&&/^https:\/\//.test(href)?<a href={href} target="_blank" rel="nofollow noopener noreferrer" className={compact?"siai-source siai-source-compact":"siai-source"} aria-label={label} title={label}>{compact?"↗":label+" ↗"}</a>:null;
 }
-function BrandMark({id,name}:{id:string;name:string}){
+function BrandMark({id}:{id:string}){
  const [failed,setFailed]=useState(false);
  const localSlug=SIAI_ICON_BY_ID[id];
  const src=localSlug&&!failed?"/siai-brand-icons/"+localSlug+".svg":null;
- return <span className="siai-brand-mark">{src?<img loading="lazy" decoding="async" src={src} alt={name+" brand logo"} onError={()=>setFailed(true)}/>:<span aria-hidden="true">{name.slice(0,2).toUpperCase()}</span>}</span>;
+ return src?<span className="siai-brand-mark"><img loading="lazy" decoding="async" src={src} alt="" onError={()=>setFailed(true)}/></span>:null;
 }
 
 export default function SiaiRankingHome({rows,context}:{rows:SiaiHomeRow[];context?:{hours:number;site:string;asOf:string|null}}){
@@ -154,6 +154,9 @@ export default function SiaiRankingHome({rows,context}:{rows:SiaiHomeRow[];conte
    (!budget||numericPlans(row).some(plan=>plan[1]==="monthly"&&plan[3]<=Number(budget)*100&&(!market||plan[5]===market)))),
   [localizedRows,query,category,task,payment,evidence,sort,lang,budget,market,commercial]);
  const visibleRows=shown.slice(0,100);
+ const hasSearchRanks=rows.some(row=>row.searchRank!=null);
+ const directoryOrder=new Map([...rows].sort((a,b)=>a.name.localeCompare(b.name,"en")||a.id.localeCompare(b.id)).map((row,index)=>[row.id,index+1]));
+
  const shortFact=(value:string)=> {
   const first=value.split(/[。；;\n]/u)[0]?.trim()||"";
   return first.length>46?first.slice(0,45)+"…":factOrUnknown(first);
@@ -218,7 +221,7 @@ export default function SiaiRankingHome({rows,context}:{rows:SiaiHomeRow[];conte
   </section>
   <section className="siai-v4-block" aria-labelledby="siai-v4-rank">
   <h2 id="siai-v4-rank">{label("每日动态排行榜","Daily rankings")}</h2>
-  <p>{label("站内有效搜索会话 · 样本不足不发布名次 · 完整资料随详情查看","Valid on-site search sessions. Full profiles are available in each product detail.")}</p>
+  <p>{label("热搜名次按站内有效搜索会话计算。样本不足时显示按产品名称编排的目录序号。","Search ranks use valid on-site sessions. When samples are insufficient, directory numbers follow alphabetical order.")}</p>
   <div className="siai-v4-board">
   <RankingNavigation locale={lang}/>
   <div className="siai-v4-filters">
@@ -230,7 +233,7 @@ export default function SiaiRankingHome({rows,context}:{rows:SiaiHomeRow[];conte
    <select aria-label={label("商用授权","Commercial terms")} value={commercial} onChange={e=>setCommercial(e.target.value)}><option value="">{label("商用授权","Commercial terms")}</option><option value="sourced">{label("有官方授权条款","Documented terms")}</option></select>
    {context&&<nav className="siai-v4-windows" aria-label={label("时间窗口","Time window")}>{[[24,"24H"],[168,"7D"],[720,"30D"]].map(([hours,name])=><a key={hours} className={hours===context.hours?"is-selected":""} href={stateUrl(Number(hours))} aria-current={hours===context.hours?"page":undefined}>{name}</a>)}</nav>}
   </div>
-  <div className="siai-v4-status"><Link href={"/siai/methodology"+(stateUrl().includes("?")?"?"+stateUrl().split("?")[1]:"")}>{rows.some(row=>row.searchRank!=null)?label("真实站内搜索排名","On-site search rankings"):label("暂无足够真实样本","Insufficient verified samples")} · {label("统计口径","Methodology")} ↗</Link><span>{context?.site} {context?.asOf&&<time dateTime={context.asOf}>{context.asOf.slice(0,16).replace("T"," ")} UTC</time>}</span></div>
+  <div className="siai-v4-status"><Link href={"/siai/methodology"+(stateUrl().includes("?")?"?"+stateUrl().split("?")[1]:"")}>{hasSearchRanks?label("真实站内搜索排名","On-site search rankings"):label("热搜样本不足 · 当前显示目录序号","Insufficient search samples · Showing directory numbers")} · {label("统计口径","Methodology")} ↗</Link><span>{context?.site} {context?.asOf&&<time dateTime={context.asOf}>{context.asOf.slice(0,16).replace("T"," ")} UTC</time>}</span></div>
   {shareStatus&&<div className="siai-v4-status"><p role="status">{SIAI_SHARE_COPY[lang][shareStatus]}</p>{shareStatus==='fallback'&&<input readOnly value={shareLink} aria-label={SIAI_SHARE_COPY[lang].link}/>}</div>}
   {comparisonOpen&&compared.length>=2&&<section className="siai-compare-section" id="siai-comparison" aria-label={ui.comparison}>
    <h2>{ui.comparison}</h2>
@@ -253,7 +256,7 @@ export default function SiaiRankingHome({rows,context}:{rows:SiaiHomeRow[];conte
   </section>}
   <section className="siai-ranking-data" aria-label={t.title}>
   <table className="siai-v4-rank">
-   <thead><tr>{[label("名次","Rank"),label("有效搜索","Searches"),t.tool,t.strength,t.free,t.price,label("地区 / 付款","Region / payment"),t.license,t.action].map(title=><th key={title} scope="col">{title}</th>)}</tr></thead>
+   <thead><tr>{[hasSearchRanks?label("热搜名次","Search rank"):label("目录序号","Directory no."),label("有效搜索","Searches"),t.tool,t.strength,t.free,t.price,label("地区 / 付款","Region / payment"),t.license,t.action].map(title=><th key={title} scope="col">{title}</th>)}</tr></thead>
    <tbody>{visibleRows.map(p=>{
     const productPath=localePath(lang,"/siai/product/"+encodeURIComponent(p.id));
     const fromRank=stateUrl().split("?")[1]||"";
@@ -264,9 +267,9 @@ export default function SiaiRankingHome({rows,context}:{rows:SiaiHomeRow[];conte
     const regionSummary=shortFact(displayRegion(p));
     const paymentSummary=shortFact(displayPayment(p));
     return <tr key={p.id}>
-     <td data-label={label("名次","Rank")}>{p.searchRank??"—"}</td>
+     <td data-label={hasSearchRanks?label("热搜名次","Search rank"):label("目录序号","Directory no.")}>{p.searchRank??(hasSearchRanks?<small>{label("目录","Directory")} {directoryOrder.get(p.id)}</small>:directoryOrder.get(p.id))}</td>
      <td data-label={label("有效搜索","Searches")}>{p.searchVolume?.toLocaleString(lang)??"—"}<small>{label("变化","Change")} {p.searchChange==null?"—":(p.searchChange>0?"+":"")+p.searchChange}</small></td>
-     <td className="siai-v4-name"><div className="siai-brand-line"><BrandMark id={p.id} name={p.name}/><div><Link onClick={()=>trackSiaiInterest("detail",p.id)} href={detail}><strong>{p.name}</strong></Link><small>{p.company}</small></div></div></td>
+     <td className="siai-v4-name"><div className="siai-brand-line"><BrandMark id={p.id}/><div><Link onClick={()=>trackSiaiInterest("detail",p.id)} href={detail}><strong>{p.name}</strong></Link><small>{p.company}</small></div></div></td>
      <td data-label={t.strength}><span className="siai-v4-summary">{shortFact(displayStrength(p))}</span></td>
      <td data-label={t.free} className="siai-v4-free"><span className="siai-v4-summary">{shortFact(displayFact(p,"free"))}</span></td>
      <td data-label={t.price} className="siai-v4-price"><Link className="siai-v4-summary" href={detail+"#pricing"}>{amount}</Link>{plan&&<small>{plan[0]}{plan[5]?" · "+plan[5]:""}</small>}</td>

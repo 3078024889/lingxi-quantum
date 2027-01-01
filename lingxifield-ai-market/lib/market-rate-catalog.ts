@@ -4,7 +4,7 @@
  */
 export type Resolution='360p'|'480p'|'720p'|'768p'|'1080p'|'2K'|'4K'|'not-confirmed';
 export type VideoRate={id:string;platform:string;provider:string;model:string;region:string;resolution:Resolution;currency:'USD'|'CNY';billing:'per-second'|'credits'|'plan-only'|'plan-equivalent'|'token-only'|'unverified';perSecond:number|null;creditsPerSecond:number|null;planMonthly:number|null;includedCredits:number|null;minSeconds:number;maxSeconds:number;source:string;notes:string;outputType:'native'|'upscaled'|'not-confirmed';checkedAt:string;approximate?:boolean;chargesInputVideo?:boolean;maxCombinedVideoSeconds?:number;extraImage?:{free:number;price:number};subscription?:string;durationStep?:number;renewMonthly?:number;planTotal?:number;renewTotal?:number;termMonths?:number;promoEnds?:string;promotional?:boolean;apiPerMillionNoVideo?:number;apiPerMillionWithVideo?:number};
-export type ApiRate={id:string;platform:string;provider:string;model:string;currency:'USD'|'CNY';inPerMillion:number;outPerMillion:number;source:string;notes:string;checkedAt:string};
+export type ApiRate={id:string;platform:string;provider:string;model:string;currency:'USD'|'CNY';inPerMillion:number;outPerMillion:number;cachedInPerMillion?:number;cacheWrites?:ReadonlyArray<{hours:number;price:number}>;source:string;notes:string;checkedAt:string};
 const MINIMAX_PRICING="https://platform.minimax.io/docs/pricing/overview#video";
 const VERIFIED_VIDEO_DATE="2026-12-17";
 const miniMaxVideoRates:VideoRate[]=[
@@ -30,8 +30,19 @@ const runwayDeveloperRate:VideoRate={
  notes:"Runway Dev API 每秒 12 个开发者积分，每积分 0.01 美元。网页会员积分单独计算。",
  outputType:"native",checkedAt:VERIFIED_VIDEO_DATE,
 };
+const standardVideoPrices:VideoRate[]=[
+ {id:"fal-wan30-720p",platform:"fal-ai",provider:"fal",model:"Wan 3.0 · Text to Video",region:"API",resolution:"720p",perSecond:0.10,minSeconds:2,maxSeconds:30,source:"https://fal.ai/models/alibaba/wan-3.0/text-to-video/api",notes:"fal 托管文生视频，720p 按输出秒数计费。"},
+ {id:"wan26-virginia-720p",platform:"qwen",provider:"Alibaba Cloud",model:"Wan 2.6 · Text to Video",region:"US (Virginia) API",resolution:"720p",perSecond:0.10,minSeconds:5,maxSeconds:15,durationStep:5,source:"https://www.alibabacloud.com/help/en/model-studio/model-pricing",notes:"美国（弗吉尼亚）区域部署价，按生成视频秒数收费；支持 5、10、15 秒。"},
+ {id:"wan26-virginia-1080p",platform:"qwen",provider:"Alibaba Cloud",model:"Wan 2.6 · Text to Video",region:"US (Virginia) API",resolution:"1080p",perSecond:0.15,minSeconds:5,maxSeconds:15,durationStep:5,source:"https://www.alibabacloud.com/help/en/model-studio/model-pricing",notes:"美国（弗吉尼亚）区域部署价，按生成视频秒数收费；支持 5、10、15 秒。"},
+ {id:"fal-h3-max-768p",platform:"fal-ai",provider:"fal",model:"MiniMax H3 Max · Text to Video",region:"API",resolution:"768p",perSecond:0.08,minSeconds:5,maxSeconds:15,source:"https://fal.ai/models/minimax/h3-max/text-to-video",notes:"fal 托管文生视频，按输出秒数计费。"},
+ {id:"fal-flux3-720p",platform:"fal-ai",provider:"fal",model:"FLUX 3 · Text to Video",region:"API",resolution:"720p",perSecond:0.17,minSeconds:5,maxSeconds:20,source:"https://fal.ai/learn/tools/how-to-access-flux-3-on-fal",notes:"fal 托管的 FLUX 3 标准文生视频按输出秒数计费，草稿和延长另有费率。"},
+].map((rate):VideoRate=>({
+ ...rate,resolution:rate.resolution as Resolution,currency:"USD",billing:"per-second",
+ creditsPerSecond:null,planMonthly:null,includedCredits:null,outputType:"native",checkedAt:"2026-12-31",
+}));
 export const VIDEO_RATES:readonly VideoRate[]=[
  ...miniMaxVideoRates,
+ ...standardVideoPrices,
   {
     "id": "runway-gen-4-5-web-720p",
     "platform": "runway",
@@ -611,11 +622,44 @@ export const VIDEO_RATES:readonly VideoRate[]=[
   },
   runwayDeveloperRate,
 ] as VideoRate[];
+const openAiStandardRates:ApiRate[]=[
+ ["gpt-6.3-astra",8,40,0.4,10,20],
+ ["gpt-6.2-sol",2,10,0.1,2.5,5],
+ ["gpt-6.1-terra",1,5,0.05,1.25,2.5],
+ ["gpt-6-luna",0.1,0.5,0.01,0.125,0.25],
+].map(([model,input,output,cached,writeShort,writeLong]):ApiRate=>({
+ id:String(model)+"-standard-short",platform:"chatgpt",provider:"OpenAI API",model:model+" · Standard · short context",
+ currency:"USD",inPerMillion:Number(input),outPerMillion:Number(output),cachedInPerMillion:Number(cached),
+ cacheWrites:[{hours:0.5,price:Number(writeShort)},{hours:12,price:Number(writeLong)}],
+ source:"https://developers.openai.com/api/docs/pricing",notes:"Standard short context for each request; regional processing and separate tools may cost extra.",checkedAt:"2026-12-31",
+}));
+export const IMAGE_OUTPUT_RATES=[
+ {id:"fal-flux2-dev",provider:"fal",model:"FLUX.2 [dev]",operation:"megapixel",currency:"USD",perMegapixel:0.012,source:"https://fal.ai/models/fal-ai/flux-2/api",checkedAt:"2026-12-31"},
+ {id:"imagen-4-generate",provider:"Google Cloud",model:"Imagen 4",operation:"generate",currency:"USD",perImage:0.04,source:"https://cloud.google.com/model-garden/pricing",checkedAt:"2026-12-31"},
+ {id:"imagen-4-upscale",provider:"Google Cloud",model:"Imagen 4",operation:"upscale",currency:"USD",perImage:0.06,source:"https://cloud.google.com/model-garden/pricing",checkedAt:"2026-12-31"},
+] as const;
 export const API_RATES:readonly ApiRate[]=[
+ ...openAiStandardRates,
+ {
+  id:"mistral-5-nano-public-preview",platform:"mistral-le-chat",provider:"Mistral API",model:"mistral-5-nano · Public Preview",
+  currency:"USD",inPerMillion:0.105,cachedInPerMillion:0.0125,outPerMillion:0.30,
+  source:"https://docs.mistral.ai/inference/pricing",notes:"Mistral-hosted public preview; fees are per million tokens.",checkedAt:"2026-12-31",
+ },
+ {
+  id:"mistral-5-flash-public-preview",platform:"mistral-le-chat",provider:"Mistral API",model:"mistral-5-flash · Public Preview",
+  currency:"USD",inPerMillion:0.21,cachedInPerMillion:0.025,outPerMillion:0.60,
+  source:"https://docs.mistral.ai/inference/pricing",notes:"Mistral-hosted public preview; fees are per million tokens.",checkedAt:"2026-12-31",
+ },
+ {
+  id:"cohere-command-a-03-2025",platform:"cohere-model-api",provider:"Cohere API",model:"command-a-03-2025",
+  currency:"USD",inPerMillion:2.50,outPerMillion:10,
+  source:"https://docs.cohere.com/v2/docs/command-a",notes:"Published production input and output rates.",checkedAt:"2026-12-31",
+ },
   {
     "platform": "deepseek",
     "provider": "DeepSeek",
     "model": "deepseek-flash · peak · cache miss",
+    "cachedInPerMillion": 0.006,
     "currency": "USD",
     "inPerMillion": 0.3,
     "outPerMillion": 1.2,
@@ -628,6 +672,7 @@ export const API_RATES:readonly ApiRate[]=[
     "platform": "deepseek",
     "provider": "DeepSeek",
     "model": "deepseek-flash · off-peak · cache miss",
+    "cachedInPerMillion": 0.003,
     "currency": "USD",
     "inPerMillion": 0.15,
     "outPerMillion": 0.6,
@@ -640,6 +685,7 @@ export const API_RATES:readonly ApiRate[]=[
     "platform": "deepseek",
     "provider": "DeepSeek",
     "model": "deepseek-v4-pro · peak · cache miss",
+    "cachedInPerMillion": 0.044,
     "currency": "USD",
     "inPerMillion": 1.32,
     "outPerMillion": 3.96,
@@ -652,6 +698,7 @@ export const API_RATES:readonly ApiRate[]=[
     "platform": "deepseek",
     "provider": "DeepSeek",
     "model": "deepseek-v4-pro · off-peak · cache miss",
+    "cachedInPerMillion": 0.022,
     "currency": "USD",
     "inPerMillion": 0.66,
     "outPerMillion": 1.98,
@@ -682,18 +729,6 @@ export const API_RATES:readonly ApiRate[]=[
     "outPerMillion": 10,
     "source": "https://developers.openai.com/api/docs/pricing",
     "notes": "Standard short-context tier; actual output and cached input tokens billed separately.",
-    "checkedAt": "2026-10-31"
-  },
-  {
-    "id": "openai-gpt61-terra",
-    "platform": "chatgpt",
-    "provider": "OpenAI API",
-    "model": "gpt-6.1-terra · Standard · short context",
-    "currency": "USD",
-    "inPerMillion": 1,
-    "outPerMillion": 5,
-    "source": "https://developers.openai.com/api/docs/pricing",
-    "notes": "Standard short context; high-context tiers and tools are separate.",
     "checkedAt": "2026-10-31"
   },
   {

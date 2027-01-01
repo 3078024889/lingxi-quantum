@@ -46,6 +46,11 @@ export function ProductProfile({id,locale,fromRank}:{id:string;locale:SeoLocale;
  const backToRanking=rankingPath+(restoredFilters.size?"?"+restoredFilters:"");
  const zh=locale==="zh", plans=numericPlans(row), api=apiServiceOffer(id);
  const planSource=documentedPlanSource(row);
+ const meteredPlans=id==="salesforce-agentforce"?[
+  {name:"Salesforce Foundations",terms:zh?"企业版及以上客户符合条件可获 10 万 Flex Credits":"100,000 Flex Credits for eligible Enterprise Edition or higher customers",price:"US$0",source:"https://help.salesforce.com/s/articleView?id=004811240&language=en_US&type=1"},
+  {name:"Flex Credits",terms:zh?"按代理执行的操作消耗积分":"Credits are consumed by agent actions",price:zh?"US$500 / 100,000 积分":"US$500 / 100,000 credits",source:"https://www.salesforce.com/agentforce/pricing/"},
+  {name:"Conversations",terms:zh?"按对话计费":"Conversation-based billing",price:zh?"US$2 / 次对话":"US$2 / conversation",source:"https://www.salesforce.com/agentforce/pricing/"},
+ ]:[];
  const capabilities=capabilityProfile(id);
  const related=catalog.filter(item=>item.id!==id&&vendorKey(item)===vendorKey(row));
  const hasOtherApiRates=api.unitRates.length>0||api.videoRates.length>0;
@@ -75,6 +80,17 @@ export function ProductProfile({id,locale,fromRank}:{id:string;locale:SeoLocale;
   ["commercial",label("商用授权","Commercial terms")],["vendor",label("完整厂商资料","Vendor profile")],
   ["official-evidence",label("官方证据","Official sources")],
  ] as const;
+ const readFact=(key:Parameters<typeof profileValue>[2])=>{
+  const value=profileValue(row,locale,key)?.trim();
+  return value&&value!=="—"?value:"";
+ };
+ const factKey=(value:string)=>value.normalize("NFKC").toLowerCase().replace(/[\p{P}\p{S}\s]+/gu,"");
+ const paragraphs=[...new Map([readFact("strength"),row.about].filter(Boolean).reverse().map(value=>[factKey(value),value])).values()].reverse();
+ const featureItems=[...new Map(row.features.map(value=>[factKey(value),value])).values()]
+  .filter(value=>!paragraphs.some(paragraph=>factKey(paragraph).includes(factKey(value))));
+ const freeTerms=readFact("free");
+ const billingDetails=readFact("price");
+ const hasPricing=Boolean(freeTerms||billingDetails||plans.length||meteredPlans.length);
  const heading=(value:string)=><h2 className="mb-3">{value}</h2>;
  return <><Nav/><main className="lx-page-inset siai-v4-profile space-y-4 py-5" lang={zh?"zh-CN":locale} dir={locale==="ar"?"rtl":"ltr"}>
   <nav aria-label={label("面包屑","Breadcrumb")}><Link href={localePath(locale,"/siai")}>{label("全球SIAI百强排行榜","Global SIAI rankings")}</Link> › {row.name}</nav>
@@ -88,17 +104,18 @@ export function ProductProfile({id,locale,fromRank}:{id:string;locale:SeoLocale;
   <section id="overview">{heading(label("核心能力与使用场景","Capabilities and use cases"))}
    <div className="grid gap-3 lg:grid-cols-3">
     {zh&&capabilities?.capabilities.map(item=><article className="siai-v3-panel" key={item.name}><h3>{item.name}</h3><p><SourceFact locale={locale} value={item.outcome} source={item.source}/></p></article>)}
-    <article className="siai-v3-panel lg:col-span-3"><h3>{label("功能与适用范围","Features and scope")}</h3><p>{profileValue(row,locale,"strength")}</p>{row.about&&row.about!==row.strength&&<p className="mt-2">{row.about}</p>}
-     {row.features.length>0&&<ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1">{row.features.map((feature,index)=><li key={index}>{feature}</li>)}</ul>}
+    <article className="siai-v3-panel lg:col-span-3"><h3>{label("功能与适用范围","Features and scope")}</h3>
+     {paragraphs.map(paragraph=><p key={paragraph} className="mt-2">{paragraph}</p>)}
+     {featureItems.length>0&&<ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1">{featureItems.map(feature=><li key={feature}>{feature}</li>)}</ul>}
     </article>
    </div>
   </section>
   <section id="pricing">{heading(label("免费额度、真实价格与套餐","Free quotas and documented pricing"))}
-   <div className="siai-v3-table-wrap"><table className="siai-v3-table"><thead><tr>{[label("方案","Plan"),label("积分 / 条件","Quota / terms"),label("真实价格","Price"),label("官方来源","Official source")].map(value=><th key={value} scope="col">{value}</th>)}</tr></thead>
-    <tbody><tr><th scope="row">{label("免费与试用条件","Free and trial terms")}</th><td>{profileValue(row,locale,"free")||words[10]}</td><td>—</td><td><SourceFact value="" source={row.freeSource} locale={locale}/></td></tr>
-    {plans.map(plan=><tr key={plan[0]+plan[1]}><th scope="row">{plan[0]}</th><td>{plan[6]?plan[6]+" "+label("积分/月","credits/mo"):label("套餐条件见官网","See official plan terms")}</td><td className="siai-v3-price">{planPriceLabel(plan,locale)} · {plan[5]}</td><td><SourceFact value={planSource.checkedAt??""} source={planSource.href} locale={locale}/></td></tr>)}
-    <tr><th scope="row">{label("完整计费说明","Full billing details")}</th><td colSpan={2}>{profileValue(row,locale,"price")||words[10]}</td><td><SourceFact value={row.checkedAt??""} source={row.priceSource} locale={locale}/></td></tr></tbody></table></div>
-   <details className="mt-2"><summary>{label("历史价格","Price history")}</summary><p>{label("暂无可展示的历史价格快照。","No verified historical price snapshots are available.")}</p></details>
+   {hasPricing?<div className="siai-v3-table-wrap"><table className="siai-v3-table"><thead><tr>{[label("方案","Plan"),label("积分 / 条件","Quota / terms"),label("真实价格","Price"),label("官方来源","Official source")].map(value=><th key={value} scope="col">{value}</th>)}</tr></thead>
+    <tbody>{freeTerms&&meteredPlans.length===0&&<tr><th scope="row">{label("免费与试用条件","Free and trial terms")}</th><td colSpan={2}>{freeTerms}</td><td><SourceFact value={row.freeSource?row.checkedAt??"":""} source={row.freeSource} locale={locale} showUnknown={false}/></td></tr>}
+    {meteredPlans.map(plan=><tr key={plan.name}><th scope="row">{plan.name}</th><td>{plan.terms}</td><td className="siai-v3-price">{plan.price}</td><td><SourceFact locale={locale} value="2026-12-31" source={plan.source}/></td></tr>)}
+    {plans.map(plan=><tr key={plan[0]+plan[1]}><th scope="row">{plan[0]}</th><td>{plan[6]?plan[6]+" "+label("积分/月","credits/mo"):label("套餐条件见官网","See official plan terms")}</td><td className="siai-v3-price">{planPriceLabel(plan,locale)} · {plan[5]}</td><td><SourceFact value={planSource.checkedAt??""} source={planSource.href} locale={locale} showUnknown={false}/></td></tr>)}
+    {billingDetails&&meteredPlans.length===0&&<tr><th scope="row">{label("完整计费说明","Full billing details")}</th><td colSpan={2}>{billingDetails}</td><td><SourceFact value={row.checkedAt??""} source={row.priceSource} locale={locale} showUnknown={false}/></td></tr>}</tbody></table></div>:null}
   </section>
   {api.tokenRates.length>0&&<section>{heading(label("模型 API 价格记录","Model API pricing records"))}
    <div className="siai-v3-table-wrap"><table className="siai-v3-table"><thead><tr><th>{label("模型","Model")}</th><th>{label("输入 / 百万 Token","Input / 1M tokens")}</th><th>{label("输出 / 百万 Token","Output / 1M tokens")}</th><th>{words[8]}</th></tr></thead>
@@ -115,10 +132,10 @@ export function ProductProfile({id,locale,fromRank}:{id:string;locale:SeoLocale;
   </section>}
   <section>{heading(label("地区、支付、代表模型与商用授权","Region, payment, models and commercial use"))}
    <div className="siai-v4-pair">{facts.slice(3).map(([,key,source],index)=><article className="siai-v3-panel" id={key} key={key}>
-    <h3>{words[index+4]}</h3><p className="mt-2"><SourceFact locale={locale} value={profileValue(row,locale,key)} source={source?row[source]:null}/></p>
+    <h3>{id==="salesforce-agentforce"&&key==="region"?label("AWS 实例部署地区","AWS instance regions"):words[index+4]}</h3><p className="mt-2"><SourceFact locale={locale} value={profileValue(row,locale,key)} source={source?row[source]:null} showUnknown={false}/></p>
    </article>)}</div></section>
   <section id="vendor">{heading(label("完整厂商档案","Complete vendor profile"))}
-   <dl className="siai-v3-panel grid gap-x-6 gap-y-3 md:grid-cols-2">{supplier.map(([term,value,source])=><div key={term} className="grid grid-cols-[minmax(85px,1fr)_3fr] gap-2 border-b py-2"><dt>{term}</dt><dd><SourceFact locale={locale} value={value??""} source={source}/></dd></div>)}</dl>
+   <dl className="siai-v3-panel grid gap-x-6 gap-y-3 md:grid-cols-2">{supplier.filter(([,value,source])=>value||source).map(([term,value,source])=><div key={term} className="grid grid-cols-[minmax(85px,1fr)_3fr] gap-2 border-b py-2"><dt>{term}</dt><dd><SourceFact locale={locale} value={value??""} source={source} showUnknown={false}/></dd></div>)}</dl>
    {related.length>0&&<div className="mt-3 flex flex-wrap gap-3"><strong>{label("同厂商产品","Products from this vendor")}</strong>{related.map(item=><Link key={item.id} href={profilePath(item.id,locale)}>{item.name}</Link>)}</div>}
   </section>
   <section id="official-evidence">{heading(label("官方证据与资料更新","Official evidence and reviews"))}<div className="siai-v3-panel">

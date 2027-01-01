@@ -56,6 +56,7 @@
 .siai-v4-rank {border-collapse:collapse;width:100%;table-layout:fixed;text-align:start}
 .siai-v4-rank :is(td,th) {padding:5px 9px;vertical-align:middle;overflow-wrap:anywhere;text-align:start}
 .siai-v4-rank th {height:39px;background:color-mix(in srgb,#6a88af 13%,var(--lx-panel,#fff))}
+@media(min-width:901px){.siai-v4-rank thead th {position:sticky;top:var(--lx-header-height,64px);z-index:2}}
 .siai-v4-rank tbody tr {height:58px;border-bottom:1px solid var(--lx-line,#dbe4ef)}
 .siai-v4-rank tbody tr:nth-child(even) {background:color-mix(in srgb,#6a88af 6%,var(--lx-panel,#fff))}
 .siai-v4-rank th:nth-child(1) {width:4.5%}
@@ -101,6 +102,7 @@
 .siai-v4-rank .siai-v4-price small {display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 .siai-v4-rank .siai-v4-name small {font-size:11px}
 .siai-v4-profile {color:var(--lx-ink,#182b3e)}
+.siai-v4-profile a.siai-v3-primary {color:#fff}
 .siai-v4-profile .siai-v3-panel a:not(.siai-v3-primary),.siai-v4-profile .siai-v3-table a {color:var(--lx-link,#175fa9)}
 @media(min-width:1280px){
  .siai-v4-board .siai-v3-tabs a {padding:7px 14px}
@@ -131,7 +133,11 @@
 .siai-cost-source-grid {grid-template-columns:repeat(3,minmax(0,1fr));margin-block-start:12px}
 .siai-cost-grid>.siai-v3-panel {padding:18px 20px;border-color:color-mix(in srgb,#6d99cd 27%,var(--lx-line));min-width:0}
 .siai-cost-inputs {display:flex;flex-direction:column;align-items:flex-start;gap:15px}
-.siai-cost-inputs fieldset {display:grid;gap:5px;width:100%;min-width:0}
+.siai-cost-inputs fieldset {display:grid;gap:9px 12px;width:100%;min-width:0}
+@media(min-width:1050px){
+ .siai-cost-inputs fieldset {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .siai-cost-inputs fieldset > :is(details,p) {grid-column:1/-1}
+}
 .siai-cost-inputs .siai-v3-field {gap:5px;font-size:14px}
 .siai-cost-inputs .siai-v3-field :is(input,select) {min-height:38px;padding:5px 12px;font-weight:400}
 .siai-cost-inputs input[readonly] {color:var(--lx-muted,#506780)}

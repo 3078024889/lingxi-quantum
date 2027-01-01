@@ -27,7 +27,7 @@ export type ApiServiceOffer={platform:string;kind:ApiBillingKind;descriptionZh:s
 export function apiServiceOffer(platform:string):ApiServiceOffer{
  const facts=researchedFact(platform),tokenRates=API_RATES.filter(r=>r.platform===platform);
  const unitRates=API_UNIT_RATES.filter(r=>r.platform===platform);
- const videoRates=VIDEO_RATES.filter(r=>r.platform===platform&&r.region==='API'&&(r.billing==='per-second'||r.billing==='token-only'));
+ const videoRates=VIDEO_RATES.filter(r=>r.platform===platform&&r.region.endsWith('API')&&(r.billing==='per-second'||r.billing==='token-only'));
  const local=LOCAL.has(platform),sdk=SDK.has(platform),webPlan=SUBSCRIPTION_WEB.has(platform);
  const hasNumeric=tokenRates.length+unitRates.length+videoRates.length>0;
  const kind:ApiBillingKind=local?'self-hosted':hasNumeric?tokenRates.length?'token':unitRates.length?unitRates.some(rate=>rate.unit.endsWith('characters'))?'characters':'units':'time':sdk?'separate':webPlan?'plan':API_SERVICE.has(platform)?'separate':'no-published-api';
