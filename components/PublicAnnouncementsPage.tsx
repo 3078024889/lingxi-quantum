@@ -1,12 +1,17 @@
 "use client";
 import {useEffect,useMemo,useState} from "react";
+import {LATEST_MINI_ANNOUNCEMENT} from "@/lib/release/public-announcements";
 import {useLingxiLang} from "@/lib/lingxi-i18n";
 type Item={id:string;version:string|null;titleZh:string;titleEn:string;bodyZh:string;bodyEn:string;platform:string;publishedAt:string};
 type Filter="all"|"web"|"miniapp";
 export default function PublicAnnouncementsPage(){
  const {lang}=useLingxiLang();
- const [items,setItems]=useState<Item[]>([]),[filter,setFilter]=useState<Filter>("all"),[error,setError]=useState(false);
- useEffect(()=>{let ok=true;fetch("/api/site-announcements",{cache:"no-store"}).then(async r=>{if(!r.ok)throw Error("unavailable");return r.json()}).then(data=>{if(ok)setItems(Array.isArray(data.items)?data.items:[])}).catch(()=>{if(ok)setError(true)});return()=>{ok=false}},[]);
+ const [items,setItems]=useState<Item[]>([LATEST_MINI_ANNOUNCEMENT]),[filter,setFilter]=useState<Filter>("all"),[error,setError]=useState(false);
+ useEffect(()=>{let ok=true;fetch("/api/site-announcements",{cache:"no-store"}).then(async r=>{if(!r.ok)throw Error("unavailable");return r.json()}).then(data=>{if(ok){
+  const remote:Item[]=Array.isArray(data.items)?data.items:[];
+  setItems([LATEST_MINI_ANNOUNCEMENT,...remote.filter(item=>item.id!==LATEST_MINI_ANNOUNCEMENT.id&&
+   !(item.platform==="miniapp"&&item.version===LATEST_MINI_ANNOUNCEMENT.version))]);
+ }}).catch(()=>{if(ok)setError(true)});return()=>{ok=false}},[]);
  useEffect(()=>{
   if(items.length===0)return;
   let frame=0;
@@ -32,7 +37,7 @@ export default function PublicAnnouncementsPage(){
  <h1 style={{fontSize:"clamp(26px,4vw,40px)",margin:"10px 0 12px",fontWeight:750}}>{zh?"平台公告与版本更新":"Announcements & releases"}</h1>
  <p style={{fontSize:14,lineHeight:1.85,color:"var(--lx-muted)"}}>{zh?"网站升级、小程序版本、工具发布和服务状态，持续更新，方便查看最新服务状态。":"Verified website, mini-program, tool and service updates in chronological order."}</p>
  <div style={{display:"flex",gap:8,margin:"24px 0 18px",flexWrap:"wrap"}}>{(["all","web","miniapp"] as const).map((f)=><button type="button" onClick={()=>setFilter(f)} aria-pressed={filter===f} key={f} style={{border:"1px solid var(--lx-line)",background:filter===f?"#e8f3ff":"var(--lx-panel)",padding:"9px 16px",borderRadius:10,fontSize:13,color:filter===f?"#225a94":"var(--lx-ink)"}}>{f==="all"?(zh?"全部更新":"All"):f==="web"?(zh?"网站与工具":"Website & tools"):(zh?"微信小程序":"Mini-program")}</button>)}</div>
- {error&&<p role="alert">{zh?"当前公告读取暂时不可用，请稍后刷新。":"Announcements are temporarily unavailable."}</p>}
+ {error&&<p role="alert">{zh?"部分历史公告暂时无法读取，请稍后刷新。":"Some historical announcements are temporarily unavailable."}</p>}
  <div style={{display:"grid",gap:12}}>{shown.map(item=><article key={item.id} id={item.id} tabIndex={-1} style={{padding:"20px 24px",background:"var(--lx-panel)",border:"1px solid var(--lx-line)",borderRadius:16,boxShadow:"0 6px 18px rgba(29,55,82,.03)"}}>
  <div style={{display:"flex",justifyContent:"space-between",gap:16,flexWrap:"wrap",alignItems:"center"}}><small style={{fontSize:12,color:"#377bb8"}}>{item.platform==="miniapp"?(zh?"小程序":"Mini-program"):(zh?"平台更新":"Platform update")}</small><time style={{color:"var(--lx-muted)",fontSize:12}}>{new Date(item.publishedAt).toLocaleDateString(zh?"zh-CN":"en-US")}</time></div>
  <h2 style={{fontSize:18,fontWeight:720,margin:"12px 0 9px"}}>{zh?item.titleZh:item.titleEn||item.titleZh}</h2>

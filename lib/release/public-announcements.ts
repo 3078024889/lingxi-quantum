@@ -1,9 +1,26 @@
+import {MINI_PROGRAM_RELEASE} from "./version";
+
 /** Fallback public announcements; production ticker and archive read the shared database. */
 export type PublicNotice={
  id:string;createdAt:string;category:"operations"|"tools"|"mini";
  titleZh:string;titleEn:string;bodyZh:string;bodyEn:string;href:string;
 };
+const miniReleaseId="miniapp-"+MINI_PROGRAM_RELEASE.version;
+export const LATEST_MINI_ANNOUNCEMENT=Object.freeze({
+ id:miniReleaseId,version:MINI_PROGRAM_RELEASE.version,platform:"miniapp",
+ titleZh:MINI_PROGRAM_RELEASE.titleZh,titleEn:"LINGXIFIELD WeChat Mini Program 6.1.3 is live",
+ bodyZh:MINI_PROGRAM_RELEASE.highlightsZh.join(" "),
+ bodyEn:"Improved web page loading. If a page times out, retry in the Mini Program or copy the official website link.",
+ publishedAt:MINI_PROGRAM_RELEASE.publishedAt+"T00:00:00+08:00",
+ href:"/announcements#"+miniReleaseId,
+});
+
 export const PUBLIC_RELEASE_NOTICES:readonly PublicNotice[]=Object.freeze([
+ {
+  id:LATEST_MINI_ANNOUNCEMENT.id,createdAt:LATEST_MINI_ANNOUNCEMENT.publishedAt,category:"mini",
+  titleZh:LATEST_MINI_ANNOUNCEMENT.titleZh,titleEn:LATEST_MINI_ANNOUNCEMENT.titleEn,
+  bodyZh:LATEST_MINI_ANNOUNCEMENT.bodyZh,bodyEn:LATEST_MINI_ANNOUNCEMENT.bodyEn,href:LATEST_MINI_ANNOUNCEMENT.href,
+ },
  {
   id:"web-cn-upgrade-20261108",createdAt:"2026-11-08T16:47:37+08:00",category:"operations",
   titleZh:"灵犀场中国站焕新上线｜11月6—8日升级完成",
