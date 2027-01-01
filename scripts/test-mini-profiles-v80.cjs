@@ -24,7 +24,7 @@ function makeWx(){
 }
 function loadPage(file,wx){
  let definition;const filename=path.resolve(file);
- vm.runInNewContext(fs.readFileSync(filename,'utf8'),{Page:value=>definition=value,wx,console,require:createRequire(filename)},{filename,timeout:1500});
+ vm.runInNewContext(fs.readFileSync(filename,'utf8'),{Page:value=>definition=value,wx,console,setTimeout,clearTimeout,require:createRequire(filename)},{filename,timeout:1500});
  definition.setData=value=>Object.assign(definition.data,value);return definition;
 }
 const wx=makeWx();global.wx=wx;
@@ -36,6 +36,7 @@ assert.equal(main.onShareAppMessage({webViewUrl:'https://lingxifield.cn/tools/pd
 assert.equal(JSON.parse(fs.readFileSync('miniapp/pages/web/index.json','utf8')).enableShareAppMessage,true);
 assert.equal(typeof main.onShareTimeline,'function');
 assert.equal(main.onShareTimeline({webViewUrl:'https://lingxifield.cn/siai?mini=1&ads=0&currency=CNY'}).query,'path=%2Fsiai');
+main.onUnload();
 const appSource=fs.readFileSync('miniapp/app.js','utf8');
 let app,loginCalls=0;
 vm.runInNewContext(appSource,{App:p=>app=p,require:n=>n.includes('app-profile')?{sessionMode:'website'}:n.includes('i18n')?{getLanguage:()=> 'zh'}:{API_BASE:'https://lingxifield.cn',login:()=>{loginCalls++;return Promise.resolve()}},wx:{getUpdateManager:()=>({onUpdateReady(){}})},console});
