@@ -128,7 +128,7 @@ export default function SiaiRankingHome({rows,context}:{rows:SiaiHomeRow[];conte
   if(filters.get("view")==="full")setFullscreen(true);
   setFiltersReady(true);
  },[rows,categories]);
- useEffect(()=>{setShareStatus(null);setShareLink('');},[query,category,task,payment,evidence,sort,compareIds,lang]);
+ useEffect(()=>{setShareStatus(null);setShareLink('');},[query,category,task,payment,evidence,sort,compareIds,budget,market,commercial,lang,context?.hours]);
  function stateUrl(hours=context?.hours){
   const url=new URL(siaiSharePath({query,category,task,payment,evidence,sort,compareIds},lang),"https://lingxifield.com");
   for(const [key,value] of Object.entries({budget,market,commercial,hours:hours?.toString()}))if(value)url.searchParams.set(key,value);
@@ -260,7 +260,7 @@ export default function SiaiRankingHome({rows,context}:{rows:SiaiHomeRow[];conte
    <tbody>{visibleRows.map(p=>{
     const productPath=localePath(lang,"/siai/product/"+encodeURIComponent(p.id));
     const fromRank=stateUrl().split("?")[1]||"";
-    const detail=query||category!=="*"||task!=="all"||payment!=="any"||evidence!=="all"||budget||market||commercial||compareIds.length
+    const detail=query||category!=="*"||task!=="all"||payment!=="any"||evidence!=="all"||sort!==DEFAULT_MARKET_ORDER||budget||market||commercial||compareIds.length||(context&&context.hours!==24)
      ?productPath+"?"+new URLSearchParams({fromRank}).toString():productPath;
     const plan=numericPlans(p).filter(item=>item[1]==="monthly").sort((a,b)=>a[3]-b[3])[0];
     const amount=plan?planPriceLabel(plan,lang):shortFact(displayFact(p,"price"));

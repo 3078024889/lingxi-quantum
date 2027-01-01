@@ -26,6 +26,15 @@ test('OpenAI groups the canonical Codex profile and exposes the evidence categor
  await expect(page.locator('main a[href="/siai/product/openai-codex"]')).toBeVisible();
 });
 
+test('returning from product details preserves a non-default ranking window',async({page})=>{
+ await page.goto('/siai?lang=zh&hours=720');
+ await expect(page.locator('.siai-v4-windows [aria-current="page"]')).toHaveText('30D');
+ await page.locator('.siai-v4-rank').getByRole('link',{name:'Adobe Firefly',exact:true}).click();
+ await page.getByRole('link',{name:'返回榜单',exact:true}).click();
+ await expect(page).toHaveURL(/\/siai\?.*hours=720/);
+ await expect(page.locator('.siai-v4-windows [aria-current="page"]')).toHaveText('30D');
+});
+
 test('access queries keep uncertain region and payment combinations pending',async({page})=>{
  await page.goto('/siai/access?region=CN&payment=wechat&q=Gemini');
  await expect(page.getByRole('heading',{name:'使用条件说明',exact:true})).toBeVisible();
