@@ -26,6 +26,29 @@ async function useFinanceFixtures(page:Page){
  });
 }
 
+test("announcement waits for the billing currency before offering a top-up link",async({page})=>{
+ test.setTimeout(90000);
+ await useFinanceFixtures(page);
+ await page.emulateMedia({reducedMotion:"reduce"});
+ let allowScripts!:()=>void;
+ const scriptsReady=new Promise<void>(resolve=>{allowScripts=resolve;});
+ await page.route(/\/_next\/static\/.*\.js(?:\?|$)/,async route=>{
+  await scriptsReady;
+  await route.continue();
+ });
+ try{
+  await page.goto("/tools/pass?lang=zh&currency=CNY",{waitUntil:"commit"});
+  const ticker=page.getByRole("region",{name:"灵犀场最新公告"});
+  await expect(ticker).toContainText("ToolPass 30 天",{timeout:30000});
+  await expect(ticker.locator('a[href^="/ai-wallet"]')).toHaveCount(0);
+  allowScripts();
+  const topup=ticker.getByRole("link",{name:/ToolPass.*¥3\.30.*立即充值/});
+  await expect(topup).toHaveAttribute("href","/ai-wallet?currency=CNY#wallet-topup",{timeout:30000});
+  await ticker.getByRole("link",{name:"余额 · 充值",exact:true}).click();
+  await expect(page).toHaveURL(/\/ai-wallet\?currency=CNY#wallet-topup$/);
+ }finally{allowScripts();}
+});
+
 test("wallet confirms a selected amount and preserves the ToolPass order, ledger currencies and pagination",async({page},testInfo)=>{
  test.setTimeout(120000);
  await useFinanceFixtures(page);

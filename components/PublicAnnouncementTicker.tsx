@@ -9,12 +9,15 @@ import styles from "./PublicAnnouncementTicker.module.css";
 
 export default function PublicAnnouncementTicker(){
   const {lang}=useLingxiLang();
-  const {currency}=usePreferredCurrency();
+  const {currency,ready}=usePreferredCurrency();
   const zh=lang==="zh";
   const offer=ALL_TOOLS_PASS_CATALOG.find(plan=>plan.sku==="tool_pass_30d")!;
   const daily=new Intl.NumberFormat(zh?"zh-CN":"en-US",{style:"currency",currency}).format(offer.price/offer.days);
   const rechargeHref="/ai-wallet?currency="+currency+"#wallet-topup";
-  const rechargeTitle=zh?"ToolPass "+offer.days+" 天日均 "+daily+" · 立即充值":"ToolPass "+offer.days+" days · "+daily+"/day · Top up";
+  const rechargeTitle=ready
+    ? zh?"ToolPass "+offer.days+" 天日均 "+daily+" · 立即充值":"ToolPass "+offer.days+" days · "+daily+"/day · Top up"
+    : zh?"ToolPass "+offer.days+" 天":"ToolPass "+offer.days+" days";
+  const balanceTitle=zh?"余额 · 充值":"Balance / Top up";
   const latest={id:LATEST_MINI_ANNOUNCEMENT.id,title:zh?LATEST_MINI_ANNOUNCEMENT.titleZh:LATEST_MINI_ANNOUNCEMENT.titleEn,href:LATEST_MINI_ANNOUNCEMENT.href};
   const currentSince=Date.parse(LATEST_MINI_ANNOUNCEMENT.publishedAt);
   const [remote,setRemote]=useState<Array<{id:string;titleZh:string;titleEn:string;href:string;platform?:string}>|null>(null);
@@ -33,18 +36,22 @@ export default function PublicAnnouncementTicker(){
   },[currentSince]);
   const notices=remote?.length?remote.map(item=>({id:item.id,title:zh?item.titleZh:item.titleEn||item.titleZh,href:"/announcements#"+encodeURIComponent(item.id)})):
    publicNoticeItems(lang).filter(item=>Date.parse(item.createdAt)>=currentSince&&!item.version.startsWith("mini")).slice(0,3).map(item=>({...item,href:"/announcements"}));
-  const items=[latest,{id:"toolpass-recharge",title:rechargeTitle,href:rechargeHref},...notices];
+  const items=[latest,{id:"toolpass-recharge",title:rechargeTitle,href:ready?rechargeHref:null},...notices];
   return <div className={styles.ticker} role="region" data-nosnippet="" aria-label={lang==="zh"?"灵犀场最新公告":"LINGXIFIELD latest notices"}>
     <span className={styles.label}>{lang==="zh"?"公告":"NEWS"}</span>
     <div className={styles.viewport}>
       <div className={styles.track}>
-        {items.map(item=><Link className={styles.item} key={item.id} href={item.href}>{item.title}</Link>)}
+        {items.map(item=>item.href
+          ? <Link className={styles.item} key={item.id} href={item.href}>{item.title}</Link>
+          : <span className={styles.item} key={item.id}>{item.title}</span>)}
         <div className={styles.repeat} aria-hidden="true">
           {items.map(item=><span className={styles.item} key={item.id}>{item.title}</span>)}
         </div>
       </div>
     </div>
-    <Link href={rechargeHref} className={styles.recharge}>{lang==="zh"?"余额 · 充值":"Balance / Top up"}</Link>
+    {ready
+      ? <Link href={rechargeHref} className={styles.recharge}>{balanceTitle}</Link>
+      : <span className={styles.recharge}>{balanceTitle}</span>}
     <Link href="/announcements" className={styles.more}>{lang==="zh"?"全部公告":"All updates"} →</Link>
   </div>;
 }
