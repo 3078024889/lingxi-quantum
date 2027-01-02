@@ -188,7 +188,6 @@ export default function Nav({homeLayout=false}:{homeLayout?:boolean}={}) {
       </div>
 
       <div className="lx11-nav-scroll">
-        <Link className="lx11-new-task" href="/sasi"><LingxiMiniIcon name="new" size="nav"/> <span>{softwareNavNames[lang]}</span></Link>
 
         {groups.map((group, index) => (
           <section key={index} className="lx11-group">
