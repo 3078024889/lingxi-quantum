@@ -322,16 +322,16 @@ export default function SasiOpenMarketplace({view="marketplace",initialListings=
     <img src={images[item.id].find(photo=>photo.kind==="cover")!.url} alt={item.title} loading="lazy" referrerPolicy="no-referrer" className={styles.cover}/>
     :<span>{item.category==="mt5-ea"?"EA":item.category==="mt5-indicator"?"SI":"SASI"}</span>}</div>
     <div className={styles.cardContent}><div className={styles.category}>{categoryLabel(lang,item.category)}</div>
-    <h3>{item.title}</h3><p>{item.description}</p><div className={styles.cardBottom}><strong>¥{format(item.price_cny_minor)}</strong><span>USD ${format(item.price_usd_minor)}</span></div>
+    <h3>{item.title}</h3><div className={styles.cardBottom}><strong>¥{format(item.price_cny_minor)}</strong><span>USD ${format(item.price_usd_minor)}</span></div>
     <div className={styles.cardActions}><Link href={"/sasi/marketplace/"+item.id}>{sasiSoftwareUiText(lang,"查看详情","Details")} ↗</Link><button onClick={()=>void share(item)}>{sasiSoftwareUiText(lang,"分享","Share")} ↗</button></div>
     </div><aside className={styles.quickPreview} aria-label={sasiSoftwareUiText(lang,"软件详情预览","Software quick preview")}>
-      <small>{CATEGORIES.find(([x])=>x===item.category)?.[1]||"SASI"}</small>
+      <small>{categoryLabel(lang,item.category)}</small>
       <strong>{item.title}</strong>
       <p>{item.description.trim().slice(0,260)}{item.description.length>260?"…":""}</p>
       <Link href={"/sasi/marketplace/"+item.id}>{sasiSoftwareUiText(lang,"查看完整介绍","View full details")} →</Link>
     </aside></article>)}</div>
    {remainingVisible.length===0&&visible.length>0&&<div className={styles.empty}>{sasiSoftwareUiText(lang,"精选软件已展示在上方，更多作品将在审核通过后持续出现。","Featured software is shown above. More listings appear as they pass review.")}</div>}
-    {visible.length===0&&<div className={styles.empty}>{sasiSoftwareUiText(lang,"已审核的软件将在这里展示；欢迎开发者发布原创作品。","No reviewed and published software matches this search.")}</div>}
+    {visible.length===0&&<div className={styles.empty}>{sasiSoftwareUiText(lang,"没有找到符合条件的软件。试试其他关键词或分类。","No software matches these filters. Try another search term or category.")}</div>}
   </section>
 
    

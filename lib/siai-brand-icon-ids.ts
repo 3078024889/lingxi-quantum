@@ -1,4 +1,4 @@
-/** Verified, local SVG asset mapping by exact catalog ID. Unmatched companies use neutral initials. */
+/** Verified local SVG assets keyed by the catalog product ID. */
 export const SIAI_ICON_BY_ID:Readonly<Record<string,string>>={
   "ai21-studio": "ai21",
   "amazon-bedrock": "bedrock-color",
@@ -54,5 +54,34 @@ export const SIAI_ICON_BY_ID:Readonly<Record<string,string>>={
   "together-ai": "together-color",
   "fireworks-ai": "fireworks-color",
   "groqcloud": "groq",
-  "openrouter": "openrouter-color"
+  "openrouter": "openrouter-color",
+  "huggingface-inference-endpoints": "huggingface-color",
+  "ibm-watsonx-ai": "ibm",
+  "jina-embeddings": "jina",
+  "moonshot-kimi-api": "kimi-color",
+  "meta-ai": "metaai-color",
+  "minimax-api": "minimax-color",
+  "nvidia-nim": "nvidia-color",
+  "sambanova-cloud": "sambanova-color",
+  "snowflake-cortex-ai": "snowflake-color",
+  "stability-ai-developer-platform": "stability-color",
+  "vercel-ai-gateway": "vercel",
+  "voyage-ai": "voyage-color",
+  "zhipu-bigmodel": "zhipu-color",
+  "baidu-qianfan": "baiducloud-color",
+  "salesforce-agentforce": "salesforce-official",
 } as const;
+
+const sharedVendorIcons:Readonly<Record<string,string>> = {
+  "canva-magic-studio": "canva.ico",
+  deepl: "deepl.ico",
+  descript: "descript.png",
+  veed: "veed.svg",
+};
+
+export function siaiBrandIconPath(id:string):string | undefined {
+  const icon = SIAI_ICON_BY_ID[id];
+  if (icon) return "/siai-brand-icons/" + icon + ".svg";
+  const sharedIcon = sharedVendorIcons[id];
+  return sharedIcon ? "/tool-comparison-brands/" + sharedIcon : undefined;
+}

@@ -24,7 +24,7 @@ export function CompareDirectory({locale,params}:{locale:SeoLocale;params:Compar
  return <DirectoryFrame title={c.compare} locale={locale} description={zh?"并排比较产品能力、价格、免费额度和使用条件。":"Compare capabilities, pricing, free quotas and terms side by side."}>
   <section className="siai-v3-panel">
    <div className="siai-directory-bar">
-    <div><h2>{zh?`已选 ${rows.length} 个产品`:`${rows.length} products selected`}</h2><p>{zh?"公开费用和权益见各产品官方资料。":"Each product lists its official pricing and terms."}</p></div>
+    <h2>{zh?`已选 ${rows.length} 个产品`:`${rows.length} products selected`}</h2>
     <div className="flex flex-wrap gap-2"><a className="siai-v3-button" href="#compare-selection">{zh?"+ 添加产品":"+ Add products"}</a><ComparisonShare path={href(ids)} zh={zh}/></div>
    </div>
    <form id="compare-selection" className="flex flex-wrap items-end gap-3 mt-3" action={localePath(locale,"/siai/compare")}>
@@ -41,6 +41,6 @@ export function CompareDirectory({locale,params}:{locale:SeoLocale;params:Compar
   </nav>}
   </section>
   {rows.length>0?<ComparisonTable locale={locale} rows={rows} onlyDifferences={params.differences==="1"&&rows.length>1}/>:<p>{c.selectPrompt}</p>}
-  <section><h2>{zh?"比较原则":"Comparison principles"}</h2><p>{zh?"按同任务、同计费周期和实际地区对比。价格或权益待核实的项目保留来源供查阅。":"Compare the same task, billing cycle and market. Unverified terms retain their available sources."}</p></section>
+  <section><h2>{zh?"怎样比较价格":"How to compare prices"}</h2><p>{zh?"比较同一任务、地区和计费周期。目录未收录的价格或权益，请查看厂商说明。":"Compare the same task, market and billing cycle. For prices or benefits missing from the directory, see the provider’s terms."}</p></section>
  </DirectoryFrame>;
 }

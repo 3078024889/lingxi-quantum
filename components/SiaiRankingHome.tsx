@@ -5,7 +5,7 @@ import {numericPlans, planPriceLabel} from "@/lib/siai/directory-v3";
 import LingxiMiniIcon from "@/components/LingxiMiniIcon";
 import {useMemo,useRef,useEffect,useState,type CSSProperties} from "react";
 import {SiaiSearchDiscovery} from "@/components/SiaiSearchDiscovery";
-import {SIAI_ICON_BY_ID} from "@/lib/siai-brand-icon-ids";
+import {siaiBrandIconPath} from "@/lib/siai-brand-icon-ids";
 import {localePath} from "@/lib/seo/global-seo";
 import {RankingNavigation} from "@/components/siai/RankingNavigation";
 import {trackSiaiInterest} from "@/lib/siai/track-interest";
@@ -92,8 +92,7 @@ function Source({href,label,compact=false}:{href:string|null;label:string;compac
 }
 function BrandMark({id}:{id:string}){
  const [failed,setFailed]=useState(false);
- const localSlug=SIAI_ICON_BY_ID[id];
- const src=localSlug&&!failed?"/siai-brand-icons/"+localSlug+".svg":null;
+ const src=failed?null:siaiBrandIconPath(id);
  return src?<span className="siai-brand-mark"><img loading="lazy" decoding="async" src={src} alt="" onError={()=>setFailed(true)}/></span>:null;
 }
 

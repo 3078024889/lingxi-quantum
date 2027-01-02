@@ -147,9 +147,9 @@ function TaskFit({rows,params,locale}:{rows:SiaiHomeRow[];params:SectionParams;l
     {shown.length>0&&<section className="siai-v3-panel"><h3 className="mb-2 font-bold">{zh?'任务能力矩阵':'Capability matrix'}</h3>
      <div className="siai-v3-table-wrap"><table className="siai-v3-table">{tableHeaders([zh?'能力':'Capability',...shown.slice(0,3).map(row=>row.name)])}
       <tbody>{TASK_FACETS.filter(facet=>facet!=='all'&&(facet===task||shown.slice(0,3).some(row=>taskMatches(row,facet)))).map(facet=><tr key={facet}><th scope="row">{taskWords[locale].taskLabels[facet]}</th>
-       {shown.slice(0,3).map(row=><td key={row.id}>{taskMatches(row,facet)&&row.modelsSource?<a href={row.modelsSource} target="_blank" rel="noreferrer">{zh?'目录已收录 ↗':'Catalogued ↗'}</a>:zh?'待核实':'Unverified'}</td>)}</tr>)}</tbody>
+       {shown.slice(0,3).map(row=><td key={row.id}>{taskMatches(row,facet)&&row.modelsSource?<a href={row.modelsSource} target="_blank" rel="noreferrer">{zh?'查看功能资料 ↗':'View capability source ↗'}</a>:zh?'暂无引用资料':'No source listed'}</td>)}</tr>)}</tbody>
      </table></div></section>}
-    {q&&related.length>0&&<div className="siai-v3-panel"><h3>{zh?'相关候选 · 任务能力待核实':'Related candidates · task fit unverified'}</h3><div className="flex flex-wrap gap-3">{related.slice(0,5).map(row=><Link key={row.id} href={directoryPath(row.id,locale)}>{row.name}</Link>)}</div></div>}
+    {q&&related.length>0&&<div className="siai-v3-panel"><h3>{zh?'按关键词找到的其他产品':'Other products matching the keywords'}</h3><div className="flex flex-wrap gap-3">{related.slice(0,5).map(row=><Link key={row.id} href={directoryPath(row.id,locale)}>{row.name}</Link>)}</div></div>}
    </section>
   </div>
   <section><h2>{zh?'没有找到合适的 AI？':'Need a different tool?'}</h2>

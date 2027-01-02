@@ -35,6 +35,9 @@ const brandAssets:Record<string,string> = {
  "Google Cloud Vision":"google-cloud.ico",Privnote:"privnote.ico",MyFitnessPal:"myfitnesspal.png",
  Descript:"descript.png","WatermarkRemover.io":"watermarkremover.png",
  CapCut:"capcut.svg",VEED:"veed.svg",Kdenlive:"kdenlive.svg","Bitwarden Send":"bitwarden.svg",
+ Photopea:"photopea.svg",GIMP:"gimp.svg",Inkscape:"inkscape.svg",Audacity:"audacity.svg",
+ "DaVinci Resolve":"davinciresolve.svg",FFmpeg:"ffmpeg.svg",Pandoc:"pandoc.svg",LibreOffice:"libreoffice.svg",
+ "Google Cloud Translation":"google-cloud.ico",
 };
 
 function VendorMark({name}:{name:string}){
