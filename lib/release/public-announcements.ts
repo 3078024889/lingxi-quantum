@@ -61,3 +61,15 @@ export function publicNoticeItems(lang:string){
   href:n.href,read:undefined as boolean|undefined
  }));
 }
+
+export function toolPassAnnouncementHref(version: unknown, lang: string, placement: "ticker" | "announcement") {
+ if (typeof version !== "string" || !/^toolpass-workflow-\d{8}$/.test(version)) return null;
+ const query = new URLSearchParams({
+  lang,
+  utm_source: "lingxifield",
+  utm_campaign: version,
+  utm_content: placement,
+ });
+ if (lang === "zh") query.set("currency", "CNY");
+ return `/tools/pass?${query}#tool_pass_30d`;
+}

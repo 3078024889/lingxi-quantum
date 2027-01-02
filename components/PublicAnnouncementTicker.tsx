@@ -4,7 +4,7 @@ import {useEffect,useState} from "react";
 import {useLingxiLang} from "@/lib/lingxi-i18n";
 import {usePreferredCurrency} from "@/components/CurrencyPreferenceProvider";
 import {ALL_TOOLS_PASS_CATALOG} from "@/lib/tools/commerce/all-tools-pass";
-import {LATEST_MINI_ANNOUNCEMENT,publicNoticeItems} from "@/lib/release/public-announcements";
+import {LATEST_MINI_ANNOUNCEMENT,publicNoticeItems,toolPassAnnouncementHref} from "@/lib/release/public-announcements";
 import styles from "./PublicAnnouncementTicker.module.css";
 
 export default function PublicAnnouncementTicker(){
@@ -20,7 +20,7 @@ export default function PublicAnnouncementTicker(){
   const balanceTitle=zh?"余额 · 充值":"Balance / Top up";
   const latest={id:LATEST_MINI_ANNOUNCEMENT.id,title:zh?LATEST_MINI_ANNOUNCEMENT.titleZh:LATEST_MINI_ANNOUNCEMENT.titleEn,href:LATEST_MINI_ANNOUNCEMENT.href};
   const currentSince=Date.parse(LATEST_MINI_ANNOUNCEMENT.publishedAt);
-  const [remote,setRemote]=useState<Array<{id:string;titleZh:string;titleEn:string;href:string;platform?:string}>|null>(null);
+  const [remote,setRemote]=useState<Array<{id:string;titleZh:string;titleEn:string;platform?:string;version?:string}>|null>(null);
   useEffect(()=>{
     let alive=true;
     fetch("/api/site-announcements",{cache:"no-store"})
@@ -34,7 +34,7 @@ export default function PublicAnnouncementTicker(){
       }).catch(()=>{});
     return()=>{alive=false};
   },[currentSince]);
-  const notices=remote?.length?remote.map(item=>({id:item.id,title:zh?item.titleZh:item.titleEn||item.titleZh,href:"/announcements#"+encodeURIComponent(item.id)})):
+  const notices=remote?.length?remote.map(item=>({id:item.id,title:zh?item.titleZh:item.titleEn||item.titleZh,href:toolPassAnnouncementHref(item.version,lang,"ticker")??"/announcements#"+encodeURIComponent(item.id)})):
    publicNoticeItems(lang).filter(item=>Date.parse(item.createdAt)>=currentSince&&!item.version.startsWith("mini")).slice(0,3).map(item=>({...item,href:"/announcements"}));
   const items=[latest,{id:"toolpass-recharge",title:rechargeTitle,href:ready?rechargeHref:null},...notices];
   return <div className={styles.ticker} role="region" data-nosnippet="" aria-label={lang==="zh"?"灵犀场最新公告":"LINGXIFIELD latest notices"}>
