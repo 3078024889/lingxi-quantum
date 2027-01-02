@@ -1,0 +1,447 @@
+{
+  "schema": "sia_global_company_leads_v1",
+  "date": "2027-01-02",
+  "source": "huggingface_hub_api",
+  "scope": "unverified_organization_leads_not_legal_companies",
+  "maxCandidates": 20,
+  "candidates": [
+    {
+      "namespace": "SFAgen",
+      "displayName": "SFAgen",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2027-01-02",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/SFAgen",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/SFAgen/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/SFAgen/robotwin_lift_pot_recorded_1_copied_50_3cam_smolvla_b32",
+        "https://huggingface.co/SFAgen/robotwin_place_empty_cup_recorded_1_copied_50_3cam_smolvla_b32"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "misanthropic-ai",
+      "displayName": "misanthropic-ai",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2027-01-02",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/misanthropic-ai",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/misanthropic-ai/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/misanthropic-ai/Glasswings-1.2-Pro"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "shottrick",
+      "displayName": "shottrick",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2027-01-02",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/shottrick",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/shottrick/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/shottrick/digit-detector"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "giong-ai",
+      "displayName": "giong-ai",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2027-01-02",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/giong-ai",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/giong-ai/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/giong-ai/ALE-fix-weight-Dory2-4B-post-training-quant"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "shaktilabs",
+      "displayName": "shaktilabs",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2027-01-02",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/shaktilabs",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/shaktilabs/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/shaktilabs/TinyASR-Ternary-English"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "RuVI-AI",
+      "displayName": "RuVI-AI",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2027-01-02",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/RuVI-AI",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/RuVI-AI/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/RuVI-AI/inix-air-dpo-DFlash"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "pochitto-io",
+      "displayName": "pochitto-io",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2027-01-02",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/pochitto-io",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/pochitto-io/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/pochitto-io/jp-mcu"
+      ],
+      "exampleSpaceUrls": [
+        "https://huggingface.co/spaces/pochitto-io/jp-mcu-demo"
+      ],
+      "sourceFeeds": [
+        "latest_models",
+        "latest_spaces"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "schift-io",
+      "displayName": "schift-io",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2027-01-02",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/schift-io",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/schift-io/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/schift-io/Muse-Glimmer-1.5-30B-GGUF"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    },
+    {
+      "namespace": "openmetalio",
+      "displayName": "openmetalio",
+      "entityClassification": "huggingface_organization_not_verified_company",
+      "discoveryDate": "2027-01-02",
+      "provider": "huggingface_hub",
+      "organizationProfileUrl": "https://huggingface.co/openmetalio",
+      "organizationApiEvidenceUrl": "https://huggingface.co/api/organizations/openmetalio/overview",
+      "exampleModelUrls": [
+        "https://huggingface.co/openmetalio/Muse-Glimmer-1.5-30B-NVFP4"
+      ],
+      "exampleSpaceUrls": [],
+      "sourceFeeds": [
+        "latest_models"
+      ],
+      "discoveredFacts": {
+        "huggingfaceOrganizationObserved": true
+      },
+      "unverifiedFields": {
+        "legalEntity": null,
+        "officialWebsite": null,
+        "founded": null,
+        "headquarters": null,
+        "listing": null,
+        "funding": null,
+        "products": null,
+        "pricing": null,
+        "freeTier": null,
+        "models": null,
+        "regions": null,
+        "commercialRights": null,
+        "paymentMethods": null
+      },
+      "editorialStatus": "research_queue",
+      "publishApproved": false,
+      "visibleToPublic": false,
+      "reviewRequired": [
+        "official_legal_company_identity",
+        "official_owned_domain",
+        "product_identification",
+        "source_7_facts",
+        "human_check",
+        "no_duplicate_parent"
+      ]
+    }
+  ],
+  "reviewGroups": [
+    {
+      "name": "group_a",
+      "candidates": [
+        "SFAgen",
+        "misanthropic-ai",
+        "shottrick",
+        "giong-ai",
+        "shaktilabs",
+        "RuVI-AI",
+        "pochitto-io",
+        "schift-io",
+        "openmetalio"
+      ]
+    },
+    {
+      "name": "group_b",
+      "candidates": []
+    }
+  ],
+  "stats": {
+    "discovered": 9,
+    "probed": 90,
+    "profileMisses": 81,
+    "lookupErrors": 0,
+    "excludedKnown": 378
+  },
+  "errors": [],
+  "productionPublishAllowed": false
+}
