@@ -26,7 +26,9 @@ export default function SiteVisitTracker(){
     utm_content:safe(query.get("utm_content"))
    };
    const attributionKey="lx-attribution:"+day;
-   if(incoming.utm_source)sessionStorage.setItem(attributionKey,JSON.stringify(incoming));
+   if(incoming.utm_source&&(incoming.utm_source!=="lingxifield"||!sessionStorage.getItem(attributionKey))){
+    sessionStorage.setItem(attributionKey,JSON.stringify(incoming));
+   }
    let attribution:{utm_source:string|null;utm_campaign:string|null;utm_content:string|null}={utm_source:null,utm_campaign:null,utm_content:null};
    try{
     const stored=JSON.parse(sessionStorage.getItem(attributionKey)||"null");

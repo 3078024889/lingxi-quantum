@@ -15,13 +15,13 @@ const oldOrders:Record<string,string>={
  es:"Ver pedidos anteriores pagados",pt:"Ver pedidos pagos anteriores",
  ar:"عرض الطلبات المدفوعة السابقة"
 };
-export default function ToolPassUpgradeLink({afterResult=false}:{afterResult?:boolean}={}){
+export default function ToolPassUpgradeLink({afterResult=false,href="/tools/pass"}:{afterResult?:boolean;href?:string}={}){
  const {lang}=useLingxiLang();
- if(afterResult)return <Link href="/tools/pass"
+ if(afterResult)return <Link href={href}
   className="inline-flex min-h-11 items-center text-sm font-semibold text-[var(--lx-ink)] underline underline-offset-4">
   {label[lang]||label.en} →
  </Link>;
- return <div className="flex flex-col items-start gap-2"><Link href="/tools/pass"
+ return <div className="flex flex-col items-start gap-2"><Link href={href}
  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[var(--lx-line)] bg-[var(--lx-ink)] px-5 py-3 text-sm font-semibold text-[var(--lx-bg)]">
  {label[lang]||label.en}
  </Link><Link href="/account/orders" className="text-xs underline underline-offset-2">{oldOrders[lang]||oldOrders.en}</Link></div>;

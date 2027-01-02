@@ -125,7 +125,7 @@ export default function ToolsHubV11({initialSearch={}}:{initialSearch?:Search}){
    </nav>
    <header className={styles.heading}>
     <div><h1>{labels("title")}</h1><p>{lang==="zh"?toolHubCopy(lang,"subtitle"):SEO_LOCALES[lang].toolsDesc}</p></div>
-    <Link className={styles.button} href="/tools/pass">{labels("pass")} <span aria-hidden="true">→</span></Link>
+    <Link className={styles.button} href="/tools/pass#pass-plans">{labels("pass")} <span aria-hidden="true">→</span></Link>
    </header>
 
    <section className={styles.searchPanel} aria-label={labels("search")}>
@@ -197,7 +197,7 @@ export default function ToolsHubV11({initialSearch={}}:{initialSearch?:Search}){
     <div className={styles.pass}>
      <div><h3>{labels("passTitle")}</h3><p>{labels("passBody")}</p></div>
      <div className={styles.actions}>
-      <Link className={styles.button} href="/tools/pass">{labels("plans")}</Link>
+      <Link className={styles.button} href="/tools/pass#pass-plans">{labels("plans")}</Link>
       <Link className={styles.darkButton} href="/ai-wallet#wallet-topup">{labels("wallet")}</Link>
      </div>
     </div>

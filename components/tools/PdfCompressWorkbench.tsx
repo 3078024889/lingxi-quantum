@@ -5,6 +5,7 @@ import {PDFDocument} from "pdf-lib";
 import Link from "next/link";
 import FileDropzone from "./FileDropzone";
 import ResultFileActions from "./ResultFileActions";
+import ToolPassUpgradeLink from "./ToolPassUpgradeLink";
 import ContinueProcessing from "./ContinueProcessing";
 import {pdfWorkspaceCopy as ui} from "./pdf-workspace-copy";
 import {openPdf,renderPdfPage,canvasToBlob} from "@/lib/tools/pdf-render-client";
@@ -230,6 +231,7 @@ export default function PdfCompressWorkbench({slug="pdf-compress"}:{slug?:PdfSlu
     {result?<div className={styles.delivery} key={result.file.name+"-"+mode}>
      <p role="status">{result.retainedOriginal?retainedCopy[lang]:c.done}</p>
      <ResultFileActions blob={result.file.blob} name={result.file.name} saveLabel={saveLabel}/>
+     <ToolPassUpgradeLink afterResult href="/tools/pass#pass-plans"/>
     </div>:<button type="button" className={styles.button} disabled>{saveLabel}</button>}
    </div>
   </section>
